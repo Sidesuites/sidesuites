@@ -116,7 +116,9 @@ button:active{background:var(--fill-a);transform:scale(.97);transition-duration:
 #bar{left:50%;bottom:var(--gap);transform:translateX(-50%);max-width:calc(100% - 2 * var(--gap));display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px}
 .grp{display:flex;align-items:center;gap:4px}
 .grp + .grp{padding-left:6px;margin-left:2px;border-left:1px solid var(--hair)}
-#rooms button{background:transparent;color:var(--text-2)}
+#rooms button{background:transparent;color:var(--text-2);flex:none}
+/* when the rooms cannot all fit they scroll, and the edge fades only while there is more to the right (walk.js sets .more) */
+#rooms.more{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
 @media (hover:hover){#rooms button:hover{background:var(--fill);color:#fff}}
 #rooms button.here{background:#fff;color:var(--on-yellow);font-weight:600}
 /* the tour is the one primary action: the front door's yellow */
@@ -216,7 +218,7 @@ body.furn-wait #load[hidden]{display:grid!important}
   #legend p{display:none}
   /* the toolbar becomes rows: the rooms scroll on the first, the tour and the furniture sit under them, then the tools */
   #bar{left:var(--gap);right:var(--gap);transform:none;max-width:none;flex-wrap:wrap;justify-content:center;border-radius:22px;padding:6px;gap:6px}
-  #rooms{flex:1 1 100%;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+  #rooms{flex:1 1 100%;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
   #rooms::-webkit-scrollbar{display:none}
   .grp + .grp{border-left:0;padding-left:0;margin-left:0}
   .grp.view .lbl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

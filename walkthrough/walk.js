@@ -69,6 +69,25 @@
     if (walk) walk.textContent = 'Walk there, or use the stick';
   }
 
+  /* the rooms row scrolls when it cannot fit (a phone, a narrow window): its edge fades only while there is more
+     to the right, and the room you are in is kept in view (the engine marks it with .here) */
+  var rooms = $('rooms');
+  if (rooms && window.ResizeObserver && window.MutationObserver) {
+    var more = function(){ rooms.classList.toggle('more', rooms.scrollWidth - rooms.clientWidth - rooms.scrollLeft > 4); };
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var show = function(){
+      var b = rooms.querySelector('.here');
+      if (b && rooms.scrollWidth > rooms.clientWidth + 1) {
+        var l = b.offsetLeft - rooms.offsetLeft - 10, r = l + b.offsetWidth + 20 - rooms.clientWidth, to = rooms.scrollLeft > l ? l : rooms.scrollLeft < r ? r : null;
+        if (to !== null) { try { rooms.scrollTo({ left: Math.max(0, to), behavior: calm ? 'auto' : 'smooth' }); } catch (e) { rooms.scrollLeft = Math.max(0, to); } }
+      }
+      more();
+    };
+    new ResizeObserver(show).observe(rooms);
+    rooms.addEventListener('scroll', more, { passive: true });
+    new MutationObserver(show).observe(rooms, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+
   /* a line in the engine's toast (#flash is a live region, so it is also read out) */
   var flashT = 0;
   function flash(text, ms){
