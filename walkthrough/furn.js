@@ -50,6 +50,11 @@
       toolbar, and its frame loop runs only while there is a folding piece (the planner's ran always).
    7. apply() also takes the engine's materials table entries for the catalog (materials()) at apply time
       rather than once at start, so clear() can remove them.
+   8. Décor (decor.js, the website's own, loaded between catalog.js and this file): two framed paintings, a stack
+      of coffee-table books and a candle, placed by walk.js beside the owner's furniture. Three small hooks serve
+      it here: materials() asks SSDecor for its pictures (canvas textures put in the engine's texture table) and
+      lets a catalog material name one as its "map"; clear() lets them go again. Décor pieces are "flat" in the
+      catalog's sense, so they never enter the walking code above.
 
    Nothing here moves, resizes or changes the owner's furniture. */
 (function () {
@@ -488,6 +493,7 @@
     for (i = world.glowMats.length - 1; i >= 0; i--) if (gone.indexOf(world.glowMats[i]) >= 0) world.glowMats.splice(i, 1);
     for (i = world.ledMats.length - 1; i >= 0; i--) if (gone.indexOf(world.ledMats[i].m) >= 0) world.ledMats.splice(i, 1);
     for (k in man.materials) if (k.indexOf('ik_') === 0) delete man.materials[k];
+    if (window.SSDecor) window.SSDecor.release(world);            /* the décor's pictures go with it */
     nav.solids = base.solids; nav.boxes = base.boxes; man.colliders = base.colliders; nav.free.set(base.free);
     man.zones.forEach(function (z, j) { z.view = base.views[j]; });
     delete nav._near; delete nav.goTo;
@@ -510,10 +516,12 @@
     return true;
   }
   function materials() {
+    if (window.SSDecor) window.SSDecor.textures(world, K);       /* the décor's pictures, drawn once and kept in the engine's texture table */
     for (var k in C.MATS) {
       if (man.materials['ik_' + k]) continue;
       var md = C.MATS[k], em = { color: md.color, rough: md.rough, metal: md.metal, env: md.env };
       if (md.kind) em.kind = md.kind;
+      if (md.map && world.tex && world.tex[md.map]) em.map = md.map;       /* a picture on a face (the décor) */
       if (md.wood && world.tex && world.tex.walnut_d) { em.detail = 'walnut_d'; em.dtile = [7, 14]; }   /* the engine's own grain texture */
       man.materials['ik_' + k] = em;
     }

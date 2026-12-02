@@ -1,8 +1,9 @@
 /* Sidesuites walkthrough chrome: small helpers around the DD-9 engine (app.js). The engine is the DD-9 build with
    one line added, which exposes its three.js classes on window.__wt.K for the furniture plugin.
    - the loading screen reads the engine's progress bar and shows it as a percentage, and turns red on an error
-   - "Furnished" (#bFurn, or ?furnished=1) puts the owner's furniture layout into the rooms. Its code (catalog.js,
-     furn.js) and the unit's layout.json are fetched only when a visitor asks for them
+   - "Furnished" (#bFurn, or ?furnished=1) puts the owner's furniture layout into the rooms, with a few pieces of
+     décor beside it (decor.js: two paintings, books, a candle). Its code (catalog.js, decor.js, furn.js) and the
+     unit's layout.json are fetched only when a visitor asks for them
    - inside the homepage's sheet (an iframe, or ?embed=1) a Close button and Esc hand control back to the page,
      the unit switch keeps the sheet and the furniture, and the page is told which unit is showing and whether
      it is furnished: { source: 'sidesuites-walk', type: 'unit' | 'furnished' | 'close', unit, furnished } */
@@ -149,7 +150,7 @@
   /* the furniture code and this unit's layout: fetched once, and only when asked for */
   function kit(){
     if (furn.kit) return furn.kit;
-    var code = window.SSCatalog && window.__furn ? Promise.resolve() : script('../catalog.js').then(function(){ return script('../furn.js'); });
+    var code = window.SSCatalog && window.__furn ? Promise.resolve() : script('../catalog.js').then(function(){ return script('../decor.js'); }).then(function(){ return script('../furn.js'); });
     var layout = fetch(stamp('layout.json')).then(function(r){ if (!r.ok) throw new Error('layout.json ' + r.status); return r.json(); });
     furn.kit = Promise.all([code, layout, engine()]).then(function(a){
       var L = a[1];
@@ -176,7 +177,7 @@
     kit().then(function(L){
       if (!furn.want) return;                              /* turned off again while it loaded */
       /* a copy, so folding the futon never edits the saved layout; a cold start stands the visitor on free floor */
-      if (!window.__furn.apply(JSON.parse(JSON.stringify(L.items)), { stops: L.stops, start: L.start, place: cold })) throw new Error('the walkthrough engine has no furniture hook');
+      if (!window.__furn.apply(JSON.parse(JSON.stringify(L.items)).concat(window.SSDecor ? window.SSDecor.items(unit, L.items) : []), { stops: L.stops, start: L.start, place: cold })) throw new Error('the walkthrough engine has no furniture hook');
       furn.on = true;
     }).then(function(){
       settle();
