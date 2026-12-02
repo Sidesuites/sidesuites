@@ -287,6 +287,14 @@
     }
     return best;
   }
+  /* the engine looks up to 58 in around a spot for free floor; with furniture in, look as far as it takes,
+     so a path can always be planned (set on the nav object while furnished, removed with the furniture) */
+  function nearAny(x, y) {
+    var k = Object.getPrototypeOf(nav)._near.call(nav, x, y), c;
+    if (k >= 0) return k;
+    c = freeNear(x, y);
+    return c ? cellOf(c[0], c[1]) : -1;
+  }
   function inFurniture(x, y) {
     for (var k = 0; k < furnBoxes.length; k++) if (furnBoxes[k][5] > FF + 10 && furnBoxes[k][4] < FF + 60 && nav._hit(x, y, furnBoxes[k], nav.r)) return true;
     return false;
@@ -402,6 +410,7 @@
     materials();
     items.forEach(buildItem);
     refreshNav(items);
+    nav._near = nearAny;
     stops(opts.stops);
     onward(w, opts.place);
     opts.place = false;
@@ -423,6 +432,7 @@
     for (k in man.materials) if (k.indexOf('ik_') === 0) delete man.materials[k];
     nav.solids = base.solids; nav.boxes = base.boxes; man.colliders = base.colliders; nav.free.set(base.free);
     man.zones.forEach(function (z, j) { z.view = base.views[j]; });
+    delete nav._near;
     furnBoxes = []; cur = null; opts = {};
     drawFlips();
     onward(w);
