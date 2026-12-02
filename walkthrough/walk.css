@@ -149,8 +149,8 @@ button:active{background:var(--fill-a);transform:scale(.97);transition-duration:
 #tip,#flash{position:absolute;pointer-events:none;padding:8px 13px;border-radius:999px;background:rgba(12,23,36,.9);border:1px solid var(--hair);font:500 13.5px/1.2 var(--font);white-space:nowrap;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
 #tip{left:0;top:0}
-/* the toast sits centred and may take a second line on a narrow screen instead of running off it */
-#flash{left:var(--gap);right:var(--gap);top:22%;width:-webkit-fit-content;width:fit-content;max-width:min(460px,calc(100% - 2 * var(--gap)));margin-inline:auto;white-space:normal;text-align:center;text-wrap:balance;line-height:1.3;border-radius:20px;animation:toast .28s var(--enter) both}
+/* the toast sits centred, below the cards at the top, and may take a second line on a narrow screen instead of running off it */
+#flash{left:var(--gap);right:var(--gap);top:max(22%,212px);width:-webkit-fit-content;width:fit-content;max-width:min(460px,calc(100% - 2 * var(--gap)));margin-inline:auto;white-space:normal;text-align:center;text-wrap:balance;line-height:1.3;border-radius:20px;animation:toast .28s var(--enter) both}
 
 /* ---------- electrical markers ---------- */
 #markers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
