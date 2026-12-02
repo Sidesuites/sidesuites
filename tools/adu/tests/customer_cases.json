@@ -37,7 +37,7 @@
   "input": "3411 SW 25th St, Miami, FL 33133",
   "expect": "Highly likely",
   "why": "Miami: the 352 sf studio is the size that qualifies (the 401 one-bedroom needs 450 sf)",
-  "expectText": "the 352 sq ft studio is the size that qualifies"
+  "expectText": "The Cesar (352 sq ft studio) is the one that qualifies"
  },
  {
   "input": "4520 SW 62nd Ct, Miami, FL 33155",

@@ -41,16 +41,19 @@
       if (/did not load|could not start/.test(msg.textContent)) load.classList.add('err');
     }).observe(msg, { childList: true, characterData: true, subtree: true });
   }
-  /* let go of a loading screen that was held for the furniture: fade it as the engine does */
+  /* let go of a loading screen that was held for the furniture. If the engine is up, the bar fills and the screen
+     fades as the engine's own does; if it is not (still loading, or failed), the screen is simply the engine's again */
   function lift(){
     if (!holding) return;
     holding = false;
-    if (!load) { document.body.classList.remove('furn-wait'); return; }
-    if (bar && !load.classList.contains('err')) { bar.style.transform = 'scaleX(1)'; msg.textContent = 'Opening the door'; }
-    load.hidden = false;                                   /* the engine hid it 0.7 s after it was ready; the held screen was drawn over that */
+    if (!load || !load.classList.contains('done')) { document.body.classList.remove('furn-wait'); return; }
+    if (bar && msg) { bar.style.transform = 'scaleX(1)'; msg.textContent = 'Opening the door'; }
+    /* the engine hides the screen 0.7 s after it is ready, which may be before, during or after this: .furn-lift keeps
+       it on show until our own fade has run; two frames first, so the furnished room is drawn under it */
+    document.body.classList.add('furn-lift');
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       document.body.classList.remove('furn-wait');
-      if (load.classList.contains('done')) setTimeout(function(){ load.hidden = true; }, 700);
+      setTimeout(function(){ load.hidden = true; document.body.classList.remove('furn-lift'); }, 700);
     }); });
   }
 
@@ -108,7 +111,10 @@
   function sync(){
     var q = (embedded ? ['embed=1'] : []).concat(furn.want ? ['furnished=1'] : []).join('&');
     segs.forEach(function(s){ s.a.href = s.base + (q ? '?' + q : ''); });
-    if (bFurn) bFurn.setAttribute('aria-pressed', furn.want ? 'true' : 'false');
+    if (bFurn) {
+      bFurn.setAttribute('aria-pressed', furn.want ? 'true' : 'false');
+      if (furn.busy && furn.want) bFurn.setAttribute('aria-busy', 'true'); else bFurn.removeAttribute('aria-busy');   /* busy only while it is wanted and on its way */
+    }
     if ((params.get('furnished') === '1') !== furn.want) try {
       if (furn.want) params.set('furnished', '1'); else params.delete('furnished');
       var s = params.toString();
@@ -154,11 +160,6 @@
     furn.kit.catch(function(){ furn.kit = null; });        /* a later try starts over */
     return furn.kit;
   }
-  function busy(on){
-    furn.busy = on;
-    if (!bFurn) return;
-    if (on) bFurn.setAttribute('aria-busy', 'true'); else bFurn.removeAttribute('aria-busy');
-  }
   /* bring the rooms to what was last asked for; one run at a time, so quick taps cannot cross */
   function reconcile(){
     if (furn.busy) return;
@@ -168,23 +169,24 @@
       furn.on = false;
       return;
     }
-    busy(true);
-    var slow = setTimeout(function(){ if (furn.busy && !holding) flash(WAIT, 60000); }, 450);
-    var done = function(){ clearTimeout(slow); unflash(WAIT); busy(false); reconcile(); };
+    furn.busy = true; sync();
+    var cold = holding;
+    var slow = setTimeout(function(){ if (furn.busy && furn.want && !holding) flash(WAIT, 60000); }, 450);
+    var settle = function(){ clearTimeout(slow); unflash(WAIT); furn.busy = false; sync(); };
     kit().then(function(L){
-      if (!furn.want) return done();                       /* turned off again while it loaded */
-      var cold = holding;
+      if (!furn.want) return;                              /* turned off again while it loaded */
       /* a copy, so folding the futon never edits the saved layout; a cold start stands the visitor on free floor */
       if (!window.__furn.apply(JSON.parse(JSON.stringify(L.items)), { stops: L.stops, place: cold })) throw new Error('the walkthrough engine has no furniture hook');
       furn.on = true;
-      done();
-      if (!furn.told) { furn.told = true; setTimeout(function(){ flash(NOTE, 4200); }, cold ? 1000 : 0); }
-    }).catch(function(err){
+    }).then(function(){
+      settle();
+      reconcile();                                         /* lets the held loading screen go, or acts on a tap made meanwhile */
+      if (furn.on && !furn.told) { furn.told = true; setTimeout(function(){ flash(NOTE, 4200); }, cold ? 1000 : 0); }
+    }, function(err){
       console.error(err);
-      clearTimeout(slow); unflash(WAIT); busy(false);
-      furn.want = false; sync(); tell('furnished');
+      settle();
+      if (furn.want) { furn.want = false; sync(); tell('furnished'); flash(FAIL, 5200); }
       lift();
-      flash(FAIL, 5200);
     });
   }
   if (bFurn) bFurn.addEventListener('click', function(){

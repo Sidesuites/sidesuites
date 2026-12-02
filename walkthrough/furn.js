@@ -5,36 +5,51 @@
    Units below are inches in the engine's unit frame (x along the length, y across, z up from the
    slab); three.js world = (x, z, -y) * 0.0254.
 
-   This file is loaded by walk.js only when a visitor turns "Furnished" on (or opens ?furnished=1),
-   after catalog.js. walk.js then hands it the unit's baked layout: window.__furn.apply(items, opts).
+   walk.js loads this file (after catalog.js) only when a visitor turns "Furnished" on or opens
+   ?furnished=1, then hands it the unit's baked layout:
+     window.__furn.apply(items, { stops, place })   -> true, or false when the engine is not ready or has no hook
+     window.__furn.clear()                          -> the rooms exactly as the engine made them
+     window.__furn.on() / .items() / .flip(id)      -> is it in, what is in, fold a folding piece
 
-   What is the planner's, unchanged: the tuning table T, the baked floor light grid, buildItem (the
-   per-vertex light), the contact shadows, boxesFor, and the free-cell rule inside refreshNav.
+   UNCHANGED FROM THE PLANNER'S FILE: the tuning table T, the baked floor light grid (h2f, buildFloorField,
+   sample, blur, at, lumAt), buildItem (the per-vertex light), the contact shadows (shadowTexture, addShadow),
+   boxesFor, and inside refreshNav the solids, the free-cell rule and the plan's colliders.
 
-   What the website changes, and why:
-   1. Where the layout comes from. The planner's postMessage protocol ('ss-planner' / 'ss-furn': hello,
-      ready, layout, flip, photo, close), its localStorage copy and the starter layout are gone. The only
-      way in is __furn.apply(items, opts) with the items of <unit>/layout.json.
-   2. No planner chrome: no Photo and Plan-view buttons, no photo preview, no "Back to the planner"
-      link, no body.in-planner / furn-top / furn-empty classes.
-   3. It starts when asked, not on load: apply() sets itself up on first use (the engine must be ready;
-      it returns false when the engine lacks the hook) instead of polling at load and applying by itself.
-   4. It can be turned off: __furn.clear() removes the furniture, frees its geometry, shadow textures
-      and materials (the planner never needed to), and puts the engine's colliders, free cells, tour
-      stops and materials list back exactly as they were.
-   5. Walking stays sound with furniture in the way (the planner left this to the engine):
-      - free cells that the furniture closes off from the rest of the home are not offered as places
-        to walk to, so a path can always be found;
-      - a tour stop or room button whose spot is under a piece moves to the nearest free floor in the
-        same room (opts.stops can name a better standing spot and view for a room of this layout);
-      - a walk or a guided tour in progress carries on when the furniture changes, instead of being
-        cancelled (the planner called nav.cancel(), which would leave the tour waiting for ever);
-      - a visitor standing where a piece lands steps out to the nearest free floor.
-   6. The fold button of a folding piece (the futon) is kept, drawn in the walkthrough's own chrome
-      (walk.css), only shown when the piece is in view, near and not behind a wall, and its loop only
-      runs while there is one.
+   WHAT THE WEBSITE CHANGES, AND WHY
+   1. Where the layout comes from. The planner's postMessage protocol ('ss-planner' / 'ss-furn': hello, ready,
+      layout, flip, photo, photo-result, close), its localStorage copy ('ss-furn-layout-<unit>') and the starter
+      layout are gone. The only way in is __furn.apply() with the items of <unit>/layout.json.
+   2. No planner chrome: no Photo and Plan-view buttons, no photo preview (#furnShot), no "Back to the planner"
+      link, no body.in-planner / furn-top / furn-empty classes, no close hook. furn.css is not used: the one rule
+      set still needed (the fold button) is in walk.css, in the walkthrough's own chrome.
+   3. It starts when asked, not on load. The planner polled for the engine and applied a layout by itself; here
+      apply() sets itself up on first use and reports false if the engine is not up or lacks the hook.
+   4. It can be turned off, which the planner never needed: clear() takes the meshes and shadows out, disposes
+      their geometry, the shadow textures and the furniture's materials (and takes those materials out of the
+      engine's cache, glow list and materials table), and hands back the engine's own colliders, walk boxes,
+      free cells, tour stops and path search exactly as they were. The engine's arrays are kept by reference
+      and never written to, so "as they were" is literal.
+   5. Walking stays sound with furniture in the way (the planner left all of this to the engine):
+      a. reach(): free floor that the furniture closes off from the rest of the home is not offered as a place
+         to walk to, so a path can always be found;
+      b. nearAny(): the engine looks only 58 in around a spot for free floor and gives up beyond that; while
+         furnished the search carries on as far as it takes (set on the nav object, removed by clear());
+      c. stops(): a tour stop or room button whose spot is under a piece moves to the nearest free floor in the
+         same room. opts.stops (the "stops" of layout.json, { zone: [x, y, lookX, lookY] }) names a standing spot
+         and a view that suit a room of this layout; the model's own stops are put back by clear();
+      d. onward(): a walk or a guided-tour leg in progress is planned again to the same place and keeps what was
+         waiting on it. The planner called nav.cancel() here, which drops the tour's callback and would leave
+         the tour waiting for ever;
+      e. sidestep(): a visitor standing where a piece lands slides to the nearest free floor without turning
+         their head (at once on a cold start and under reduced motion).
+   6. The fold button of a folding piece (the futon) is kept. It is built inside #app under the panels, wears
+      the walkthrough's chrome, has a full name for assistive technology ("Fold flat: futon sofa"), shows only
+      when the piece is on screen, within 19 ft and not behind a wall or a closed door, never slides under the
+      toolbar, and its frame loop runs only while there is a folding piece (the planner's ran always).
+   7. apply() also takes the engine's materials table entries for the catalog (materials()) at apply time
+      rather than once at start, so clear() can remove them.
 
-   Nothing here moves or changes the owner's furniture. */
+   Nothing here moves, resizes or changes the owner's furniture. */
 (function () {
   'use strict';
   var C = window.SSCatalog, IN = 0.0254;
@@ -386,13 +401,14 @@
     flipRaf = 0;
     if (!flips.length || !world || !world.camera) return;
     flipRaf = requestAnimationFrame(placeFlips);
-    var cv = document.getElementById('view'), w = cv.clientWidth, h = cv.clientHeight, eye = [nav.x, nav.y, FF + nav.eye];
+    var cv = document.getElementById('view'), bar = document.getElementById('bar'), w = cv.clientWidth, h = cv.clientHeight, eye = [nav.x, nav.y, FF + nav.eye];
+    var floor = (bar ? bar.offsetTop : h) - 34;        /* the lowest the button may sit: clear of the toolbar, so it can still be pressed */
     flips.forEach(function (f) {
-      var z = FF + Math.min(f.d.h, 46), v = new K.V3(f.it.x * IN, z * IN, -f.it.y * IN).project(world.camera);
-      var show = v.z > -1 && v.z < 1 && Math.abs(v.x) < 0.94 && Math.abs(v.y) < 0.9 &&
+      var z = FF + Math.min(Math.max(f.d.h, 30), 46), v = new K.V3(f.it.x * IN, z * IN, -f.it.y * IN).project(world.camera);
+      var show = v.z > -1 && v.z < 1 && Math.abs(v.x) < 0.94 && v.y > -1 && v.y < 0.9 &&
         Math.hypot(f.it.x - nav.x, f.it.y - nav.y) < 230 && !walled(eye, [f.it.x, f.it.y, z]);
       f.el.style.display = show ? '' : 'none';
-      if (show) f.el.style.transform = 'translate(' + ((v.x + 1) / 2 * w).toFixed(1) + 'px,' + ((1 - v.y) / 2 * h).toFixed(1) + 'px) translate(-50%,-50%)';
+      if (show) f.el.style.transform = 'translate(' + ((v.x + 1) / 2 * w).toFixed(1) + 'px,' + Math.min((1 - v.y) / 2 * h, floor).toFixed(1) + 'px) translate(-50%,-50%)';
     });
   }
   function flipItem(id) {
@@ -462,7 +478,6 @@
   window.__furn = {
     apply: apply, clear: release, flip: flipItem, T: T,
     on: function () { return !!cur; },
-    items: function () { return cur; },
-    rebuild: function () { if (cur) apply(cur, opts); }
+    items: function () { return cur; }
   };
 })();
