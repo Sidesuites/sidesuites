@@ -176,7 +176,7 @@
     kit().then(function(L){
       if (!furn.want) return;                              /* turned off again while it loaded */
       /* a copy, so folding the futon never edits the saved layout; a cold start stands the visitor on free floor */
-      if (!window.__furn.apply(JSON.parse(JSON.stringify(L.items)), { stops: L.stops, place: cold })) throw new Error('the walkthrough engine has no furniture hook');
+      if (!window.__furn.apply(JSON.parse(JSON.stringify(L.items)), { stops: L.stops, start: L.start, place: cold })) throw new Error('the walkthrough engine has no furniture hook');
       furn.on = true;
     }).then(function(){
       settle();
@@ -185,7 +185,12 @@
     }, function(err){
       console.error(err);
       settle();
-      if (furn.want) { furn.want = false; sync(); tell('furnished'); flash(FAIL, 5200); }
+      if (furn.want) {
+        furn.want = false; sync(); tell('furnished');
+        /* say so where it can be read: at once in the rooms, or once the loading screen has cleared */
+        if (window.__wt && window.__wt.ready) flash(FAIL, 5200);
+        else engine().then(function(){ setTimeout(function(){ if (!furn.want) flash(FAIL, 5200); }, 900); }, function(){});
+      }
       lift();
     });
   }

@@ -7,7 +7,7 @@
 
    walk.js loads this file (after catalog.js) only when a visitor turns "Furnished" on or opens
    ?furnished=1, then hands it the unit's baked layout:
-     window.__furn.apply(items, { stops, place })   -> true, or false when the engine is not ready or has no hook
+     window.__furn.apply(items, { stops, start, place })   -> true, or false when the engine is not ready or lacks the hook
      window.__furn.clear()                          -> the rooms exactly as the engine made them
      window.__furn.on() / .items() / .flip(id)      -> is it in, what is in, fold a folding piece
 
@@ -27,7 +27,7 @@
    4. It can be turned off, which the planner never needed: clear() takes the meshes and shadows out, disposes
       their geometry, the shadow textures and the furniture's materials (and takes those materials out of the
       engine's cache, glow list and materials table), and hands back the engine's own colliders, walk boxes,
-      free cells, tour stops and path search exactly as they were. The engine's arrays are kept by reference
+      free cells, tour stops, path search and goTo exactly as they were. The engine's arrays are kept by reference
       and never written to, so "as they were" is literal.
    5. Walking stays sound with furniture in the way (the planner left all of this to the engine):
       a. reach(): free floor that the furniture closes off from the rest of the home is not offered as a place
@@ -35,8 +35,10 @@
       b. nearAny(): the engine looks only 58 in around a spot for free floor and gives up beyond that; while
          furnished the search carries on as far as it takes (set on the nav object, removed by clear());
       c. stops(): a tour stop or room button whose spot is under a piece moves to the nearest free floor in the
-         same room. opts.stops (the "stops" of layout.json, { zone: [x, y, lookX, lookY] }) names a standing spot
-         and a view that suit a room of this layout; the model's own stops are put back by clear();
+         same room. opts.stops (the "stops" of layout.json, { zone: [x, y, lookX, lookY, tip] }) names a standing
+         spot and a view that suit a room of this layout, and how far the head tips down on arriving there
+         (goTo / tipTo), so the furniture is in the picture; the model's own stops are put back by clear().
+         opts.start (the "start" of layout.json) is where a visitor who opens the page furnished first stands;
       d. onward(): a walk or a guided-tour leg in progress is planned again to the same place and keeps what was
          waiting on it. The planner called nav.cancel() here, which drops the tour's callback and would leave
          the tour waiting for ever;
@@ -56,6 +58,7 @@
   if (!C) return;
   var wt, world, nav, man, K, FF;
   var meshes = [], decals = [], base = null, FE = null, cur = null, shadowTex = {};
+  var furnBoxes = [];                                /* (site) the furniture's boxes, as handed to the engine */
 
   /* tuning: how furniture reads the baked light (calibrated against the engine's own baked cabinets and doors) */
   var T = { top: 0.8, sharp: 0.55, side: 0.5, down: 0.16, dir: 0.42, inner: 0.5, aoFloor: 0.62, aoH: 8, eSide: 0.5, eTop: 0.9 };
@@ -266,7 +269,6 @@
   }
 
   /* ---------------------------------------------------------------- the website's walking layer */
-  var furnBoxes = [];                                /* the furniture's boxes, as handed to the engine */
   function cellOf(x, y) { return nav._cell(x, y); }
   /* keep only the free floor that connects (by the engine's own stepping rule) to the biggest walkable
      area: a pocket the furniture closes off is not somewhere to send anyone */
@@ -315,12 +317,44 @@
     return false;
   }
   /* tour stops and room buttons: the model's own spot when its floor is free, else the nearest free floor
-     in that room; `over` names a spot and a view for a room, [x, y, lookX, lookY] */
+     in that room; `over` names a spot and a view for a room, [x, y, lookX, lookY, tip]. `tip` (degrees, optional)
+     is how far the head tips down on arriving there, so the furniture sits in the picture and not under the toolbar */
+  var tips = {};
   function stops(over) {
+    tips = {};
     man.zones.forEach(function (z, i) {
       var v = (over && over[z.name]) || base.views[i], c = freeNear(v[0], v[1], z.box);
       z.view = c ? [c[0], c[1], v[2], v[3]] : base.views[i];
+      if (c && isFinite(v[4])) tips[z.name] = +v[4];
     });
+  }
+  /* a walk that ends at a room's stop (its button, or a leg of the guided tour) ends with that tip of the head.
+     The engine levels the head again as soon as the next walk starts; a look of the visitor's own always wins. */
+  var tipRaf = 0;
+  function tipTo(deg) {
+    cancelAnimationFrame(tipRaf);
+    var p0 = nav.pitch, p1 = deg * Math.PI / 180, last = p0, x = nav.x, y = nav.y, t0 = performance.now();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { nav.pitch = p1; wt.invalidate(3); return; }
+    (function step() {
+      if (!cur || nav.path || nav.pitch !== last || nav.x !== x || nav.y !== y) return;
+      var t = Math.min(1, (performance.now() - t0) / 700), e = t * t * (3 - 2 * t);
+      nav.pitch = last = p0 + (p1 - p0) * e;
+      wt.invalidate(2);
+      if (t < 1) tipRaf = requestAnimationFrame(step);
+    })();
+  }
+  function goTo(x, y, look, then) {                    /* set on the nav object while furnished, removed with the furniture */
+    var tip, k, v;
+    if (look) for (k = 0; k < man.zones.length; k++) {
+      v = man.zones[k].view;
+      if (v[0] === x && v[1] === y && v[2] === look[0] && v[3] === look[1] && tips[man.zones[k].name] !== undefined) tip = tips[man.zones[k].name];
+    }
+    return Object.getPrototypeOf(nav).goTo.call(nav, x, y, look, tip === undefined ? then : function () { if (cur) tipTo(tip); if (then) then(); });
+  }
+  /* a cold start: stand the visitor where this layout is best first seen, [x, y, lookX, lookY, tip] */
+  function begin(s) {
+    var c = freeNear(s[0], s[1]) || [nav.x, nav.y];
+    wt.pose(c[0], c[1], Math.atan2(s[3] - c[1], s[2] - c[0]) * 180 / Math.PI, isFinite(s[4]) ? +s[4] : -0.04 * 180 / Math.PI);
   }
   /* the walk under way when the floor changes: where it was going and what was waiting on it */
   function walk() { return { dest: nav.path ? nav.path[nav.path.length - 1].slice() : null, look: nav.lookAt, then: nav.onArrive }; }
@@ -344,7 +378,7 @@
   function onward(w, place) {
     if (w.dest) {
       nav.path = null;
-      if (!nav.goTo(w.dest[0], w.dest[1], w.look, w.then)) { nav.cancel(); if (w.then) w.then(); }
+      if (!Object.getPrototypeOf(nav).goTo.call(nav, w.dest[0], w.dest[1], w.look, w.then)) { nav.cancel(); if (w.then) w.then(); }
     } else if (inFurniture(nav.x, nav.y)) {
       var c = freeNear(nav.x, nav.y);
       if (c) sidestep(c, place);
@@ -365,6 +399,7 @@
       var mk = document.getElementById('markers'), app = document.getElementById('app');
       if (mk && mk.parentNode) mk.parentNode.insertBefore(flipBox, mk.nextSibling); else (app || document.body).appendChild(flipBox);
     }
+    var held = document.activeElement && flipBox.contains(document.activeElement) ? document.activeElement.getAttribute('data-item') : null;
     while (flipBox.firstChild) flipBox.removeChild(flipBox.firstChild);
     flips = [];
     (cur || []).forEach(function (it) {
@@ -372,8 +407,10 @@
       var w = document.createElement('div'), b = document.createElement('button');
       w.className = 'furn-flip'; w.style.display = 'none';
       b.type = 'button'; b.textContent = d.flip; b.setAttribute('aria-label', d.flip + ': ' + String(d.label || 'this piece').toLowerCase());
+      b.setAttribute('data-item', it.id);
       b.addEventListener('click', function (e) { e.stopPropagation(); flipItem(it.id); });
       w.appendChild(b); flipBox.appendChild(w); flips.push({ el: w, it: it, d: d });
+      if (held === it.id) { w.style.display = ''; try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }   /* folded from the keyboard: the focus stays on the piece's button */
     });
     if (flips.length && !flipRaf) flipRaf = requestAnimationFrame(placeFlips);
   }
@@ -415,10 +452,15 @@
     var it = (cur || []).filter(function (o) { return o.id === id; })[0], d = it && C.ITEMS[it.type]; if (!d || !d.toggle) return;
     var q = C.rot(0, d.shift || 0, it.rot || 0); it.type = d.toggle; it.x += q[0]; it.y += q[1]; apply(cur, opts);
   }
-  /* items: the layout's pieces. o.stops: { zone: [x, y, lookX, lookY] } standing spots that suit this layout.
-     o.place: put a visitor who is under a piece on free floor at once (a cold start) instead of walking them out. */
+  /* items: the layout's pieces. o.stops: { zone: [x, y, lookX, lookY, tip] } standing spots that suit this layout.
+     o.place: a cold start (the rooms are not on show yet): the visitor is stood at o.start, [x, y, lookX, lookY, tip],
+     or, without one, moved off any piece at once instead of being walked out. */
   function apply(items, o) {
     if (!init()) return false;
+    try { return put(items, o); }
+    catch (e) { try { release(); } catch (e2) {} throw e; }           /* never leave half a room of furniture behind */
+  }
+  function put(items, o) {
     opts = o || {};
     var w = walk();
     cur = items = (items || []).filter(function (it) { return it && C.ITEMS[it.type] && isFinite(it.x) && isFinite(it.y); });
@@ -426,9 +468,9 @@
     materials();
     items.forEach(buildItem);
     refreshNav(items);
-    nav._near = nearAny;
+    nav._near = nearAny; nav.goTo = goTo;
     stops(opts.stops);
-    onward(w, opts.place);
+    if (opts.place && opts.start) begin(opts.start); else onward(w, opts.place);
     opts.place = false;
     world.queueProbes();
     wt.invalidate(6);
@@ -448,8 +490,9 @@
     for (k in man.materials) if (k.indexOf('ik_') === 0) delete man.materials[k];
     nav.solids = base.solids; nav.boxes = base.boxes; man.colliders = base.colliders; nav.free.set(base.free);
     man.zones.forEach(function (z, j) { z.view = base.views[j]; });
-    delete nav._near;
-    furnBoxes = []; cur = null; opts = {};
+    delete nav._near; delete nav.goTo;
+    cancelAnimationFrame(tipRaf);
+    furnBoxes = []; cur = null; opts = {}; tips = {};
     drawFlips();
     onward(w);
     world.queueProbes();

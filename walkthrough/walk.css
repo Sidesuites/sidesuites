@@ -136,7 +136,7 @@ button:active{background:var(--fill-a);transform:scale(.97);transition-duration:
 @media (hover:hover){.tog[aria-pressed="true"]:hover{background:rgba(242,212,121,.24)}}
 /* the furniture's files are on their way: the icon gives way to a ring (a still ring under reduced motion) */
 #bFurn[aria-busy="true"]{cursor:progress}
-#bFurn[aria-busy="true"]::before{width:14px;height:14px;margin:2px;background:none;-webkit-mask:none;mask:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+#bFurn[aria-busy="true"]::before{box-sizing:border-box;background:none;-webkit-mask:none;mask:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 .tool{width:40px;padding:0}
 .tool[aria-pressed="true"]{background:var(--fill-h);color:#fff;border-color:var(--hair-2)}
 
@@ -238,8 +238,9 @@ body.furn-wait #load[hidden],body.furn-lift #load[hidden]{display:grid!important
   #flash{top:auto;bottom:calc(var(--gap) + 118px);left:calc(var(--gap) + 122px);max-width:none}
 }
 @media (max-width:820px) and (max-height:620px){ #help:not([data-keep="1"]){display:none} }
-/* a phone: the two named actions share the second row, the icon tools take the third; the stick clears the taller bar */
-@media (max-width:520px){
+/* a phone (and any window too narrow for the tour, the furniture and the tools in one row): the two named actions
+   share the second row, the icon tools take the third; the stick and the toast clear the taller bar */
+@media (max-width:560px){
   .grp.main{flex:1 1 100%}
   .grp.main button{flex:1 1 0;min-width:0}
   #stick{bottom:calc(var(--gap) + 166px)}
@@ -261,4 +262,11 @@ body.furn-wait #load[hidden],body.furn-lift #load[hidden]{display:grid!important
 
 @media (prefers-reduced-motion:reduce){ *,*::before{animation:none!important;transition:none!important} }
 @media (prefers-reduced-transparency:reduce){ .panel,#tip,#flash,#stick,.furn-flip button{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none} }
-@media (forced-colors:active){ .seg a[aria-current="page"],#rooms button.here,button[aria-pressed="true"]{background:Highlight;color:HighlightText} [data-ic]::before{background:ButtonText} }
+/* forced colours: what is selected or switched on takes the system's highlight pair (set here and not adjusted again,
+   so the label is not drawn on a second ground), and an icon takes the colour of the label beside it */
+@media (forced-colors:active){
+  .seg a[aria-current="page"],#rooms button.here,#bar button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  [data-ic]::before{background:ButtonText}
+  #bar button[aria-pressed="true"]::before{background:HighlightText}
+  #bar #bFurn[aria-busy="true"]::before{background:none}
+}
