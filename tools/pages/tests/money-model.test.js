@@ -1,4 +1,4 @@
-/* Tests for js/money-model.js. Run from the repo root:  node --test tools/pages/tests/
+/* Tests for js/money-model.js. Run from the repo root:  node --test tools/pages/tests/*.test.js
    Three kinds of check: hand arithmetic (tax, loans), agreement with the owner's first draft calculator when both are
    set up the same way, and invariants that must hold for any input (nothing is counted twice, nothing goes missing). */
 'use strict';
@@ -120,6 +120,14 @@ test('agrees with the draft calculator across 4,000 random set-ups', () => {
     };
     compare(s, `case ${i} ${JSON.stringify(s)}`);
   }
+});
+
+test('prices The Marcos ($99,999), the dearer of the two homes, and names it', () => {
+  assert.equal(M.DATA.PRICE.home, 99999);
+  assert.equal(M.DATA.PRICE.model, 'The Marcos');
+  const m = M.compute({});
+  assert.equal(m.cost.home, 99999);
+  assert.equal(m.cost.model, 'The Marcos');
 });
 
 test('year one adds up: money in less money out is what you keep', () => {

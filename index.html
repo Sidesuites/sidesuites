@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('js');/* iOS Safari shows :active press states only when a touch listener exists */document.addEventListener('touchstart',function(){},{passive:true})</script>
 <title>Sidesuites · Neighbors with benefits</title>
-<meta name="description" content="Sidesuites: a 401 sq ft mid-century modern backyard home, $99,999 finished with appliances included. Building in Miami-Dade & Broward. Check your lot free and instantly.">
+<meta name="description" content="Sidesuites: mid-century modern backyard homes from $89,999, finished with appliances included. The Cesar, a 352 sq ft studio, is $89,999; The Marcos, a 407 sq ft one-bedroom, is $99,999. Building in Miami-Dade & Broward. Check your lot free and instantly.">
 <link rel="canonical" href="https://sidesuites.com/">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
@@ -16,14 +16,14 @@
 <meta property="og:locale:alternate" content="es_US">
 <meta property="og:url" content="https://sidesuites.com/">
 <meta property="og:title" content="Sidesuites · Neighbors with benefits">
-<meta property="og:description" content="A 401 sq ft backyard home, $99,999 finished. Building in Miami-Dade & Broward. Side home. Side neighbor. Side income.">
+<meta property="og:description" content="Mid-century modern backyard homes from $89,999, finished. Building in Miami-Dade & Broward. Side home. Side neighbor. Side income.">
 <meta property="og:image" content="https://sidesuites.com/img/sidesuites-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: wood siding, a terracotta roof and a butter-yellow door, with stepping stones across the lawn and palms all around.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sidesuites · Neighbors with benefits">
-<meta name="twitter:description" content="A 401 sq ft backyard home, $99,999 finished. Building in Miami-Dade & Broward.">
+<meta name="twitter:description" content="Mid-century modern backyard homes from $89,999, finished. Building in Miami-Dade & Broward.">
 <meta name="twitter:image" content="https://sidesuites.com/img/sidesuites-og.jpg">
 <meta name="twitter:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: wood siding, a terracotta roof and a butter-yellow door, with stepping stones across the lawn and palms all around.">
 <script type="application/ld+json">
@@ -37,7 +37,7 @@
   "logo": "https://sidesuites.com/img/apple-touch-icon.png",
   "image": "https://sidesuites.com/img/sidesuites-og.jpg",
   "slogan": "Neighbors with benefits.",
-  "description": "Sidesuites builds a 401 sq ft mid-century modern backyard home with 1 bedroom, 1 bath and a full kitchen: $99,999 finished, appliances included, 15 weeks from order to installed. Building in Miami-Dade and Broward counties, Florida.",
+  "description": "Sidesuites builds mid-century modern backyard homes from $89,999, finished with appliances included, 15 weeks from order to installed: The Cesar, a 352 sq ft studio, at $89,999, and The Marcos, a 407 sq ft home with 1 bedroom, 1 bath and a full kitchen, at $99,999. Building in Miami-Dade and Broward counties, Florida.",
   "email": "contact@sidesuites.com",
   "address": {
     "@type": "PostalAddress",
@@ -50,17 +50,47 @@
     { "@type": "AdministrativeArea", "name": "Broward County, Florida" }
   ],
   "makesOffer": {
-    "@type": "Offer",
+    "@type": "AggregateOffer",
     "priceCurrency": "USD",
-    "price": "99999",
+    "lowPrice": "89999",
+    "highPrice": "99999",
+    "offerCount": 2,
     "description": "The finished home, appliances included. Installation billed separately and quoted for the lot.",
     "itemOffered": {
       "@type": "Product",
       "name": "Sidesuites",
-      "description": "A 401 sq ft backyard home: 1 bedroom, 1 bath, full kitchen, mid-century modern.",
+      "description": "Mid-century modern backyard homes in two layouts: The Cesar, a 352 sq ft studio, and The Marcos, a 407 sq ft one-bedroom.",
       "image": "https://sidesuites.com/img/home/sidesuites-door-1500.jpg",
       "brand": { "@type": "Brand", "name": "Sidesuites" }
-    }
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "priceCurrency": "USD",
+        "price": "89999",
+        "description": "The Cesar, finished, appliances included. Installation billed separately and quoted for the lot.",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "The Cesar",
+          "description": "A 352 sq ft studio backyard home, 11 x 32 ft inside: 1 bath and a kitchen, mid-century modern.",
+          "image": "https://sidesuites.com/img/home/interior-cesar-dining-1000.jpg",
+          "brand": { "@type": "Brand", "name": "Sidesuites" }
+        }
+      },
+      {
+        "@type": "Offer",
+        "priceCurrency": "USD",
+        "price": "99999",
+        "description": "The Marcos, finished, appliances included. Installation billed separately and quoted for the lot.",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "The Marcos",
+          "description": "A 407 sq ft backyard home, 11 x 37 ft inside: 1 bedroom, 1 bath, full kitchen, mid-century modern.",
+          "image": "https://sidesuites.com/img/home/interior-marcos-living-1000.jpg",
+          "brand": { "@type": "Brand", "name": "Sidesuites" }
+        }
+      }
+    ]
   }
 }
 </script>
@@ -204,11 +234,14 @@ html:not(.js) .bubble-sizer>span+span{display:none}
 /* the subtitle in the display italic, then the kind of house in the label style (site.css .label: the price note's type, sentence case, no tracking) */
 .hero-tag{font:italic 400 clamp(1.5rem,1.2rem + 1.1vw,2.05rem)/1.15 var(--font-display);letter-spacing:-.012em;color:var(--ink);margin-top:.35rem}
 .hero-mcm{margin-top:.85rem}
-/* the price: as big as the slogan, on one line, its caveat right under it */
+/* the price: as big as the slogan, on one line, its caveat right under it. "Starting at" is a quiet lead-in on the number's
+   baseline (the caveat's size and colour), so the number keeps the display size and the box keeps its height */
 .hero-price{display:grid;justify-items:start;gap:.5rem;margin-top:clamp(1.35rem,2.4vw,1.85rem);padding-top:clamp(1.15rem,2.2vw,1.5rem);border-top:1px solid var(--line)}
 .price-big{font-family:var(--font-display);font-weight:400;font-size:clamp(2.1rem,calc((100vw - 2 * var(--gut) - 3rem) / 6.6),4.5rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:lining-nums;white-space:nowrap;color:var(--ink);font-synthesis:none}
 @media (min-width:1024px) and (min-aspect-ratio:4/3){.slogan,.price-big{font-size:min(4.75rem,calc((clamp(400px,36vw,520px) - 5.5rem) / 6.6))}}
 @supports (width:1cqi){.slogan,.price-big{font-size:var(--disp)}}
+.price-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .55rem;min-width:0}
+.price-from{font:500 clamp(1rem,.95rem + .25vw,1.1rem)/1.2 var(--font);color:var(--text-2);white-space:nowrap}
 .price-cav{font-size:clamp(1rem,.95rem + .25vw,1.1rem);line-height:1.45;color:var(--text-2);max-width:26rem;text-wrap:balance}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:clamp(1.4rem,2.6vw,2rem)}
 .hero-ctas .btn{flex:1 1 auto}
@@ -471,6 +504,9 @@ html:not(.js) .hv-1{opacity:1}
 .unit-rooms{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
 .unit-rooms li{font-size:.875rem;font-weight:500;padding:.35rem .8rem;border-radius:var(--pill);background:rgba(255,255,255,.07);color:var(--inv-2)}
 .unit .btn{justify-self:start;margin-top:.35rem;pointer-events:none}
+.unit-foot{display:flex;align-items:center;justify-content:space-between;gap:.75rem 1rem;flex-wrap:wrap;margin-top:.35rem}
+.unit-foot .btn{margin-top:0}
+.unit-price{font:400 clamp(1.5rem,1.3rem + .6vw,1.75rem)/1 var(--font-display);letter-spacing:-.015em;font-variant-numeric:lining-nums;color:#fff;white-space:nowrap}
 @media (hover:hover){
   /* top:0 : a card is a link, and the site lifts links 2px on hover; a whole card that lifts slips out from under a
      pointer resting on its last 2px, drops back and lifts again, on every frame */
@@ -559,11 +595,24 @@ html:not(.js) .furn{display:none}
 .eq{background:var(--paper-2);border-radius:var(--r);padding:clamp(1.5rem,2.4vw,2rem);display:flex;flex-direction:column;gap:.6rem;min-height:15rem}
 .eq>span:first-of-type{margin-top:auto}
 .eq b{font-family:var(--font-display);font-weight:400;font-size:clamp(2.15rem,1.5rem + 1.9vw,3.1rem);letter-spacing:-.025em;line-height:1;font-variant-numeric:lining-nums;color:var(--ink)}
-.eq b.c-red-ink{color:var(--ink)}
 .eq span{color:var(--text-2);font-size:1rem;line-height:1.5}
 .eq .eq-note{font-size:.9375rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.75rem;margin-top:.25rem}
 .op{font-family:var(--font-display);font-weight:300;font-size:clamp(2.5rem,4vw,3.5rem);line-height:1;color:var(--muted);align-self:center;justify-self:center}
 .price-foot{margin-top:1.5rem;color:var(--text-2);font-size:1.0625rem;display:flex;gap:.25rem 1rem;align-items:center;flex-wrap:wrap}
+/* the two homes, each with the owner's photograph of its interior (portrait, 4:5), its name, size and price. Words below the
+   photograph, never on it. The frame keeps 4:5 and is capped at the window's height less the words, so a tile and its price
+   fit one screen; object-fit crops the photograph, never stretches it. */
+.models{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(2rem,5vw,2.75rem) clamp(1rem,2.4vw,1.5rem);margin-bottom:clamp(2.5rem,5vw,4rem)}
+@media (min-width:720px){.models{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.model{display:grid;gap:1.1rem;align-content:start;min-width:0}
+.model-photo{position:relative;margin:0;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);aspect-ratio:4/5;max-height:max(24rem,calc(100svh - var(--nav-h) - 12rem))}
+.model-photo picture,.model-photo img{display:block;width:100%;height:100%}
+.model-photo img{object-fit:cover;object-position:50% 62%}
+.model-body{display:flex;align-items:flex-end;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap}
+.model h3{font-family:var(--font-display);font-weight:400;font-size:clamp(1.75rem,1.4rem + 1vw,2.25rem);line-height:1.05;letter-spacing:-.015em}
+.model-size{margin-top:.4rem;font:500 .9375rem/1.3 var(--font);color:var(--text-2);font-variant-numeric:tabular-nums}
+.model-price{font-family:var(--font-display);font-weight:400;font-size:clamp(2.15rem,1.5rem + 1.9vw,3.1rem);letter-spacing:-.025em;line-height:1;font-variant-numeric:lining-nums;color:var(--ink);white-space:nowrap;font-synthesis:none}
+@media (forced-colors:active){.model-photo{outline:1px solid CanvasText}}
 @media (max-width:899.98px){.equation{grid-template-columns:minmax(0,1fr);gap:.5rem}.eq{min-height:0}.op{font-size:2.25rem;padding:.1rem 0}}
 .arrow-link{display:inline-flex;align-items:center;gap:.7rem;min-height:44px}
 .arrow-link .al-ic{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;flex:none;transition:transform .15s var(--ease),background-color .15s var(--ease-apple)}
@@ -759,7 +808,7 @@ html:not(.js) .furn{display:none}
           <h1 class="slogan" id="heroTitle" lang="en"><span class="sr-only">Side home. Side neighbor. Side income. Side hustle. Sidesuites.</span><span class="slogan-vis" id="sloganVis" data-frame="home" aria-hidden="true"><span class="slogan-words" id="sloganWords"><span class="slogan-side">Side</span><span class="bubble" id="bubble" data-w="home"><span class="bubble-sizer"><span>home</span><span>neighbor</span><span>income</span><span>hustle</span></span><span class="bubble-pill" id="bubblePill"><span class="bw is-on" data-w="home">home</span><span class="bw" data-w="neighbor">neighbor</span><span class="bw" data-w="income">income</span><span class="bw" data-w="hustle">hustle</span></span></span></span><span class="slogan-logo" id="sloganLogo"><svg class="sl-mark" viewBox="0 0 205.4 168.5" focusable="false"><use href="#ss-mark"/></svg><svg class="sl-word" viewBox="0 0 639.6 100" focusable="false"><use href="#ss-wordmark"/></svg></span></span></h1>
           <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
           <p class="hero-mcm label" data-i18n="hero_mcm">Mid-century modern homes.</p>
-          <p class="hero-price"><span class="price-big">$99,999</span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
+          <p class="hero-price"><span class="price-line"><span class="price-from" data-i18n="price_from">Starting at</span> <span class="price-big">$89,999</span></span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
           <div class="hero-ctas">
             <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
             <div class="hero-more">
@@ -828,7 +877,7 @@ html:not(.js) .furn{display:none}
         <figcaption id="doorCap"><span class="door-cap is-on" data-door="yellow" data-i18n="photo_cap">Wood siding, a terracotta roof and a <span class="nobr">butter-yellow</span> door</span><span class="door-cap" data-door="red" data-i18n="photo_cap_red">Wood siding, a terracotta roof and a red door</span><span class="door-cap" data-door="blue" data-i18n="photo_cap_blue">Wood siding, a terracotta roof and a blue door</span></figcaption>
       </figure>
       <ul class="facts">
-        <li class="c-orange"><b data-i18n="fact1_b">401 sq ft</b><span data-i18n="fact1_s">The Marcos: 1 bed, 1 bath, full kitchen.</span></li>
+        <li class="c-orange"><b data-i18n="fact1_b">407 sq ft</b><span data-i18n="fact1_s">The Marcos: 1 bed, 1 bath, full kitchen.</span></li>
         <li class="c-blue"><b data-i18n="fact2_b">Mid-century Modern</b><span data-i18n="fact2_s">Minimal drywall. Warm, colorful finishes.</span></li>
         <li class="c-yellow"><b data-i18n="fact6_b">352 sq ft, too</b><span data-i18n="fact6_s">The Cesar, a studio: 11′ × 32′, for cities that cap backyard homes at 400 sq ft or less.</span></li>
       </ul>
@@ -901,7 +950,7 @@ html:not(.js) .furn{display:none}
         </div>
         <ol class="how-steps" id="howSteps">
           <li class="how-step" data-step="1"><i class="how-num" aria-hidden="true">01</i><h3><a href="/check-my-lot/" data-i18n="s1_b">Check My Lot</a></h3><span class="tag" data-i18n="s1_tag">Free, instant</span><p class="s" data-i18n="s1_s">Type your address and get the answer on the spot. Then <a href="#reserve">send it to us</a> and we confirm it with a site plan within 48 hours.</p></li>
-          <li class="how-step" data-step="2"><i class="how-num" aria-hidden="true">02</i><h3 data-i18n="s2_b">Reserve</h3><span class="tag" data-i18n="s2_tag">$999, fully refundable</span><p class="s" data-i18n="s2_s">Only once your address passes. You get your number in line and your price, locked at $99,999.</p></li>
+          <li class="how-step" data-step="2"><i class="how-num" aria-hidden="true">02</i><h3 data-i18n="s2_b">Reserve</h3><span class="tag" data-i18n="s2_tag">$999, fully refundable</span><p class="s" data-i18n="s2_s">Only once your address passes. You get your number in line and your home’s price, locked: $89,999 for The Cesar, $99,999 for The Marcos.</p></li>
           <li class="how-step" data-step="3"><i class="how-num" aria-hidden="true">03</i><h3 data-i18n="s3_b">We permit it and build it</h3><span class="tag" data-i18n="s3_tag">Weeks 1 to 14</span><p class="s" data-i18n="s3_s">We handle plans, permits and sitework. You get a date.</p></li>
           <li class="how-step" data-step="4"><i class="how-num" aria-hidden="true">04</i><h3 data-i18n="s4_b">Keys in hand</h3><span class="tag" data-i18n="s4_tag">Week 15</span><p class="s" data-i18n="s4_s">Move in, or hand the keys to whoever it's for.</p></li>
         </ol>
@@ -940,7 +989,7 @@ html:not(.js) .furn{display:none}
               <div class="unit-top"><h3>The Cesar</h3><span class="unit-size" data-i18n="size_studio">Studio&nbsp;· 352&nbsp;sq&nbsp;ft&nbsp;· 11&nbsp;×&nbsp;32&nbsp;ft</span></div>
               <p data-i18n="line_studio">One open room past the bath. For cities that cap backyard homes at 400 square feet.</p>
               <ul class="unit-rooms"><li data-i18n="room_kit">Kitchen</li><li data-i18n="room_bath">Bath</li><li data-i18n="room_liv">Living room</li></ul>
-              <span class="btn btn-primary"><span data-i18n="walk_in_studio">Walk into The Cesar</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span>
+              <div class="unit-foot"><span class="btn btn-primary"><span data-i18n="walk_in_studio">Walk into The Cesar</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span><span class="unit-price">$89,999</span></div>
             </div>
           </a>
           <a class="unit" href="/walkthrough/one-bedroom/" data-unit="one-bedroom" role="listitem">
@@ -956,10 +1005,10 @@ html:not(.js) .furn{display:none}
               <span class="unit-3d"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg><span data-i18n="walk_3d">3D walkthrough</span></span>
             </div>
             <div class="unit-body">
-              <div class="unit-top"><h3>The Marcos</h3><span class="unit-size" data-i18n="size_onebedroom">One&nbsp;bedroom&nbsp;· 401&nbsp;sq&nbsp;ft&nbsp;· 11&nbsp;×&nbsp;37&nbsp;ft</span></div>
+              <div class="unit-top"><h3>The Marcos</h3><span class="unit-size" data-i18n="size_onebedroom">One&nbsp;bedroom&nbsp;· 407&nbsp;sq&nbsp;ft&nbsp;· 11&nbsp;×&nbsp;37&nbsp;ft</span></div>
               <p data-i18n="line_onebedroom">A bedroom with its own door at the far end, behind the living room.</p>
               <ul class="unit-rooms"><li data-i18n="room_kit">Kitchen</li><li data-i18n="room_bath">Bath</li><li data-i18n="room_liv">Living room</li><li data-i18n="room_bed">Bedroom</li></ul>
-              <span class="btn btn-primary"><span data-i18n="walk_in_onebedroom">Walk into The Marcos</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span>
+              <div class="unit-foot"><span class="btn btn-primary"><span data-i18n="walk_in_onebedroom">Walk into The Marcos</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span><span class="unit-price">$99,999</span></div>
             </div>
           </a>
         </div>
@@ -981,7 +1030,7 @@ html:not(.js) .furn{display:none}
         </div>
         <div class="plans">
           <figure class="plan-fig">
-            <figcaption class="label" data-i18n="plan_a">The&nbsp;Marcos&nbsp;· One&nbsp;bedroom, 401&nbsp;sq&nbsp;ft</figcaption>
+            <figcaption class="label" data-i18n="plan_a">The&nbsp;Marcos&nbsp;· One&nbsp;bedroom, 407&nbsp;sq&nbsp;ft&nbsp;· $99,999</figcaption>
             <div class="plan-frame">
               <picture>
                 <source media="(max-width: 719.98px)" type="image/webp" srcset="/img/home/sidesuites-plan-1bed-tall-480.webp 480w, /img/home/sidesuites-plan-1bed-tall-706.webp 706w" sizes="100vw" width="706" height="2000">
@@ -998,7 +1047,7 @@ html:not(.js) .furn{display:none}
             </div>
           </figure>
           <figure class="plan-fig">
-            <figcaption class="label" data-i18n="plan_b">The&nbsp;Cesar&nbsp;· Studio, 352&nbsp;sq&nbsp;ft</figcaption>
+            <figcaption class="label" data-i18n="plan_b">The&nbsp;Cesar&nbsp;· Studio, 352&nbsp;sq&nbsp;ft&nbsp;· $89,999</figcaption>
             <div class="plan-frame">
               <picture>
                 <source media="(max-width: 719.98px)" type="image/webp" srcset="/img/home/sidesuites-plan-open-tall-480.webp 480w, /img/home/sidesuites-plan-open-tall-796.webp 796w" sizes="100vw" width="796" height="2000">
@@ -1025,10 +1074,35 @@ html:not(.js) .furn{display:none}
     <div class="wrap">
       <div class="sec-head reveal">
         <p class="eyebrow" data-i18n="price_eyebrow">How much</p>
-        <h2 id="priceTitle" data-i18n="price_h2">One price for the home. Installation quoted for your lot.</h2>
+        <h2 id="priceTitle" data-i18n="price_h2">One price for each home. Installation quoted for your lot.</h2>
+      </div>
+      <!-- The two homes: the owner's photographs of the furnished interiors (portrait, about 4:5: 998 x 1250 and 988 x 1250).
+           To swap in new photographs, replace the files at the same paths (img/home/interior-cesar-dining-{480,720,1000}.{jpg,webp}
+           and img/home/interior-marcos-living-{480,720,1000}.{jpg,webp}) with the same aspect ratio; nothing here changes.
+           The "1000" file is the source's native width; if a new one is wider or a different height, update its w descriptor
+           and the width/height attributes too. -->
+      <div class="models">
+        <div class="model">
+          <figure class="model-photo">
+            <picture>
+              <source type="image/webp" srcset="/img/home/interior-cesar-dining-480.webp 480w, /img/home/interior-cesar-dining-720.webp 720w, /img/home/interior-cesar-dining-1000.webp 998w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, calc(100vw - 48px)">
+              <img src="/img/home/interior-cesar-dining-720.jpg" srcset="/img/home/interior-cesar-dining-480.jpg 480w, /img/home/interior-cesar-dining-720.jpg 720w, /img/home/interior-cesar-dining-1000.jpg 998w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, calc(100vw - 48px)" width="998" height="1250" loading="lazy" decoding="async" alt="The Cesar's dining corner: an oval wood table with four cane-back chairs in caramel leather on a round blue and rust rug, a geometric print on the walnut wall under the curved white ceiling, and daylight from a tall window onto the yard and the butter-yellow front door with five glass panes" data-i18n-alt="alt_int_cesar">
+            </picture>
+          </figure>
+          <div class="model-body"><div><h3>The Cesar</h3><p class="model-size" data-i18n="model_studio">Studio&nbsp;· 352&nbsp;sq&nbsp;ft</p></div><p class="model-price">$89,999</p></div>
+        </div>
+        <div class="model">
+          <figure class="model-photo">
+            <picture>
+              <source type="image/webp" srcset="/img/home/interior-marcos-living-480.webp 480w, /img/home/interior-marcos-living-720.webp 720w, /img/home/interior-marcos-living-1000.webp 988w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, calc(100vw - 48px)">
+              <img src="/img/home/interior-marcos-living-720.jpg" srcset="/img/home/interior-marcos-living-480.jpg 480w, /img/home/interior-marcos-living-720.jpg 720w, /img/home/interior-marcos-living-1000.jpg 988w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, calc(100vw - 48px)" width="988" height="1250" loading="lazy" decoding="async" alt="The Marcos' living room: a caramel leather sofa under a framed abstract print on the walnut wall, a cowhide lounge chair, two round wood side tables with a candle and books on a red grid rug, a potted plant under the curved white ceiling, and at the right an open yellow door to the bath" data-i18n-alt="alt_int_marcos">
+            </picture>
+          </figure>
+          <div class="model-body"><div><h3>The Marcos</h3><p class="model-size" data-i18n="model_onebedroom">One&nbsp;bedroom&nbsp;· 407&nbsp;sq&nbsp;ft</p></div><p class="model-price">$99,999</p></div>
+        </div>
       </div>
       <div class="equation">
-        <div class="eq"><b class="c-red-ink">$99,999</b><span data-i18n="eq1_s">The home, finished. Appliances included.</span></div>
+        <div class="eq"><b data-i18n="eq1_b">Your home</b><span data-i18n="eq1_s">The Cesar or The Marcos, finished. Appliances included; furniture is not.</span></div>
         <div class="op" aria-hidden="true">+</div>
         <div class="eq"><b data-i18n="eq2_b">Installation</b><span data-i18n="eq2_s">Billed separately. Varies by location. Estimated around $30,000.</span></div>
         <div class="op" aria-hidden="true">=</div>
@@ -1108,7 +1182,7 @@ html:not(.js) .furn{display:none}
     <div class="wrap faq-wrap">
       <h2 id="faqTitle" class="reveal" data-i18n="faq_h">Common questions</h2>
       <div class="faq-list">
-        <details class="faq-item"><summary><span data-i18n="q1">How much does a Sidesuites ADU cost?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a1"><strong>$99,999 for the finished home</strong>, appliances included. Installation is billed separately: it varies by location, is estimated around <strong>$30,000</strong>, and is quoted for your lot. <a href="/adu-cost/">Full breakdown here</a>.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q1">How much does a Sidesuites ADU cost?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a1"><strong>$89,999 for The Cesar and $99,999 for The Marcos</strong>, finished, appliances included. Installation is billed separately: it varies by location, is estimated around <strong>$30,000</strong>, and is quoted for your lot. <a href="/adu-cost/">Full breakdown here</a>.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q2">What's billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until your site-plan quote says otherwise.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>15 weeks</strong> from order to installed.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q4">Where do you build?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a4">Miami-Dade and Broward counties today: Check My Lot covers every address in both. Orlando is next, then Jacksonville and Tampa.</p></div></details>
@@ -1256,7 +1330,7 @@ const I18N = { en:{}, es:{
   tagline:'Casa al lado. Vecino al lado. Ingreso extra.', kicker:'Vecinos con derechos.',
   alt_hero:'Una ADU Sidesuites en un patio de Florida: revestimiento de madera, techo terracota y puerta amarillo mantequilla, con un camino de piedras sobre el césped y palmas alrededor',
   hero_mcm:'Casas de estilo moderno de mediados de siglo.',
-  price_cav:'+ costos de instalación que varían según la ubicación',
+  price_from:'Desde', price_cav:'+ costos de instalación que varían según la ubicación',
   cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
   proof_h:'De un vistazo', pf1_b:'1&nbsp;habitación · 1&nbsp;baño', pf1_s:'The&nbsp;Marcos. Cocina&nbsp;completa.', pf2_s:'Del pedido a la instalación', pf3_b:'$999 para reservar', pf3_s:'Totalmente reembolsables',
   pf4_b:'<span class="nobr">Miami-Dade</span> y&nbsp;Broward', pf4_s:'Ahora. Orlando después.', pf5_b:'Electrodomésticos incluidos',
@@ -1278,12 +1352,12 @@ const I18N = { en:{}, es:{
   alt_front_yellow:'Una ADU Sidesuites vista desde una esquina del frente, con su lado largo a la vista: tablas de madera verticales, un techo terracota, una puerta amarillo mantequilla con cinco cristales, una ventana junto a la puerta y una luz exterior moderna, sobre piso de travertino, con crotos, palmas reales y un muro blanco de bloques calados',
   alt_front_blue:'Una ADU Sidesuites vista desde una esquina del frente, con su lado largo a la vista: tablas de madera verticales, un techo terracota, una puerta azul con cinco cristales, una ventana junto a la puerta y una luz exterior moderna, en un jardín con senderos de piedra, plantas en macetas, buganvillas y palmeras',
   alt_front:'El frente de una ADU Sidesuites: la puerta amarillo mantequilla con cinco cristales, una ventana junto a la puerta y una luz exterior moderna sobre el revestimiento de madera',
-  fact1_b:'401 pies²', fact1_s:'The Marcos: 1 habitación, 1 baño, cocina completa.', fact2_b:'Mid-century Modern', fact2_s:'Poco drywall. Acabados cálidos y coloridos.',
+  fact1_b:'407 pies²', fact1_s:'The Marcos: 1 habitación, 1 baño, cocina completa.', fact2_b:'Mid-century Modern', fact2_s:'Poco drywall. Acabados cálidos y coloridos.',
   fact3_b:'Lista para vivir', fact4_b:'15 semanas',
   fact6_b:'También 352 pies²', fact6_s:'The Cesar, un estudio: 11′ × 32′, para ciudades que limitan las casas de patio a 400 pies cuadrados o menos.',
   walk_eyebrow:'Entra', walk_h2:'Recórrela.', walk_lead:'Dos distribuciones, los mismos acabados. Elige una y entra: arrastra para mirar, toca el piso para caminar, abre las puertas. La cocina y el baño vienen completos.',
   walk_3d:'Recorrido en 3D', sheet_aria:'Recorrido en 3D',
-  size_studio:'Estudio&nbsp;· 352&nbsp;pies²&nbsp;· 11&nbsp;×&nbsp;32&nbsp;pies', size_onebedroom:'Una&nbsp;habitación&nbsp;· 401&nbsp;pies²&nbsp;· 11&nbsp;×&nbsp;37&nbsp;pies',
+  size_studio:'Estudio&nbsp;· 352&nbsp;pies²&nbsp;· 11&nbsp;×&nbsp;32&nbsp;pies', size_onebedroom:'Una&nbsp;habitación&nbsp;· 407&nbsp;pies²&nbsp;· 11&nbsp;×&nbsp;37&nbsp;pies',
   line_studio:'Un solo espacio abierto pasando el baño. Para ciudades que limitan las casas de patio a 400 pies cuadrados.',
   line_onebedroom:'La habitación queda al fondo, detrás de la sala, con su propia puerta.',
   room_kit:'Cocina', room_bath:'Baño', room_liv:'Sala', room_bed:'Habitación',
@@ -1296,18 +1370,21 @@ const I18N = { en:{}, es:{
   alt_walk_onebedroom_furn:'The Marcos amueblada, en la sala: un sofá de cuero color caramelo bajo un cuadro abstracto, dos mesas redondas anaranjadas con una vela y libros sobre una alfombra terracota, una butaca estampada, una lámpara y una planta, y a la derecha la puerta abierta de la habitación con su cama al fondo',
   alt_plan_a_furn:'El plano de The Marcos con muebles, visto desde arriba: una mesa de comedor para cuatro sobre una alfombra roja junto a la puerta y la cocina, el baño en el medio, una sala con un sofá de cuero, dos mesas redondas, una butaca y una planta, y al fondo una habitación con una cama doble, una butaca con su reposapiés y un mueble largo de madera.',
   alt_plan_b_furn:'El plano de The Cesar con muebles, visto desde arriba: una mesa de comedor ovalada junto a la puerta y la cocina, el baño en el medio y un solo espacio abierto con un sofá verde y un sillón de cuero sobre una alfombra roja, una cama individual con un escritorio al lado, junto a las ventanas del fondo, y un aparador bajo a lo largo de la pared.',
-  plan_eyebrow:'Planos', plan_h2:'Mejor construida. Al precio de todos.', plan_a:'The&nbsp;Marcos&nbsp;· Una&nbsp;habitación, 401&nbsp;pies²', plan_b:'The&nbsp;Cesar&nbsp;· Estudio, 352&nbsp;pies²',
+  plan_eyebrow:'Planos', plan_h2:'Mejor construida. Al precio de todos.', plan_a:'The&nbsp;Marcos&nbsp;· Una&nbsp;habitación, 407&nbsp;pies²&nbsp;· $99,999', plan_b:'The&nbsp;Cesar&nbsp;· Estudio, 352&nbsp;pies²&nbsp;· $89,999',
   alt_plan_a:'El plano de The Marcos, el modelo de una habitación, visto desde arriba: la puerta da a la cocina, el baño queda en el medio, luego la sala y una habitación con su propia puerta y ventanas al fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
   alt_plan_b:'El plano de The Cesar, el estudio, visto desde arriba: la puerta da a la cocina, el baño queda en el medio y un solo espacio abierto llega hasta las ventanas del fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
   plan_note:'Puede adaptarse a la ADA.',
   how_eyebrow:'Cómo funciona', how_h2:'15 semanas del pedido a la instalación.',
   s1_b:'Check My Lot', s1_tag:'Gratis, al instante', s1_s:'Escribe tu dirección y recibe la respuesta al momento. Luego <a href="#reserve">envíanosla</a> y la confirmamos con un plano del sitio en 48 horas.',
-  s2_b:'Reserva', s2_tag:'$999, totalmente reembolsables', s2_s:'Solo cuando tu dirección pase. Recibes tu número en la fila y tu precio, fijado en $99,999.',
+  s2_b:'Reserva', s2_tag:'$999, totalmente reembolsables', s2_s:'Solo cuando tu dirección pase. Recibes tu número en la fila y el precio de tu casa, fijado: $89,999 por The Cesar, $99,999 por The Marcos.',
   s3_b:'Permisos y construcción', s3_tag:'Semanas 1 a 14', s3_s:'Nos encargamos de planos, permisos y obra en sitio. Recibes una fecha.',
   s4_b:'Llaves en mano', s4_tag:'Semana 15', s4_s:'Múdate, o entrega las llaves a quien sea.',
   hv2_s:'Totalmente reembolsables. Se cobran solo cuando tu dirección pase.',
-  price_eyebrow:'Cuánto cuesta', price_h2:'Un precio para la casa. La instalación, cotizada para tu lote.',
-  eq1_s:'La casa, terminada. Electrodomésticos incluidos.', eq2_b:'Instalación', eq2_s:'Se cobra aparte. Varía según el lugar. Estimado alrededor de $30,000.',
+  price_eyebrow:'Cuánto cuesta', price_h2:'Un precio para cada casa. La instalación, cotizada para tu lote.',
+  model_studio:'Estudio&nbsp;· 352&nbsp;pies²', model_onebedroom:'Una&nbsp;habitación&nbsp;· 407&nbsp;pies²',
+  alt_int_cesar:'El comedor de The Cesar: una mesa ovalada de madera con cuatro sillas de rejilla y cuero caramelo sobre una alfombra redonda azul y óxido, un cuadro geométrico en la pared de nogal bajo el techo blanco curvo, y la luz de una ventana alta hacia el patio y de la puerta principal amarillo mantequilla con cinco vidrios',
+  alt_int_marcos:'La sala de The Marcos: un sofá de cuero caramelo bajo un cuadro abstracto enmarcado en la pared de nogal, una butaca de piel de vaca, dos mesitas redondas de madera con una vela y libros sobre una alfombra roja cuadriculada, una planta en maceta bajo el techo blanco curvo y, a la derecha, una puerta amarilla abierta hacia el baño',
+  eq1_b:'Tu casa', eq1_s:'The Cesar o The Marcos, terminada. Electrodomésticos incluidos; los muebles, no.', eq2_b:'Instalación', eq2_s:'Se cobra aparte. Varía según el lugar. Estimado alrededor de $30,000.',
   eq3_b:'Tu número', eq3_s:'Empieza con Check My Lot. Luego te cotizamos la instalación para tu lote, gratis.',
   eq3_note:'Antes de los costos propios de tu lote (permisos, preparación del terreno y conexiones), que detalla la cotización de tu plano.', price_foot:'La mayoría la financia.', see_how:'Mira cómo',
   lend_eyebrow:'Nuestro socio de financiamiento', lend_h2:'Financia tu Sidesuite con RenoFi.',
@@ -1320,7 +1397,7 @@ const I18N = { en:{}, es:{
   off_label:'Tu oficial de préstamos', off_role:'Oficial de préstamos hipotecarios, RenoFi', off_cta:'Conoce a Jon', alt_jon:'Jon Hawes, oficial de préstamos de RenoFi',
   rf_legal:'Sidesuites no es un prestamista. Los préstamos se ofrecen a través de RenoFi (NMLS ID 1802847) y sus cooperativas de crédito asociadas, sujetos a aprobación de crédito y tasación. Las cifras de RenoFi son de RenoFi.',
   faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas',
-  q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$99,999 por la casa terminada</strong>, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí</a>.',
+  q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$89,999 por The Cesar y $99,999 por The Marcos</strong>, terminadas, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí</a>.',
   q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu plano del sitio diga otra cosa.',
   q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>15 semanas</strong> del pedido a la instalación.',
   q4:'¿Dónde construyen?', a4:'Hoy en los condados de Miami-Dade y Broward: Check My Lot cubre todas las direcciones de ambos. Orlando sigue, luego Jacksonville y Tampa.',

@@ -16,9 +16,15 @@ What is written:
         those fields used (the shared delivery note of one maker);
       * every comment is dropped, because the planner's comments describe the products by maker,
         store and SKU. Lines left empty by this are dropped too, and no two blank lines follow
-        each other.
+        each other;
+      * the planner names some pieces, materials and labels after the product they were drawn from.
+        Those names are replaced with plain descriptive ones (RENAME below), wherever the name is a
+        whole identifier or a whole string: the piece's id, its entry in ORDER, a material's name
+        and every place it is used, a label.
     No other token of the program changes: the script reads its own output back and checks that
-    it holds exactly the tokens it meant to keep, in the same order.
+    it holds exactly the tokens it meant to keep, in the same order, and that no word of the
+    product names, makers, stores, product links, SKUs, finishes or notes is left in any name or
+    string of the program unless it is a plain word (GENERIC below).
 
 It fails (exit status 1, a message on stderr, nothing written) rather than write a file it is not
 sure of, when the input is not what it expects. In particular:
@@ -28,11 +34,15 @@ sure of, when the input is not what it expects. In particular:
   - an item is defined in a way it does not know (anything but `ITEMS.x = { ... }` or
     `ITEMS.x = mix(shared, { ... })`), or a removed field is still read or named afterwards;
   - a store name, a SKU or a link is still in the output;
+  - a name in RENAME is no longer in the input, or a new name is already used there;
+  - a word of the buying fields that is not a plain word (GENERIC) is still part of a name or a
+    string in the output (rename it in RENAME, or, if it is a plain word, add it to GENERIC);
   - the input has no buying fields at all (it is probably a published build already).
 
 Python 3 standard library only; no network. The same input always gives the same bytes.
 """
 
+import hashlib
 import os
 import re
 import sys
@@ -90,12 +100,83 @@ KEEP = {
     'slots':  'compartments other pieces can stand in',
 }
 
+# Names the planner gives after the product a piece was drawn from, and the plain names the published
+# file uses instead. The planner's name (the text of an identifier, or what a string holds) is given by
+# the first 12 hex digits of its SHA-256, so that this repository does not spell the products' names:
+#     python3 -c "import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest()[:12])" <name>
+# Every entry must match something in the planner's file, and no new name may be in use there already.
+RENAME = {
+    # pieces (ITEMS.<id>, ORDER, toggle/alias/partOf, the layouts' "type")
+    '3198ffddd70e': 'bed_queen_walnut',
+    'f965fa35faa2': 'storage_unit',
+    'b24abc2ccc00': 'nightstand',
+    'eccd481b0733': 'bookshelf_red',
+    '7f5d0c045e72': 'wardrobe_red',
+    'f902def4855c': 'sofa_three_seat',
+    '9a160ff98d5e': 'lamp_arc',
+    '992952a966f8': 'coffee_table_steel',
+    '72554af938a3': 'side_table_round',
+    '80aba71e489d': 'lounge_chair_table',
+    '3295d7e61c61': 'table_lamp',
+    '66ed0d423f77': 'room_divider',
+    'ca700c8aa0b8': 'wall_bed',
+    'e3684e263469': 'wall_bed_open',
+    '1a14725e02bb': 'bookshelf_corner',
+    '9fe934178537': 'armchair_chrome',
+    '66f94174fa11': 'sofa_l',
+    'd5d4b4b8051a': 'wardrobe_corner',
+    '9e9ca5c7fee4': 'wardrobe_corner_m',
+    'd458f7e3b895': 'sideboard_oak',
+    'aed5bbfe9f59': 'wardrobe_mirror',
+    'b993ca576bb3': 'cabinet_low',
+    'e0d37a562806': 'wardrobe_corner_oak',
+    # the planner's retired piece types (LEGACY) and a helper that builds one maker's cube shelving
+    'edf7fb705603': 'shelf_old',
+    'c689b2bb0d68': 'box_old',
+    'e5d79d74b314': 'cubeShelf',
+    # materials (MATS and every part that uses them)
+    '04a7b8c898a6': 'bed_walnut',
+    '2d6e5bd33bc2': 'storage_black',
+    'f5401b56a5ff': 'storage_tan',
+    '145a261ce2f0': 'lacquer_red',
+    '92183ed242d9': 'lacquer_orange',
+    'a97b1c5c19c7': 'walnut_dark',
+    '495d5162ce02': 'divider_walnut',
+    '091028663f03': 'wall_bed_walnut',
+    '4fdf06d09f2c': 'shelf_orange',
+    '92c600170b9c': 'oak_veneer',
+    '869434a403f8': 'cabinet_white',
+    'c942c7ec248d': 'cabinet_oak',
+    '210a0fb1502e': 'wardrobe_white',
+    '7282f4a53018': 'wardrobe_shade',
+    '45ddebd79eb2': 'wardrobe_groove',
+    'e691b9841ab5': 'lamp_yellow',
+    '63069f3a638d': 'rosewood',
+    # labels
+    'ca014f7d2727': 'Corner wardrobe, oak door',
+    'b3603f94a3f4': 'Wall bed',
+}
+
+# Plain words that the buying fields share with the catalog's own names and strings (materials, colours,
+# kinds of furniture, words of the program). Every other word of the buying fields is taken for part of
+# a product's, maker's or store's name and must not be left in a name or a string of the output.
+GENERIC = set("""
+    along and arc area arm back bamboo bark base bed bench black blue bookshelf breakfast brown cabinet
+    cast chair cherry chrome coffee color corner cowhide depth desk dining divider door down each end
+    face fixed flat flip floor fold folded folding for frames full futon glass grain green hole honey
+    lamp leaf leather left legs long loop lounge loveseat low marble mattress mirror nook number oak off
+    orange order ottoman out oxblood part plant planter poly put queen raw reach red right room rough
+    round rug run rust seat set shade shaped shelf side sits sofa solid steel storage studio table tan
+    the this three top tube unit use used veneer wall walnut wardrobe while white with wood yellow zinc
+""".split())
+
 HEADER = """/* Sidesuites furniture catalog, as published with the website's 3D walkthrough.
    Built from the Furniture Planner's catalog by tools/walk/strip_catalog.py. Do not edit this file
    by hand: change the planner's catalog and run the script again (see tools/walk/README.md).
    The sizes and the shapes are unchanged: every piece is built by the same code from the same numbers.
    Left out: the stores, prices, product links and sellers' notes, with the product names, SKUs,
    finishes and listed sizes that went with them, and the planner's comments, which describe the products.
+   The pieces and their materials have plain descriptive names here, not the products' names.
    Units: inches. Item-local frame: origin at the footprint centre on the floor,
    +x = width, +y = back of the piece (bed head, chair back, the wall side of a cabinet), +z = up.
    The sizes are the sellers' own. The shapes are built here from those sizes and the product photos;
@@ -104,6 +185,8 @@ HEADER = """/* Sidesuites furniture catalog, as published with the website's 3D 
 # the helper that joins the shared part of an item with the rest: its meaning is relied on below
 MIX = 'function mix ( a , b ) { var o = { } , k ; for ( k in a ) o [ k ] = a [ k ] ; for ( k in b ) o [ k ] = b [ k ] ; return o ; }'
 
+WORD = re.compile(r'[A-Za-z][a-z0-9]+|[A-Z]{2,}[0-9]*(?![a-z])')     # the words of a buying field
+PART = re.compile(r'[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+')            # the words of a name: snake_case, camelCase, text
 MIN_SKU = 5      # shorter article numbers are not searched for in the output (they could match by chance)
 
 
@@ -455,6 +538,42 @@ class Catalog(object):
         for t in toks[1:]:
             if t.kind == 'com':
                 t.drop = True
+        self.rename()
+
+    def rename(self):
+        """Give the pieces, materials and labels that carry a product's name their plain names (RENAME)."""
+        def key(text):
+            return hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]
+        new = set(RENAME.values())
+        if len(new) != len(RENAME):
+            refuse('two entries of RENAME give the same new name')
+        used, self.renamed = {}, 0
+        for t in self.toks:
+            if t.kind not in ('id', 'str'):
+                continue
+            text = unquote(t) if t.kind == 'str' else t.text
+            if text in new:
+                refuse('the new name %r is already used in the input: choose another in RENAME' % text, t)
+            k = key(text)
+            if k not in RENAME:
+                continue
+            to = RENAME[k]
+            if t.kind == 'str':
+                if '\\' in t.text:
+                    refuse('a string to rename holds an escape', t)
+                t.text = t.text[0] + to + t.text[0]
+            else:
+                if not re.match(r'[A-Za-z_$][A-Za-z0-9_$]*$', to):
+                    refuse('RENAME gives %r for an identifier' % to, t)
+                t.text = to
+            used[k] = used.get(k, 0) + 1
+            if not t.drop:
+                self.renamed += 1
+        stale = sorted(k for k in RENAME if k not in used)
+        if stale:
+            refuse('entries of RENAME that match nothing in the input (the planner renamed them?): '
+                   + ', '.join('%s -> %s' % (k, RENAME[k]) for k in stale))
+        self.rename_used = used
 
     # ---- writing -------------------------------------------------------------------------------
     def render(self):
@@ -534,6 +653,24 @@ class Catalog(object):
         for link in sorted(set(self.text_values.get('url', []))):
             if link in out:
                 raise Refuse('the output still holds a product link')
+        # every word of the buying fields that is not a plain word: none may be part of a name or a string
+        names = set()
+        for field in REMOVE:
+            for v in self.text_values.get(field, []):
+                if field == 'url':
+                    v = re.sub(r'[?#].*$', '', v)
+                names |= set(w.lower() for w in WORD.findall(v) if len(w) >= 3)
+        names -= GENERIC
+        left = {}
+        for t in again:
+            if t.kind in ('id', 'str'):
+                for w in PART.findall(unquote(t) if t.kind == 'str' else t.text):
+                    if w.lower() in names:
+                        left.setdefault(w.lower(), t.line)
+        if left:
+            raise Refuse('words of the product names, makers or stores are still in the output (rename them in RENAME, '
+                         'or add a plain word to GENERIC): ' + ', '.join('"%s" (line %d)' % (w, n) for w, n in sorted(left.items())))
+        self.name_words = len(names)
 
 
 def build(src):
@@ -576,7 +713,6 @@ def main(argv):
     os.replace(tmp, out_path)
 
     stores = sorted(set(cat.text_values.get('store', [])))
-    alike = sorted(set(m.group(0) for s in stores for m in re.finditer(r'[A-Za-z0-9_$]*' + re.escape(s.lower()) + r'[A-Za-z0-9_$]*', out.lower())))
     print('strip_catalog.py: %s -> %s' % (src_path, out_path))
     print('  items: %d' % len(cat.items))
     print('  fields removed (number of item definitions that had each): '
@@ -585,8 +721,8 @@ def main(argv):
     print('  comments removed: %d (the header is rewritten)' % (sum(1 for t in cat.toks if t.kind == 'com') - 1))
     print('  checked absent from the output: "http", %d product links, %d store names, %d SKUs of %d or more characters'
           % (len(set(cat.text_values.get('url', []))), len(stores), len([s for s in set(cat.text_values.get('sku', [])) if len(s) >= MIN_SKU]), MIN_SKU))
-    if alike:
-        print('  note: these names in the code spell a store name in other letters; they are item and material names (identifiers) that the catalog\'s own code uses, and stay: ' +', '.join(alike))
+    print('  renamed: %d names (RENAME), %d places in the output' % (len(cat.rename_used), cat.renamed))
+    print('  checked absent from every name and string: %d words of the buying fields that are not plain words' % cat.name_words)
     print('  size: %d -> %d bytes' % (len(raw), len(data)))
     return 0
 

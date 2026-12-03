@@ -16,7 +16,7 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
   unless the result is Unlikely, a picture of the lot with the unit placed inside the
   setbacks, then the two next steps (*Join the waitlist*, *Schedule a call*). There is no
   list of checks and no per-size reasons (a call covers the details). It rates every model
-  (The Marcos, the 401 sf one-bedroom, and The Cesar, the 352 sf studio) and draws the best one. The build leaves the research narrative,
+  (The Marcos, the 407 sf one-bedroom, and The Cesar, the 352 sf studio) and draws the best one. The build leaves the research narrative,
   sources, notes and cap reasons out of this page entirely; only the numbers the checker
   needs (district lists, minimums, setbacks) are embedded, because the check runs in the
   visitor's browser. It loads no map libraries (no Leaflet, no SheetJS).
@@ -65,25 +65,25 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
   * The unit on the plan is the Sidesuites ADU seen from above, to scale (the 11 x 37 ft footprint the
     fit uses; `drawRoof`): a terracotta (#C26A4A) roof with standing seams down the slope, a darker
     eave along the bottom edge, a 1.5 px ink outline and a soft shadow. Its label is always a cream
-    tag beside it with the model's name and size - "The Marcos · 401 sq ft", on a narrow lot the name over the
+    tag beside it with the model's name and size - "The Marcos · 407 sq ft", on a narrow lot the name over the
     size - (ink on cream, about 14:1 on any photo), the lot line is a white dash over a
     dark band, 2 px wide at every screen size, and the key's swatch is a small copy of the roof.
     Without the aerial photo the plan is drawn on paper: the lot in #F6EEDC with an ink dashed
     line, the buildings on record in grey, and the alt text says "Plan" instead of "Satellite
     view". The staff map keeps its plain orange footprint and its own lot line (its analysis
     view needs the open area and outlines under the unit readable).
-  * Model names (December 2026): the 352 sq ft studio is **The Cesar** and the 401 sq ft one-bedroom is
+  * Model names (December 2026): the 352 sq ft studio is **The Cesar** and the 407 sq ft one-bedroom is
     **The Marcos**. Check My Lot names a model wherever it speaks of one (`custModel` / `custName` at the top
     of the checker code, beside `MODEL_LIST`): "The Cesar (352 sq ft studio)" under an answer, in the note
     about a one-bedroom minimum, in the picture's key ("…, to scale") and in its alt text; "The Cesar ·
     352 sq ft" on the plan's tag; and the name alone in the caption under the key ("A possible spot for
     The Cesar, drawn to scale…"). The name follows the layout (studio / one-bedroom), not the size. Zoning
     wording stays generic ("a one-bedroom backyard home must be at least…"). The staff map, the lead sent
-    to the inbox and the team log keep the sizes ("Likely for both sizes", "Unlikely for the 401 sq ft ·
-    Likely for the 352 sq ft"), and data keys (`data-model="401"`), the tests' `model` values and URLs do
-    not change.
+    to the inbox and the team log keep the sizes ("Likely for both sizes", "Unlikely for the 407 sq ft ·
+    Likely for the 352 sq ft"), and so do the data keys (`data-model="407"`), the tests' `model` values and
+    URLs.
   * Three notes are kept because without them the rating could mislead: which lot was checked
-    when the address matched loosely; a city whose one-bedroom minimum The Marcos (the 401 sq ft one-bedroom) misses
+    when the address matched loosely; a city whose one-bedroom minimum The Marcos (the 407 sq ft one-bedroom) misses
     while The Cesar (the 352 sq ft studio) qualifies (City of Miami: 450 sf vs 275 sf for an efficiency; the note
     ends "so The Cesar (352 sq ft studio) is the one that qualifies."); and, in
     unincorporated Miami-Dade when a size can be built, who may
@@ -174,8 +174,8 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
    Building Atlas layer Broward publishes), the street
    side of the lot (geocoder street point), corner / waterfront edges (edges
    with no neighbouring parcel), and probable pools (turquoise water on the Esri
-   aerial photo) are laid on a 1 ft grid. The unit (401 sf, tested and drawn with the earlier
-   11 × 37 ft footprint until its final outside dimensions are confirmed - Check My Lot never
+   aerial photo) are laid on a 1 ft grid. The unit (407 sf, tested and drawn with
+   its 11 × 37 ft inside dimensions until its final outside dimensions are confirmed - Check My Lot never
    prints those dimensions; 352 sf = 11 × 32 ft; the models and the
    brand name are set at the top of the checker code in `MODEL_LIST` / `BRAND`, and Check My Lot's names
    for the two models, The Marcos and The Cesar, in `custModel` / `custName` beside them) must fit inside the city's rear /
@@ -193,9 +193,9 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
    came from a GIS layer and the fit was verified with the city's own setbacks.
    The row's *Rating cap* then limits the result (CONDITIONAL cities are capped
    at Likely; Homestead at Unlikely until its ordinance is adopted). The result
-   rates both models side by side - the 401 sf one-bedroom and the 352 sf studio (an
+   rates both models side by side - the 407 sf one-bedroom and the 352 sf studio (an
    efficiency in code terms; a city's *Min 1-bedroom ADU sf* applies only to the one-bedroom) -
-   e.g. "Likely for both sizes" or "Unlikely for the 401 sf · Likely for the 352 sf" - so there
+   e.g. "Likely for both sizes" or "Unlikely for the 407 sf · Likely for the 352 sf" - so there
    is nothing to pick.
 7. **Two answers** — every lot is scored twice: **to rent it out** (the steps above: the code
    review asked whether a unit can be rented, so the *Rating cap* and homestead-to-rent apply; a

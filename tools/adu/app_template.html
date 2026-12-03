@@ -992,14 +992,14 @@ const MD_SEPTIC = 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/serv
 const FEMA_FLOOD = 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28';
 const IMAGERY = 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export';
 const BRAND = 'Sidesuites'; // product name shown on the page - change it here if the brand changes
-// Unit models offered (footprint in feet, bedrooms). The first one is the default in the form. The 401 sq ft model is a
+// Unit models offered (footprint in feet, bedrooms). The first one is the default in the form. The 407 sq ft model is a
 // one-bedroom; the 352 sq ft model is a studio (an "efficiency" in code terms). That matters where a city sets a larger
 // minimum for a one-bedroom than for an efficiency: the City of Miami, 450 sf against 275 sf, so there only the studio qualifies.
 // (A list, not just an object: number-like object keys are always sorted ascending, which would put the smaller unit first.)
-// The 401 sq ft model's outside dimensions are not final yet: the fit test and the lot drawing keep the earlier
-// 11 × 37 ft footprint (a hair larger, so the check stays conservative), and Check My Lot never prints those
-// dimensions (custName). The staff map still shows them.
-const MODEL_LIST = [[401, 11, 37, 1], [352, 11, 32, 0]].map(([sf, w, l, beds]) => ({ key: String(sf), sf, w, l, beds, layout: beds ? '1-bedroom' : 'studio', name: `${BRAND} ${sf}\u00a0sq\u00a0ft ${beds ? '1-bedroom' : 'studio'} (${w}′ × ${l}′)` }));
+// Both models are drawn and tested with their inside dimensions (407 sq ft = 11 × 37 ft, 352 sq ft = 11 × 32 ft) until
+// the outside dimensions are confirmed, and Check My Lot never prints those dimensions (custName). The staff map
+// still shows them.
+const MODEL_LIST = [[407, 11, 37, 1], [352, 11, 32, 0]].map(([sf, w, l, beds]) => ({ key: String(sf), sf, w, l, beds, layout: beds ? '1-bedroom' : 'studio', name: `${BRAND} ${sf}\u00a0sq\u00a0ft ${beds ? '1-bedroom' : 'studio'} (${w}′ × ${l}′)` }));
 const MODELS = Object.fromEntries(MODEL_LIST.map(m => [m.key, m]));
 <!--CUSTOMER-->// The two models by name (December 2026): the studio is The Cesar, the one-bedroom is The Marcos. Check My Lot names a
 // model that way wherever it speaks of one: "The Cesar (352 sq ft studio)" (custName: the name, then the size and the
@@ -1832,8 +1832,8 @@ function drawLot(res, opts = {}) {
       g.beginPath(); rr.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#ffffff'; g.stroke(); }
     const cx = rr.reduce((a, q) => a + q[0], 0) / 4, cy = rr.reduce((a, q) => a + q[1], 0) / 4;
     const e1 = Math.hypot(rr[1][0] - rr[0][0], rr[1][1] - rr[0][1]), e2 = Math.hypot(rr[2][0] - rr[1][0], rr[2][1] - rr[1][1]), shortSide = Math.min(e1, e2), longSide = Math.max(e1, e2);
-    // Check My Lot labels the unit with its size only (the 401's final dimensions are not published yet)
-<!--CUSTOMER-->    // ...and puts the model's name in front of it: "The Marcos · 401 sq ft" (on a narrow lot, the name over the size)
+    // Check My Lot labels the unit with its size only (the 407's final outside dimensions are not published yet)
+<!--CUSTOMER-->    // ...and puts the model's name in front of it: "The Marcos · 407 sq ft" (on a narrow lot, the name over the size)
 <!--/CUSTOMER-->    const fs = Math.max(13 * k, Math.min(24 * k, shortSide / 3.2)), line1 = <!--CUSTOMER-->CUSTOMER ? `${custModel(res.model)} · ${res.model.sf} sq ft` : <!--/CUSTOMER-->`${BRAND} ${res.model.sf} sq ft`, line2 = CUSTOMER ? '' : `${res.model.w}′ × ${res.model.l}′`;
     g.font = `bold ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const tw = Math.max(g.measureText(line1).width, g.measureText(line2).width);
@@ -1844,7 +1844,7 @@ function drawLot(res, opts = {}) {
       g.save(); g.translate(cx, cy); g.rotate(a); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 3;
       if (line2) { g.fillText(line1, 0, -fs * 0.6); g.font = `${Math.max(Math.round(fs * 0.85), 12 * k)}px ${FONT}`; g.fillText(line2, 0, fs * 0.65); } else g.fillText(line1, 0, 0); g.restore();
     } else { // small on screen: a label pill above the unit, sized to the text it holds
-      // One line ("Sidesuites 401 sq ft · 11′ × 37′"; Check My Lot: "Sidesuites 401 sq ft") unless that is wider than 70% of the
+      // One line ("Sidesuites 407 sq ft · 11′ × 37′"; Check My Lot: "Sidesuites 407 sq ft") unless that is wider than 70% of the
       // picture (phones), then two lines.
       // The pill's centre is clamped so it never runs off either side, and it drops below the unit if there is no room above.
       // At the height of the north arrow (top right) or the scale bar (bottom left) the clamp also keeps it clear of them.
