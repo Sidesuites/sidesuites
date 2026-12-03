@@ -503,35 +503,57 @@ html.sheet-open{overflow:hidden}
 @media (hover:hover){.arrow-link:hover .al-ic{transform:translateX(3px);background:var(--link)}}
 @media (prefers-reduced-motion:reduce){.arrow-link:hover .al-ic{transform:none}}
 
-/* ---------- LENDING: the brand-blue panel with its colour shapes behind the lending card, the words beside it ---------- */
+/* ---------- LENDING: our financing partner, RenoFi. The brand-blue panel with its colour shapes behind the all-in
+   estimate card, the words beside it; RenoFi's four facts and the loan officer under them, on the same edges ---------- */
 .lending{padding-top:0}
+.lend-wrap{display:grid;gap:24px}
 .lend-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
 /* the owner's circles: a big butter-yellow circle out of the top-left corner, an orange half-disc rising from the bottom edge */
-.lend-media{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r-lg);background:var(--blue);padding:clamp(1.5rem,4.5vw,3.5rem);display:grid;align-items:center;min-height:520px}
+.lend-media{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r-lg);background:var(--blue);padding:clamp(1.5rem,4.5vw,3.5rem);display:grid;align-items:center;min-height:560px}
 .lend-media::before{content:"";position:absolute;width:62%;aspect-ratio:1;left:-16%;top:-22%;border-radius:50%;background:var(--yellow)}
 .lend-media::after{content:"";position:absolute;width:38%;aspect-ratio:2/1;right:6%;bottom:0;border-radius:999px 999px 0 0;background:var(--orange)}
-.lend-mock{--paper:#F4F3EF;--card:#FFFFFF;--ink:#14283E;--text-2:#3D5066;--line:rgba(20,40,62,.12);
-  position:relative;z-index:1;background:var(--card);color:var(--ink);border-radius:var(--r);padding:1.4rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;box-shadow:0 1px 2px rgba(0,0,0,.14),0 24px 48px -20px rgba(0,0,0,.5);max-width:25rem;width:100%;justify-self:center}
+/* the card keeps its light look in both appearances: it is a document on the blue panel */
+.lend-mock{--paper:#F4F3EF;--card:#FFFFFF;--ink:#14283E;--text-2:#3D5066;--muted:#5D6D7E;--line:rgba(20,40,62,.12);
+  position:relative;z-index:1;background:var(--card);color:var(--ink);border-radius:var(--r);padding:1.5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;box-shadow:0 1px 2px rgba(0,0,0,.14),0 24px 48px -20px rgba(0,0,0,.5);max-width:26rem;width:100%;justify-self:center}
 .mock-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-weight:600;gap:.5rem 1rem}
 .mock-head em{font-style:normal;font-size:.8125rem;background:var(--yellow);color:var(--dark);border-radius:var(--pill);padding:.3rem .75rem;font-weight:600;white-space:nowrap}
-.mock-sum{display:flex;align-items:baseline;gap:.4rem .6rem;background:var(--paper);border-radius:var(--r-sm);padding:1rem 1.1rem;color:var(--text-2);font-size:.9375rem;flex-wrap:wrap}
-.mock-sum b{font-family:var(--font-display);font-weight:400;font-size:2rem;line-height:1;letter-spacing:-.025em;color:var(--ink);margin-left:auto}
-.mock-row{display:grid;grid-template-columns:10px minmax(0,1fr);gap:.9rem;align-items:center;background:var(--paper);border-radius:var(--r-sm);padding:.85rem 1.1rem}
-.mock-row i{width:10px;height:10px;border-radius:50%;display:block}
-.mock-row b{display:block;font-weight:600;font-size:1rem}
-.mock-row span{font-size:.875rem;color:var(--text-2)}
-.mock-row>div{min-width:0;overflow-wrap:break-word}
-.d-orange{background:var(--orange)}.d-yellow{background:var(--yellow);box-shadow:inset 0 0 0 1px rgba(20,40,62,.25)}.d-blue{background:var(--blue)}
+.est-sum{background:var(--paper);border-radius:var(--r-sm);padding:1.1rem 1.15rem 1rem;display:grid;gap:.45rem}
+.est-sum b{font-family:var(--font-display);font-weight:400;font-size:clamp(1.7rem,1.2rem + 1.6vw,2.35rem);line-height:1.05;letter-spacing:-.025em;font-variant-numeric:lining-nums;color:var(--ink)}
+.est-dash{padding-inline:.12em;color:var(--muted)}
+.est-sum>span{font-size:.875rem;color:var(--text-2)}
+.est-list{list-style:none;margin:0;padding:.15rem .1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1rem}
+.est-list li{display:flex;gap:.55rem;align-items:flex-start;font-size:.9375rem;line-height:1.35;color:var(--ink);min-width:0}
+.est-list li::before{content:"";flex:none;width:16px;height:16px;margin-top:.1rem;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 8.3l2.2 2.2 4.6-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.est-foot{display:flex;align-items:center;justify-content:space-between;gap:.75rem;border-top:1px solid var(--line);padding-top:.9rem;font-size:.8125rem;color:var(--muted)}
+.rf-logo{display:block;height:24px;width:auto}
 .lend-text{border-radius:var(--r-lg);background:var(--paper-2);padding:clamp(1.75rem,4.5vw,3.5rem);display:grid;align-content:center;gap:1.1rem}
 .lend-text .eyebrow{margin:0}
-.lend-text h2{font-size:clamp(2.1rem,1.5rem + 2.2vw,3.25rem);line-height:1.05;max-width:16ch}
-.lend-steps{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
-.lend-steps li{display:flex;align-items:center;gap:1rem;font-weight:500;font-size:1.0625rem;padding-block:.85rem;border-bottom:1px solid var(--line)}
+.lend-text h2{font-size:clamp(2.1rem,1.5rem + 2.2vw,3.25rem);line-height:1.05;max-width:14ch}
+.lend-text .lead{max-width:34rem}
+.lend-steps{list-style:none;margin:.25rem 0 .5rem;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.lend-steps li{display:flex;align-items:center;gap:1rem;font-weight:500;font-size:1.0625rem;line-height:1.4;padding-block:.85rem;border-bottom:1px solid var(--line)}
 .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 1.15rem/1 var(--font-display);font-style:normal;flex:none;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
-.n-blue,.n-yellow,.n-orange{background:transparent}
-/* stacked: the panel keeps room above and below the mock, so the yellow circle and the orange half-disc still read */
-@media (max-width:899.98px){.lend-split{grid-template-columns:minmax(0,1fr);gap:12px}.lend-media{min-height:440px;order:2;padding:clamp(3.25rem,10vw,4.5rem) clamp(1.25rem,5vw,3rem) clamp(4.5rem,15vw,6.5rem)}}
-@media (max-width:400px){.lend-mock{padding:1rem}.mock-row{gap:.7rem;padding:.85rem .9rem}.lend-media{min-height:400px}}
+.lend-ctas{display:flex;flex-wrap:wrap;gap:.75rem}
+/* RenoFi's four facts: one row of concrete tiles on the section's edges, the figure in the display face */
+.rf-facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.rf-facts li{background:var(--paper-2);border-radius:var(--r);padding:clamp(1.4rem,2.2vw,2rem);display:grid;align-content:start;gap:.6rem;min-width:0}
+.rf-facts b{font-family:var(--font-display);font-weight:400;font-size:clamp(2.4rem,1.6rem + 2.2vw,3.5rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:lining-nums;color:var(--ink)}
+.rf-facts li>span{color:var(--text-2);font-size:1rem;line-height:1.45;max-width:20ch}
+/* the loan officer: one hairline card, photo, name, the two ways to reach him, his page */
+.rf-officer{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:1rem clamp(1.25rem,3vw,2.5rem);border:1px solid var(--line);border-radius:var(--r);padding:clamp(1.1rem,2vw,1.5rem) clamp(1.25rem,2.4vw,2rem)}
+.rf-photo img{display:block;width:84px;height:84px;border-radius:50%;object-fit:cover}
+.rf-who p{margin:0}
+.rf-who .label{color:var(--muted)}
+.rf-name{font:400 clamp(1.6rem,1.3rem + .8vw,2rem)/1.1 var(--font-display);letter-spacing:-.015em;color:var(--ink);margin:.15rem 0 .2rem!important}
+.rf-role{font-size:.9375rem;color:var(--text-2)}
+.rf-contact{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}
+.rf-contact a{display:inline-flex;align-items:center;min-height:44px;font-size:1.0625rem}
+.rf-legal{margin:0;font-size:.8125rem;line-height:1.55;color:var(--muted);max-width:62rem}
+@media (max-width:1099.98px){.rf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.rf-officer{grid-template-columns:auto minmax(0,1fr)}.rf-contact{grid-column:1 / -1;grid-template-columns:auto auto;justify-content:start;gap:0 1.75rem}.rf-meet{grid-column:1 / -1;justify-self:start}}
+/* stacked: the panel keeps room above and below the card, so the yellow circle and the orange half-disc still read */
+@media (max-width:899.98px){.lend-wrap,.lend-split,.rf-facts{gap:12px}.lend-split{grid-template-columns:minmax(0,1fr)}.lend-media{min-height:440px;order:2;padding:clamp(3.25rem,10vw,4.5rem) clamp(1.25rem,5vw,3rem) clamp(4.5rem,15vw,6.5rem)}}
+@media (max-width:599.98px){.lend-ctas .btn{width:100%}.rf-contact{grid-template-columns:minmax(0,1fr)}.rf-meet{width:100%;justify-self:stretch}.rf-photo img{width:72px;height:72px}}
+@media (max-width:400px){.lend-mock{padding:1.1rem}.est-list{grid-template-columns:minmax(0,1fr)}.lend-media{min-height:400px}}
 
 /* ---------- FAQ: the head on the left, open rows on the right ---------- */
 .faq{background:var(--paper-2)}
@@ -916,29 +938,67 @@ html.sheet-open{overflow:hidden}
     </div>
   </section>
 
-  <!-- LENDING: media card (the brand-blue circle panel) + text card -->
+  <!-- LENDING: our financing partner, RenoFi. The brand-blue circle panel holds the all-in estimate card; beside it the
+       words, the three steps and the main action (Jon Hawes's RenoFi pre-qualification form, utm_source = his NMLS number).
+       Under them, four RenoFi facts from its partner package (Dec 2026), then the loan officer, then the lending notice. -->
   <section class="sec lending" id="lending" aria-labelledby="lendTitle">
-    <div class="wrap lend-split">
-      <div class="lend-media">
-        <div class="lend-mock" aria-hidden="true">
-          <div class="mock-head"><span data-i18n="mock_title">Your lending options</span><em data-i18n="mock_soon">Opening soon</em></div>
-          <div class="mock-sum"><span data-i18n="mock_your">Your Sidesuites ADU</span><b>$99,999</b><small data-i18n="mock_plus">+ installation</small></div>
-          <div class="mock-row"><i class="d-orange"></i><div><b data-i18n="mock_bank">Bank</b><span data-i18n="mock_bank_s">Home equity and renovation loans</span></div></div>
-          <div class="mock-row"><i class="d-yellow"></i><div><b data-i18n="mock_cu">Credit union</b><span data-i18n="mock_cu_s">Member rates</span></div></div>
-          <div class="mock-row"><i class="d-blue"></i><div><b data-i18n="mock_pl">Private lender</b><span data-i18n="mock_pl_s">Fast approval</span></div></div>
+    <div class="wrap lend-wrap">
+      <div class="lend-split">
+        <div class="lend-media">
+          <div class="lend-mock est-card">
+            <div class="mock-head"><span data-i18n="est_title">Your Sidesuite, all in</span><em data-i18n="est_tag">Estimate</em></div>
+            <div class="est-sum">
+              <b>$115,000<span class="est-dash">–</span><wbr>$150,000</b>
+              <span data-i18n="est_varies">Estimated total. Varies by location.</span>
+            </div>
+            <ul class="est-list">
+              <li data-i18n="est_1">The Sidesuite</li>
+              <li data-i18n="est_2">Installation</li>
+              <li data-i18n="est_3">Architectural fees</li>
+              <li data-i18n="est_4">Planning and permitting</li>
+              <li data-i18n="est_5">Impact fees</li>
+              <li data-i18n="est_6">General contractor fees</li>
+            </ul>
+            <div class="est-foot"><span data-i18n="est_fin">Financed through</span><img class="rf-logo" src="/img/partners/renofi-logo.png" width="360" height="100" alt="RenoFi" loading="lazy" decoding="async"></div>
+          </div>
+        </div>
+        <div class="lend-text">
+          <p class="eyebrow" data-i18n="lend_eyebrow">Our financing partner</p>
+          <h2 id="lendTitle" data-i18n="lend_h2">Finance your Sidesuite with RenoFi.</h2>
+          <p class="lead" data-i18n="lend_lead">RenoFi lends on what your home will be worth once the Sidesuite is built, not just the equity you have today, so you keep your first mortgage and its low rate. No draws, no inspections: the money arrives at closing.</p>
+          <ol class="lend-steps">
+            <li><i class="n" aria-hidden="true">1</i><span data-i18n="l1">Fill out RenoFi’s short form and see what you can borrow.</span></li>
+            <li><i class="n" aria-hidden="true">2</i><span data-i18n="l2">Jon Hawes, your RenoFi loan officer, calls you. We send him your Sidesuite plans.</span></li>
+            <li><i class="n" aria-hidden="true">3</i><span data-i18n="l3">An appraisal sets your home’s value after the build. The loan closes.</span></li>
+          </ol>
+          <div class="lend-ctas">
+            <a class="btn btn-primary btn-lg" href="https://qualify.renofi.com/?utm_medium=sr-lo&amp;utm_source=1084599&amp;utm_campaign=sr-lo" target="_blank" rel="noopener"><span data-i18n="lend_cta">See what I can borrow</span><span class="sr-only" data-i18n="new_tab_sr">(opens in a new tab)</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
+          </div>
         </div>
       </div>
-      <div class="lend-text">
-        <p class="eyebrow" data-i18n="lend_eyebrow">Paying for it</p>
-        <h2 id="lendTitle" data-i18n="lend_h2">“We have partners that want to give you a loan.”</h2>
-        <p class="lead" data-i18n="lend_lead">The average American can't write a $100k check. Sidesuites financing is opening soon, so they won't have to.</p>
-        <ol class="lend-steps">
-          <li><i class="n n-blue" aria-hidden="true">1</i><span data-i18n="l1">We have lender partners.</span></li>
-          <li><i class="n n-yellow" aria-hidden="true">2</i><span data-i18n="l2">They'll lend on the Sidesuites ADU. Opening soon.</span></li>
-          <li><i class="n n-orange" aria-hidden="true">3</i><span data-i18n="l3">Quote to approval, in one place.</span></li>
-        </ol>
-        <p><a class="arrow-link" href="#reserve" data-loan><span class="al-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span><span data-i18n="lend_cta">Ask about financing</span></a></p>
+      <ul class="rf-facts">
+        <li><b>$2B</b><span data-i18n="rf1">Of projects financed through RenoFi</span></li>
+        <li><b>$750K</b><span data-i18n="rf2">The most you can borrow, without refinancing</span></li>
+        <li><b>90%</b><span data-i18n="rf3">Of your home’s value after the build, set by appraisal</span></li>
+        <li><b><span data-i18n="rf4_b">3 weeks</span></b><span data-i18n="rf4">Usually, from the form to the money</span></li>
+      </ul>
+      <div class="rf-officer">
+        <picture class="rf-photo">
+          <source type="image/webp" srcset="/img/partners/jon-hawes-renofi.webp">
+          <img src="/img/partners/jon-hawes-renofi.jpg" width="205" height="205" alt="Jon Hawes, RenoFi loan officer" data-i18n-alt="alt_jon" loading="lazy" decoding="async">
+        </picture>
+        <div class="rf-who">
+          <p class="label" data-i18n="off_label">Your loan officer</p>
+          <p class="rf-name">Jon Hawes</p>
+          <p class="rf-role"><span data-i18n="off_role">Mortgage Loan Officer, RenoFi</span> · NMLS #1084599</p>
+        </div>
+        <ul class="rf-contact">
+          <li><a href="tel:+12672152150">267-215-2150</a></li>
+          <li><a href="mailto:jon.hawes@renofi.com">jon.hawes@renofi.com</a></li>
+        </ul>
+        <a class="btn btn-secondary rf-meet" href="https://www.renofi.com/jon-hawes/" target="_blank" rel="noopener"><span data-i18n="off_cta">Meet Jon</span><span class="sr-only" data-i18n="new_tab_sr">(opens in a new tab)</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
       </div>
+      <p class="rf-legal" data-i18n="rf_legal">Sidesuites is not a lender. Loans are offered through RenoFi (NMLS ID 1802847) and its credit union partners, subject to credit approval and appraisal. RenoFi figures are RenoFi’s own.</p>
     </div>
   </section>
 
@@ -951,7 +1011,7 @@ html.sheet-open{overflow:hidden}
         <details class="faq-item"><summary><span data-i18n="q2">What's billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until your site-plan quote says otherwise.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>15 weeks</strong> from order to installed.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q4">Where do you build?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a4">Miami-Dade and Broward counties today: Check My Lot covers every address in both. Orlando is next, then Jacksonville and Tampa.</p></div></details>
-        <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Most homeowners use a HELOC, construction-to-perm loan, or cash-out refinance. ADU-specific lenders (RenoFi, HFS Financial) underwrite against future appraised value — works if you don't have current equity. FHA 203(k) is another option. Sidesuites' own lender partners are opening soon. <a href="/adu-financing/">Compare all five paths</a>.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. RenoFi lends on your home’s value after the Sidesuite is built, up to $750,000, and you keep your first mortgage. The estimated total, all in (the Sidesuite, installation, architectural fees, planning and permitting, impact fees and GC fees), is <strong>$115,000–$150,000</strong> and varies by location. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q6">Can I check whether my lot qualifies?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a6">Yes, for every address in Miami-Dade and Broward counties today. <a href="/check-my-lot/">Check My Lot</a> is free and instant: we check zoning, the lot and the city's rules, and rate both Sidesuites models Highly likely, Likely or Unlikely.</p></div></details>
       </div>
       <p class="faq-all"><a class="arrow-link" href="/faq/"><span data-i18n="faq_all">All questions</span><span class="al-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a></p>
@@ -1144,17 +1204,21 @@ const I18N = { en:{}, es:{
   eq1_s:'La casa, terminada. Electrodomésticos incluidos.', eq2_b:'Instalación', eq2_s:'Se cobra aparte. Varía según el lugar. Estimado alrededor de $30,000.',
   eq3_b:'Tu número', eq3_s:'Empieza con Check My Lot. Luego te cotizamos la instalación para tu lote, gratis.',
   eq3_note:'Antes de los costos propios de tu lote (permisos, preparación del terreno y conexiones), que detalla la cotización de tu plano.', price_foot:'La mayoría la financia.', see_how:'Mira cómo',
-  lend_eyebrow:'Cómo pagarla', lend_h2:'“Tenemos socios que quieren darte un préstamo.”',
-  lend_lead:'El estadounidense promedio no puede firmar un cheque de $100k. El financiamiento de Sidesuites llega muy pronto, para que no tenga que hacerlo.',
-  l1:'Tenemos socios prestamistas.', l2:'Prestarán para la ADU Sidesuites. Muy pronto.', l3:'De la cotización a la aprobación, en un solo lugar.', lend_cta:'Pregunta por préstamos',
-  mock_title:'Tus opciones de préstamo', mock_soon:'Muy pronto', mock_your:'Tu ADU Sidesuites', mock_plus:'+ instalación', mock_bank:'Banco', mock_bank_s:'Préstamos sobre el valor de tu casa y de remodelación',
-  mock_cu:'Cooperativa de crédito', mock_cu_s:'Tasas para socios', mock_pl:'Prestamista privado', mock_pl_s:'Aprobación rápida',
+  lend_eyebrow:'Nuestro socio de financiamiento', lend_h2:'Financia tu Sidesuite con RenoFi.',
+  lend_lead:'RenoFi presta según lo que valdrá tu casa una vez construida la Sidesuite, no solo según el capital que tienes hoy, así conservas tu primera hipoteca y su tasa baja. Sin desembolsos por etapas ni inspecciones: el dinero llega al cierre.',
+  l1:'Llena el formulario corto de RenoFi y ve cuánto puedes pedir prestado.', l2:'Jon Hawes, tu oficial de préstamos de RenoFi, te llama. Nosotros le enviamos los planos de tu Sidesuite.',
+  l3:'Una tasación fija el valor de tu casa después de la obra. El préstamo cierra.', lend_cta:'Ve cuánto puedo pedir', new_tab_sr:'(se abre en una pestaña nueva)',
+  est_title:'Tu Sidesuite, todo incluido', est_tag:'Estimado', est_varies:'Costo total estimado. Varía según la ubicación.',
+  est_1:'La Sidesuite', est_2:'Instalación', est_3:'Honorarios de arquitectura', est_4:'Planificación y permisos', est_5:'Tarifas de impacto', est_6:'Honorarios del contratista general', est_fin:'Financiado con',
+  rf1:'En proyectos financiados con RenoFi', rf2:'Lo máximo que puedes pedir, sin refinanciar', rf3:'Del valor de tu casa después de la obra, según tasación', rf4_b:'3 semanas', rf4:'Lo usual, del formulario al dinero',
+  off_label:'Tu oficial de préstamos', off_role:'Oficial de préstamos hipotecarios, RenoFi', off_cta:'Conoce a Jon', alt_jon:'Jon Hawes, oficial de préstamos de RenoFi',
+  rf_legal:'Sidesuites no es un prestamista. Los préstamos se ofrecen a través de RenoFi (NMLS ID 1802847) y sus cooperativas de crédito asociadas, sujetos a aprobación de crédito y tasación. Las cifras de RenoFi son de RenoFi.',
   faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas',
   q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$99,999 por la casa terminada</strong>, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí</a>.',
   q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu plano del sitio diga otra cosa.',
   q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>15 semanas</strong> del pedido a la instalación.',
   q4:'¿Dónde construyen?', a4:'Hoy en los condados de Miami-Dade y Broward: Check My Lot cubre todas las direcciones de ambos. Orlando sigue, luego Jacksonville y Tampa.',
-  q5:'¿Cómo financio una ADU Sidesuites?', a5:'La mayoría de los propietarios usa un HELOC, un préstamo de construcción a permanente o un refinanciamiento con retiro de efectivo. Los prestamistas especializados en ADU (RenoFi, HFS Financial) aprueban según el valor tasado futuro, lo que sirve si hoy no tienes capital en tu casa. El FHA 203(k) es otra opción. Los socios prestamistas de Sidesuites llegan muy pronto. <a href="/adu-financing/">Compara los cinco caminos</a>.',
+  q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. RenoFi presta según el valor de tu casa después de construir la Sidesuite, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido (la Sidesuite, la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general), es de <strong>$115,000–$150,000</strong> y varía según la ubicación. <a href="#lending">Ve cuánto puedes pedir</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí</a>.',
   q6:'¿Puedo revisar si mi lote califica?', a6:'Sí, para todas las direcciones de los condados de Miami-Dade y Broward hoy. <a href="/check-my-lot/">Check My Lot</a> es gratis y al instante: revisamos la zonificación, el lote y las reglas de la ciudad, y calificamos ambos modelos de Sidesuites como Highly likely, Likely o Unlikely (muy probable, probable o poco probable).',
   res_eyebrow:'Únete a la lista de espera', res_h2:'Entra a la lista. Recibe un plano del sitio.',
   res_lead:'Unirte es gratis. Envía tu dirección: la confirmamos con un plano del sitio y respondemos en 48 horas. ¿Quieres la respuesta ya? Check My Lot te la da al instante, aunque por ahora está en inglés. ¿Fuera de Miami-Dade y Broward? Envíala también y te avisamos cuando construyamos cerca de ti. Marca la casilla para reservar cuando pase.',
