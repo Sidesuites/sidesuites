@@ -12,7 +12,7 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
 * **Check My Lot** (public): `check-my-lot/index.html`, live at
   https://sidesuites.com/check-my-lot/ (indexable, in the sitemap; canonical,
   description and share tags are written by the build). Same checker, but it
-  only shows the answer - the likelihood in one line and a rating chip per size - and,
+  only shows the answer - the likelihood in one line and a rating for each use (to rent out, for family and guests) - and,
   unless the result is Unlikely, a picture of the lot with the unit placed inside the
   setbacks, then the two next steps (*Join the waitlist*, *Schedule a call*). There is no
   list of checks and no per-size reasons (a call covers the details). It rates every model
@@ -30,24 +30,25 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
     written into the HTML, so it is the branded page even without JavaScript (it then says
     the check needs JavaScript).
   * It is a page of the public site, built on the site's shared chrome: the build inlines
-    `css/site.css` (tokens, Fraunces + DM Sans, links, buttons, nav, footer, the stripe, focus,
+    `css/site.css` (tokens, Newsreader + Hanken Grotesk, links, buttons, nav, footer, the stripe, focus,
     dark mode) at the template's `/*@SITE_CSS@*/` placeholder, so the page stays one
     self-contained file. **After any change to `css/site.css`, run the build again** so Check My
     Lot picks it up. Customer-only markup and styles sit between `<!--CUSTOMER-->` and
     `<!--/CUSTOMER-->` in the template and are cut out of the staff map, which renders exactly as
     before (none of the site chrome or site.css reaches it).
   * Look (v4, the logo-sheet colourway, mid-century modern): the shared site nav ("Check my
-    lot" marked as the current page) and the ink footer; an intro (eyebrow, the Fraunces title,
+    lot" marked as the current page) and the ink footer; an intro (eyebrow, the Newsreader title,
     the lede, *What we check* with three flat swatch circles, the five-swatch stripe) and the
     form card. From 1024 px the intro and the form sit side by side; below that the intro is a
     paper band above the form. The result goes under them and, from 900 px, uses the page width:
     a result with a lot picture is one wide card in two columns - on the leading side the
-    address (Fraunces), the answer ("Likely to rent out or for family", or the better of the two:
+    address (Newsreader), the answer ("Likely to rent out or for family", or the better of the two:
     "Likely for family & guests"), one plain sentence, the two answers as a short grouped list
     (*To rent out* and *For family & guests*, word + fill: green "Highly likely" and "Likely",
     red "Unlikely", all 4.7:1 or better; a line under an answer names the model when the sizes
     differ - "The Cesar (352 sq ft studio)" - and the form a guest-house city allows - "As a guest house
-    or for household staff, without a kitchen", from the sheet's *Family/guest wording* column), the notes, the fine
+    or for household staff, without a kitchen", from the sheet's *Family/guest wording* column; up to 430 px wide
+    that line takes the row's full width, under the label and its rating), the notes, the fine
     print and the two buttons (their form opens in that column); on the trailing side (about 58%
     from 1200 px, half between 900 and 1199 px) the site plan with its key and caption. The plan
     stays in view (sticky) beside an open waitlist / call form. Below 900 px it stacks: the
@@ -121,9 +122,11 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
     lot-size and fit-inside-the-setbacks checks, the FEMA flood zone; the words of the check's own last step,
     and no "setbacks", a word this page never uses with visitors). The bar is determinate by step
     (`custProgress`, `LOAD_BANDS`): each step the check reports through `opts.onStep` owns a band of the
-    bar; the bar moves to the band's start, keeps easing toward its end while the step runs, never goes
-    backwards, and fills just before the result takes the card's place (`custLoadDone`: over what is left
-    of `MIN_LOADER_MS`, or in a 0.24 s closing beat, `LOAD_FINISH_MS`, when that time is already up). The
+    bar; the bar moves to the band's start, eases toward its end for 22 s (a little longer than the 20 s a
+    county request is given, slowing down without coming to rest), never goes backwards, and fills just
+    before the result takes the card's place (`custLoadDone`, once the fonts the result waits for are in:
+    over what is left of `MIN_LOADER_MS`, or in a 0.24 s closing beat, `LOAD_FINISH_MS`, when that time is
+    already up). A check that a newer one has replaced no longer writes its steps into the card. The
     card stays up at least 1.2 s (`MIN_LOADER_MS`); with *reduce motion* on nothing animates, the bar steps
     from mark to mark and the result shows as soon as it is ready. Forced colours and Increase Contrast
     are handled in the page's CSS ("the loading card"). The staff map keeps its own loading scene (the

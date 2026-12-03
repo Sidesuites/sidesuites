@@ -271,7 +271,10 @@
   body.customer .mbox + .mbox { border-top:1px solid var(--line); }
   body.customer .mbox .mname { font:600 1rem/1.3 var(--font); color:var(--ink); }
   body.customer .mbox .msub { display:block; margin-top:.15rem; font:400 .9375rem/1.4 var(--font); color:var(--text-2); text-wrap:balance; }
-  @media (max-width:430px) { body.customer .mbox { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; } body.customer .mbox .mname { display:contents; } body.customer .mbox .msub { grid-column:1 / -1; grid-row:2; margin-top:.25rem; } }
+  /* phones: the model line gets the row's full width, in a row of its own under the label and its rating. The label's box
+     is dissolved for that (display:contents), so its text sits in an anonymous box that takes the row's type: the row is
+     given the label's own, and a label on two lines ("For family & guests", up to 375 px) keeps its leading */
+  @media (max-width:430px) { body.customer .mbox { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; font:600 1rem/1.3 var(--font); } body.customer .mbox .mname { display:contents; } body.customer .mbox .msub { grid-column:1 / -1; grid-row:2; margin-top:.25rem; } }
   /* rating chips: the word carries the meaning; the fill is its swatch (never colour alone) */
   body.customer .mbox .rating, body.customer .card .rating { display:inline-flex; align-items:center; margin:0; padding:.4rem .85rem; border-radius:var(--pill); font:600 .875rem/1.2 var(--font); letter-spacing:.005em; white-space:nowrap; }
   body.customer .r-hl { background:var(--ok); color:var(--on-ok); }
@@ -1010,8 +1013,8 @@ const RELAXED_SB = { rear: 5, side: 5, street: 10, sep: 5 };
 function currentModel() { return MODEL_LIST[0]; } // every result is scored for all models; this is the one used first
 function distM(a, b) { const R = 6371000, toR = Math.PI / 180, dLat = (b[1] - a[1]) * toR, dLon = (b[0] - a[0]) * toR; const s = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * toR) * Math.cos(b[1] * toR) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(s)); }
 function ringCentroid(g) { const ring = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0]; let x = 0, y = 0; ring.forEach(c => { x += c[0]; y += c[1]; }); return [x / ring.length, y / ring.length]; }
-<!--CUSTOMER-->// Check My Lot shows the street as the visitor typed it (the loading card's headline, the "did you mean" title, the
-// street box), so a name typed with accents must keep its capitals in the right places: "500 Española Way", not
+<!--CUSTOMER-->// Check My Lot writes the street the visitor typed back to them (the loading card's headline, the "did you mean"
+// title, the street box), so a name typed with accents must get its capitals in the right places: "500 Española Way", not
 // "500 EspañOla Way" (to \b and [a-z] an accented letter is a word break). A letter here is any character whose upper
 // and lower case differ; it is capitalised when the character before it is not a letter, a digit or an underscore,
 // which for plain letters is exactly what the one-line helper below does. An accent typed as a separate combining mark
@@ -1020,9 +1023,9 @@ function ringCentroid(g) { const ring = g.type === 'Polygon' ? g.coordinates[0] 
 function custTitleCase(s) {
   const t = String(s || '').toLowerCase(); let out = '', word = false;
   for (let i = 0; i < t.length; i++) {
-    const ch = t.charAt(i), letter = ch.toLowerCase() !== ch.toUpperCase();
+    const ch = t.charAt(i), n = t.charCodeAt(i), letter = ch.toLowerCase() !== ch.toUpperCase();
     out += letter && !word ? ch.toUpperCase() : ch;
-    if (!(word && ch >= '̀' && ch <= 'ͯ')) word = letter || (ch >= '0' && ch <= '9') || ch === '_';
+    if (!(word && n >= 0x300 && n <= 0x36f)) word = letter || (ch >= '0' && ch <= '9') || ch === '_';
   }
   return out;
 }
@@ -2033,11 +2036,11 @@ function custLoadAddr(q) {
 }
 // The bar is determinate by step. The check reports its steps through opts.onStep (runCheck); each step owns a band
 // of the bar, [from, to]: the bar moves to `from` when the step starts and then eases toward `to` for 22 s, a little
-// longer than the 20 s a county request is given (restJson), on a curve with a flat tail, so it is still moving at
-// the end of the longest wait one request can cause (HIG, Progress indicators: "Keep progress indicators moving so
-// people know something is continuing to happen"), and it is never ahead of the work. Only a step that waits on
-// several slow requests one after another can outlast the ease; the bar then rests at `to` until the next step.
-// A step this list does not know takes a small band of its own.
+// longer than the 20 s a county request is given (restJson), on a curve that slows down without coming to rest, so
+// the bar is still moving at the end of the longest wait one request can cause (HIG, Progress indicators: "Keep
+// progress indicators moving so people know something is continuing to happen"), and it is never ahead of the work.
+// Only a step that waits on several slow requests one after another can outlast the ease; the bar then rests at `to`
+// until the next step. A step this list does not know takes a small band of its own.
 // The bar only goes forward: a step starts from where the bar is at that instant when that is further along. It is
 // full only once the check has finished (custLoadDone). With reduced motion it steps from mark to mark; nothing eases.
 // The first pattern that matches wins, so the general one comes last ("lot" is in the zoning step's text too).
