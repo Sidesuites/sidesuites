@@ -13,7 +13,7 @@
 
    UNCHANGED FROM THE PLANNER'S FILE: the tuning table T, the baked floor light grid (h2f, buildFloorField,
    sample, blur, at, lumAt), buildItem (the per-vertex light), the contact shadows (shadowTexture, addShadow),
-   boxesFor, and inside refreshNav the solids, the free-cell rule and the plan's colliders.
+   boxesFor, and inside refreshNav the solids and the free-cell rule.
 
    WHAT THE WEBSITE CHANGES, AND WHY
    1. Where the layout comes from. The planner's postMessage protocol ('ss-planner' / 'ss-furn': hello, ready,
@@ -55,6 +55,11 @@
       it here: materials() asks SSDecor for its pictures (canvas textures put in the engine's texture table) and
       lets a catalog material name one as its "map"; clear() lets them go again. Décor pieces are "flat" in the
       catalog's sense, so they never enter the walking code above.
+      The décor can never take the furniture down: materials() calls it inside a try, and a painting whose picture
+      could not be drawn (decor.js marks its catalog entry `unseen`) is left out rather than hung as a blank frame.
+   9. The plan's colliders: the planner handed the 3 in walking rows of a turned or round piece to the little plan,
+      which drew them as stripes and stair steps. planBoxes() gives the plan 1 in rows from the piece's outline that
+      overlap a little, so each piece reads as one shape. Where a visitor can walk is unchanged (boxesFor is kept).
 
    Nothing here moves, resizes or changes the owner's furniture. */
 (function () {
@@ -253,6 +258,26 @@
     }
     return out;
   }
+  /* (site) what the little plan draws for a piece. The plan fills each of man.colliders as a rectangle of its own, so
+     the 3 in walking rows of a turned or round piece came out as stripes (a hairline between rows) and stair steps.
+     For the plan only: 1 in rows taken from the piece's own outline, each a quarter inch deeper on both sides so that
+     neighbouring rows overlap and fill as one shape. Walking is not touched: it keeps boxesFor() (nav.solids, boxes
+     and free cells), and the engine reads man.colliders only when it starts and when it draws the plan */
+  function planBoxes(item) {
+    var def = C.ITEMS[item.type], r = ((item.rot || 0) % 360 + 360) % 360;
+    if (def.solids || (def.shape === 'rect' && r % 90 < 0.01)) return boxesFor(item);
+    var z0 = FF + (item.z || 0), z1 = z0 + def.h, bb = C.aabb(item), s = 1, o = 0.25, a = -r * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), hw = def.w / 2, hd = def.d / 2, out = [];
+    for (var y = bb[2]; y < bb[3]; y += s) {
+      var run = null;
+      for (var x = bb[0]; x < bb[1] + s; x += s) {
+        var dx = x + s / 2 - item.x, dy = y + s / 2 - item.y, lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+        var inside = x < bb[1] && (def.shape === 'circle' ? (lx * lx + ly * ly) <= hw * hw : Math.abs(lx) <= hw && Math.abs(ly) <= hd);
+        if (inside) { if (!run) run = [x, x + s]; else run[1] = x + s; }
+        else if (run) { out.push([run[0], run[1], y - o, y + s + o, z0, z1]); run = null; }
+      }
+    }
+    return out;
+  }
   function refreshNav(items) {
     var body = function (o) { return o[5] > FF + 10 && o[4] < FF + 60; }, extra = [];
     items.forEach(function (it) { if (!it.host && C.ITEMS[it.type] && !C.ITEMS[it.type].flat) extra = extra.concat(boxesFor(it)); });
@@ -267,8 +292,10 @@
       for (k = 0; k < open.length && free; k++) if (nav._hit(cx, cy, open[k], nav.r + 0.6)) free = 0;
       nav.free[j * nav.nx + i] = free;
     }
-    /* the little plan in the corner draws man.colliders */
-    man.colliders = base.colliders.concat(extra.map(function (b) { return { x0: b[0], x1: b[1], y0: b[2], y1: b[3], z0: b[4], z1: b[5], door: null, tag: '', furn: 1 }; }));
+    /* the little plan in the corner draws man.colliders: (site) each piece as one closed shape, planBoxes() */
+    var shown = [];
+    items.forEach(function (it) { if (!it.host && C.ITEMS[it.type] && !C.ITEMS[it.type].flat) shown = shown.concat(planBoxes(it)); });
+    man.colliders = base.colliders.concat(shown.map(function (b) { return { x0: b[0], x1: b[1], y0: b[2], y1: b[3], z0: b[4], z1: b[5], door: null, tag: '', furn: 1 }; }));
     furnBoxes = extra;                               /* (site) kept for the walking layer below, which also takes the place of the planner's nav.cancel() here */
     reach();
   }
@@ -385,7 +412,9 @@
       nav.path = null;
       if (!Object.getPrototypeOf(nav).goTo.call(nav, w.dest[0], w.dest[1], w.look, w.then)) { nav.cancel(); if (w.then) w.then(); }
     } else if (inFurniture(nav.x, nav.y)) {
-      var c = freeNear(nav.x, nav.y);
+      /* the nearest free floor in the room they stand in, as stops() does: the nearest by a straight line can lie
+         behind a partition (The Marcos' futon by the bedroom wall would slide them through it) */
+      var z = nav.zoneAt(), c = freeNear(nav.x, nav.y, z && z.box);
       if (c) sidestep(c, place);
     }
   }
@@ -468,9 +497,9 @@
   function put(items, o) {
     opts = o || {};
     var w = walk();
-    cur = items = (items || []).filter(function (it) { return it && C.ITEMS[it.type] && isFinite(it.x) && isFinite(it.y); });
     clear();
-    materials();
+    materials();                                       /* first: a painting whose picture could not be drawn is marked there, and left out here */
+    cur = items = (items || []).filter(function (it) { var d = it && C.ITEMS[it.type]; return d && !d.unseen && isFinite(it.x) && isFinite(it.y); });
     items.forEach(buildItem);
     refreshNav(items);
     nav._near = nearAny; nav.goTo = goTo;
@@ -516,7 +545,9 @@
     return true;
   }
   function materials() {
-    if (window.SSDecor) window.SSDecor.textures(world, K);       /* the décor's pictures, drawn once and kept in the engine's texture table */
+    /* the décor's pictures, drawn once and kept in the engine's texture table. The décor never takes the furniture down
+       with it: if its pictures cannot be made, the furniture still goes in */
+    try { if (window.SSDecor) window.SSDecor.textures(world, K); } catch (e) { console.error(e); }
     for (var k in C.MATS) {
       if (man.materials['ik_' + k]) continue;
       var md = C.MATS[k], em = { color: md.color, rough: md.rough, metal: md.metal, env: md.env };

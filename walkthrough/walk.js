@@ -6,7 +6,9 @@
      unit's layout.json are fetched only when a visitor asks for them
    - inside the homepage's sheet (an iframe, or ?embed=1) a Close button and Esc hand control back to the page,
      the unit switch keeps the sheet and the furniture, and the page is told which unit is showing and whether
-     it is furnished: { source: 'sidesuites-walk', type: 'unit' | 'furnished' | 'close', unit, furnished } */
+     it is furnished: { source: 'sidesuites-walk', type: 'unit' | 'furnished' | 'close', unit, furnished }; there, the
+     loading screen leaves the Close button on top, and the unit switch replaces the page rather than adding to the
+     history (the homepage keeps one entry of its own while the sheet is open, so that the browser's Back closes it) */
 (function(){
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
@@ -17,8 +19,9 @@
      `on` is what stands in the rooms */
   var furn = { want: params.get('furnished') === '1', on: false, busy: false, kit: null, told: false };
   var bFurn = $('bFurn');
-  /* starting furnished: the loading screen stays until the furniture is in */
-  var holding = furn.want;
+  /* starting furnished: the loading screen stays until the furniture is in, but at most HOLD_MS once the rooms are
+     ready; after that the rooms open and the furniture comes in under the usual line, as after a press */
+  var holding = furn.want, HOLD_MS = 8000;
   /* the same ?v= as this file, so a new release never pairs with a cached older part */
   var me = document.currentScript, ver = (me && /[?&]v=([\w.-]+)/.exec(me.src || '') || [])[1];
   var stamp = function(url){ return ver ? url + '?v=' + ver : url; };
@@ -47,13 +50,13 @@
   function lift(){
     if (!holding) return;
     holding = false;
-    if (!load || !load.classList.contains('done')) { document.body.classList.remove('furn-wait'); return; }
+    if (!load || !load.classList.contains('done')) { document.body.classList.remove('furn-wait'); cover(); return; }
     if (bar && msg) { bar.style.transform = 'scaleX(1)'; msg.textContent = 'Opening the door'; }
     /* the engine hides the screen 0.7 s after it is ready, which may be before, during or after this: .furn-lift keeps
        it on show until our own fade has run; two frames first, so the furnished room is drawn under it */
     document.body.classList.add('furn-lift');
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
-      document.body.classList.remove('furn-wait');
+      document.body.classList.remove('furn-wait'); cover();
       setTimeout(function(){ load.hidden = true; document.body.classList.remove('furn-lift'); }, 700);
     }); });
   }
@@ -92,18 +95,51 @@
     new MutationObserver(show).observe(rooms, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
 
-  /* a line in the engine's toast (#flash is a live region, so it is also read out) */
-  var flashT = 0;
-  function flash(text, ms){
+  /* a line in the engine's toast (#flash is a live region, so it is also read out). The engine hides #flash 2.2 s after
+     each toast of its own, whatever shows by then, and app.js cannot change: `keep` remembers the line of ours that is
+     on show and for how long, so a stale hide is undone at once (before anything is drawn or read out), and a line the
+     engine's toast replaced comes back, with its whole time, once that toast has gone. `done` runs only once a line
+     has stood its full time. A line already on show is not written again, so it is not read out twice */
+  var flashT = 0, keep = null;
+  function flash(text, ms, done){
     var f = $('flash'); if (!f) return;
-    f.textContent = text; f.hidden = false;
+    ms = ms || 3200;
+    if (f.hidden || f.textContent !== text) f.textContent = text;
+    f.hidden = false;
+    keep = { text: text, ms: ms, until: Date.now() + ms, done: done };
     clearTimeout(flashT);
-    flashT = setTimeout(function(){ if (f.textContent === text) f.hidden = true; }, ms || 3200);
+    flashT = setTimeout(function(){
+      var k = keep; if (!k || k.text !== text) return;
+      keep = null;
+      if (f.textContent === text) f.hidden = true;
+      if (k.done) k.done();
+    }, ms);
   }
-  function unflash(text){ var f = $('flash'); if (f && f.textContent === text) f.hidden = true; }
+  function unflash(text){
+    var f = $('flash'); if (!f) return;
+    if (keep && keep.text === text) { keep = null; clearTimeout(flashT); }
+    if (f.textContent === text) f.hidden = true;
+  }
+  (function(){
+    var f = $('flash'); if (!f || !window.MutationObserver) return;
+    new MutationObserver(function(){
+      var k = keep; if (!k) return;
+      if (f.textContent === k.text) { if (f.hidden && Date.now() < k.until) f.hidden = false; return; }
+      clearTimeout(flashT);                                           /* the engine's toast is over ours: wait for it to go */
+      if (f.hidden) { keep = null; flash(k.text, k.ms, k.done); }
+    }).observe(f, { attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true });
+  })();
 
   /* embedded in the homepage */
   var close = $('bClose');
+  /* inside the sheet the loading screen covers the whole frame, the title card and its Close button with it: while it is
+     up (loading, held for the furniture, or showing an error), body.load-up raises Close above it (walk.css), so the
+     sheet can always be closed by touch, not only with Esc */
+  function cover(){
+    if (!embedded || !load) return;
+    var up = document.body.classList.contains('furn-wait') || (!load.hidden && !load.classList.contains('done'));
+    if (document.body.classList.contains('load-up') !== up) document.body.classList.toggle('load-up', up);
+  }
   function tell(type){
     try { if (window.parent !== window) window.parent.postMessage({ source: 'sidesuites-walk', type: type, unit: unit, furnished: furn.want }, location.origin); } catch (e) {}
   }
@@ -126,14 +162,11 @@
   /* ---------- furnished ---------- */
   var WAIT = 'Bringing in the furniture', NOTE = 'Furniture shows what fits. It is not included.',
       FAIL = 'The furniture did not load. Check your connection and try again.';
-  function script(src){
-    return new Promise(function(ok, no){
-      var s = document.createElement('script');
-      s.src = stamp(src); s.async = false;
-      s.onload = function(){ ok(); };
-      s.onerror = function(){ s.remove(); no(new Error(src + ' did not load')); };
-      document.head.appendChild(s);
-    });
+  /* run a script that has been fetched as text, as if it had been loaded from its address */
+  function run(src, text){
+    var s = document.createElement('script');
+    s.text = text + '\n//# sourceURL=' + new URL(stamp(src), location.href).href;
+    document.head.appendChild(s);
   }
   /* the engine, up and drawing (or the reason it is not) */
   function engine(){
@@ -147,19 +180,55 @@
       })();
     });
   }
-  /* the furniture code and this unit's layout: fetched once, and only when asked for */
+  /* the furniture code and this unit's layout: fetched once, and only when asked for.
+     - side by side: the three scripts are fetched as text together with the layout, and each runs, in their order, as
+       soon as it and the ones before it are in (catalog.js; decor.js, which adds to the catalog; furn.js, which works
+       on it);
+     - only what is missing: a try after a failed one fetches and runs only the files that are not running yet (the
+       catalog again means the décor and furn.js again, as both bind to the catalog they find);
+     - with a limit: KIT_MS from the moment the rooms are ready (or from the press, when they already are). A file that
+       is not in by then is aborted, so it can never run late, and the try fails the ordinary way: the screen lifts,
+       the button goes off, the line says so and the homepage is told */
+  var KIT_MS = 15000;
   function kit(){
     if (furn.kit) return furn.kit;
-    var code = window.SSCatalog && window.__furn ? Promise.resolve() : script('../catalog.js').then(function(){ return script('../decor.js'); }).then(function(){ return script('../furn.js'); });
-    var layout = fetch(stamp('layout.json')).then(function(r){ if (!r.ok) throw new Error('layout.json ' + r.status); return r.json(); });
-    furn.kit = Promise.all([code, layout, engine()]).then(function(a){
-      var L = a[1];
-      if (!window.__furn) throw new Error('furn.js did not start');
-      if (!L || !Array.isArray(L.items) || !L.items.length) throw new Error('layout.json has no furniture');
-      return L;
+    var stop = window.AbortController ? new AbortController() : null, over = false, C = window.SSCatalog;
+    var need = [['../catalog.js', !C], ['../decor.js', !C || !C.ITEMS.decor_art_a], ['../furn.js', !C || !window.__furn]]
+      .filter(function(f){ return f[1]; }).map(function(f){ return f[0]; });
+    var get = function(src){
+      return fetch(stamp(src), stop ? { signal: stop.signal } : {}).then(function(r){ if (!r.ok) throw new Error(src + ' ' + r.status); return r; },
+        function(e){ throw new Error(src + ' did not load (' + e.message + ')'); });
+    };
+    var texts = need.map(function(src){ var t = get(src).then(function(r){ return r.text(); }); t.catch(function(){}); return t; });
+    var code = need.reduce(function(p, src, i){
+      return p.then(function(){ return texts[i]; }).then(function(text){ if (!over) run(src, text); });
+    }, Promise.resolve());
+    var layout = get('layout.json').then(function(r){ return r.json(); });
+    furn.kit = new Promise(function(ok, no){
+      var timer = 0;
+      var end = function(err, L){
+        if (over) return;
+        over = true; clearTimeout(timer);
+        if (err) { if (stop) stop.abort(); no(err); } else ok(L);
+      };
+      engine().then(function(){
+        if (!over) timer = setTimeout(function(){ end(new Error('the furniture was not in after ' + KIT_MS / 1000 + ' s')); }, KIT_MS);
+      }, function(){});
+      Promise.all([code, layout, engine()]).then(function(a){
+        if (over) return;
+        var L = a[1];
+        if (!window.SSCatalog || !window.SSCatalog.ITEMS.decor_art_a || !window.__furn) throw new Error('the furniture code did not start');
+        if (!L || !Array.isArray(L.items) || !L.items.length) throw new Error('layout.json has no furniture');
+        end(null, L);
+      }).catch(end);
     });
     furn.kit.catch(function(){ furn.kit = null; });        /* a later try starts over */
     return furn.kit;
+  }
+  /* the first time the furniture is in, say once that it is an example. It counts as said only once it has stood its
+     whole time: turned off before that (or never shown), it is said again the next time */
+  function note(ms){
+    setTimeout(function(){ if (furn.on && !furn.told) flash(NOTE, 4200, function(){ furn.told = true; }); }, ms);
   }
   /* bring the rooms to what was last asked for; one run at a time, so quick taps cannot cross */
   function reconcile(){
@@ -171,18 +240,20 @@
       return;
     }
     furn.busy = true; sync();
-    var cold = holding;
+    var held = false;
     var slow = setTimeout(function(){ if (furn.busy && furn.want && !holding) flash(WAIT, 60000); }, 450);
     var settle = function(){ clearTimeout(slow); unflash(WAIT); furn.busy = false; sync(); };
     kit().then(function(L){
       if (!furn.want) return;                              /* turned off again while it loaded */
-      /* a copy, so folding the futon never edits the saved layout; a cold start stands the visitor on free floor */
-      if (!window.__furn.apply(JSON.parse(JSON.stringify(L.items)).concat(window.SSDecor ? window.SSDecor.items(unit, L.items) : []), { stops: L.stops, start: L.start, place: cold })) throw new Error('the walkthrough engine has no furniture hook');
+      /* a copy, so folding the futon never edits the saved layout. Behind the held loading screen the visitor is stood
+         at the layout's start; once the rooms are open (the screen was let go first) they stay where they are */
+      held = holding;
+      if (!window.__furn.apply(JSON.parse(JSON.stringify(L.items)).concat(window.SSDecor ? window.SSDecor.items(unit, L.items) : []), { stops: L.stops, start: L.start, place: held })) throw new Error('the walkthrough engine has no furniture hook');
       furn.on = true;
     }).then(function(){
       settle();
       reconcile();                                         /* lets the held loading screen go, or acts on a tap made meanwhile */
-      if (furn.on && !furn.told) { furn.told = true; setTimeout(function(){ flash(NOTE, 4200); }, cold ? 1000 : 0); }
+      if (furn.on && !furn.told) note(held ? 1000 : 0);
     }, function(err){
       console.error(err);
       settle();
@@ -198,6 +269,10 @@
   if (bFurn) bFurn.addEventListener('click', function(){
     furn.want = !furn.want;
     sync(); tell('furnished');
+    /* the lines follow the button at once: nothing about the furniture stays over rooms the visitor asked to keep empty,
+       and turned on again while the files are still on their way, the wait is said again */
+    if (!furn.want) { unflash(WAIT); unflash(NOTE); }
+    else if (furn.busy && !holding) flash(WAIT, 60000);
     reconcile();
   });
 
@@ -210,8 +285,27 @@
     window.addEventListener('keydown', function(e){
       if (e.key === 'Escape' && !document.pointerLockElement && !document.fullscreenElement) tell('close');
     });
+    if (load && window.MutationObserver) new MutationObserver(cover).observe(load, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    cover();
+    /* the model switch replaces this page instead of adding one to the history (a plain click or Enter only: a click
+       that opens a new tab or window is left to the browser) */
+    segs.forEach(function(s){
+      s.a.addEventListener('click', function(e){
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        location.replace(s.a.href);
+      });
+    });
   }
   sync();
   if (embedded) tell('unit');
   if (furn.want) reconcile();
+  /* the held screen's limit: the rooms open HOLD_MS after they are ready, with the furniture still on its way */
+  if (holding) engine().then(function(){
+    setTimeout(function(){
+      if (!holding || !furn.busy) return;
+      lift();
+      if (furn.want) flash(WAIT, 60000);
+    }, HOLD_MS);
+  }, function(){});
 })();

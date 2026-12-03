@@ -17,7 +17,9 @@
 (function () {
   'use strict';
   var C = window.SSCatalog;
-  if (!C || window.SSDecor) return;
+  /* register on the catalog this page has now, unless that catalog already has the décor: a catalog loaded again (a
+     second try after a failed one) must get its décor too, so window.SSDecor is not the test */
+  if (!C || C.ITEMS.decor_art_a) return;
 
   /* ------------------------------------------------------------------ sizes */
   var A = { w: 37.2, h: 26.4, d: 1.5, frame: 0.7, inset: 0.3 };            /* the abstract, landscape, thin oak frame */
@@ -163,6 +165,7 @@
   /* painting A: the abstract over the sofa. Drawn on a 1080 x 756 board, as the painting reads in the owner's render */
   function drawA() {
     var W = 1080, H = 756, S = 1.25, cv = canvas(W * S, H * S), g = cv.getContext('2d');
+    if (!g) return null;                                              /* no 2D canvas to be had (its memory used up, or blocked) */
     g.scale(S, S); g.lineCap = 'round'; g.lineJoin = 'round';
     var INK = '#1c1a19', TEAL = '#1f665f', OLIVE = '#7a8a42', MUSTARD = '#e0a12d', RED = '#c2491f';
     g.fillStyle = '#eaddc5'; g.fillRect(0, 0, W, H);
@@ -206,6 +209,7 @@
   /* painting B: the geometric print by the dining table: five columns by three rows of shapes on a wide mat */
   function drawB() {
     var W = 720, H = 980, S = 1.2, cv = canvas(W * S, H * S), g = cv.getContext('2d');
+    if (!g) return null;
     g.scale(S, S);
     var MUSTARD = '#d89a2a', INK = '#1f1b19', TEAL = '#1f7e70', CORAL = '#cf4a29', PINK = '#e7b3a4', SAGE = '#b4c6af', CREAM = '#efe5cf';
     g.fillStyle = '#ede7da'; g.fillRect(0, 0, W, H);                                              /* the mat */
@@ -251,6 +255,7 @@
      texture turned, because a top face takes u from the piece's y and v from its x */
   function drawCover() {
     var Wi = 820, Hi = 590, n = canvas(Wi, Hi), g = n.getContext('2d');
+    if (!g) return null;
     g.fillStyle = '#efe6d3'; g.fillRect(0, 0, Wi, Hi);
     g.fillStyle = '#e0a12d'; g.beginPath(); g.ellipse(566, 250, 168, 168, 0, 0, Math.PI * 2); g.fill();          /* the mustard sun */
     g.fillStyle = '#c2491f'; g.beginPath(); g.ellipse(430, 610, 360, 250, 0, 0, Math.PI * 2); g.fill();          /* the red hill */
@@ -259,14 +264,17 @@
     g.font = '700 24px "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillText('FORM & COLOR', 49, 170);
     paper(g, Wi, Hi, 77, 0.6);
     var Wc = Hi, Hc = Wi, cv = canvas(Wc, Hc), t = cv.getContext('2d');
+    if (!t) return null;
     t.setTransform(0, -Hc / Wi, -Wc / Hi, 0, Wc, Hc);
     t.drawImage(n, 0, 0);
     return cv;
   }
 
-  /* hand the pictures to the engine's texture table (once); furn.js calls this before it registers the materials */
+  /* hand the pictures to the engine's texture table (once); furn.js calls this before it registers the materials.
+     A picture that cannot be drawn is skipped: its painting is marked `unseen` in the catalog and furn.js leaves it out
+     (no blank frame on the wall); without its picture the top book keeps a plain cover. Tried again next time */
   function textures(world, K) {
-    if (!world || !world.tex || !K || !K.CanvasTex || world.tex.decor_art_a) return;
+    if (!world || !world.tex || !K || !K.CanvasTex) return;
     var like = world.tex.lvp || world.tex.walnut || null;
     function put(name, cv, ru, rv, ou, ov) {
       var t = new K.CanvasTex(cv);
@@ -277,13 +285,15 @@
       t.needsUpdate = true;
       world.tex[name] = t;
     }
-    function face(name, cv, S) {                                      /* a wall face: u = x + y, v = z */
-      var fw = S.w - 2 * S.frame, fh = S.h - 2 * S.frame, yf = -S.d / 2 + S.inset;
-      put(name, cv, 1 / fw, 1 / fh, 0.5 - yf / fw, -S.frame / fh);
+    function face(name, draw, S) {                                    /* a wall face: u = x + y, v = z */
+      if (world.tex[name]) return;
+      var cv = draw(), fw = S.w - 2 * S.frame, fh = S.h - 2 * S.frame, yf = -S.d / 2 + S.inset;
+      C.ITEMS[name].unseen = !cv;
+      if (cv) put(name, cv, 1 / fw, 1 / fh, 0.5 - yf / fw, -S.frame / fh);
     }
-    face('decor_art_a', drawA(), A);
-    face('decor_art_b', drawB(), B);
-    put('decor_cover', drawCover(), 1 / BOOK.d1, 1 / BOOK.w1, 0.5, 0.5);                           /* a top face: u = y, v = x */
+    face('decor_art_a', drawA, A);
+    face('decor_art_b', drawB, B);
+    if (!world.tex.decor_cover) { var cover = drawCover(); if (cover) put('decor_cover', cover, 1 / BOOK.d1, 1 / BOOK.w1, 0.5, 0.5); }   /* a top face: u = y, v = x */
   }
   /* let the pictures go (when the furniture is turned off for good) */
   function release(world) {

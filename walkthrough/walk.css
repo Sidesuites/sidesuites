@@ -198,6 +198,12 @@ button:active{background:var(--fill-a);transform:scale(.97);transition-duration:
 /* opened furnished: the screen stays until the furniture is in the rooms (.furn-wait), then walk.js lets it fade (.furn-lift) */
 body.furn-wait #load,body.furn-wait #load.done{opacity:1;pointer-events:auto}
 body.furn-wait #load[hidden],body.furn-lift #load[hidden]{display:grid!important}
+/* inside the homepage's sheet the screen covers the whole frame: while it is up (body.load-up, set by walk.js) the title
+   card rises above it with nothing on show but its Close button, in its usual place and look, so the sheet can always
+   be closed by touch. The card's glass and its other contents stay out of sight until the screen goes */
+body.embed.load-up #title{z-index:6;background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+body.embed.load-up #title > :not(.t-top),body.embed.load-up .t-top > :not(#bClose){visibility:hidden}
+body.embed.load-up #bClose{pointer-events:auto}
 
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
