@@ -527,18 +527,18 @@ html.sheet-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.unit-media img,.walk-sheet[open]{transition:none;animation:none}.unit:hover .unit-media img{transform:none}}
 /* Windows High Contrast: step 3's line drawing (stroked by attribute) follows the text */
 @media (forced-colors:active){.hv-3 svg{stroke:CanvasText}}
-/* THE FLOOR PLANS: two renders seen from above, shown clean (no room names on them). Each sits in a frame the colour of
-   its own ground (#F4F3EF, the concrete), in light and in dark alike, as a photograph would. Under 720px the same render
+/* THE FLOOR PLANS: two renders seen from above, shown clean (no room names on them). They sit straight on the navy band:
+   each picture is transparent outside the plan's outer walls (img/home/sidesuites-plan-*.webp carry the alpha; the .jpg
+   fallbacks are flattened onto the band's light-scheme navy). Under 720px the same render
    is turned a quarter turn, front door at the top, and kept whole on the screen instead of shrinking to a strip. */
 .plans{display:grid;gap:clamp(1.5rem,3.2vw,2.5rem)}
 .plan-fig{margin:0;display:grid;gap:.8rem}
 .plan-fig figcaption{margin:0}
-.plan-frame{background:#F4F3EF;border-radius:var(--r-lg);overflow:hidden}
+.plan-frame{background:none}
 .plan-frame picture{display:block}
 .plan-frame img{display:block;width:100%;height:auto}
 .plan-note{font-size:1rem;color:var(--inv-2);margin-top:1.25rem}
 @media (max-width:719.98px){
-  .plan-frame{border-radius:var(--r)}
   .plan-frame img{width:auto;max-width:100%;max-height:80vh;max-height:80svh;margin-inline:auto}
 }
 .ink-band .btn-ghost,.ink-band .btn-secondary{--fg:#FFFFFF;--bd:rgba(255,255,255,.5);--bg-h:rgba(255,255,255,.08);--bg-a:rgba(255,255,255,.14)}
