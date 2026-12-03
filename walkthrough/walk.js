@@ -1,9 +1,10 @@
 /* Sidesuites walkthrough chrome: small helpers around the DD-9 engine (app.js). The engine is the DD-9 build with
    one line added, which exposes its three.js classes on window.__wt.K for the furniture plugin.
    - the loading screen reads the engine's progress bar and shows it as a percentage, and turns red on an error
-   - "Furnished" (#bFurn, or ?furnished=1) puts the owner's furniture layout into the rooms, with a few pieces of
-     décor beside it (decor.js: two paintings, books, a candle). Its code (catalog.js, decor.js, furn.js) and the
-     unit's layout.json are fetched only when a visitor asks for them
+   - "Furnished" (#bFurn) puts the owner's furniture layout into the rooms, with a few pieces of décor beside it
+     (decor.js: two paintings, books, a candle). A walkthrough OPENS FURNISHED (as the homepage does); ?furnished=0
+     opens it empty (?furnished=1, or no value, opens it furnished), and the button takes the furniture out and puts it
+     back. Its code (catalog.js, decor.js, furn.js) and the unit's layout.json are fetched only while it is wanted
    - inside the homepage's sheet (an iframe, or ?embed=1) a Close button and Esc hand control back to the page,
      the unit switch keeps the sheet and the furniture, and the page is told which unit is showing and whether
      it is furnished: { source: 'sidesuites-walk', type: 'unit' | 'furnished' | 'close', unit, furnished }; there, the
@@ -17,7 +18,7 @@
   var embedded = params.get('embed') === '1' || window.self !== window.top;
   /* the furniture: `want` is what the visitor asked for (and what the button, the links and the page are told),
      `on` is what stands in the rooms */
-  var furn = { want: params.get('furnished') === '1', on: false, busy: false, kit: null, landed: false, told: false };
+  var furn = { want: params.get('furnished') !== '0', on: false, busy: false, kit: null, landed: false, told: false };
   var bFurn = $('bFurn');
   /* starting furnished: the loading screen stays until the furniture is in, but at most HOLD_MS once the rooms are
      ready; after that the rooms open and the furniture comes in under the usual line, as after a press */
@@ -141,17 +142,18 @@
   function tell(type){
     try { if (window.parent !== window) window.parent.postMessage({ source: 'sidesuites-walk', type: type, unit: unit, furnished: furn.want }, location.origin); } catch (e) {}
   }
-  /* the unit switch and the address carry the sheet and the furniture along */
+  /* the unit switch and the address carry the sheet and the furniture along: furnished, the default, needs no word in
+     a link (the address keeps a furnished=1 it came with); empty is furnished=0 */
   var segs = [].map.call(document.querySelectorAll('.seg a'), function(a){ return { a: a, base: a.getAttribute('href') }; });
   function sync(){
-    var q = (embedded ? ['embed=1'] : []).concat(furn.want ? ['furnished=1'] : []).join('&');
+    var q = (embedded ? ['embed=1'] : []).concat(furn.want ? [] : ['furnished=0']).join('&');
     segs.forEach(function(s){ s.a.href = s.base + (q ? '?' + q : ''); });
     if (bFurn) {
       bFurn.setAttribute('aria-pressed', furn.want ? 'true' : 'false');
       if (furn.busy && furn.want) bFurn.setAttribute('aria-busy', 'true'); else bFurn.removeAttribute('aria-busy');   /* busy only while it is wanted and on its way */
     }
-    if ((params.get('furnished') === '1') !== furn.want) try {
-      if (furn.want) params.set('furnished', '1'); else params.delete('furnished');
+    if ((params.get('furnished') !== '0') !== furn.want) try {
+      if (furn.want) params.delete('furnished'); else params.set('furnished', '0');
       var s = params.toString();
       history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash);
     } catch (e) {}

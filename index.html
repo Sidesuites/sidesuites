@@ -543,25 +543,27 @@ html.sheet-open{overflow:hidden}
 }
 .ink-band .btn-ghost,.ink-band .btn-secondary{--fg:#FFFFFF;--bd:rgba(255,255,255,.5);--bg-h:rgba(255,255,255,.08);--bg-a:rgba(255,255,255,.14)}
 .ink-band .btn-primary{--bd:transparent}
-/* SEE IT FURNISHED: one on/off state for both sections of the band (is-furnished on .ink-band), set by the same toggle
-   in each section head. On, every picture cross-fades to its furnished render (the Furniture Planner's layouts of
-   2 December 2026), each card opens its walkthrough already furnished (?furnished=1), and a line beside the toggle says
-   the furniture is an example. A furnished picture is stacked over its empty one in the same frame (the same pixel size
-   and framing, so nothing moves) and is not requested until the state is first turned on: its addresses wait in
-   data-src / data-srcset. It shows once it has loaded, so the frame never shows a gap; under Reduce Motion the swap is
-   instant. The note comes in with the first furnished picture (furn-in on the band), so it never speaks of furniture
-   that is not on the page yet; if the pictures take longer than .4s, the sofa on the pressed toggle turns into a small
-   ring until they arrive (the walkthrough's own busy sign; it stands still under Reduce Motion).
-   Without JS the toggles are hidden and the plain links open the empty walkthroughs.
-   The toggle is the site's outline button with a sofa beside its label (the same sofa as the walkthrough's own
-   "Furnished" chip, walk.css [data-ic=sofa]). Pressed, it fills solid white with navy words
-   (14.97:1; hover #EEF2F6 13.31:1, press #DCE3EA 11.56:1), as the walkthrough's selected segment does, and its label
-   changes too ("See it empty"), so the state is never carried by colour alone (HIG Toggles: "Avoid relying solely on
-   different colors to communicate state"). The pill keeps one width in both states: a hidden sizer holds both labels in
-   one cell (as the slogan's bubble does) and the sofa and the label on show sit centred over it, so the pill never slides
-   out from under the pointer that pressed it. The note keeps its room while hidden, so turning it on moves nothing. */
+/* SEE IT EMPTY / SEE IT FURNISHED: one on/off state for both sections of the band (is-furnished on .ink-band), set by
+   the same toggle in each section head. The band opens FURNISHED (the class is in the markup, so the first paint and a
+   page without script show the furnished renders: the Furniture Planner's layouts of 2 December 2026), each card opens
+   its walkthrough furnished, and a line beside the toggle says the furniture is an example. Off, every picture
+   cross-fades to the empty home and the walkthroughs open empty (?furnished=0). An empty picture is stacked over its
+   furnished one in the same frame (the same pixel size and framing, so nothing moves) and is not requested until the
+   state is first turned off: its addresses wait in data-src / data-srcset. It shows once it has loaded, so the frame
+   never shows a gap; under Reduce Motion the swap is instant. The note stays while furniture is on show and leaves with
+   the first empty picture (empty-in on the band); if the pictures take longer than .4s, the sofa on the pressed toggle
+   turns into a small ring until they arrive (the walkthrough's own busy sign; it stands still under Reduce Motion).
+   Without JS the toggles are hidden, the furnished pictures and the note stand, and the plain links open the
+   walkthroughs (furnished, their own default).
+   The toggle is the site's primary button (.btn-primary: the door yellow with navy words, as "Check my lot" and the
+   cards' "Walk into" buttons) with a sofa beside its label (the same sofa as the walkthrough's own "Furnished" chip,
+   walk.css [data-ic=sofa]). It looks the same in both states: its label says what a press will do ("See it empty" /
+   "See it furnished"), so the state is carried by the words and by the pictures themselves, never by colour. The pill
+   keeps one width in both states: a hidden sizer holds both labels in one cell (as the slogan's bubble does) and the
+   sofa and the label on show sit centred over it, so the pill never slides out from under the pointer that pressed it.
+   The note keeps its room while hidden, so its coming and going moves nothing. */
 .furn{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.1rem;margin-top:.35rem}
-html:not(.js) .furn{display:none}
+html:not(.js) .furn-btn{display:none}
 .furn-btn{display:inline-grid;place-items:center;flex:none;padding-inline:1.15rem 1.4rem}
 .furn-face,.furn-size{grid-area:1/1}
 .furn-face{position:relative;display:inline-flex;align-items:center;gap:.55rem;white-space:nowrap}
@@ -569,26 +571,21 @@ html:not(.js) .furn{display:none}
 .furn-size>span{grid-area:1/1}
 .ink-band:not(.is-furnished) .furn-on,.ink-band.is-furnished .furn-off{display:none}
 .furn-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ink-band.is-furnished .furn-btn{--bg:#FFFFFF;--fg:var(--dark);--bd:#FFFFFF;--bg-h:#EEF2F6;--bg-a:#DCE3EA}
-.furn-note{flex:1 1 15rem;min-width:0;font-size:var(--t-small);line-height:1.45;color:var(--inv-2);opacity:0;visibility:hidden;
-  transition:opacity .3s var(--ease-apple),visibility 0s linear .3s}
-.ink-band.furn-in .furn-note,.ink-band.furn-fail .furn-note{opacity:1;visibility:visible;transition-delay:0s}
+.furn-note{flex:1 1 15rem;min-width:0;font-size:var(--t-small);line-height:1.45;color:var(--inv-2);
+  transition:opacity .3s var(--ease-apple),visibility 0s linear 0s}
+.ink-band.empty-in:not(.furn-fail) .furn-note{opacity:0;visibility:hidden;transition-delay:0s,.3s}
 .furn-btn.is-busy{cursor:progress}
 .furn-btn.is-busy svg{visibility:hidden}
 .furn-btn.is-busy .furn-face::before{content:"";position:absolute;left:2px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:furn-spin .8s linear infinite}
 @keyframes furn-spin{to{transform:rotate(360deg)}}
-/* the furnished layer: hidden (and out of the accessibility tree) until its state is on and its picture has loaded */
-.furn-shot{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s var(--ease-apple),visibility 0s linear .45s}
-.ink-band.is-furnished .furn-shot.is-loaded{opacity:1;visibility:visible;transition-delay:0s}
-/* a plan's layer fills its frame and fits the render inside it, which lands it on the empty plan exactly: at full width
+/* the empty layer: hidden (and out of the accessibility tree) until the state is off and its picture has loaded */
+.empty-shot{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s var(--ease-apple),visibility 0s linear .45s}
+.ink-band:not(.is-furnished) .empty-shot.is-loaded{opacity:1;visibility:visible;transition-delay:0s}
+/* a plan's layer fills its frame and fits the render inside it, which lands it on the furnished plan exactly: at full width
    the frame is the picture's own shape, and on a phone (the picture capped at 80svh and centred) the fit centres it too */
 .plan-frame{position:relative}
-.plan-frame .furn-shot img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:contain}
-@media (prefers-reduced-motion:reduce){.furn-shot,.furn-note{transition:none}.furn-btn.is-busy .furn-face::before{animation:none}}
-/* Windows High Contrast: in the furnished state the toggle takes the system's selected colours (its label has changed as
-   well). It opts out of the forced palette there, or the browser would paint its own backplate behind the words and the
-   label would vanish into it; so its fills and its focus ring are pinned to system colours by hand */
-@media (forced-colors:active){.ink-band.is-furnished .furn-btn{forced-color-adjust:none;--bg:Highlight;--bg-h:Highlight;--bg-a:Highlight;--fg:HighlightText;--bd:Highlight;outline-color:CanvasText}}
+.plan-frame .empty-shot img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.empty-shot,.furn-note{transition:none}.furn-btn.is-busy .furn-face::before{animation:none}}
 
 /* ---------- PRICE: the equation ---------- */
 .equation{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:0 clamp(.75rem,1.6vw,1.5rem);align-items:stretch}
@@ -958,9 +955,9 @@ html:not(.js) .furn{display:none}
     </div>
   </section>
 
-  <!-- THE INK BAND: walkthrough + floor plans. "See it furnished" (one toggle in each section head, one shared state)
-       swaps every picture of the band for its furnished render and opens the walkthroughs furnished. -->
-  <div class="ink-band on-navy">
+  <!-- THE INK BAND: walkthrough + floor plans. It opens furnished; "See it empty" (one toggle in each section head, one
+       shared state) swaps every picture of the band for the empty home and opens the walkthroughs empty. -->
+  <div class="ink-band on-navy is-furnished">
     <section class="sec walk" id="walkthrough" aria-labelledby="walkTitle">
       <div class="wrap">
         <div class="sec-head reveal">
@@ -968,7 +965,7 @@ html:not(.js) .furn{display:none}
           <h2 id="walkTitle" data-i18n="walk_h2">Walk through it.</h2>
           <p class="lead" data-i18n="walk_lead">Two layouts, the same finishes. Pick one and walk in: drag to look, tap the floor to walk, open the doors. The kitchen and the bath come complete.</p>
           <div class="furn">
-            <button type="button" class="btn btn-secondary furn-btn"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
+            <button type="button" class="btn btn-primary furn-btn"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
             <p class="furn-note" data-i18n="furn_note">Furniture shows what fits. It is not included.</p>
           </div>
         </div>
@@ -976,12 +973,12 @@ html:not(.js) .furn{display:none}
           <a class="unit" href="/walkthrough/studio/" data-unit="studio" role="listitem">
             <div class="unit-media">
               <picture>
-                <source type="image/webp" srcset="/img/home/walk-studio-640.webp 640w, /img/home/walk-studio-960.webp 960w, /img/home/walk-studio-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
-                <img src="/img/home/walk-studio-960.jpg" srcset="/img/home/walk-studio-640.jpg 640w, /img/home/walk-studio-960.jpg 960w, /img/home/walk-studio-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Inside The Cesar, the Sidesuites studio, looking back from the far end: walnut lower walls, a pale wood floor, the bath behind a cream sliding barn door, and the kitchen beyond" data-i18n-alt="alt_walk_studio">
+                <source type="image/webp" srcset="/img/home/walk-studio-furnished-640.webp 640w, /img/home/walk-studio-furnished-960.webp 960w, /img/home/walk-studio-furnished-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
+                <img src="/img/home/walk-studio-furnished-960.jpg" srcset="/img/home/walk-studio-furnished-640.jpg 640w, /img/home/walk-studio-furnished-960.jpg 960w, /img/home/walk-studio-furnished-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="The Cesar furnished, at the kitchen end looking toward the front door: an oval dining table with four cane chairs on a round rug, a framed print on the walnut wall, the butter-yellow front door with a tall window beside it, and the kitchen along the right wall with its range, wood cabinets and stone backsplash" data-i18n-alt="alt_walk_studio_furn">
               </picture>
-              <picture class="furn-shot">
-                <source type="image/webp" data-srcset="/img/home/walk-studio-furnished-640.webp 640w, /img/home/walk-studio-furnished-960.webp 960w, /img/home/walk-studio-furnished-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
-                <img data-src="/img/home/walk-studio-furnished-960.jpg" data-srcset="/img/home/walk-studio-furnished-640.jpg 640w, /img/home/walk-studio-furnished-960.jpg 960w, /img/home/walk-studio-furnished-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" decoding="async" alt="The Cesar furnished, at the kitchen end looking toward the front door: an oval dining table with four cane chairs on a round rug, a framed print on the walnut wall, the butter-yellow front door with a tall window beside it, and the kitchen along the right wall with its range, wood cabinets and stone backsplash" data-i18n-alt="alt_walk_studio_furn">
+              <picture class="empty-shot">
+                <source type="image/webp" data-srcset="/img/home/walk-studio-640.webp 640w, /img/home/walk-studio-960.webp 960w, /img/home/walk-studio-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
+                <img data-src="/img/home/walk-studio-960.jpg" data-srcset="/img/home/walk-studio-640.jpg 640w, /img/home/walk-studio-960.jpg 960w, /img/home/walk-studio-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" decoding="async" alt="Inside The Cesar, the Sidesuites studio, looking back from the far end: walnut lower walls, a pale wood floor, the bath behind a cream sliding barn door, and the kitchen beyond" data-i18n-alt="alt_walk_studio">
               </picture>
               <span class="unit-3d"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg><span data-i18n="walk_3d">3D walkthrough</span></span>
             </div>
@@ -995,12 +992,12 @@ html:not(.js) .furn{display:none}
           <a class="unit" href="/walkthrough/one-bedroom/" data-unit="one-bedroom" role="listitem">
             <div class="unit-media">
               <picture>
-                <source type="image/webp" srcset="/img/home/walk-one-bedroom-640.webp 640w, /img/home/walk-one-bedroom-960.webp 960w, /img/home/walk-one-bedroom-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
-                <img src="/img/home/walk-one-bedroom-960.jpg" srcset="/img/home/walk-one-bedroom-640.jpg 640w, /img/home/walk-one-bedroom-960.jpg 960w, /img/home/walk-one-bedroom-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Inside The Marcos, the Sidesuites one-bedroom, looking from the bedroom through its open door down the hall toward the kitchen, walnut lower walls and a pale wood floor" data-i18n-alt="alt_walk_onebedroom">
+                <source type="image/webp" srcset="/img/home/walk-one-bedroom-furnished-640.webp 640w, /img/home/walk-one-bedroom-furnished-960.webp 960w, /img/home/walk-one-bedroom-furnished-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
+                <img src="/img/home/walk-one-bedroom-furnished-960.jpg" srcset="/img/home/walk-one-bedroom-furnished-640.jpg 640w, /img/home/walk-one-bedroom-furnished-960.jpg 960w, /img/home/walk-one-bedroom-furnished-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="The Marcos furnished, in the living room: a caramel leather sofa under a framed abstract print, two round orange tables with a candle and books on a terracotta rug, a patterned lounge chair, a lamp and a potted plant, and at the right the bedroom's open door with its bed beyond" data-i18n-alt="alt_walk_onebedroom_furn">
               </picture>
-              <picture class="furn-shot">
-                <source type="image/webp" data-srcset="/img/home/walk-one-bedroom-furnished-640.webp 640w, /img/home/walk-one-bedroom-furnished-960.webp 960w, /img/home/walk-one-bedroom-furnished-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
-                <img data-src="/img/home/walk-one-bedroom-furnished-960.jpg" data-srcset="/img/home/walk-one-bedroom-furnished-640.jpg 640w, /img/home/walk-one-bedroom-furnished-960.jpg 960w, /img/home/walk-one-bedroom-furnished-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" decoding="async" alt="The Marcos furnished, in the living room: a caramel leather sofa under a framed abstract print, two round orange tables with a candle and books on a terracotta rug, a patterned lounge chair, a lamp and a potted plant, and at the right the bedroom's open door with its bed beyond" data-i18n-alt="alt_walk_onebedroom_furn">
+              <picture class="empty-shot">
+                <source type="image/webp" data-srcset="/img/home/walk-one-bedroom-640.webp 640w, /img/home/walk-one-bedroom-960.webp 960w, /img/home/walk-one-bedroom-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
+                <img data-src="/img/home/walk-one-bedroom-960.jpg" data-srcset="/img/home/walk-one-bedroom-640.jpg 640w, /img/home/walk-one-bedroom-960.jpg 960w, /img/home/walk-one-bedroom-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" decoding="async" alt="Inside The Marcos, the Sidesuites one-bedroom, looking from the bedroom through its open door down the hall toward the kitchen, walnut lower walls and a pale wood floor" data-i18n-alt="alt_walk_onebedroom">
               </picture>
               <span class="unit-3d"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg><span data-i18n="walk_3d">3D walkthrough</span></span>
             </div>
@@ -1024,7 +1021,7 @@ html:not(.js) .furn{display:none}
           <p class="eyebrow" data-i18n="plan_eyebrow">Floor plans</p>
           <h2 id="planTitle" data-i18n="plan_h2">Built better. Priced for all.</h2>
           <div class="furn">
-            <button type="button" class="btn btn-secondary furn-btn"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
+            <button type="button" class="btn btn-primary furn-btn"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
             <p class="furn-note" data-i18n="furn_note">Furniture shows what fits. It is not included.</p>
           </div>
         </div>
@@ -1033,16 +1030,16 @@ html:not(.js) .furn{display:none}
             <figcaption class="label" data-i18n="plan_a">The&nbsp;Marcos&nbsp;· One&nbsp;bedroom, 407&nbsp;sq&nbsp;ft&nbsp;· $99,999</figcaption>
             <div class="plan-frame">
               <picture>
-                <source media="(max-width: 719.98px)" type="image/webp" srcset="/img/home/sidesuites-plan-1bed-tall-480.webp 480w, /img/home/sidesuites-plan-1bed-tall-706.webp 706w" sizes="100vw" width="706" height="2000">
-                <source media="(max-width: 719.98px)" srcset="/img/home/sidesuites-plan-1bed-tall-480.jpg 480w, /img/home/sidesuites-plan-1bed-tall-706.jpg 706w" sizes="100vw" width="706" height="2000">
-                <source type="image/webp" srcset="/img/home/sidesuites-plan-1bed-1000.webp 1000w, /img/home/sidesuites-plan-1bed-1400.webp 1400w, /img/home/sidesuites-plan-1bed-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
-                <img src="/img/home/sidesuites-plan-1bed-1400.jpg" srcset="/img/home/sidesuites-plan-1bed-1000.jpg 1000w, /img/home/sidesuites-plan-1bed-1400.jpg 1400w, /img/home/sidesuites-plan-1bed-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Marcos, the one-bedroom, seen from above: the front door opens into the kitchen, the bath sits in the middle, then a living room, and a bedroom with its own door and windows at the far end. Walnut walls, stainless steel counters and butter-yellow doors." data-i18n-alt="alt_plan_a" width="2000" height="706" loading="lazy" decoding="async">
+                <source media="(max-width: 719.98px)" type="image/webp" srcset="/img/home/sidesuites-plan-1bed-furnished-tall-480.webp 480w, /img/home/sidesuites-plan-1bed-furnished-tall-706.webp 706w" sizes="100vw" width="706" height="2000">
+                <source media="(max-width: 719.98px)" srcset="/img/home/sidesuites-plan-1bed-furnished-tall-480.jpg 480w, /img/home/sidesuites-plan-1bed-furnished-tall-706.jpg 706w" sizes="100vw" width="706" height="2000">
+                <source type="image/webp" srcset="/img/home/sidesuites-plan-1bed-furnished-1000.webp 1000w, /img/home/sidesuites-plan-1bed-furnished-1400.webp 1400w, /img/home/sidesuites-plan-1bed-furnished-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
+                <img src="/img/home/sidesuites-plan-1bed-furnished-1400.jpg" srcset="/img/home/sidesuites-plan-1bed-furnished-1000.jpg 1000w, /img/home/sidesuites-plan-1bed-furnished-1400.jpg 1400w, /img/home/sidesuites-plan-1bed-furnished-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Marcos, furnished, seen from above: a dining table for four on a red rug by the front door and the kitchen, the bath in the middle, a living room with a leather sofa, two round tables, a lounge chair and a plant, and at the far end a bedroom with a double bed, a lounge chair with its ottoman and a long wood cabinet." data-i18n-alt="alt_plan_a_furn" width="2000" height="706" loading="lazy" decoding="async">
               </picture>
-              <picture class="furn-shot">
-                <source media="(max-width: 719.98px)" type="image/webp" data-srcset="/img/home/sidesuites-plan-1bed-furnished-tall-480.webp 480w, /img/home/sidesuites-plan-1bed-furnished-tall-706.webp 706w" sizes="100vw" width="706" height="2000">
-                <source media="(max-width: 719.98px)" data-srcset="/img/home/sidesuites-plan-1bed-furnished-tall-480.jpg 480w, /img/home/sidesuites-plan-1bed-furnished-tall-706.jpg 706w" sizes="100vw" width="706" height="2000">
-                <source type="image/webp" data-srcset="/img/home/sidesuites-plan-1bed-furnished-1000.webp 1000w, /img/home/sidesuites-plan-1bed-furnished-1400.webp 1400w, /img/home/sidesuites-plan-1bed-furnished-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
-                <img data-src="/img/home/sidesuites-plan-1bed-furnished-1400.jpg" data-srcset="/img/home/sidesuites-plan-1bed-furnished-1000.jpg 1000w, /img/home/sidesuites-plan-1bed-furnished-1400.jpg 1400w, /img/home/sidesuites-plan-1bed-furnished-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Marcos, furnished, seen from above: a dining table for four on a red rug by the front door and the kitchen, the bath in the middle, a living room with a leather sofa, two round tables, a lounge chair and a plant, and at the far end a bedroom with a double bed, a lounge chair with its ottoman and a long wood cabinet." data-i18n-alt="alt_plan_a_furn" width="2000" height="706" decoding="async">
+              <picture class="empty-shot">
+                <source media="(max-width: 719.98px)" type="image/webp" data-srcset="/img/home/sidesuites-plan-1bed-tall-480.webp 480w, /img/home/sidesuites-plan-1bed-tall-706.webp 706w" sizes="100vw" width="706" height="2000">
+                <source media="(max-width: 719.98px)" data-srcset="/img/home/sidesuites-plan-1bed-tall-480.jpg 480w, /img/home/sidesuites-plan-1bed-tall-706.jpg 706w" sizes="100vw" width="706" height="2000">
+                <source type="image/webp" data-srcset="/img/home/sidesuites-plan-1bed-1000.webp 1000w, /img/home/sidesuites-plan-1bed-1400.webp 1400w, /img/home/sidesuites-plan-1bed-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
+                <img data-src="/img/home/sidesuites-plan-1bed-1400.jpg" data-srcset="/img/home/sidesuites-plan-1bed-1000.jpg 1000w, /img/home/sidesuites-plan-1bed-1400.jpg 1400w, /img/home/sidesuites-plan-1bed-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Marcos, the one-bedroom, seen from above: the front door opens into the kitchen, the bath sits in the middle, then a living room, and a bedroom with its own door and windows at the far end. Walnut walls, stainless steel counters and butter-yellow doors." data-i18n-alt="alt_plan_a" width="2000" height="706" decoding="async">
               </picture>
             </div>
           </figure>
@@ -1050,16 +1047,16 @@ html:not(.js) .furn{display:none}
             <figcaption class="label" data-i18n="plan_b">The&nbsp;Cesar&nbsp;· Studio, 352&nbsp;sq&nbsp;ft&nbsp;· $89,999</figcaption>
             <div class="plan-frame">
               <picture>
-                <source media="(max-width: 719.98px)" type="image/webp" srcset="/img/home/sidesuites-plan-open-tall-480.webp 480w, /img/home/sidesuites-plan-open-tall-796.webp 796w" sizes="100vw" width="796" height="2000">
-                <source media="(max-width: 719.98px)" srcset="/img/home/sidesuites-plan-open-tall-480.jpg 480w, /img/home/sidesuites-plan-open-tall-796.jpg 796w" sizes="100vw" width="796" height="2000">
-                <source type="image/webp" srcset="/img/home/sidesuites-plan-open-1000.webp 1000w, /img/home/sidesuites-plan-open-1400.webp 1400w, /img/home/sidesuites-plan-open-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
-                <img src="/img/home/sidesuites-plan-open-1400.jpg" srcset="/img/home/sidesuites-plan-open-1000.jpg 1000w, /img/home/sidesuites-plan-open-1400.jpg 1400w, /img/home/sidesuites-plan-open-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Cesar, the studio, seen from above: the front door opens into the kitchen, the bath sits in the middle, and one open room runs to the windows at the far end. Walnut walls, stainless steel counters and butter-yellow doors." data-i18n-alt="alt_plan_b" width="2000" height="796" loading="lazy" decoding="async">
+                <source media="(max-width: 719.98px)" type="image/webp" srcset="/img/home/sidesuites-plan-open-furnished-tall-480.webp 480w, /img/home/sidesuites-plan-open-furnished-tall-796.webp 796w" sizes="100vw" width="796" height="2000">
+                <source media="(max-width: 719.98px)" srcset="/img/home/sidesuites-plan-open-furnished-tall-480.jpg 480w, /img/home/sidesuites-plan-open-furnished-tall-796.jpg 796w" sizes="100vw" width="796" height="2000">
+                <source type="image/webp" srcset="/img/home/sidesuites-plan-open-furnished-1000.webp 1000w, /img/home/sidesuites-plan-open-furnished-1400.webp 1400w, /img/home/sidesuites-plan-open-furnished-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
+                <img src="/img/home/sidesuites-plan-open-furnished-1400.jpg" srcset="/img/home/sidesuites-plan-open-furnished-1000.jpg 1000w, /img/home/sidesuites-plan-open-furnished-1400.jpg 1400w, /img/home/sidesuites-plan-open-furnished-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Cesar, furnished, seen from above: an oval dining table by the front door and the kitchen, the bath in the middle, and one open room with a green sofa and a leather armchair on a red rug, a single bed with a desk beside it by the far windows, and a low sideboard along the wall." data-i18n-alt="alt_plan_b_furn" width="2000" height="796" loading="lazy" decoding="async">
               </picture>
-              <picture class="furn-shot">
-                <source media="(max-width: 719.98px)" type="image/webp" data-srcset="/img/home/sidesuites-plan-open-furnished-tall-480.webp 480w, /img/home/sidesuites-plan-open-furnished-tall-796.webp 796w" sizes="100vw" width="796" height="2000">
-                <source media="(max-width: 719.98px)" data-srcset="/img/home/sidesuites-plan-open-furnished-tall-480.jpg 480w, /img/home/sidesuites-plan-open-furnished-tall-796.jpg 796w" sizes="100vw" width="796" height="2000">
-                <source type="image/webp" data-srcset="/img/home/sidesuites-plan-open-furnished-1000.webp 1000w, /img/home/sidesuites-plan-open-furnished-1400.webp 1400w, /img/home/sidesuites-plan-open-furnished-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
-                <img data-src="/img/home/sidesuites-plan-open-furnished-1400.jpg" data-srcset="/img/home/sidesuites-plan-open-furnished-1000.jpg 1000w, /img/home/sidesuites-plan-open-furnished-1400.jpg 1400w, /img/home/sidesuites-plan-open-furnished-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Cesar, furnished, seen from above: an oval dining table by the front door and the kitchen, the bath in the middle, and one open room with a green sofa and a leather armchair on a red rug, a single bed with a desk beside it by the far windows, and a low sideboard along the wall." data-i18n-alt="alt_plan_b_furn" width="2000" height="796" decoding="async">
+              <picture class="empty-shot">
+                <source media="(max-width: 719.98px)" type="image/webp" data-srcset="/img/home/sidesuites-plan-open-tall-480.webp 480w, /img/home/sidesuites-plan-open-tall-796.webp 796w" sizes="100vw" width="796" height="2000">
+                <source media="(max-width: 719.98px)" data-srcset="/img/home/sidesuites-plan-open-tall-480.jpg 480w, /img/home/sidesuites-plan-open-tall-796.jpg 796w" sizes="100vw" width="796" height="2000">
+                <source type="image/webp" data-srcset="/img/home/sidesuites-plan-open-1000.webp 1000w, /img/home/sidesuites-plan-open-1400.webp 1400w, /img/home/sidesuites-plan-open-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
+                <img data-src="/img/home/sidesuites-plan-open-1400.jpg" data-srcset="/img/home/sidesuites-plan-open-1000.jpg 1000w, /img/home/sidesuites-plan-open-1400.jpg 1400w, /img/home/sidesuites-plan-open-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Cesar, the studio, seen from above: the front door opens into the kitchen, the bath sits in the middle, and one open room runs to the windows at the far end. Walnut walls, stainless steel counters and butter-yellow doors." data-i18n-alt="alt_plan_b" width="2000" height="796" decoding="async">
               </picture>
             </div>
           </figure>
@@ -1365,7 +1362,7 @@ const I18N = { en:{}, es:{
   alt_walk_studio:'Dentro de The Cesar, el estudio de Sidesuites, mirando desde el fondo: paredes bajas de nogal, piso de madera clara, el baño tras una puerta corrediza crema y la cocina más allá',
   alt_walk_onebedroom:'Dentro de The Marcos, el modelo de una habitación de Sidesuites, mirando desde la habitación por su puerta abierta hacia el pasillo y la cocina, con paredes bajas de nogal y piso de madera clara',
   walk_hint:'Se abre en pantalla completa. Usa el ratón, las flechas o el dedo. Esc para cerrar.',
-  furn_see:'Mírala amueblada', furn_hide:'Mírala vacía', furn_note:'Los muebles muestran lo que cabe. No están incluidos.', furn_on:'Vista amueblada activada.', furn_off:'Vista amueblada desactivada.', furn_fail:'Las imágenes con muebles no cargaron. Inténtalo de nuevo.',
+  furn_see:'Mírala amueblada', furn_hide:'Mírala vacía', furn_note:'Los muebles muestran lo que cabe. No están incluidos.', furn_on:'Vista amueblada activada.', furn_off:'Vista amueblada desactivada.', furn_fail:'Las imágenes sin muebles no cargaron. Inténtalo de nuevo.',
   alt_walk_studio_furn:'The Cesar amueblada, en el lado de la cocina mirando hacia la puerta de entrada: una mesa de comedor ovalada con cuatro sillas de rejilla sobre una alfombra redonda, un cuadro en la pared de nogal, la puerta amarillo mantequilla con una ventana alta al lado y, a la derecha, la cocina con su estufa, gabinetes de madera y pared de piedra',
   alt_walk_onebedroom_furn:'The Marcos amueblada, en la sala: un sofá de cuero color caramelo bajo un cuadro abstracto, dos mesas redondas anaranjadas con una vela y libros sobre una alfombra terracota, una butaca estampada, una lámpara y una planta, y a la derecha la puerta abierta de la habitación con su cama al fondo',
   alt_plan_a_furn:'El plano de The Marcos con muebles, visto desde arriba: una mesa de comedor para cuatro sobre una alfombra roja junto a la puerta y la cocina, el baño en el medio, una sala con un sofá de cuero, dos mesas redondas, una butaca y una planta, y al fondo una habitación con una cama doble, una butaca con su reposapiés y un mueble largo de madera.',
@@ -1429,7 +1426,7 @@ Object.assign(I18N.en, {
   photo_cap_red:'Wood siding, a terracotta roof and a red door', photo_cap_blue:'Wood siding, a terracotta roof and a blue door',
   use_default:"Whatever it's for, your lot is worth more with a Sidesuites ADU on it. "+CML+" tells you if one fits on yours. Free and instant.",
   sheet_aria:'3D walkthrough',
-  furn_on:'Furnished view on.', furn_off:'Furnished view off.', furn_fail:'The furnished pictures did not load. Try again.',
+  furn_on:'Furnished view on.', furn_off:'Furnished view off.', furn_fail:'The pictures without furniture did not load. Try again.',
   submit_check:'Join the waitlist', submit_reserve:'Reserve my spot',
   err_address:'Add the street address, city and ZIP, like 123 Sidesuites St, Miami, FL 33130.',
   err_name:'Add your name so we know who to reply to.', err_email:'Add your email so we can send the result.',
@@ -1735,7 +1732,8 @@ if('IntersectionObserver' in window && howVis && howList && howSec){
 /* ---------------- the walkthrough: pick a model, it opens full screen in a sheet ----------------
    The 3D walkthroughs live at /walkthrough/studio/ (The Cesar, the studio) and /walkthrough/one-bedroom/ (The Marcos,
    the one-bedroom); both are the DD-9 render. A plain click opens the chosen one in the sheet (?embed=1); a new-tab
-   click, or no script, opens the page itself. While "See it furnished" is on, both addresses carry furnished=1.
+   click, or no script, opens the page itself. Both open furnished (the walkthrough's own default; the sheet's address
+   says furnished=1); after "See it empty", both addresses carry furnished=0.
    The walkthrough posts { source:'sidesuites-walk', type, unit, furnished } to this page: "close" (its Close button, or
    Esc), "unit" (as each model loads in the sheet, so also after its The Cesar / The Marcos switch) and "furnished" (its
    own Furnished toggle).
@@ -1743,9 +1741,10 @@ if('IntersectionObserver' in window && howVis && howList && howSec){
    the sheet with it, and the page behind stays where it was. Closed by its own controls (Close, Esc), the sheet takes
    its entry away itself. Nothing inside the frame adds entries (the walkthrough switches models with location.replace
    when embedded), so that entry stays the current one for as long as the sheet is open. */
-const sheet=$('#walkSheet'); let sheetFrom=null, sheetHist=false, sheetBack=false, sheetY=0, furnished=false;
-// a model's walkthrough address: the page itself, or the sheet's (?embed=1); furnished=1 rides along while the state is on
-const walkURL=(slug, embed)=>'/walkthrough/'+slug+'/'+(embed ? '?embed=1'+(furnished?'&furnished=1':'') : (furnished?'?furnished=1':''));
+const sheet=$('#walkSheet'); let sheetFrom=null, sheetHist=false, sheetBack=false, sheetY=0, furnished=true;
+// a model's walkthrough address: the page itself (furnished is its default; furnished=0 once the state is off), or the
+// sheet's (?embed=1, which always says which: furnished=1 or furnished=0)
+const walkURL=(slug, embed)=>'/walkthrough/'+slug+'/'+(embed ? '?embed=1&furnished='+(furnished?'1':'0') : (furnished?'':'?furnished=0'));
 function openWalk(slug, from){
   if(!sheet || typeof sheet.showModal!=='function'){ location.href=walkURL(slug,false); return; }
   sheetFrom=from||null; sheetY=window.scrollY; sheetBack=false;
@@ -1791,45 +1790,46 @@ if(sheet){
 }
 $$('.unit').forEach(a=>a.addEventListener('click',e=>{ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0) return; e.preventDefault(); openWalk(a.dataset.unit,a); }));
 
-/* ---------------- see it furnished: one state for the walkthrough cards and the floor plans ----------------
-   The same button stands in both section heads and they move together: the CSS shows "See it furnished" or "See it
-   empty" from the band's is-furnished class, so a button's name always says what a press will do (no aria-pressed: a
-   pressed state on a button named for the opposite action would read backwards). On: the band takes is-furnished, the furnished pictures are asked for (the first time
-   only; nothing of them is downloaded before that) and each fades in over its empty picture once it has loaded and
-   decoded, the cards' links and the sheet carry furnished=1, and a status line tells screen readers what changed. The
-   note beside the toggles comes in with the first furnished picture (furn-in), and while pictures are still on their way
-   after .4s the toggles show a small ring (is-busy). A picture that fails to load leaves its empty one standing and is
-   asked for again the next time the state is turned on; if every one of them fails, the state goes back to empty and
-   the note's line says so for a few seconds (furn-fail). "Furnished view on" is said once a furnished picture is
-   really on show. Only the picture on show is exposed to assistive technology
-   (the hidden layer is visibility:hidden; a covered empty picture is aria-hidden). */
-const band=$('.ink-band'), furnBtns=$$('.furn-btn'), furnShots=$$('.furn-shot'), furnNotes=$$('.furn-note'), furnStatus=$('#furnStatus');
-let furnBusyT=0, furnFailT=0, furnSay=false;
-// the note's line: the note itself, or (on) the sentence that the furnished pictures did not arrive, for a few seconds
+/* ---------------- see it empty / see it furnished: one state for the walkthrough cards and the floor plans ----------------
+   The band opens furnished (is-furnished is in the markup, and the furnished pictures are the ones in src). The same
+   button stands in both section heads and they move together: the CSS shows "See it empty" or "See it furnished" from
+   the band's is-furnished class, so a button's name always says what a press will do (no aria-pressed: a pressed state
+   on a button named for the opposite action would read backwards). Off: the band loses is-furnished, the empty pictures
+   are asked for (the first time only; nothing of them is downloaded before that) and each fades in over its furnished
+   picture once it has loaded and decoded, the cards' links and the sheet carry furnished=0, and a status line tells
+   screen readers what changed. The note beside the toggles leaves with the first empty picture (empty-in), and while
+   pictures are still on their way after .4s the toggles show a small ring (is-busy). A picture that fails to load leaves
+   its furnished one standing and is asked for again the next time the state is turned off; if every one of them fails,
+   the state goes back to furnished and the note's line says so for a few seconds (furn-fail). "Furnished view off" is
+   said once an empty picture is really on show. Only the picture on show is exposed to assistive technology (the
+   hidden layer is visibility:hidden; a covered furnished picture is aria-hidden). */
+const band=$('.ink-band'), furnBtns=$$('.furn-btn'), emptyShots=$$('.empty-shot'), furnNotes=$$('.furn-note'), furnStatus=$('#furnStatus');
+let furnBusyT=0, furnFailT=0, emptySay=false;
+// the note's line: the note itself, or (on) the sentence that the empty pictures did not arrive, for a few seconds
 function furnFail(on){
   clearTimeout(furnFailT);
   band.classList.toggle('furn-fail',on);
   const k=on?'furn_fail':'furn_note';
   furnNotes.forEach(n=>{ if(n.dataset.i18n!==k){ n.dataset.i18n=k; n.innerHTML=t(k); } });
-  if(on) furnFailT=setTimeout(()=>band.classList.remove('furn-fail'),6000);
+  if(on) furnFailT=setTimeout(()=>furnFail(false),6000);
 }
 function syncFurn(){
   let shown=false, waiting=false;
-  furnShots.forEach(shot=>{ const on=furnished && shot.classList.contains('is-loaded'), under=shot.previousElementSibling && $('img',shot.previousElementSibling);
-    shown=shown||on; waiting=waiting||(furnished && shot.dataset.state==='loading');
+  emptyShots.forEach(shot=>{ const on=!furnished && shot.classList.contains('is-loaded'), under=shot.previousElementSibling && $('img',shot.previousElementSibling);
+    shown=shown||on; waiting=waiting||(!furnished && shot.dataset.state==='loading');
     if(under){ if(on) under.setAttribute('aria-hidden','true'); else under.removeAttribute('aria-hidden'); } });
-  band.classList.toggle('furn-in',shown);
+  band.classList.toggle('empty-in',shown);
   clearTimeout(furnBusyT);
   if(!waiting) furnBtns.forEach(b=>b.classList.remove('is-busy'));
-  else furnBusyT=setTimeout(()=>{ if(furnished && furnShots.some(s=>s.dataset.state==='loading')) furnBtns.forEach(b=>b.classList.add('is-busy')); },400);
-  if(shown && furnSay){ furnSay=false; if(furnStatus) furnStatus.textContent=t('furn_on')+' '+t('furn_note'); }
-  // every furnished picture failed: back to the empty view, with a line that says so (as the walkthrough does for its furniture)
-  if(furnished && !shown && !waiting && furnShots.length && furnShots.every(s=>s.dataset.state==='failed')){
-    const say=furnSay; setFurnished(false,true); furnFail(true);
+  else furnBusyT=setTimeout(()=>{ if(!furnished && emptyShots.some(s=>s.dataset.state==='loading')) furnBtns.forEach(b=>b.classList.add('is-busy')); },400);
+  if(shown && emptySay){ emptySay=false; if(furnStatus) furnStatus.textContent=t('furn_off'); }
+  // every empty picture failed: back to the furnished view, with a line that says so (as the walkthrough does for its furniture)
+  if(!furnished && !shown && !waiting && emptyShots.length && emptyShots.every(s=>s.dataset.state==='failed')){
+    const say=emptySay; setFurnished(true,true); furnFail(true);
     if(say && furnStatus) furnStatus.textContent=t('furn_fail');
   }
 }
-function loadFurn(shot){
+function loadEmpty(shot){
   const img=$('img',shot), st=shot.dataset.state;
   if(st==='loading' || st==='loaded') return;
   if(!st){
@@ -1843,11 +1843,12 @@ function loadFurn(shot){
 }
 function setFurnished(on, quiet){
   on=!!on; if(on===furnished || !band) return;
-  furnished=on; band.classList.toggle('is-furnished',on);              // the label on show and the look follow this class in the CSS
-  furnSay=on && !quiet;
+  furnished=on; band.classList.toggle('is-furnished',on);              // the label on show follows this class in the CSS
+  emptySay=!on && !quiet;
   $$('.unit').forEach(a=>{ a.href=walkURL(a.dataset.unit,false); });
-  if(on){ furnFail(false); furnShots.forEach(loadFurn); }
-  if(furnStatus) furnStatus.textContent = (on || quiet) ? '' : t('furn_off');
+  if(!on){ furnFail(false); emptyShots.forEach(loadEmpty); }
+  // back to furnished: its pictures never left, so it is on show at once and can be said at once
+  if(furnStatus) furnStatus.textContent = (!on || quiet) ? '' : t('furn_on')+' '+t('furn_note');
   syncFurn();
 }
 furnBtns.forEach(b=>b.addEventListener('click',()=>setFurnished(!furnished)));
