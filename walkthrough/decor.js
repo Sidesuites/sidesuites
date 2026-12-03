@@ -23,7 +23,8 @@
 
   /* ------------------------------------------------------------------ sizes */
   var A = { w: 37.2, h: 26.4, d: 1.5, frame: 0.7, inset: 0.3 };            /* the abstract, landscape, thin oak frame */
-  var B = { w: 25.4, h: 34.4, d: 1.5, frame: 0.8, inset: 0.3 };            /* the geometric print, portrait, with its mat */
+  var A2 = { w: 31.0, h: 22.0, d: 1.5, frame: 0.6, inset: 0.3 };           /* the same abstract a size smaller, for The Cesar's 61 in side wall */
+  var B = { w: 21.4, h: 14.6, d: 1.0, frame: 0.45, inset: 0.25 };          /* the geometric print, landscape (as the owner's render shows it), with its mat */
   var BOOK = { w1: 8.2, d1: 5.9, h1: 0.85, w2: 9.3, d2: 6.7, h2: 1.05, turn: 12 };   /* top book, lower book, the lower one turned */
   var CANDLE = { dish: 2.5, dishH: 0.22, r: 1.45, h: 4.4 };
 
@@ -31,6 +32,7 @@
   var MATS = {
     decor_oak: { color: '#c9a877', rough: 0.55, metal: 0, env: 0.15 },
     decor_art_a: { color: '#f3efe8', rough: 0.92, metal: 0, env: 0, map: 'decor_art_a' },
+    decor_art_a2: { color: '#f3efe8', rough: 0.92, metal: 0, env: 0, map: 'decor_art_a2' },
     decor_art_b: { color: '#f3efe8', rough: 0.92, metal: 0, env: 0, map: 'decor_art_b' },
     decor_cover: { color: '#ffffff', rough: 0.7, metal: 0, env: 0.08, map: 'decor_cover' },
     decor_cream: { color: '#efe6d3', rough: 0.7, metal: 0, env: 0.08 },
@@ -45,6 +47,7 @@
 
   var none = { k: 0, spread: 1 };
   C.ITEMS.decor_art_a = { name: 'Painting, abstract', w: A.w, d: A.d, h: A.h, shape: 'rect', flat: true, decor: true, shadow: none };
+  C.ITEMS.decor_art_a2 = { name: 'Painting, abstract', w: A2.w, d: A2.d, h: A2.h, shape: 'rect', flat: true, decor: true, shadow: none };
   C.ITEMS.decor_art_b = { name: 'Print, geometric', w: B.w, d: B.d, h: B.h, shape: 'rect', flat: true, decor: true, shadow: none };
   C.ITEMS.decor_books = { name: 'Coffee-table books', w: BOOK.w2 + 0.6, d: BOOK.d2 + 1.2, h: BOOK.h1 + BOOK.h2, shape: 'rect', flat: true, decor: true, shadow: none };
   C.ITEMS.decor_candle = { name: 'Candle', w: CANDLE.dish * 2, d: CANDLE.dish * 2, h: CANDLE.dishH + CANDLE.h + 1.3, shape: 'circle', flat: true, decor: true, shadow: none };
@@ -134,6 +137,7 @@
   }
   var MESH = {
     decor_art_a: function () { return framed(A, 'decor_art_a'); },
+    decor_art_a2: function () { return framed(A2, 'decor_art_a2'); },
     decor_art_b: function () { return framed(B, 'decor_art_b'); },
     decor_books: books,
     decor_candle: candle
@@ -206,14 +210,15 @@
     return cv;
   }
 
-  /* painting B: the geometric print by the dining table: five columns by three rows of shapes on a wide mat */
+  /* painting B: the geometric print by the dining table: five columns by three rows of square cells on a narrow mat.
+     Drawn on a 1025 x 685 board (50 px to the inch of the 20.5 x 13.7 in picture inside the frame) */
   function drawB() {
-    var W = 720, H = 980, S = 1.2, cv = canvas(W * S, H * S), g = cv.getContext('2d');
+    var W = 1025, H = 685, S = 1.2, cv = canvas(W * S, H * S), g = cv.getContext('2d');
     if (!g) return null;
     g.scale(S, S);
     var MUSTARD = '#d89a2a', INK = '#1f1b19', TEAL = '#1f7e70', CORAL = '#cf4a29', PINK = '#e7b3a4', SAGE = '#b4c6af', CREAM = '#efe5cf';
     g.fillStyle = '#ede7da'; g.fillRect(0, 0, W, H);                                              /* the mat */
-    var X0 = 54, Y0 = 118, AW = 612, AH = 735, gap = 8, cw = AW / 5, rh = (AH - 2 * gap) / 3;
+    var gap = 6, cw = 182, rh = 182, AW = 5 * cw, AH = 3 * rh + 2 * gap, X0 = (W - AW) / 2, Y0 = (H - AH) / 2;   /* square 3.64 in cells, so the circles are round */
     g.fillStyle = CREAM; g.fillRect(X0, Y0, AW, AH);
     function cell(c, r, bg, draw) {
       var x = X0 + c * cw, y = Y0 + r * (rh + gap);
@@ -285,19 +290,22 @@
       t.needsUpdate = true;
       world.tex[name] = t;
     }
-    function face(name, draw, S) {                                    /* a wall face: u = x + y, v = z */
-      if (world.tex[name]) return;
-      var cv = draw(), fw = S.w - 2 * S.frame, fh = S.h - 2 * S.frame, yf = -S.d / 2 + S.inset;
+    function face(name, cv, S) {                                      /* a wall face: u = x + y, v = z */
+      var fw = S.w - 2 * S.frame, fh = S.h - 2 * S.frame, yf = -S.d / 2 + S.inset;
       C.ITEMS[name].unseen = !cv;
       if (cv) put(name, cv, 1 / fw, 1 / fh, 0.5 - yf / fw, -S.frame / fh);
     }
-    face('decor_art_a', drawA, A);
-    face('decor_art_b', drawB, B);
+    if (!world.tex.decor_art_a || !world.tex.decor_art_a2) {          /* one drawing serves both sizes of the abstract */
+      var a = drawA();
+      if (!world.tex.decor_art_a) face('decor_art_a', a, A);
+      if (!world.tex.decor_art_a2) face('decor_art_a2', a, A2);
+    }
+    if (!world.tex.decor_art_b) face('decor_art_b', drawB(), B);
     if (!world.tex.decor_cover) { var cover = drawCover(); if (cover) put('decor_cover', cover, 1 / BOOK.d1, 1 / BOOK.w1, 0.5, 0.5); }   /* a top face: u = y, v = x */
   }
   /* let the pictures go (when the furniture is turned off for good) */
   function release(world) {
-    ['decor_art_a', 'decor_art_b', 'decor_cover'].forEach(function (k) { if (world && world.tex && world.tex[k]) { world.tex[k].dispose(); delete world.tex[k]; } });
+    ['decor_art_a', 'decor_art_a2', 'decor_art_b', 'decor_cover'].forEach(function (k) { if (world && world.tex && world.tex[k]) { world.tex[k].dispose(); delete world.tex[k]; } });
   }
 
   /* ------------------------------------------------------------------ where the pieces go */
@@ -307,17 +315,18 @@
     /* The Marcos (one-bedroom): the abstract over the sofa on the bedroom wall, the print by the dining table,
        the candle and the books on the two round tables in front of the sofa */
     'one-bedroom': [
-      { id: 'decor-art-a', type: 'decor_art_a', x: PARTITION - GAP - A.d / 2, y: 70, rot: 270, z: 41.5 },
-      { id: 'decor-art-b', type: 'decor_art_b', x: 63, y: SIDE_A + GAP + B.d / 2, rot: 180, z: 26 },
+      { id: 'decor-art-a', type: 'decor_art_a', x: PARTITION - GAP - A.d / 2, y: 73.4, rot: 270, z: 41.5 },   /* centred on the futon */
+      { id: 'decor-art-b', type: 'decor_art_b', x: 69, y: SIDE_A + GAP + B.d / 2, rot: 180, z: 41.6 },
       { id: 'decor-candle', type: 'decor_candle', on: 'twist', near: [237.7, 83.72], lx: 0.4, ly: -0.3, rot: 0 },
-      { id: 'decor-books', type: 'decor_books', on: 'twist', near: [238.12, 68.02], lx: 0, ly: 0, rot: 285 }
+      { id: 'decor-books', type: 'decor_books', on: 'twist', near: [238.12, 68.02], lx: 0, ly: 0, rot: 346 }
     ],
-    /* The Cesar (studio): the abstract over the loveseat, the print by the dining table, the books beside the lamp on
-       the coffee table, the candle on the dining table */
+    /* The Cesar (studio): the abstract (a size smaller: the walnut wall ends 61.25 in above the floor) over the loveseat,
+       the print by the dining table, the books beside the lamp on the coffee table's middle level (14.25 in: the table's
+       listed height is its top level, so dz lowers them by 1.5 in), the candle on the dining table */
     'studio': [
-      { id: 'decor-art-a', type: 'decor_art_a', x: 251.1, y: SIDE_B - GAP - A.d / 2, rot: 0, z: 36 },
-      { id: 'decor-art-b', type: 'decor_art_b', x: 63, y: SIDE_A + GAP + B.d / 2, rot: 180, z: 26 },
-      { id: 'decor-books', type: 'decor_books', on: 'rivet', near: [279.45, 98.89], lx: 0.3, ly: -4.9, rot: 278 },
+      { id: 'decor-art-a', type: 'decor_art_a2', x: 251.1, y: SIDE_B - GAP - A2.d / 2, rot: 0, z: 35.4 },
+      { id: 'decor-art-b', type: 'decor_art_b', x: 69, y: SIDE_A + GAP + B.d / 2, rot: 180, z: 41.6 },
+      { id: 'decor-books', type: 'decor_books', on: 'rivet', near: [279.45, 98.89], lx: 1.8, ly: -4.9, rot: 258, dz: -1.5 },
       { id: 'decor-candle', type: 'decor_candle', on: 'dtable', near: [34.65, 32.62], lx: 0, ly: 0, rot: 0 }
     ]
   };
@@ -339,7 +348,7 @@
       var h = hostOf(layout, p.on, p.near), def = h && C.ITEMS[h.type];
       if (!h || !def) return;
       var q = C.rot(p.lx, p.ly, h.rot || 0);
-      out.push({ id: p.id, type: p.type, x: h.x + q[0], y: h.y + q[1], rot: ((h.rot || 0) + p.rot) % 360, z: (h.z || 0) + def.h,
+      out.push({ id: p.id, type: p.type, x: h.x + q[0], y: h.y + q[1], rot: ((h.rot || 0) + p.rot) % 360, z: (h.z || 0) + def.h + (p.dz || 0),
         host: h.id, slot: -1, lx: p.lx, ly: p.ly, decor: true });
     });
     return out;

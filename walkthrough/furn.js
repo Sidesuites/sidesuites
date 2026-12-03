@@ -170,6 +170,7 @@
     var e0 = lumAt(FE.softDay, item.x, item.y), gx = lumAt(FE.softDay, item.x + 14, item.y) - lumAt(FE.softDay, item.x - 14, item.y), gy = lumAt(FE.softDay, item.x, item.y + 14) - lumAt(FE.softDay, item.x, item.y - 14);
     var gl = Math.sqrt(gx * gx + gy * gy), gs = Math.min(1, gl / Math.max(1e-6, e0) * 1.6); if (gl > 1e-9) { gx /= gl; gy /= gl; }
     mesh.groups.forEach(function (g) {
+      var hide = !!(C.MATS[g.mat] || {}).cowhide;
       var nv = g.pos.length / 3, P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), UV = new Float32Array(nv * 2), CD = new Float32Array(nv * 3), CE = new Float32Array(nv * 3);
       for (var i = 0; i < nv; i++) {
         var lx = g.pos[i * 3], ly = g.pos[i * 3 + 1], lz = g.pos[i * 3 + 2], nx = g.nrm[i * 3], ny = g.nrm[i * 3 + 1], nz = g.nrm[i * 3 + 2];
@@ -185,7 +186,10 @@
         var kTop = up * T.top, kSide = (sd * T.side * dirK + dn * T.down) * ao;
         for (var c = 0; c < 3; c++) CD[i * 3 + c] = (tmp6[c] * T.sharp + tmp6[3 + c] * (1 - T.sharp)) * kTop * (g.inner ? T.inner : 1) + tmp6[3 + c] * kSide;
         /* grain runs along the long way of each face: u across it, v along it (inches) */
-        if (Math.abs(nz) > 0.7) { UV[i * 2] = ly; UV[i * 2 + 1] = lx; } else { UV[i * 2] = lx + ly; UV[i * 2 + 1] = lz; }
+        if (hide) {                                    /* cowhide: one unbroken mapping over a cushion's rounded edges (front and top agree along the rim), turning smoothly to the ends' */
+          var wx = ss(0.5, 0.9, Math.abs(nx));
+          UV[i * 2] = lx + wx * ly; UV[i * 2 + 1] = lz + (1 - wx) * ly;
+        } else if (Math.abs(nz) > 0.7) { UV[i * 2] = ly; UV[i * 2 + 1] = lx; } else { UV[i * 2] = lx + ly; UV[i * 2 + 1] = lz; }
         at(FE.elec, x, y, tmp6, 0); at(FE.softElec, x, y, tmp6, 3);
         var eTop = up * T.eTop * (g.inner ? T.inner : 1), eSide = (sd * T.eSide + dn * T.down) * ao;
         for (c = 0; c < 3; c++) CE[i * 3 + c] = tmp6[c] * eTop + tmp6[3 + c] * eSide;
@@ -523,6 +527,7 @@
     for (i = world.ledMats.length - 1; i >= 0; i--) if (gone.indexOf(world.ledMats[i].m) >= 0) world.ledMats.splice(i, 1);
     for (k in man.materials) if (k.indexOf('ik_') === 0) delete man.materials[k];
     if (window.SSDecor) window.SSDecor.release(world);            /* the décor's pictures go with it */
+    for (k in FINISH) if (world.tex[FINISH[k].tex]) { world.tex[FINISH[k].tex].dispose(); delete world.tex[FINISH[k].tex]; }   /* and the finishes' */
     nav.solids = base.solids; nav.boxes = base.boxes; man.colliders = base.colliders; nav.free.set(base.free);
     man.zones.forEach(function (z, j) { z.view = base.views[j]; });
     delete nav._near; delete nav.goTo;
@@ -544,16 +549,95 @@
     FE = buildFloorField();
     return true;
   }
+  /* finishes the catalog flags but gives only a colour: cowhide (cushions of The Marcos' lounge chair) and cane (the
+     dining chairs' backs). Each is a small picture drawn here once, repeated across the face (furn.js lays texture
+     coordinates in the piece's inches, so `tile` is the picture's size in inches), and shown at its own colours */
+  var FINISH = {
+    cowhide: { tex: 'fin_cowhide', px: 512, tile: 30, draw: drawCowhide },
+    cane: { tex: 'fin_cane', px: 128, tile: 1, draw: drawCane }
+  };
+  function lcg(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  /* a cream hide with five irregular caramel patches over about half of it (ragged outlines: a sum of
+     waves of falling size round each centre, the edges softened); every patch is also drawn at its eight
+     neighbours' offsets, so the picture repeats without a seam */
+  function drawCowhide(g, n) {
+    var r = lcg(4021), i, k, ox, oy, h;
+    g.fillStyle = '#d2c7ba'; g.fillRect(0, 0, n, n);
+    var spots = [[0.21, 0.27, 0.215, 1.2], [0.71, 0.17, 0.17, 0.9], [0.56, 0.65, 0.235, 1.25], [0.12, 0.8, 0.15, 1.0], [0.92, 0.58, 0.13, 0.8]];
+    spots.forEach(function (sp, j) {
+      var pts = [], m = 64, amp = [], ph = [];
+      for (h = 2; h <= 9; h++) { amp.push((0.3 / Math.pow(h, 0.9)) * (0.6 + r() * 0.8)); ph.push(r() * 6.283); }
+      for (i = 0; i < m; i++) {
+        var t = i / m * Math.PI * 2, f = 1;
+        for (h = 2; h <= 9; h++) f += amp[h - 2] * Math.sin(h * t + ph[h - 2]);
+        var rr = sp[2] * n * Math.max(0.35, f);
+        pts.push([Math.cos(t) * rr * sp[3], Math.sin(t) * rr / sp[3]]);
+      }
+      var col = ['#985121', '#9c5626', '#93501f', '#a05a2a', '#9a5423'][j];
+      g.save(); g.shadowColor = col; g.shadowBlur = n / 170; g.fillStyle = col;
+      for (ox = -1; ox <= 1; ox++) for (oy = -1; oy <= 1; oy++) {
+        var cx = (sp[0] + ox) * n, cy = (sp[1] + oy) * n;
+        g.beginPath();
+        for (k = 0; k <= m; k++) {                                     /* a smooth closed outline through the midpoints */
+          var a = pts[k % m], b = pts[(k + 1) % m], mx = cx + (a[0] + b[0]) / 2, my = cy + (a[1] + b[1]) / 2;
+          if (k === 0) g.moveTo(mx, my); else g.quadraticCurveTo(cx + a[0], cy + a[1], mx, my);
+        }
+        g.closePath(); g.fill();
+      }
+      g.restore();
+    });
+    for (i = 0; i < n * n / 18; i++) {                                 /* the hair: fine short strokes, light and dark */
+      g.fillStyle = r() > 0.5 ? 'rgba(255,248,236,.06)' : 'rgba(60,30,10,.06)';
+      g.fillRect(r() * n, r() * n, 1, 3);
+    }
+  }
+  /* rattan cane, an inch square: golden strands across and up at a half-inch pitch and two diagonals that cut the
+     corners of each square, with the darker openings of woven cane between them */
+  function drawCane(g, n) {
+    var p = n / 2, w = n * 0.07, i, c;
+    g.fillStyle = '#7d5a2b'; g.fillRect(0, 0, n, n);
+    g.lineCap = 'butt';
+    g.strokeStyle = '#c9a05a'; g.lineWidth = w;
+    for (i = 0; i <= 2; i++) {
+      g.beginPath(); g.moveTo(0, i * p); g.lineTo(n, i * p); g.stroke();
+      g.beginPath(); g.moveTo(i * p, 0); g.lineTo(i * p, n); g.stroke();
+    }
+    g.strokeStyle = '#d2aa63'; g.lineWidth = w * 0.9;
+    for (i = -4; i <= 4; i++) {
+      c = i * p + p / 2;
+      g.beginPath(); g.moveTo(c - n, -n); g.lineTo(c + 2 * n, 2 * n); g.stroke();      /* x - y = c */
+      g.beginPath(); g.moveTo(c + n, -n); g.lineTo(c - 2 * n, 2 * n); g.stroke();      /* x + y = c */
+    }
+  }
+  function finishes() {
+    if (!world.tex || !K.CanvasTex) return;
+    var like = world.tex.lvp || world.tex.walnut || null;
+    for (var k in FINISH) {
+      var f = FINISH[k]; if (world.tex[f.tex]) continue;
+      var cv = document.createElement('canvas'); cv.width = cv.height = f.px;
+      var g = cv.getContext('2d'); if (!g) continue;                  /* no 2D canvas: that finish stays its plain colour */
+      f.draw(g, f.px);
+      var t = new K.CanvasTex(cv);
+      if (like) t.colorSpace = like.colorSpace;
+      t.wrapS = t.wrapT = 1000;                                        /* repeat */
+      t.anisotropy = world.maxAniso || 1;
+      t.repeat.set(1 / f.tile, 1 / f.tile);
+      t.needsUpdate = true;
+      world.tex[f.tex] = t;
+    }
+  }
   function materials() {
     /* the décor's pictures, drawn once and kept in the engine's texture table. The décor never takes the furniture down
        with it: if its pictures cannot be made, the furniture still goes in */
     try { if (window.SSDecor) window.SSDecor.textures(world, K); } catch (e) { console.error(e); }
+    try { finishes(); } catch (e) { console.error(e); }
     for (var k in C.MATS) {
       if (man.materials['ik_' + k]) continue;
       var md = C.MATS[k], em = { color: md.color, rough: md.rough, metal: md.metal, env: md.env };
       if (md.kind) em.kind = md.kind;
       if (md.map && world.tex && world.tex[md.map]) em.map = md.map;       /* a picture on a face (the décor) */
       if (md.wood && world.tex && world.tex.walnut_d) { em.detail = 'walnut_d'; em.dtile = [7, 14]; }   /* the engine's own grain texture */
+      for (var fk in FINISH) if (md[fk] && world.tex && world.tex[FINISH[fk].tex]) { em.map = FINISH[fk].tex; em.color = '#ffffff'; }   /* cowhide, cane */
       man.materials['ik_' + k] = em;
     }
   }
