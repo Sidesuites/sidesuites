@@ -472,7 +472,9 @@ html:not(.js) .hv-1{opacity:1}
 .unit-rooms li{font-size:.875rem;font-weight:500;padding:.35rem .8rem;border-radius:var(--pill);background:rgba(255,255,255,.07);color:var(--inv-2)}
 .unit .btn{justify-self:start;margin-top:.35rem;pointer-events:none}
 @media (hover:hover){
-  .unit:hover{background:#1E3C5A}
+  /* top:0 : a card is a link, and the site lifts links 2px on hover; a whole card that lifts slips out from under a
+     pointer resting on its last 2px, drops back and lifts again, on every frame */
+  .unit:hover{background:#1E3C5A;top:0}
   .unit:hover .unit-media img{transform:scale(1.03)}
   .unit:hover .btn{background:var(--bg-h)}
   .unit:hover .btn-ic{transform:translateX(3px)}
