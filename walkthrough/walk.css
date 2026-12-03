@@ -62,9 +62,9 @@ body.locked #cross{display:block}
 /* the kind of home and its size; the engine writes the long size line into #sub, a phone shows the short one */
 #title .meta{margin:0;font:500 13.5px/1.3 var(--font);color:var(--text-2);font-variant-numeric:tabular-nums}
 #title .sub-s{display:none}
-#title .here{display:flex;align-items:center;gap:9px;margin:0;padding-top:10px;border-top:1px solid var(--hair);font-size:14px;color:var(--muted)}
-#title .here b{color:var(--text);font-weight:600}
-#title .here .pin{width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 4px rgba(242,212,121,.18);flex:none}
+/* the areas are not named: the engine's "you are in" line and its row of room buttons stay out of sight and out of the
+   accessibility tree (the engine still writes to them, so they are kept in the page) */
+#title .here,#rooms{display:none!important}
 
 /* the unit switch: a segmented control, the page you are on is the selected segment */
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--hair)}
@@ -118,15 +118,11 @@ button:active{background:var(--fill-a);transform:scale(.97);transition-duration:
 [data-ic=sofa][aria-pressed="true"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2z'/%3E%3Cpath d='M7.6 9.6h8.8v5.4H7.6z' stroke='none'/%3E%3Cpath d='M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z'/%3E%3Cpath d='M6 17.8v2.2M18 17.8v2.2' fill='none'/%3E%3C/svg%3E")}
 .icon-btn[data-ic]::before{width:15px;height:15px}
 
-/* the toolbar: rooms, the tour, the view toggles, the tools */
+/* the toolbar: the tour, the view toggles, the tools */
 #bar{left:50%;bottom:var(--gap);transform:translateX(-50%);max-width:calc(100% - 2 * var(--gap));display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px}
 .grp{display:flex;align-items:center;gap:4px}
 .grp + .grp{padding-left:6px;margin-left:2px;border-left:1px solid var(--hair)}
-#rooms button{background:transparent;color:var(--text-2);flex:none}
-/* when the rooms cannot all fit they scroll, and the edge fades only while there is more to the right (walk.js sets .more) */
-#rooms.more{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
-@media (hover:hover){#rooms button:hover{background:var(--fill);color:#fff}}
-#rooms button.here{background:#fff;color:var(--on-yellow);font-weight:600}
+#rooms + .grp{padding-left:0;margin-left:0;border-left:0}
 /* the tour is the one primary action: the front door's yellow */
 #bTour{background:var(--yellow);color:var(--on-yellow);font-weight:600;padding:0 17px 0 13px}
 @media (hover:hover){#bTour:hover{background:var(--yellow-h)}}
@@ -225,15 +221,12 @@ body.embed.load-up #bClose{pointer-events:auto}
   .brand span{display:none}
   .seg a{min-height:32px;padding:0 10px;font-size:13px}
   .seg a::after{inset:-6px 0}
-  #title .here{padding-top:8px;font-size:13px}
   #side{width:var(--side);padding:6px}
   #side .cap{display:none}
   #legend{font-size:11.5px;gap:5px 10px}
   #legend p{display:none}
-  /* the toolbar becomes rows: the rooms scroll on the first, the tour and the furniture sit under them, then the tools */
+  /* the toolbar becomes rows: the tour and the furniture, then the tools */
   #bar{left:var(--gap);right:var(--gap);transform:none;max-width:none;flex-wrap:wrap;justify-content:center;border-radius:22px;padding:6px;gap:6px}
-  #rooms{flex:1 1 100%;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
-  #rooms::-webkit-scrollbar{display:none}
   .grp + .grp{border-left:0;padding-left:0;margin-left:0}
   .grp.view .lbl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .grp.view button{width:44px;padding:0}
@@ -257,11 +250,7 @@ body.embed.load-up #bClose{pointer-events:auto}
 @media (max-width:389px){ .seg a{padding:0 8px} }
 @media (max-width:380px){ #app{--side:min(max(42% - 15px,100% - 227px),46% - 5px)} .seg a{padding:0 7px;font-size:12.5px} }
 @media (max-width:350px){ #app{--side:max(42% - 15px,100% - 210px)} .seg a{padding:0 4px;font-size:12px} }
-/* a narrow window on a desk: the view toggles drop to their icons so the bar still fits, and the rooms scroll before anything spills */
-@media (min-width:821px){
-  #rooms{min-width:0;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px}   /* the padding leaves room for a focus ring inside the scroller */
-  #rooms::-webkit-scrollbar{display:none}
-}
+/* a narrow window on a desk: the view toggles drop to their icons so the bar still fits */
 @media (min-width:821px) and (max-width:1239px){
   .grp.view .lbl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .grp.view button{width:40px;padding:0}
@@ -272,12 +261,12 @@ body.embed.load-up #bClose{pointer-events:auto}
 /* forced colours: what is selected or switched on takes the system's highlight pair (set here and not adjusted again,
    so the label is not drawn on a second ground), and an icon takes the colour of the label beside it */
 @media (forced-colors:active){
-  .seg a[aria-current="page"],#rooms button.here,#bar button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  .seg a[aria-current="page"],#bar button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
   [data-ic]::before{background:ButtonText}
   #bar button[aria-pressed="true"]::before{background:HighlightText}
   #bar #bFurn[aria-busy="true"]::before{background:none}
   /* not adjusted, so their focus ring would stay the page's pale yellow: on a light system theme that is 1.5:1 */
-  .seg a[aria-current="page"]:focus-visible,#rooms button.here:focus-visible,#bar button[aria-pressed="true"]:focus-visible{outline-color:CanvasText}
+  .seg a[aria-current="page"]:focus-visible,#bar button[aria-pressed="true"]:focus-visible{outline-color:CanvasText}
   /* the loading screen's ground is a gradient, which is dropped here: a solid one, so it still covers the rooms and the
      panels, with an outlined track and a Highlight bar so the progress still shows */
   #load{background:Canvas}

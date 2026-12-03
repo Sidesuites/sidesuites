@@ -4,6 +4,7 @@
    The sizes and the shapes are unchanged: every piece is built by the same code from the same numbers.
    Left out: the stores, prices, product links and sellers' notes, with the product names, SKUs,
    finishes and listed sizes that went with them, and the planner's comments, which describe the products.
+   The pieces and their materials have plain descriptive names here, not the products' names.
    Units: inches. Item-local frame: origin at the footprint centre on the floor,
    +x = width, +y = back of the piece (bed head, chair back, the wall side of a cabinet), +z = up.
    The sizes are the sellers' own. The shapes are built here from those sizes and the product photos;
@@ -18,9 +19,9 @@
     alu:           { color: '#d3d5d8', rough: 0.2,  metal: 1.0, env: 1.0 },
     alu_black:     { color: '#1a1a1c', rough: 0.36, metal: 0.5, env: 0.45 },
     zinc:          { color: '#b3b7bc', rough: 0.45, metal: 1.0, env: 0.7 },
-    palisander:    { color: '#532a1a', rough: 0.3,  metal: 0.0, env: 0.35, wood: 1, grain: 2.0 },
+    rosewood:    { color: '#532a1a', rough: 0.3,  metal: 0.0, env: 0.35, wood: 1, grain: 2.0 },
     leather_black: { color: '#17171a', rough: 0.4,  metal: 0.0, env: 0.3, leather: 1, soft: [1, 0.1, 0.09] },
-    thuma_walnut:  { color: '#6f4630', rough: 0.5,  metal: 0.0, env: 0.15, wood: 1 },
+    bed_walnut:  { color: '#6f4630', rough: 0.5,  metal: 0.0, env: 0.15, wood: 1 },
     slat:          { color: '#d9c7a3', rough: 0.7,  metal: 0.0, env: 0.05 },
     mattress:      { color: '#f1efea', rough: 0.95, metal: 0.0, env: 0.0, fabric: 1, soft: [2, 0.0, 0.2] },
     duvet:         { color: '#ebe7de', rough: 1.0,  metal: 0.0, env: 0.0, fabric: 1, soft: [2, 0.5, 0.22] },
@@ -31,26 +32,26 @@
     cane:          { color: '#d8b67a', rough: 0.75, metal: 0.0, env: 0.05, cane: 1 },
     ply:           { color: '#dcbf93', rough: 0.5,  metal: 0.0, env: 0.15, wood: 1 },
     ply_edge:      { color: '#c8a777', rough: 0.6,  metal: 0.0, env: 0.05, plyEdge: 1 },
-    esu_black:     { color: '#1c1c1d', rough: 0.45, metal: 0.0, env: 0.2 },
-    esu_tan:       { color: '#d5c6ba', rough: 0.6,  metal: 0.0, env: 0.08 },
+    storage_black:     { color: '#1c1c1d', rough: 0.45, metal: 0.0, env: 0.2 },
+    storage_tan:       { color: '#d5c6ba', rough: 0.6,  metal: 0.0, env: 0.08 },
     cherry:        { color: '#74321b', rough: 0.28, metal: 0.0, env: 0.4, wood: 1, grain: 1.1 },
     glass:         { color: '#e3f0ec', rough: 0.0,  metal: 0.0, env: 1.0, kind: 'glass', alpha: 0.3 },
     glass_edge:    { color: '#7fb3a6', rough: 0.08, metal: 0.0, env: 0.9, alpha: 0.75, glassEdge: 1 },
     pu_black:      { color: '#151517', rough: 0.5,  metal: 0.0, env: 0.22, leather: 1, soft: [2, 0.4, 0.15] },
-    kubus_ruby:    { color: '#8c1418', rough: 0.38, metal: 0.0, env: 0.3 },
-    kubus_orange:  { color: '#dc4f12', rough: 0.38, metal: 0.0, env: 0.3 },
+    lacquer_red:    { color: '#8c1418', rough: 0.38, metal: 0.0, env: 0.3 },
+    lacquer_orange:  { color: '#dc4f12', rough: 0.38, metal: 0.0, env: 0.3 },
     leather_tan:   { color: '#a8632c', rough: 0.42, metal: 0.0, env: 0.28, leather: 1, soft: [1, 0.04, 0.08] },
     marble:        { color: '#edebe7', rough: 0.22, metal: 0.0, env: 0.35, marble: 1 },
     steel_raw:     { color: '#c6c8ca', rough: 0.34, metal: 1.0, env: 0.85 },
     cherry_light:  { color: '#9a5226', rough: 0.36, metal: 0.0, env: 0.25, wood: 1, grain: 1.0 },
-    lafer_walnut:  { color: '#4b2f21', rough: 0.45, metal: 0.0, env: 0.2, wood: 1 },
+    walnut_dark:  { color: '#4b2f21', rough: 0.45, metal: 0.0, env: 0.2, wood: 1 },
     cowhide:       { color: '#8b5631', rough: 0.9,  metal: 0.0, env: 0.0, fabric: 1, cowhide: 1, soft: [1, 0.15, 0.12] },
     leather_dark:  { color: '#3a2317', rough: 0.5,  metal: 0.0, env: 0.2, leather: 1 },
-    haver_walnut:  { color: '#6a4530', rough: 0.5,  metal: 0.0, env: 0.15, wood: 1 },
-    murphy_walnut: { color: '#5b3424', rough: 0.45, metal: 0.0, env: 0.18, wood: 1 },
+    divider_walnut:  { color: '#6a4530', rough: 0.5,  metal: 0.0, env: 0.15, wood: 1 },
+    wall_bed_walnut: { color: '#5b3424', rough: 0.45, metal: 0.0, env: 0.18, wood: 1 },
     honey_wood:    { color: '#b8742f', rough: 0.5,  metal: 0.0, env: 0.15, wood: 1 },
     leather_red:   { color: '#b3191e', rough: 0.4,  metal: 0.0, env: 0.3, leather: 1, ribbed: 1, soft: [1, 0.03, 0.06] },
-    yowos_orange:  { color: '#ef8a1e', rough: 0.45, metal: 0.0, env: 0.2 },
+    shelf_orange:  { color: '#ef8a1e', rough: 0.45, metal: 0.0, env: 0.2 },
     rug_yellow:    { color: '#e6cf4b', rough: 1.0,  metal: 0.0, env: 0.0, fabric: 1 },
     rug_brown:     { color: '#6a3d29', rough: 1.0,  metal: 0.0, env: 0.0, fabric: 1 },
     rug_blue:      { color: '#3f8fd1', rough: 1.0,  metal: 0.0, env: 0.0, fabric: 1 },
@@ -73,15 +74,15 @@
     soil:          { color: '#2a1d14', rough: 1.0,  metal: 0.0, env: 0.0 },
     bark:          { color: '#5a4030', rough: 0.9,  metal: 0.0, env: 0.0 },
     leaf_green:    { color: '#2e6a2b', rough: 0.45, metal: 0.0, env: 0.2 },
-    tonstad_oak:   { color: '#c9a271', rough: 0.55, metal: 0.0, env: 0.12, wood: 1, grain: 0.7 },
-    pru_white:     { color: '#efefec', rough: 0.5,  metal: 0.0, env: 0.15 },
-    pru_oak:       { color: '#b49a78', rough: 0.55, metal: 0.0, env: 0.12, wood: 1, grain: 0.6 },
+    oak_veneer:   { color: '#c9a271', rough: 0.55, metal: 0.0, env: 0.12, wood: 1, grain: 0.7 },
+    cabinet_white:     { color: '#efefec', rough: 0.5,  metal: 0.0, env: 0.15 },
+    cabinet_oak:       { color: '#b49a78', rough: 0.55, metal: 0.0, env: 0.12, wood: 1, grain: 0.6 },
     mirror:        { color: '#e9edee', rough: 0.03, metal: 1.0, env: 1.0 },
-    pax_white:     { color: '#eeede8', rough: 0.55, metal: 0.0, env: 0.15 },
-    pax_shade:     { color: '#e6e4de', rough: 0.6,  metal: 0.0, env: 0.1 },
-    pax_groove:    { color: '#cfccc4', rough: 0.7,  metal: 0.0, env: 0.0 },
+    wardrobe_white:     { color: '#eeede8', rough: 0.55, metal: 0.0, env: 0.15 },
+    wardrobe_shade:     { color: '#e6e4de', rough: 0.6,  metal: 0.0, env: 0.1 },
+    wardrobe_groove:    { color: '#cfccc4', rough: 0.7,  metal: 0.0, env: 0.0 },
     bamboo:        { color: '#c9a06a', rough: 0.5,  metal: 0.0, env: 0.15, wood: 1, grain: 0.6 },
-    ps_yellow:     { color: '#f2c21c', rough: 0.4,  metal: 0.0, env: 0.35 },
+    lamp_yellow:     { color: '#f2c21c', rough: 0.4,  metal: 0.0, env: 0.35 },
     lamp_glow:     { color: '#fff1d6', rough: 0.5,  metal: 0.0, env: 0.0, kind: 'glow' }
   };
 
@@ -204,9 +205,9 @@
     var seatP = [[-14.4, 11.0], [-12.3, 10.1], [-6.8, 9.0], [-0.8, 7.9], [3.7, 7.2], [5.8, 7.4]];
     var backP = [[5.0, 9.6], [6.9, 13.2], [8.9, 17.2], [10.6, 20.6]];
     var headP = [[11.2, 21.9], [12.9, 25.2], [14.6, 28.6], [15.9, 31.1]];
-    parts.push(shell(seatP, 11.6, 0.55, 'palisander', { r: 4.4, dish: 4.3, pw: 7, taper: 1 }));
-    parts.push(shell(backP, 12.2, 0.55, 'palisander', { r: 4.2, dish: 3.0, pw: 7, taper: 1 }));
-    parts.push(shell(headP, 12.9, 0.55, 'palisander', { r: 4.2, dish: 2.6, pw: 7, taper: 1 }));
+    parts.push(shell(seatP, 11.6, 0.55, 'rosewood', { r: 4.4, dish: 4.3, pw: 7, taper: 1 }));
+    parts.push(shell(backP, 12.2, 0.55, 'rosewood', { r: 4.2, dish: 3.0, pw: 7, taper: 1 }));
+    parts.push(shell(headP, 12.9, 0.55, 'rosewood', { r: 4.2, dish: 2.6, pw: 7, taper: 1 }));
     var seatC = offsetPath(seatP, 2.75, 1.5, -0.4), backC = offsetPath(backP, 2.35, 0.2, 0.5), headC = offsetPath(headP, 2.25, 0.3, 0.35);
     parts.push(shell(seatC, 10.5, 4.9, 'leather_black', { r: 4.0, dish: 2.3, pw: 2.7, taper: 0.5 }));
     parts.push(shell(backC, 11.5, 4.1, 'leather_black', { r: 3.8, dish: 2.0, pw: 2.7, taper: 0.5 }));
@@ -217,7 +218,7 @@
     var armP = [[-9.9, 17.2], [-5.2, 18.9], [1.2, 20.1], [6.8, 20.7], [9.7, 20.8]];
     var bA = pathAt(backP, 0.74), bB = pathAt(headP, 0.3);
     [-1, 1].forEach(function (sx) {
-      parts.push(shell(offsetPath(armP, -1.5, 0, 0), 2.15, 0.5, 'palisander', { x0: sx * 14.1, r: 2.0, pw: 6, taper: 1, icon: false }));
+      parts.push(shell(offsetPath(armP, -1.5, 0, 0), 2.15, 0.5, 'rosewood', { x0: sx * 14.1, r: 2.0, pw: 6, taper: 1, icon: false }));
       parts.push(shell(armP, 2.28, 2.5, 'leather_black', { x0: sx * 14.1, r: 2.2, pw: 2.6, taper: 0.6 }));
       parts.push(box([sx * 12.9, 2.6, 15.6], [0.4, 5.5, 5.2], 'alu_black', { bevel: 0.15, rx: 8, icon: false }));
       parts.push(tube([[sx * 4.7, bA.p[0] - bA.n[0] * 0.62, bA.p[1] - bA.n[1] * 0.62], [sx * 4.7, bB.p[0] - bB.n[0] * 0.62, bB.p[1] - bB.n[1] * 0.62]], 0.34, 'alu_black', { icon: false }));
@@ -233,7 +234,7 @@
     var parts = [];
     starBase(parts, 0, 0, 4, 10.3, 45, 11.3);
     var otP = [[-9.6, 13.4], [-6.5, 12.4], [0, 12.0], [6.5, 12.4], [9.6, 13.4]];
-    parts.push(shell(otP, 12.75, 0.55, 'palisander', { r: 4.8, dish: 1.5, pw: 7, taper: 1 }));
+    parts.push(shell(otP, 12.75, 0.55, 'rosewood', { r: 4.8, dish: 1.5, pw: 7, taper: 1 }));
     var otC = offsetPath(otP, 2.75, 0.75, 0.75);
     parts.push(shell(otC, 12.3, 5.0, 'leather_black', { r: 4.4, dish: 1.2, pw: 2.7, taper: 0.5 }));
     buttons(parts, otC, 12.3, 5.0, 2.7, 1.2, 0.5, [-5.6, 5.6]);
@@ -246,7 +247,7 @@
 
   (function () {
     var W = 65, D = 85, H = 11, parts = [];
-    parts.push(ext(rrect(W, D, 1.3, 5), 0.3, H, 'thuma_walnut', { plane: 'xy', hole: rrect(W - 4, D - 4, 0.15, 1), bevel: 0.16 }));
+    parts.push(ext(rrect(W, D, 1.3, 5), 0.3, H, 'bed_walnut', { plane: 'xy', hole: rrect(W - 4, D - 4, 0.15, 1), bevel: 0.16 }));
     parts.push(box([0, 0, 8.7], [W - 4.2, D - 4.2, 0.7], 'slat', { inner: true, icon: false }));
     var mz0 = 9.4, mh = 10, mtop = mz0 + mh;
     parts.push(box([0, 0, mz0 + mh / 2], [60, 80, mh], 'mattress', { bevel: 1.8 }));
@@ -258,7 +259,7 @@
     parts.push(box([0, y0 + dv - 3.4, mtop + 1.0], [61.6, 6.8, 2.8], 'sheet', { bevel: 1.2 }));
     parts.push(blob([-15, 40 - 10.2, mtop + 2.6], [26, 17, 6.2], 'pillow', { e: [0.62, 0.42], rx: 6 }));
     parts.push(blob([15, 40 - 10.2, mtop + 2.6], [26, 17, 6.2], 'pillow', { e: [0.62, 0.42], rx: 6 }));
-    ITEMS.thuma = {
+    ITEMS.bed_queen_walnut = {
       label: 'Queen bed',
       w: W, d: D, h: 25.5,
       shape: 'rect', shadow: { k: 0.6, spread: 7 }, parts: parts
@@ -317,14 +318,14 @@
     parts.push(box([-hw + 0.012, 0, H - 0.375], [0.024, D - 0.2, 0.68], 'ply_edge', { icon: false }));
     parts.push(box([hw - 0.012, 0, H - 0.375], [0.024, D - 0.2, 0.68], 'ply_edge', { icon: false }));
     parts.push(box([0, 0, zs], [W - 0.3, D - 0.3, 0.68], 'ply_edge', { icon: false }));
-    parts.push(box([0, 0, zs + 0.37], [W - 0.3, D - 0.3, 0.06], 'esu_black', { inner: true, icon: false }));
-    parts.push(box([-hw + 0.24, 0, (zs + 0.4 + zu1) / 2], [0.2, D - 1.1, zu1 - zs - 0.4], 'esu_tan', { icon: false }));
+    parts.push(box([0, 0, zs + 0.37], [W - 0.3, D - 0.3, 0.06], 'storage_black', { inner: true, icon: false }));
+    parts.push(box([-hw + 0.24, 0, (zs + 0.4 + zu1) / 2], [0.2, D - 1.1, zu1 - zs - 0.4], 'storage_tan', { icon: false }));
     var zb = zs + 1.2, zt = zu1 - 1.0;
     parts.push(tube([[-hw + 0.7, hd - 0.22, zt], [hw - 0.7, hd - 0.22, zb]], 0.09, 'zinc', { icon: false, seg: 6 }));
     parts.push(tube([[-hw + 0.7, hd - 0.3, zb], [hw - 0.7, hd - 0.3, zt]], 0.09, 'zinc', { icon: false, seg: 6 }));
     parts.push(tube([[hw - 0.22, -hd + 0.7, zt], [hw - 0.22, hd - 0.7, zb]], 0.09, 'zinc', { icon: false, seg: 6 }));
     parts.push(tube([[hw - 0.3, -hd + 0.7, zb], [hw - 0.3, hd - 0.7, zt]], 0.09, 'zinc', { icon: false, seg: 6 }));
-    ITEMS.esu = {
+    ITEMS.storage_unit = {
       label: 'Storage unit',
       w: W, d: D, h: H,
       shape: 'rect', shadow: { k: 0.45, spread: 4 }, parts: parts
@@ -373,7 +374,7 @@
     };
   })();
 
-  function kubus(o) {
+  function cubeShelf(o) {
     var MM = 1 / 25.4, parts = [], rb = 0.492, rt = 0.374, X = [], Z = [], tot = 0, k, i;
     o.cols.forEach(function (c) { tot += c; });
     var x = -tot / 2 * MM; X.push(x); o.cols.forEach(function (c) { x += c * MM; X.push(x); });
@@ -405,10 +406,10 @@
   }
 
   (function () {
-    var K = kubus({ cols: [750], levels: [350, 175], depth: 356, foot: 0.35, color: 'kubus_orange' });
+    var K = cubeShelf({ cols: [750], levels: [350, 175], depth: 356, foot: 0.35, color: 'lacquer_orange' });
     K.shelf(0, 0, true); K.shelf(0, 1, true); K.shelf(0, 2);
     K.back(0, 0); K.back(0, 1, true); K.side(0, 0); K.side(1, 0); K.side(0, 1); K.side(1, 1); K.door(0, 0);
-    ITEMS.kside = {
+    ITEMS.nightstand = {
       label: 'Nightstand',
       w: 30.51, d: 15, h: 22,
       shape: 'rect', shadow: { k: 0.5, spread: 4 }, parts: K.parts
@@ -416,13 +417,13 @@
   })();
 
   (function () {
-    var K = kubus({ cols: [750, 750], levels: [350, 350, 350, 350, 350], depth: 350, foot: 0.62, color: 'kubus_ruby' }), c, l;
+    var K = cubeShelf({ cols: [750, 750], levels: [350, 350, 350, 350, 350], depth: 350, foot: 0.62, color: 'lacquer_red' }), c, l;
     for (c = 0; c < 2; c++) {
       for (l = 0; l <= 5; l++) K.shelf(c, l, l > 0 && l < 5);
       for (l = 0; l < 5; l++) { K.back(c, l, l >= 2); if (l < 2) K.door(c, l); }
     }
     for (l = 0; l < 5; l++) { K.side(0, l); K.side(1, l); K.side(2, l); }
-    ITEMS.kshelf = {
+    ITEMS.bookshelf_red = {
       label: 'Bookshelf',
       w: 60.04, d: 14.76, h: 70.5,
       shape: 'rect', shadow: { k: 0.55, spread: 4 }, parts: K.parts
@@ -430,7 +431,7 @@
   })();
 
   (function () {
-    var K = kubus({ cols: [750], levels: [350, 175, 500, 500, 350], depth: 350, foot: 0.7, color: 'kubus_ruby' });
+    var K = cubeShelf({ cols: [750], levels: [350, 175, 500, 500, 350], depth: 350, foot: 0.7, color: 'lacquer_red' });
     K.shelf(0, 0, true); K.shelf(0, 1, true); K.shelf(0, 2); K.shelf(0, 4, true); K.shelf(0, 5);
     K.back(0, 0); K.back(0, 1); K.back(0, 4, true);
     [0, 1, 4].forEach(function (l) { K.side(0, l); K.side(1, l); });
@@ -439,7 +440,7 @@
     K.parts.push(tube([[0, -K.yh + 1.2, zr], [0, K.yh - 0.6, zr]], 0.3, 'chrome', { icon: false, seg: 8 }));
     K.parts.push(tube([[0, K.yh - 1.4, zr], [0, K.yh - 1.4, K.Z[4] - 0.2]], 0.22, 'chrome', { icon: false, seg: 6 }));
     K.parts.push(tube([[0, -K.yh + 2.2, zr], [0, -K.yh + 2.2, K.Z[4] - 0.2]], 0.22, 'chrome', { icon: false, seg: 6 }));
-    ITEMS.kward = {
+    ITEMS.wardrobe_red = {
       label: 'Wardrobe',
       w: 30.51, d: 14.76, h: 75.5,
       shape: 'rect', shadow: { k: 0.5, spread: 4 }, parts: K.parts
@@ -448,11 +449,11 @@
 
   (function () {
     var parts = [];
-    parts.push(softDisc(0, 0, 0, 0.95, 5.5, 0.35, 'ps_yellow'));
-    parts.push(cyl(0, 0, 0.95, 63.6, 0.5, 'ps_yellow'));
-    parts.push(cyl(0, 0, 29.4, 31.2, 0.85, 'ps_yellow'));
-    parts.push(cyl(0, 0, 55.4, 57.2, 0.85, 'ps_yellow'));
-    parts.push(lathe(0, 0, [[0, 63.6], [1.7, 63.6], [3.0, 72], [2.78, 72], [1.5, 64.4], [0, 64.4]], 'ps_yellow'));
+    parts.push(softDisc(0, 0, 0, 0.95, 5.5, 0.35, 'lamp_yellow'));
+    parts.push(cyl(0, 0, 0.95, 63.6, 0.5, 'lamp_yellow'));
+    parts.push(cyl(0, 0, 29.4, 31.2, 0.85, 'lamp_yellow'));
+    parts.push(cyl(0, 0, 55.4, 57.2, 0.85, 'lamp_yellow'));
+    parts.push(lathe(0, 0, [[0, 63.6], [1.7, 63.6], [3.0, 72], [2.78, 72], [1.5, 64.4], [0, 64.4]], 'lamp_yellow'));
     parts.push(cyl(0, 0, 65.2, 65.5, 1.55, 'lamp_glow', { glow: true }));
     ITEMS.lamp = {
       label: 'Floor lamp',
@@ -483,7 +484,7 @@
       for (j = 0; j < 3; j++) for (k = 0; k < 2; k++) parts.push(box([cx + (j - 1) * tw, by0 + 1.3, bz0 + bh * (k + 0.5) / 2], [tw - 0.12, 2.6, bh / 2 - 0.12], L, { bevel: 0.95, icon: false }));
       for (j = 0; j < 2; j++) parts.push(ball([cx + (j - 0.5) * tw, by0 + 0.75, bz0 + bh / 2], [0.42, 0.22, 0.42], L, { seg: 8, lat: 4, icon: false }));
     }
-    ITEMS.florence = {
+    ITEMS.sofa_three_seat = {
       label: 'Three-seat sofa',
       w: W, d: D, h: H, fit: true,
       shape: 'rect', shadow: { k: 0.5, spread: 6 }, parts: parts
@@ -498,7 +499,7 @@
     parts.push(tube(pts, 0.5, 'chrome', { seg: 10 }));
     parts.push(lathe(0, -F, [[0, 61.4], [2.5, 61.2], [4.1, 60.1], [5.3, 57.9], [5.95, 55.1], [6.0, 53], [6.3, 53], [6.25, 55.2], [5.6, 58.2], [4.3, 60.5], [2.6, 61.7], [1.2, 62.0], [1.0, 62.9], [0, 62.9]], 'chrome'));
     parts.push(cyl(0, -F, 56.3, 56.6, 4.7, 'lamp_glow', { glow: true, icon: false }));
-    ITEMS.arco = {
+    ITEMS.lamp_arc = {
       label: 'Arc lamp',
       w: bw, d: bd, h: 95,
       shape: 'rect', shadow: { k: 0.5, spread: 3 }, parts: parts, light: { z: 55.6, lm: 520, y: -F, down: true },
@@ -516,7 +517,7 @@
     parts.push(box([0, 0, (H - t) / 2], [17.6, t, H - t], S, { icon: false }));
     parts.push(box([0, 4.4, (H - t) / 2], [t, 8.8, H - t], S, { icon: false }));
     parts.push(box([0, -4.4, (H - 1.5 - t) / 2], [t, 8.8, H - 1.5 - t], S, { icon: false }));
-    ITEMS.rivet = {
+    ITEMS.coffee_table_steel = {
       label: 'Steel coffee table',
       w: 20.2, d: 20.2, h: H,
       shape: 'circle', shadow: { k: 0.45, spread: 4 }, parts: parts, tops: [[-Rr, Rr, -Rr, Rr, H, 0, Rr / 2]]
@@ -533,7 +534,7 @@
       parts.push(tube(pts, 0.45, 'chrome', { seg: 8, icon: false }));
       parts.push(ball(pts[10], 0.95, 'chrome', { seg: 10, lat: 6, icon: false }));
     }
-    ITEMS.twist = {
+    ITEMS.side_table_round = {
       label: 'Round side table',
       w: 15.7, d: 15.7, h: H,
       shape: 'circle', shadow: { k: 0.4, spread: 4 }, parts: parts, tops: [[-7.85, 7.85, -7.85, 7.85, H, 0, 0]]
@@ -541,7 +542,7 @@
   })();
 
   (function () {
-    var W = 59.5, D = 26.5, H = 29.5, parts = [], hw = W / 2, C = 'chrome', Wd = 'lafer_walnut', fy = 11.4, zr = 8.7, s, u = [];
+    var W = 59.5, D = 26.5, H = 29.5, parts = [], hw = W / 2, C = 'chrome', Wd = 'walnut_dark', fy = 11.4, zr = 8.7, s, u = [];
     [-1, 1].forEach(function (sy) {
       parts.push(tube([[-hw + 1.6, sy * fy, zr], [hw - 1.6, sy * fy, zr]], 0.55, C, { seg: 10 }));
       [-1, 1].forEach(function (sx) { parts.push(tube([[sx * (hw - 2.2), sy * fy, zr], [sx * hw, sy * fy, zr]], 1.05, Wd, { seg: 12, icon: false })); });
@@ -570,7 +571,7 @@
     for (s = 12; s >= 0; s--) u.push([-3.15 * Math.cos(Math.PI * s / 12), zr - 0.2 - 5.75 * Math.sin(Math.PI * s / 12)]);
     parts.push(ext(u, -7.5, 7.5, 'leather_dark', { plane: 'xz', icon: false }));
     [-3.4, 3.4].forEach(function (x) { parts.push(tube([[x, -fy, zr], [x, fy, zr]], 0.4, C, { seg: 8, icon: false })); });
-    ITEMS.lafer = {
+    ITEMS.lounge_chair_table = {
       label: 'Lounge chair + table',
       w: W, d: D, h: H, fit: true,
       shape: 'rect', shadow: { k: 0.4, spread: 5 }, parts: parts, tops: [[5, 27.8, -10, 10, 10.9]]
@@ -589,7 +590,7 @@
     });
     parts.push(cyl(0, 0, 11.55, 12.05, 3.2, C, { icon: false }));
     for (k = 0; k < 3; k++) parts.push(ball([2.2 * Math.cos(k * 2.0944 + 0.5), 2.2 * Math.sin(k * 2.0944 + 0.5), 12.3], 0.3, C, { seg: 8, lat: 5, icon: false }));
-    ITEMS.veltrix = {
+    ITEMS.table_lamp = {
       label: 'Table lamp',
       w: 9.8, d: 9.8, h: 12.6,
       shape: 'circle', shadow: { k: 0.35, spread: 2 }, parts: parts, sits: true, light: { z: 9.9, lm: 160, glow: true }
@@ -597,7 +598,7 @@
   })();
 
   (function () {
-    var W = 83.88, D = 15.66, H = 38.37, hw = W / 2, hd = D / 2, parts = [], M = 'haver_walnut', t = 0.7, i;
+    var W = 83.88, D = 15.66, H = 38.37, hw = W / 2, hd = D / 2, parts = [], M = 'divider_walnut', t = 0.7, i;
     var tw = 18.2, tx0 = -hw, lz = 8.1, th = (H - lz) / 3;
     [[tx0 + 1.4, -hd + 1.4], [tx0 + tw - 1.4, -hd + 1.4], [tx0 + 1.4, hd - 1.4], [tx0 + tw - 1.4, hd - 1.4]].forEach(function (q) { parts.push(leg([q[0], q[1], 0], [q[0], q[1], lz], 0.5, 0.85, M)); });
     for (i = 0; i < 3; i++) {
@@ -619,7 +620,7 @@
     parts.push(box([bcx, 0, bz0 + t / 2], [bw, D, t], M, { icon: false }));
     [bx0 + t / 2, bcx, bx1 - t / 2].forEach(function (x) { parts.push(box([x, 0, (bz0 + bz1) / 2], [t, D - 0.2, bz1 - bz0 - 2 * t + 0.02], M, { icon: false })); });
     [-1, 1].forEach(function (sy) { parts.push(leg([bx1 - 2.0, sy * (hd - 1.5), 0], [bx1 - 2.0, sy * (hd - 1.5), bz0], 0.5, 0.85, M)); });
-    ITEMS.haver = {
+    ITEMS.room_divider = {
       label: 'Room divider',
       w: W, d: D, h: H,
       shape: 'rect', shadow: { k: 0.5, spread: 4 }, parts: parts,
@@ -628,7 +629,7 @@
   })();
 
   (function () {
-    var W = 119, H = 68.22, DC = 17, DO = 61.02, twr = 32.4, t = 0.75, M = 'murphy_walnut', hw = W / 2;
+    var W = 119, H = 68.22, DC = 17, DO = 61.02, twr = 32.4, t = 0.75, M = 'wall_bed_walnut', hw = W / 2;
     function build(open) {
       var D = open ? DO : DC, yb = D / 2, yf = yb - DC, yc = (yb + yf) / 2, parts = [], x1 = hw, x0 = hw - twr, bx0 = -hw, bx1 = x0, tcx = (x0 + x1) / 2;
       [x0 + t / 2, x1 - t / 2].forEach(function (x) { parts.push(box([x, yc, H / 2], [t, DC, H], M, { icon: false })); });
@@ -659,12 +660,12 @@
       return parts;
     }
     var common = {
-      label: 'Murphy bed',
+      label: 'Wall bed',
       h: H, shape: 'rect'
     };
-    ITEMS.murphy = mix(common, { w: W, d: DC, shadow: { k: 0.55, spread: 5 }, parts: build(false), toggle: 'murphy_open', state: 'Folded up', flip: 'Fold down', shift: -(DO - DC) / 2, tops: [[-hw, hw, -DC / 2, DC / 2, H]] });
-    ITEMS.murphy_open = mix(common, {
-      w: W, d: DO, shadow: { k: 0.5, spread: 6 }, parts: build(true), toggle: 'murphy', alias: 'murphy', state: 'Folded down', flip: 'Fold up', shift: (DO - DC) / 2,
+    ITEMS.wall_bed = mix(common, { w: W, d: DC, shadow: { k: 0.55, spread: 5 }, parts: build(false), toggle: 'wall_bed_open', state: 'Folded up', flip: 'Fold down', shift: -(DO - DC) / 2, tops: [[-hw, hw, -DC / 2, DC / 2, H]] });
+    ITEMS.wall_bed_open = mix(common, {
+      w: W, d: DO, shadow: { k: 0.5, spread: 6 }, parts: build(true), toggle: 'wall_bed', alias: 'wall_bed', state: 'Folded down', flip: 'Fold up', shift: (DO - DC) / 2,
       foot: [[-hw, hw, DO / 2 - DC, DO / 2], [-hw + 1.05, hw - twr - 0.3, -DO / 2, DO / 2 - DC]],
       solids: [[-hw, hw, DO / 2 - DC, DO / 2, 0, H], [-hw + 1.05, hw - twr - 0.3, -DO / 2, DO / 2 - DC, 0, 24.5]],
       tops: [[-hw, hw, DO / 2 - DC, DO / 2, H]]
@@ -730,7 +731,7 @@
   })();
 
   (function () {
-    var S = 15.3, H = 69.4, c = S / 2, t = 0.6, parts = [], M = 'yowos_orange', z, prof = [[0, 0]];
+    var S = 15.3, H = 69.4, c = S / 2, t = 0.6, parts = [], M = 'shelf_orange', z, prof = [[0, 0]];
     var CP = [[0, 15.3], [6, 15.3], [13.4, 12.1], [18.3, 7.2], [24.4, 10], [32.9, 13.6], [40.2, 12.1], [47.5, 7.2], [54.8, 6.4], [60.9, 8.5], [69.4, 9.3]];
     function wAt(zz) { for (var i = 0; i < CP.length - 1; i++) if (zz <= CP[i + 1][0]) { var f = (zz - CP[i][0]) / (CP[i + 1][0] - CP[i][0]); f = f * f * (3 - 2 * f); return CP[i][1] + (CP[i + 1][1] - CP[i][1]) * f; } return CP[CP.length - 1][1]; }
     for (z = 0; z < H; z += 1.3) prof.push([wAt(z), z]);
@@ -742,7 +743,7 @@
       for (a = 180; a <= 270.01; a += 7.5) p.push([c - t + r * Math.cos(a * Math.PI / 180), c - t + r * Math.sin(a * Math.PI / 180)]);
       parts.push(ext(p, zs, zs + t, M, { plane: 'xy' }));
     });
-    ITEMS.flamenco = {
+    ITEMS.bookshelf_corner = {
       label: 'Corner bookshelf',
       w: S, d: S, h: H,
       shape: 'rect', shadow: { k: 0.4, spread: 3 }, parts: parts
@@ -798,8 +799,8 @@
     };
   })();
 
-  ITEMS.esu.tops = [[-12.25, 12.25, -8, 8, 20.5]];
-  ITEMS.kside.tops = [[-15.2, 15.2, -7.5, 7.5, 22]];
+  ITEMS.storage_unit.tops = [[-12.25, 12.25, -8, 8, 20.5]];
+  ITEMS.nightstand.tops = [[-15.2, 15.2, -7.5, 7.5, 22]];
   ITEMS.dtable.tops = [[-23.6, 23.6, -11.8, 11.8, 29.13]];
   ITEMS.dtable.knee = [0]; ITEMS.beddesk.knee = [1];
   ITEMS.dchair.chair = true; ITEMS.mchair.chair = true;
@@ -936,7 +937,7 @@
     parts.push(box([0, hd - 1.9, 11.0], [W - 2 * bw - 0.2, 0.9, 1.3], C, { icon: false }));
     parts.push(box([0, -1.3, 14.45], [W - 2 * bw - 0.5, 21.4, 5.5], O, { bevel: 1.7 }));
     parts.push(box([0, hd - 4.0, 24.7], [W - 2 * bw + 1.6, 5.4, 8.6], O, { bevel: 2.1, rx: -8 }));
-    ITEMS.gordon = {
+    ITEMS.armchair_chrome = {
       label: 'Chrome armchair',
       w: W, d: D, h: H, fit: true,
       shape: 'rect', shadow: { k: 0.45, spread: 5 }, parts: parts
@@ -1039,7 +1040,7 @@
     }
     parts.push(box([h - aw - 1.6, i0 + (D - bf - bc) / 2, zs + 4.5], [3.2, D - bf - bc - 1, 9], L, { bevel: 1.4 }));
     parts.push(box([-h + bf + bc + (D - bf - bc) / 2, -h + aw + 1.6, zs + 4.5], [D - bf - bc - 1, 3.2, 9], L, { bevel: 1.4 }));
-    ITEMS.cadiz = {
+    ITEMS.sofa_l = {
       label: 'L-shaped sofa',
       w: S, d: S, h: H,
       shape: 'rect', shadow: { k: 0.55, spread: 7 }, parts: parts,
@@ -1050,7 +1051,7 @@
   (function () {
     var WL = 63.25, WR = 43.5, H = 79.25, T = 23.625, hw = WL / 2, hd = WR / 2;
     function build(m) {
-      var parts = [], X = function (x) { return m * x; }, C = 'pax_white', i, k, dz0 = 1.6, dz1 = H - 0.6;
+      var parts = [], X = function (x) { return m * x; }, C = 'wardrobe_white', i, k, dz0 = 1.6, dz1 = H - 0.6;
       parts.push(box([X(0), hd - (T - 0.4) / 2, H / 2], [WL, T - 0.4, H], C));
       parts.push(box([X(hw - (T - 0.4) / 2), -T / 2 + 0.4, H / 2 - 0.01], [T - 0.44, WR - T + 0.8, H - 0.02], C));
       function door(cx, cy, w, along) {
@@ -1072,7 +1073,7 @@
       var fy = hd - T + 0.4, lw = WL - T;
       door(-hw + lw / 4, fy, lw / 2, 'x'); door(-hw + 3 * lw / 4, fy, lw / 2, 'x');
       door(hw - T + 0.4, -T / 2 + 0.4 - (WR - T) / 2 + (WR - T) / 2, WR - T, 'y');
-      parts.push(box([X(hw - T + 0.2), hd - T + 0.2, H / 2], [0.4, 0.4, H - 1], 'pax_shade', { icon: false }));
+      parts.push(box([X(hw - T + 0.2), hd - T + 0.2, H / 2], [0.4, 0.4, H - 1], 'wardrobe_shade', { icon: false }));
       return parts;
     }
     var common = {
@@ -1080,12 +1081,12 @@
       w: WL, d: WR, h: H, shape: 'rect', shadow: { k: 0.55, spread: 5 }
     };
     var fa = [[-hw, hw, hd - T, hd], [hw - T, hw, -hd, hd - T]], fb = [[-hw, hw, hd - T, hd], [-hw, -hw + T, -hd, hd - T]];
-    ITEMS.paxc = mix(common, { parts: build(1), foot: fa, solids: fa.map(function (r) { return r.concat([0, H]); }), toggle: 'paxc_m', state: 'Long side on the left', flip: 'Mirror', shift: 0 });
-    ITEMS.paxc_m = mix(common, { parts: build(-1), foot: fb, solids: fb.map(function (r) { return r.concat([0, H]); }), toggle: 'paxc', alias: 'paxc', state: 'Long side on the right', flip: 'Mirror', shift: 0 });
+    ITEMS.wardrobe_corner = mix(common, { parts: build(1), foot: fa, solids: fa.map(function (r) { return r.concat([0, H]); }), toggle: 'wardrobe_corner_m', state: 'Long side on the left', flip: 'Mirror', shift: 0 });
+    ITEMS.wardrobe_corner_m = mix(common, { parts: build(-1), foot: fb, solids: fb.map(function (r) { return r.concat([0, H]); }), toggle: 'wardrobe_corner', alias: 'wardrobe_corner', state: 'Long side on the right', flip: 'Mirror', shift: 0 });
   })();
 
   (function () {
-    var W = 111.75, D = 14.625, H = 47.25, O = 'tonstad_oak', parts = [], hw = W / 2, hd = D / 2, i, pl = 2.4;
+    var W = 111.75, D = 14.625, H = 47.25, O = 'oak_veneer', parts = [], hw = W / 2, hd = D / 2, i, pl = 2.4;
     var secs = [[-hw, -hw + 32.125, 'solid'], [-hw + 32.125, hw - 32.125, 'glass'], [hw - 32.125, hw, 'solid']];
     secs.forEach(function (sc, k) {
       var x0 = sc[0] + 0.02, x1 = sc[1] - 0.02, cx = (x0 + x1) / 2, w = x1 - x0;
@@ -1103,7 +1104,7 @@
       }
       if (sc[2] === 'glass') [16.5, 31.5].forEach(function (z) { parts.push(box([cx, 1.0, z], [w - 1.6, D - 3.4, 0.7], O, { icon: false })); });
     });
-    ITEMS.tonstad = {
+    ITEMS.sideboard_oak = {
       label: 'Oak sideboard',
       w: W, d: D, h: H,
       shape: 'rect', shadow: { k: 0.55, spread: 5 }, parts: parts, tops: [[-hw, hw, -hd, hd, H]]
@@ -1111,7 +1112,7 @@
   })();
 
   (function () {
-    var Wt = 'pru_white', O = 'pru_oak', pl = 2.6, T = 20.47;
+    var Wt = 'cabinet_white', O = 'cabinet_oak', pl = 2.6, T = 20.47;
     function flat(W, H, mirror) {
       var parts = [], hw = W / 2, hd = T / 2, dz0 = pl + 0.3, dz1 = H - 0.4, dw = (W - 1.6) / 2;
       parts.push(box([0, 0.4, H / 2], [W, T - 0.8, H], Wt, { bevel: 0.08 }));
@@ -1125,11 +1126,11 @@
       return parts;
     }
     var common = { shape: 'rect', shadow: { k: 0.55, spread: 5 } };
-    ITEMS.pru2 = mix(common, {
+    ITEMS.wardrobe_mirror = mix(common, {
       label: 'Wardrobe, mirror door',
       w: 40.16, d: T, h: 81.5, parts: flat(40.16, 81.5, true)
     });
-    ITEMS.pru_low = mix(common, {
+    ITEMS.cabinet_low = mix(common, {
       label: 'Low cabinet',
       w: 35.83, d: T, h: 54.72, parts: flat(35.83, 54.72, false), tops: [[-17.9, 17.9, -10.2, 10.2, 54.72]]
     });
@@ -1139,8 +1140,8 @@
       var ax = -h, ay = h - T, bx = h - T, by = -h, mx = (ax + bx) / 2, my = (ay + by) / 2, len = Math.hypot(bx - ax, by - ay), nx = -0.7071, ny = -0.7071;
       parts.push(box([mx + nx * 0.4, my + ny * 0.4, (pl + 0.3 + H - 0.4) / 2], [len - 1.2, 0.75, H - 0.7 - pl], O, { rz: -45, bevel: 0.06 }));
       parts.push(box([mx + nx * 1.1 + 0.7071 * 4, my + ny * 1.1 - 0.7071 * 4, H / 2 + 4], [0.6, 0.45, 9], 'alu', { rz: -45, icon: false }));
-      ITEMS.pru_corner = mix(common, {
-        label: 'Corner wardrobe, Pru',
+      ITEMS.wardrobe_corner_oak = mix(common, {
+        label: 'Corner wardrobe, oak door',
         w: S, d: S, h: H, parts: parts,
         foot: [[-h, h, h - T, h], [h - T, h, -h, h - T], [-h + 6, h - T, h - T - 6, h - T], [h - T - 6, h - T, -h + 6, h - T - 6]],
         solids: [[-h, h, h - T, h, 0, H], [h - T, h, -h, h - T, 0, H]]
@@ -1170,9 +1171,9 @@
   }
   Object.keys(ITEMS).forEach(function (k) { deconflict(ITEMS[k].parts); });
 
-  var ORDER = ['sofa', 'cadiz', 'florence', 'futon', 'loveseat', 'ctable', 'rivet', 'twist', 'lounge', 'ottoman', 'lafer', 'gordon', 'esu', 'haver', 'screen', 'thuma', 'bamboo', 'murphy', 'beddesk', 'kside', 'kshelf', 'kward', 'paxc', 'pru_corner', 'pru2', 'pru_low', 'tonstad', 'flamenco',
-               'dtable', 'dchair', 'nook', 'mchair', 'lamp', 'arco', 'veltrix', 'planter', 'rug', 'rug2', 'rug3', 'rug4'];
-  var LEGACY = { bed: 1, table: 1, chair: 1, kallax: 1, drona: 1, pouf: 1 };
+  var ORDER = ['sofa', 'sofa_l', 'sofa_three_seat', 'futon', 'loveseat', 'ctable', 'coffee_table_steel', 'side_table_round', 'lounge', 'ottoman', 'lounge_chair_table', 'armchair_chrome', 'storage_unit', 'room_divider', 'screen', 'bed_queen_walnut', 'bamboo', 'wall_bed', 'beddesk', 'nightstand', 'bookshelf_red', 'wardrobe_red', 'wardrobe_corner', 'wardrobe_corner_oak', 'wardrobe_mirror', 'cabinet_low', 'sideboard_oak', 'bookshelf_corner',
+               'dtable', 'dchair', 'nook', 'mchair', 'lamp', 'lamp_arc', 'table_lamp', 'planter', 'rug', 'rug2', 'rug3', 'rug4'];
+  var LEGACY = { bed: 1, table: 1, chair: 1, shelf_old: 1, box_old: 1, pouf: 1 };
 
   function Group(mat, flags) { this.mat = mat; this.flags = flags || {}; this.pos = []; this.nrm = []; this.idx = []; }
   Group.prototype.v = function (p, n) { this.pos.push(p[0], p[1], p[2]); this.nrm.push(n[0], n[1], n[2]); return this.pos.length / 3 - 1; };
@@ -1590,12 +1591,12 @@
     put('dchair', tx + ITEMS.dtable.w / 2 + ITEMS.dchair.d / 2 - 5, ty, 270);
     if (unit === 'studio') {
       put('sofa', 249.5, hi('sofa'), 0); put('ctable', 249.5, 64, 0); put('lamp', 280.9, 127.5, 0);
-      put('thuma', 319, hi('thuma'), 0); put('kside', 367.75, hi('kside'), 0);
-      put('esu', 252.25, lo('esu'), 180); put('kshelf', 298.02, lo('kshelf'), 180); put('kward', 343.8, lo('kward'), 180);
+      put('bed_queen_walnut', 319, hi('bed_queen_walnut'), 0); put('nightstand', 367.75, hi('nightstand'), 0);
+      put('storage_unit', 252.25, lo('storage_unit'), 180); put('bookshelf_red', 298.02, lo('bookshelf_red'), 180); put('wardrobe_red', 343.8, lo('wardrobe_red'), 180);
     } else {
-      put('sofa', 253.75, hi('sofa'), 0); put('ctable', 253.75, 65, 0); put('esu', 208.25, hi('esu'), 0);
-      put('thuma', 379, hi('thuma'), 0); put('kside', 427.9, hi('kside'), 0);
-      put('kshelf', 361.02, lo('kshelf'), 180); put('kward', 406.8, lo('kward'), 180);
+      put('sofa', 253.75, hi('sofa'), 0); put('ctable', 253.75, 65, 0); put('storage_unit', 208.25, hi('storage_unit'), 0);
+      put('bed_queen_walnut', 379, hi('bed_queen_walnut'), 0); put('nightstand', 427.9, hi('nightstand'), 0);
+      put('bookshelf_red', 361.02, lo('bookshelf_red'), 180); put('wardrobe_red', 406.8, lo('wardrobe_red'), 180);
       put('lounge', 317, 106, 12); put('ottoman', 324.5, 70.8, 12); put('lamp', 340.75, 127.5, 0);
     }
     return items;

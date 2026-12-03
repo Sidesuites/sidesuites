@@ -76,24 +76,8 @@
     if (walk) walk.textContent = 'Walk there, or use the stick';
   }
 
-  /* the rooms row scrolls when it cannot fit (a phone, a narrow window): its edge fades only while there is more
-     to the right, and the room you are in is kept in view (the engine marks it with .here) */
-  var rooms = $('rooms');
-  if (rooms && window.ResizeObserver && window.MutationObserver) {
-    var more = function(){ rooms.classList.toggle('more', rooms.scrollWidth - rooms.clientWidth - rooms.scrollLeft > 4); };
-    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var show = function(){
-      var b = rooms.querySelector('.here');
-      if (b && rooms.scrollWidth > rooms.clientWidth + 1) {
-        var l = b.offsetLeft - rooms.offsetLeft - 10, r = l + b.offsetWidth + 20 - rooms.clientWidth, to = rooms.scrollLeft > l ? l : rooms.scrollLeft < r ? r : null;
-        if (to !== null) { try { rooms.scrollTo({ left: Math.max(0, to), behavior: calm ? 'auto' : 'smooth' }); } catch (e) { rooms.scrollLeft = Math.max(0, to); } }
-      }
-      more();
-    };
-    new ResizeObserver(show).observe(rooms);
-    rooms.addEventListener('scroll', more, { passive: true });
-    new MutationObserver(show).observe(rooms, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  }
+  /* the areas are not named in the walkthrough: the engine's row of room buttons, its "you are in" line and the
+     plan's room names are not shown (walk.css hides the first two; unit.json gives the rooms no names to draw) */
 
   /* a line in the engine's toast (#flash is a live region, so it is also read out). The engine hides #flash 2.2 s after
      each toast of its own, whatever shows by then, and app.js cannot change: `keep` remembers the line of ours that is
@@ -320,6 +304,15 @@
   sync();
   if (embedded) tell('unit');
   if (furn.want) reconcile();
+  /* the opening view, when the page names one (body data-start="x,y,lookX,lookY,tip", in inches and degrees): the
+     engine opens at unit.json's start, and the visitor is stood here instead while the loading screen is still up.
+     Opened furnished, the layout's own start (the same view) is used when the furniture comes in */
+  var start = (document.body.getAttribute('data-start') || '').split(',').map(Number);
+  if (start.length === 5 && start.every(isFinite) && !holding) engine().then(function(){
+    var n = window.__wt.nav;
+    if (n.path || (load && load.hidden)) return;           /* already on the move, or the rooms are long open */
+    window.__wt.pose(start[0], start[1], Math.atan2(start[3] - start[1], start[2] - start[0]) * 180 / Math.PI, start[4]);
+  }, function(){});
   /* the held screen's limit: the rooms open HOLD_MS after they are ready, with the furniture still on its way (not when
      it is in and only waiting its turn to be put in the rooms: that opens the screen itself, at the layout's start) */
   if (holding) engine().then(function(){

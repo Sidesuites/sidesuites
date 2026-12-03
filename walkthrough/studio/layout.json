@@ -3,7 +3,7 @@
   "v": 2,
   "rev": 952,
   "savedAt": "2026-12-02T17:59:43.147Z",
-  "start": [92, 22, 14, 76, -12],
+  "start": [132, 26, 30, 12, -8],
   "stops": {"kit": [92, 22, 14, 76, -12], "liv": [372, 42, 240, 78, -12]},
   "items": [
     {"id": "s1", "rot": 315, "type": "dtable", "x": 34.65, "y": 32.62, "z": 0},
@@ -12,18 +12,18 @@
     {"id": "imx5bowhqtqjg", "rot": 45, "type": "dchair", "x": 17.52, "y": 48.31, "z": 0},
     {"id": "imx5d4rsd1td2", "rot": 0, "type": "rug2", "x": 154.35, "y": 18, "z": 0},
     {"id": "imx5d9dgyt45g", "rot": 180, "type": "rug", "x": 157.16, "y": 84.12, "z": 0},
-    {"host": "imx5jtjxkothu", "id": "imx5ge0lbchqe", "lx": 0, "ly": 5.05, "rot": 0, "slot": -1, "type": "veltrix", "x": 279.45, "y": 103.94, "z": 15.75},
+    {"host": "imx5jtjxkothu", "id": "imx5ge0lbchqe", "lx": 0, "ly": 5.05, "rot": 0, "slot": -1, "type": "table_lamp", "x": 279.45, "y": 103.94, "z": 15.75},
     {"id": "imx5h7dw5e0l7", "rot": 135, "type": "dchair", "x": 26.42, "y": 24.82, "z": 0},
     {"id": "imx5h95aq33wb", "rot": 0, "type": "rug3", "x": 252.52, "y": 93.62, "z": 0},
     {"id": "imx5jrlrmepcv", "rot": 0, "type": "loveseat", "x": 251.08, "y": 121.25, "z": 0},
-    {"id": "imx5jtjxkothu", "rot": 0, "type": "rivet", "x": 279.45, "y": 98.89, "z": 0},
+    {"id": "imx5jtjxkothu", "rot": 0, "type": "coffee_table_steel", "x": 279.45, "y": 98.89, "z": 0},
     {"id": "imx5jvlbahzdq", "rot": 0, "type": "planter", "x": 111.16, "y": 53, "z": 0},
     {"id": "imx5jwnt8j9el", "rot": 300, "type": "rug4", "x": 28.15, "y": 32.55, "z": 0},
     {"id": "imx5jy0ovj4ay", "rot": 90, "type": "beddesk", "x": 336.6, "y": 94.7, "z": 0},
-    {"id": "imx5jzhc4ne82", "rot": 225, "type": "gordon", "x": 271.32, "y": 74.05, "z": 0},
+    {"id": "imx5jzhc4ne82", "rot": 225, "type": "armchair_chrome", "x": 271.32, "y": 74.05, "z": 0},
     {"id": "imx5k14zypxaf", "rot": 270, "type": "mchair", "x": 302.95, "y": 70.36, "z": 0},
-    {"id": "imx6feidad4ge", "rot": 180, "type": "tonstad", "x": 327.92, "y": 9.56, "z": 0},
-    {"id": "imx6fj3eeoppn", "rot": 180, "type": "kside", "x": 246.97, "y": 9.75, "z": 0},
-    {"id": "imx6fju6qgf18", "rot": 0, "type": "kward", "x": 208.33, "y": 126.37, "z": 0}
+    {"id": "imx6feidad4ge", "rot": 180, "type": "sideboard_oak", "x": 327.92, "y": 9.56, "z": 0},
+    {"id": "imx6fj3eeoppn", "rot": 180, "type": "nightstand", "x": 246.97, "y": 9.75, "z": 0},
+    {"id": "imx6fju6qgf18", "rot": 0, "type": "wardrobe_red", "x": 208.33, "y": 126.37, "z": 0}
   ]
 }

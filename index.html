@@ -602,10 +602,10 @@ html:not(.js) .furn{display:none}
 /* the two homes, each with the owner's photograph of its interior (portrait, 4:5), its name, size and price. Words below the
    photograph, never on it. The frame keeps 4:5 and is capped at the window's height less the words, so a tile and its price
    fit one screen; object-fit crops the photograph, never stretches it. */
-.models{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(2rem,5vw,2.75rem) clamp(1rem,2.4vw,1.5rem);margin-bottom:clamp(2.5rem,5vw,4rem)}
+.models{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(2rem,5vw,2.75rem) clamp(1.25rem,3vw,2.5rem);margin-bottom:clamp(2.5rem,5vw,4rem)}
 @media (min-width:720px){.models{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .model{display:grid;gap:1.1rem;align-content:start;min-width:0}
-.model-photo{position:relative;margin:0;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);aspect-ratio:4/5;max-height:max(24rem,calc(100svh - var(--nav-h) - 12rem))}
+.model-photo{position:relative;width:100%;margin:0;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);aspect-ratio:4/5;max-height:max(24rem,calc(100svh - var(--nav-h) - 12rem))}
 .model-photo picture,.model-photo img{display:block;width:100%;height:100%}
 .model-photo img{object-fit:cover;object-position:50% 62%}
 .model-body{display:flex;align-items:flex-end;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap}

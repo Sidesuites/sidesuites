@@ -16,9 +16,9 @@
 <!-- Hanken Grotesk and Newsreader are the site's; Barlow Condensed is the engine's plan lettering, kept so the plan draws as built -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Newsreader:opsz,wght@6..72,400&family=Barlow+Condensed:wght@600&display=swap">
 <link rel="preload" href="unit.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="../walk.css?v=20261203">
+<link rel="stylesheet" href="../walk.css?v=20261204">
 </head>
-<body data-unit="studio">
+<body data-unit="studio" data-start="132,26,30,12,-8">
 <div id="app">
   <canvas id="view" tabindex="0" aria-label="3D walkthrough of The Cesar, the studio. Drag to look, click where you want to go to walk there."></canvas>
   <div id="vig"></div>
@@ -37,7 +37,8 @@
     </nav>
     <!-- the engine writes the size line into #sub; a phone shows the short one beside it -->
     <p class="meta">Studio · <span id="sub">352 sq ft · 11 × 32 ft inside</span><span class="sub-s">352 sq ft</span></p>
-    <p class="here" aria-live="polite"><i class="pin" aria-hidden="true"></i><span class="sr-only">You are in the </span><b id="room">Kitchen</b></p>
+    <!-- the engine writes the room it is in here; the walkthrough does not name its areas, so this is never shown (walk.css) -->
+    <p class="here" hidden><b id="room"></b></p>
   </header>
 
   <aside id="side" class="panel" aria-label="Plan">
@@ -97,7 +98,7 @@
     </ul>
   </div>
 </div>
-<script src="../walk.js?v=20261203"></script>
+<script src="../walk.js?v=20261204"></script>
 <script src="../app.js?v=20261202"></script>
 </body>
 </html>

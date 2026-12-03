@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Marcos · One-Bedroom 3D Walkthrough · Sidesuites</title>
-<meta name="description" content="Walk through The Marcos, the Sidesuites one-bedroom ADU, in 3D: 401 sq ft, a kitchen, a bath, a living room and a bedroom. Tap the floor to walk. See it furnished.">
+<meta name="description" content="Walk through The Marcos, the Sidesuites one-bedroom ADU, in 3D: 407 sq ft, a kitchen, a bath, a living room and a bedroom. Tap the floor to walk. See it furnished.">
 <link rel="canonical" href="https://sidesuites.com/walkthrough/one-bedroom/">
 <meta property="og:title" content="The Marcos · One-Bedroom 3D Walkthrough · Sidesuites">
-<meta property="og:description" content="Walk through The Marcos, the Sidesuites one-bedroom ADU, in 3D: 401 sq ft.">
+<meta property="og:description" content="Walk through The Marcos, the Sidesuites one-bedroom ADU, in 3D: 407 sq ft.">
 <meta property="og:image" content="https://sidesuites.com/img/home/walk-one-bedroom-1200.jpg">
 <meta name="theme-color" content="#0C1724">
 <link rel="icon" href="/img/favicon.png">
@@ -16,7 +16,7 @@
 <!-- Hanken Grotesk and Newsreader are the site's; Barlow Condensed is the engine's plan lettering, kept so the plan draws as built -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Newsreader:opsz,wght@6..72,400&family=Barlow+Condensed:wght@600&display=swap">
 <link rel="preload" href="unit.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="../walk.css?v=20261203">
+<link rel="stylesheet" href="../walk.css?v=20261204">
 </head>
 <body data-unit="one-bedroom">
 <div id="app">
@@ -36,8 +36,9 @@
       <a href="../one-bedroom/" aria-current="page">The Marcos</a>
     </nav>
     <!-- the engine writes the size line into #sub; a phone shows the short one beside it -->
-    <p class="meta">One bedroom · <span id="sub">401 sq ft · 11 × 37 ft inside</span><span class="sub-s">401 sq ft</span></p>
-    <p class="here" aria-live="polite"><i class="pin" aria-hidden="true"></i><span class="sr-only">You are in the </span><b id="room">Kitchen</b></p>
+    <p class="meta">One bedroom · <span id="sub">407 sq ft · 11 × 37 ft inside</span><span class="sub-s">407 sq ft</span></p>
+    <!-- the engine writes the room it is in here; the walkthrough does not name its areas, so this is never shown (walk.css) -->
+    <p class="here" hidden><b id="room"></b></p>
   </header>
 
   <aside id="side" class="panel" aria-label="Plan">
@@ -89,7 +90,7 @@
     <img class="l-mark" src="/img/brand/sidesuites-mark.svg" alt="">
     <p class="l-eyebrow">Sidesuites · 3D walkthrough</p>
     <p class="l-name">The Marcos</p>
-    <p class="l-sub">One bedroom · 401 sq ft · Kitchen, bath, living room, bedroom</p>
+    <p class="l-sub">One bedroom · 407 sq ft · Kitchen, bath, living room, bedroom</p>
     <div class="track" role="presentation"><div id="loadbar"></div></div>
     <p id="loadmsg" role="status">Loading the rooms</p>
     <ul class="l-hint" aria-label="How to move">
@@ -97,7 +98,7 @@
     </ul>
   </div>
 </div>
-<script src="../walk.js?v=20261203"></script>
+<script src="../walk.js?v=20261204"></script>
 <script src="../app.js?v=20261202"></script>
 </body>
 </html>

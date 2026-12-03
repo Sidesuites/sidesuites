@@ -317,8 +317,8 @@
     'one-bedroom': [
       { id: 'decor-art-a', type: 'decor_art_a', x: PARTITION - GAP - A.d / 2, y: 73.4, rot: 270, z: 41.5 },   /* centred on the futon */
       { id: 'decor-art-b', type: 'decor_art_b', x: 69, y: SIDE_A + GAP + B.d / 2, rot: 180, z: 41.6 },
-      { id: 'decor-candle', type: 'decor_candle', on: 'twist', near: [237.7, 83.72], lx: 0.4, ly: -0.3, rot: 0 },
-      { id: 'decor-books', type: 'decor_books', on: 'twist', near: [238.12, 68.02], lx: 0, ly: 0, rot: 346 }
+      { id: 'decor-candle', type: 'decor_candle', on: 'side_table_round', near: [237.7, 83.72], lx: 0.4, ly: -0.3, rot: 0 },
+      { id: 'decor-books', type: 'decor_books', on: 'side_table_round', near: [238.12, 68.02], lx: 0, ly: 0, rot: 346 }
     ],
     /* The Cesar (studio): the abstract (a size smaller: the walnut wall ends 61.25 in above the floor) over the loveseat,
        the print by the dining table, the books beside the lamp on the coffee table's middle level (14.25 in: the table's
@@ -326,7 +326,7 @@
     'studio': [
       { id: 'decor-art-a', type: 'decor_art_a2', x: 251.1, y: SIDE_B - GAP - A2.d / 2, rot: 0, z: 35.4 },
       { id: 'decor-art-b', type: 'decor_art_b', x: 69, y: SIDE_A + GAP + B.d / 2, rot: 180, z: 41.6 },
-      { id: 'decor-books', type: 'decor_books', on: 'rivet', near: [279.45, 98.89], lx: 1.8, ly: -4.9, rot: 258, dz: -1.5 },
+      { id: 'decor-books', type: 'decor_books', on: 'coffee_table_steel', near: [279.45, 98.89], lx: 1.8, ly: -4.9, rot: 258, dz: -1.5 },
       { id: 'decor-candle', type: 'decor_candle', on: 'dtable', near: [34.65, 32.62], lx: 0, ly: 0, rot: 0 }
     ]
   };
