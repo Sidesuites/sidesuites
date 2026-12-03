@@ -586,7 +586,7 @@ def main(argv):
     print('  checked absent from the output: "http", %d product links, %d store names, %d SKUs of %d or more characters'
           % (len(set(cat.text_values.get('url', []))), len(stores), len([s for s in set(cat.text_values.get('sku', [])) if len(s) >= MIN_SKU]), MIN_SKU))
     if alike:
-        print('  note: these names in the code spell a store name in other letters; they are identifiers the layouts and the meshes use, and stay: ' + ', '.join(alike))
+        print('  note: these names in the code spell a store name in other letters; they are item and material names (identifiers) that the catalog\'s own code uses, and stay: ' +', '.join(alike))
     print('  size: %d -> %d bytes' % (len(raw), len(data)))
     return 0
 
