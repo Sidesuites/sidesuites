@@ -12,11 +12,11 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
 * **Check My Lot** (public): `check-my-lot/index.html`, live at
   https://sidesuites.com/check-my-lot/ (indexable, in the sitemap; canonical,
   description and share tags are written by the build). Same checker, but it
-  only shows the answer - the likelihood in one line and a rating chip per size - and,
+  only shows the answer - the likelihood in one line and a rating for each use (to rent out, for family and guests) - and,
   unless the result is Unlikely, a picture of the lot with the unit placed inside the
   setbacks, then the two next steps (*Join the waitlist*, *Schedule a call*). There is no
   list of checks and no per-size reasons (a call covers the details). It rates every model
-  (401 and 352 sf) and draws the best one. The build leaves the research narrative,
+  (The Marcos, the 407 sf one-bedroom, and The Cesar, the 352 sf studio) and draws the best one. The build leaves the research narrative,
   sources, notes and cap reasons out of this page entirely; only the numbers the checker
   needs (district lists, minimums, setbacks) are embedded, because the check runs in the
   visitor's browser. It loads no map libraries (no Leaflet, no SheetJS).
@@ -30,24 +30,25 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
     written into the HTML, so it is the branded page even without JavaScript (it then says
     the check needs JavaScript).
   * It is a page of the public site, built on the site's shared chrome: the build inlines
-    `css/site.css` (tokens, Fraunces + DM Sans, links, buttons, nav, footer, the stripe, focus,
+    `css/site.css` (tokens, Newsreader + Hanken Grotesk, links, buttons, nav, footer, the stripe, focus,
     dark mode) at the template's `/*@SITE_CSS@*/` placeholder, so the page stays one
     self-contained file. **After any change to `css/site.css`, run the build again** so Check My
     Lot picks it up. Customer-only markup and styles sit between `<!--CUSTOMER-->` and
     `<!--/CUSTOMER-->` in the template and are cut out of the staff map, which renders exactly as
     before (none of the site chrome or site.css reaches it).
   * Look (v4, the logo-sheet colourway, mid-century modern): the shared site nav ("Check my
-    lot" marked as the current page) and the ink footer; an intro (eyebrow, the Fraunces title,
+    lot" marked as the current page) and the ink footer; an intro (eyebrow, the Newsreader title,
     the lede, *What we check* with three flat swatch circles, the five-swatch stripe) and the
     form card. From 1024 px the intro and the form sit side by side; below that the intro is a
     paper band above the form. The result goes under them and, from 900 px, uses the page width:
     a result with a lot picture is one wide card in two columns - on the leading side the
-    address (Fraunces), the answer ("Likely to rent out or for family", or the better of the two:
+    address (Newsreader), the answer ("Likely to rent out or for family", or the better of the two:
     "Likely for family & guests"), one plain sentence, the two answers as a short grouped list
     (*To rent out* and *For family & guests*, word + fill: green "Highly likely" and "Likely",
-    red "Unlikely", all 4.7:1 or better; a line under an answer names the size when the sizes
-    differ - "The 352 sq ft studio" - and the form a guest-house city allows - "As a guest house
-    or for household staff, without a kitchen", from the sheet's *Family/guest wording* column), the notes, the fine
+    red "Unlikely", all 4.7:1 or better; a line under an answer names the model when the sizes
+    differ - "The Cesar (352 sq ft studio)" - and the form a guest-house city allows - "As a guest house
+    or for household staff, without a kitchen", from the sheet's *Family/guest wording* column; up to 430 px wide
+    that line takes the row's full width, under the label and its rating), the notes, the fine
     print and the two buttons (their form opens in that column); on the trailing side (about 58%
     from 1200 px, half between 900 and 1199 px) the site plan with its key and caption. The plan
     stays in view (sticky) beside an open waitlist / call form. Below 900 px it stacks: the
@@ -64,15 +65,27 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
   * The unit on the plan is the Sidesuites ADU seen from above, to scale (the 11 x 37 ft footprint the
     fit uses; `drawRoof`): a terracotta (#C26A4A) roof with standing seams down the slope, a darker
     eave along the bottom edge, a 1.5 px ink outline and a soft shadow. Its label is always a cream
-    tag beside it (ink on cream, about 14:1 on any photo), the lot line is a white dash over a
+    tag beside it with the model's name and size - "The Marcos · 407 sq ft", on a narrow lot the name over the
+    size - (ink on cream, about 14:1 on any photo), the lot line is a white dash over a
     dark band, 2 px wide at every screen size, and the key's swatch is a small copy of the roof.
     Without the aerial photo the plan is drawn on paper: the lot in #F6EEDC with an ink dashed
     line, the buildings on record in grey, and the alt text says "Plan" instead of "Satellite
     view". The staff map keeps its plain orange footprint and its own lot line (its analysis
     view needs the open area and outlines under the unit readable).
+  * Model names (December 2026): the 352 sq ft studio is **The Cesar** and the 407 sq ft one-bedroom is
+    **The Marcos**. Check My Lot names a model wherever it speaks of one (`custModel` / `custName` at the top
+    of the checker code, beside `MODEL_LIST`): "The Cesar (352 sq ft studio)" under an answer, in the note
+    about a one-bedroom minimum, in the picture's key ("…, to scale") and in its alt text; "The Cesar ·
+    352 sq ft" on the plan's tag; and the name alone in the caption under the key ("A possible spot for
+    The Cesar, drawn to scale…"). The name follows the layout (studio / one-bedroom), not the size. Zoning
+    wording stays generic ("a one-bedroom backyard home must be at least…"). The staff map, the lead sent
+    to the inbox and the team log keep the sizes ("Likely for both sizes", "Unlikely for the 407 sq ft ·
+    Likely for the 352 sq ft"), and so do the data keys (`data-model="407"`), the tests' `model` values and
+    URLs.
   * Three notes are kept because without them the rating could mislead: which lot was checked
-    when the address matched loosely; a city whose one-bedroom minimum the 401 sq ft one-bedroom misses
-    while the 352 sq ft studio qualifies (City of Miami: 450 sf vs 275 sf for an efficiency); and, in
+    when the address matched loosely; a city whose one-bedroom minimum The Marcos (the 407 sq ft one-bedroom) misses
+    while The Cesar (the 352 sq ft studio) qualifies (City of Miami: 450 sf vs 275 sf for an efficiency; the note
+    ends "so The Cesar (352 sq ft studio) is the one that qualifies."); and, in
     unincorporated Miami-Dade when a size can be built, who may
     live in it (`custOwnerNote`: family, guests or a long-term tenant; an owner who lives on the
     property lives in the main house - the County's ADU page, checked 2026-11-07). The fine print
@@ -100,12 +113,25 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
     read it there), and the referrer policy (`strict-origin-when-cross-origin`) means other
     sites (county servers, fonts) only ever get the site's origin as the referrer, never the
     page URL.
-  * While a lookup runs it shows a loading screen: the red house mark, solid red inside, with a
-    bold money-green "$" bouncing inside it, the sun and moon circling it, a palette-blue sky
-    deepening to a starry navy night and back (the staff map keeps its original yellow house,
-    cream window and orange coin on the red field). It stays up at least 1.2 s (`MIN_LOADER_MS`) so the animation is seen; with *reduce
-    motion* on it is a still picture and the result shows as soon as it is ready. The progress
-    text (`#steps`) sits in a `role="status"` region, and the button reads "Checking…"
+  * While a lookup runs it shows a loading card where the result will be, in the design of the 3D
+    walkthrough's loading screen (`walkthrough/walk.css`, `#load`; the same values, in light and in dark):
+    the night-navy ground with its soft glow, the red house mark, "Sidesuites · Check My Lot", the street
+    address being checked in Newsreader ("Checking your lot" when there is no street line to show),
+    "Miami-Dade and Broward records", a thin progress bar in the door's yellow, the status line and three
+    chips naming what is checked (*Zoning*, *Lot size and layout*, *Flood zone*: the zoning lookup, the
+    lot-size and fit-inside-the-setbacks checks, the FEMA flood zone; the words of the check's own last step,
+    and no "setbacks", a word this page never uses with visitors). The bar is determinate by step
+    (`custProgress`, `LOAD_BANDS`): each step the check reports through `opts.onStep` owns a band of the
+    bar; the bar moves to the band's start, eases toward its end for 22 s (a little longer than the 20 s a
+    county request is given, slowing down without coming to rest), never goes backwards, and fills just
+    before the result takes the card's place (`custLoadDone`, once the fonts the result waits for are in:
+    over what is left of `MIN_LOADER_MS`, or in a 0.24 s closing beat, `LOAD_FINISH_MS`, when that time is
+    already up). A check that a newer one has replaced no longer writes its steps into the card. The
+    card stays up at least 1.2 s (`MIN_LOADER_MS`); with *reduce motion* on nothing animates, the bar steps
+    from mark to mark and the result shows as soon as it is ready. Forced colours and Increase Contrast
+    are handled in the page's CSS ("the loading card"). The staff map keeps its own loading scene (the
+    yellow house with the cream window and the orange coin on the red field, the sun and moon circling it).
+    The progress text (`#steps`) is a `role="status"` region, and the button reads "Checking…"
     (`aria-busy`, `aria-disabled`, with a small activity indicator; it keeps keyboard focus).
   * Under every result there are two buttons: *Join the waitlist* and *Schedule a call*.
     Both open a short form (name, email, phone; the call form also asks for the best days and
@@ -148,10 +174,11 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
    Building Atlas layer Broward publishes), the street
    side of the lot (geocoder street point), corner / waterfront edges (edges
    with no neighbouring parcel), and probable pools (turquoise water on the Esri
-   aerial photo) are laid on a 1 ft grid. The unit (401 sf, tested and drawn with the earlier
-   11 × 37 ft footprint until its final outside dimensions are confirmed - Check My Lot never
+   aerial photo) are laid on a 1 ft grid. The unit (407 sf, tested and drawn with
+   its 11 × 37 ft inside dimensions until its final outside dimensions are confirmed - Check My Lot never
    prints those dimensions; 352 sf = 11 × 32 ft; the models and the
-   brand name are set at the top of the checker code in `MODEL_LIST` / `BRAND`) must fit inside the city's rear /
+   brand name are set at the top of the checker code in `MODEL_LIST` / `BRAND`, and Check My Lot's names
+   for the two models, The Marcos and The Cesar, in `custModel` / `custName` beside them) must fit inside the city's rear /
    side / street-side setbacks, its distance from the house, and not in front of
    the house (behind it where the code says so). If it does not fit, the check
    tries the smallest relaxation that works (5 ft from the house where the code
@@ -166,9 +193,9 @@ Two pages built from one template (`app_template.html`) by `build_map.py`:
    came from a GIS layer and the fit was verified with the city's own setbacks.
    The row's *Rating cap* then limits the result (CONDITIONAL cities are capped
    at Likely; Homestead at Unlikely until its ordinance is adopted). The result
-   rates both models side by side - the 401 sf one-bedroom and the 352 sf studio (an
+   rates both models side by side - the 407 sf one-bedroom and the 352 sf studio (an
    efficiency in code terms; a city's *Min 1-bedroom ADU sf* applies only to the one-bedroom) -
-   e.g. "Likely for both sizes" or "Unlikely for the 401 sf · Likely for the 352 sf" - so there
+   e.g. "Likely for both sizes" or "Unlikely for the 407 sf · Likely for the 352 sf" - so there
    is nothing to pick.
 7. **Two answers** — every lot is scored twice: **to rent it out** (the steps above: the code
    review asked whether a unit can be rented, so the *Rating cap* and homestead-to-rent apply; a

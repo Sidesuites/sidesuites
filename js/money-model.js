@@ -4,7 +4,7 @@
 
    YEARLY UPDATE: the numbers that change every year live in the DATA block below, each with its source. New tax
    brackets come out each autumn, rent and income limits each spring, millage each autumn, fee schedules when a
-   county adopts one. Change them there and run the tests: node --test tools/pages/tests/ */
+   county adopts one. Change them there and run the tests: node --test tools/pages/tests/*.test.js */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.SSMoney = factory();
@@ -14,8 +14,10 @@
 /* ------------------------------------------------------------------ DATA (checked November 2026) */
 
 // What Sidesuites charges, as published on the home page and /adu-cost/.
+// Two homes: The Cesar (352 sq ft studio) is $89,999 and The Marcos (407 sq ft one-bedroom) is $99,999. The model
+// prices The Marcos, the dearer of the two, and says so (cost.model), so its estimate is on the high side for The Cesar.
 // lot = permits, site prep and utility tie-ins: an estimate until the site-plan quote replaces it.
-var PRICE = { home: 99999, install: 30000, lot: 20000 };
+var PRICE = { model: 'The Marcos', home: 99999, install: 30000, lot: 20000 };
 
 // Federal income tax, tax year 2026 (IRS Rev. Proc. 2025-32; Public Law 119-21). [top of bracket, rate]
 var TAX = {
@@ -171,7 +173,7 @@ function costOf(s) {
     feesTotal += amount; if (counted) waived += amount;
   });
   var build = PRICE.home + s.install + s.lot;
-  return { home: PRICE.home, install: s.install, lot: s.lot, build: build, fees: fees, feesTotal: feesTotal,
+  return { model: PRICE.model, home: PRICE.home, install: s.install, lot: s.lot, build: build, fees: fees, feesTotal: feesTotal,
     waived: waived, list: build + feesTotal, total: build + feesTotal - waived, cityFeesUnknown: !!L.cityFeesUnknown };
 }
 

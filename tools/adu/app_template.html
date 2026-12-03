@@ -96,7 +96,9 @@
   .hdr { display: flex; align-items: center; gap: 8px; } .hdr .logo-sm { width: 28px; flex: none; }
   /* Loading screen (both pages): the house mark with a coin bouncing inside, the sun and moon circling it in turn,
      the red field of the logo sheet (PDF page 6) going from day to dusk to a blue night and back. Reduced motion: a still frame. */
-  .loader { margin-top: 12px; border-radius: 16px; overflow: hidden; }
+<!--CUSTOMER-->  /* Check My Lot no longer shows this scene (December 2026). Its loading card is styled under "the loading card" in
+     its own block below; of the rules here only .loader's clipping still reaches it. */
+<!--/CUSTOMER-->  .loader { margin-top: 12px; border-radius: 16px; overflow: hidden; }
   .ls-sky { padding: 20px 12px; text-align: center; background: #C8402F; animation: lsSky 6s linear infinite; }
   .ls-svg { width: 190px; height: 190px; display: block; margin: 0 auto; }
   .ls-orbit { transform-origin: 110px 110px; animation: lsSpin 6s linear infinite; }
@@ -132,9 +134,10 @@
      It reads as the home's waitlist section: the words on the left (eyebrow, title, lede, what we check on
      hairlines with concrete-disc icons), a white card on the right (inset hairline, soft shadow, radius 24)
      with 52px fields, the yellow primary and the one outline secondary. The result is the same card.
-     Colour roles: door yellow = the primary action; avocado = "Highly likely" and "Likely" (both green for
-     customers, the word tells them apart; the staff map keeps Likely yellow); red = "Unlikely" and the loader's
-     house; terracotta = the Sidesuites ADU's roof on the lot plan; a pale door yellow = a note from us; concrete = a panel inside
+     Colour roles: door yellow = the primary action (and the bar on the loading card); avocado = "Highly likely" and
+     "Likely" (both green for customers, the word tells them apart; the staff map keeps Likely yellow); red = "Unlikely"
+     and the house mark on the loading card; night navy = the loading card, the walkthrough's loading screen as a card;
+     terracotta = the Sidesuites ADU's roof on the lot plan; a pale door yellow = a note from us; concrete = a panel inside
      a card (the ratings, the waitlist form). Never colour alone: every rating carries its word.
      Layout: from 1024px the intro (columns 1-5) and the form (7-12; 6-12 below 1280) sit side by side on the
      12-column grid and the result spans the grid under both; a "did you mean" list or a bare error sits under
@@ -267,7 +270,11 @@
   body.customer .mbox { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:58px; padding:.5rem 0; background:none; border:0; border-radius:0; }
   body.customer .mbox + .mbox { border-top:1px solid var(--line); }
   body.customer .mbox .mname { font:600 1rem/1.3 var(--font); color:var(--ink); }
-  body.customer .mbox .msub { display:block; margin-top:.15rem; font:400 .9375rem/1.4 var(--font); color:var(--text-2); }
+  body.customer .mbox .msub { display:block; margin-top:.15rem; font:400 .9375rem/1.4 var(--font); color:var(--text-2); text-wrap:balance; }
+  /* phones: the model line gets the row's full width, in a row of its own under the label and its rating. The label's box
+     is dissolved for that (display:contents), so its text sits in an anonymous box that takes the row's type: the row is
+     given the label's own, and a label on two lines ("For family & guests", up to 375 px) keeps its leading */
+  @media (max-width:430px) { body.customer .mbox { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; font:600 1rem/1.3 var(--font); } body.customer .mbox .mname { display:contents; } body.customer .mbox .msub { grid-column:1 / -1; grid-row:2; margin-top:.25rem; } }
   /* rating chips: the word carries the meaning; the fill is its swatch (never colour alone) */
   body.customer .mbox .rating, body.customer .card .rating { display:inline-flex; align-items:center; margin:0; padding:.4rem .85rem; border-radius:var(--pill); font:600 .875rem/1.2 var(--font); letter-spacing:.005em; white-space:nowrap; }
   body.customer .r-hl { background:var(--ok); color:var(--on-ok); }
@@ -344,22 +351,53 @@
   .wl-done { margin-top:1.25rem; background:var(--ok-bg); border:0; color:var(--ok-ink); border-radius:var(--r); padding:1.1rem 1.25rem; font-size:1rem; line-height:1.5; }
   .wl-done > b:first-child { font:400 1.5rem/1.15 var(--font-display); letter-spacing:-.015em; }
 
-  /* ---------- the loading screen ----------
-     The red house mark, solid red inside, under a brand-blue sky that deepens at dusk to a starry navy night and
-     back (one family of blues, so no muddy in-between frames); the yellow sun and the white moon circle it in turn;
-     a bold money-green "$" bounces inside the house. #8EE09A on the red: 3.1:1, decorative (aria-hidden). The status
-     line sits on a white pill: navy on white 14.97:1. */
-  body.customer #result .loader { margin-top:0; border-radius:var(--r-lg); box-shadow:none; }
-  html.cust .ls-sky { padding:clamp(1.75rem, 4vw, 2.5rem) 12px; background:#2F6B9A; animation-name:lsSkyC; }
-  html.cust .ls-house, html.cust .ls-win { fill:#C8402F; }
-  html.cust .ls-moon, html.cust .ls-stars { fill:#FFFFFF; }
-  html.cust .ls-coin text { fill:#8EE09A; font:700 30px/1 var(--font); }
-  html.cust .ls-text { max-width:min(26rem, 100%); margin-top:16px; padding:.55rem 1.15rem; border-radius:var(--pill); background:#FFFFFF; color:var(--dark); font-size:.9375rem; font-weight:600; line-height:1.4; text-wrap:balance; }
-  @keyframes lsSkyC { 0%, 20%, 82%, 100% { background-color:#2F6B9A; } 33%, 70% { background-color:#275680; } 44%, 58% { background-color:#14283E; } }
+  /* ---------- the loading card ----------
+     The 3D walkthrough's loading screen (walkthrough/walk.css, #load) as a card where the result will be: its
+     night-navy ground with the soft glow, the red house mark, a small line naming the tool, the address in Newsreader,
+     a quiet line saying whose records are read, a thin bar in the door's yellow, the live status under it (#steps,
+     role="status") and three chips naming what is checked. The values are the walkthrough's own and do not follow the
+     appearance: the card is night in light and in dark, and a white hairline keeps its edge on the night page.
+     Contrast at the glow's lightest point (#16314D) and at its edge (#0C1724): the address #FFFFFF 13.29 and 18.05:1;
+     the small lines and the chips' words #C9D3DE 8.77 and 11.91:1 (7.36:1 on a chip's own fill); the quiet line
+     #A9B7C6 6.50 and 8.83:1. The bar #F2D479 is 6.31:1 on its track. The mark is decorative (aria-hidden).
+     The bar is determinate by step (custProgress in the script): it only goes forward and is full just before the
+     result takes the card's place. Its parts rise in turn as the card appears (the walkthrough's entrance).
+     The staff map keeps its own loading scene (.ls-sky and the rest, in the shared block above). */
+  body.customer #result .loader { --l-ink:#FFFFFF; --l-2:#C9D3DE; --l-muted:#A9B7C6; --l-hair:rgba(255,255,255,.14); --l-track:rgba(255,255,255,.12);
+    display:grid; justify-items:center; margin-top:0; padding:clamp(2.75rem, 2rem + 3.6vw, 4.5rem) clamp(1.25rem, 5vw, 3rem); border-radius:var(--r-lg); text-align:center;
+    background:#0C1724 radial-gradient(120% 90% at 50% 40%, #16314D 0%, #0C1724 62%); color:var(--l-ink); box-shadow:inset 0 0 0 1px var(--l-hair); }
+  /* Increase Contrast: the site's firmer values for words and hairlines on navy (site.css --inv-2, --inv-muted, --inv-line) */
+  @media (prefers-contrast: more) { body.customer #result .loader { --l-2:#DCE3EA; --l-muted:#C2CDD8; --l-hair:rgba(255,255,255,.3); --l-track:rgba(255,255,255,.3); } }
+  .cml-load > * { animation:cmlRise .7s var(--ease-enter) both; }
+  .cml-load > :nth-child(2) { animation-delay:.05s; } .cml-load > :nth-child(3) { animation-delay:.1s; } .cml-load > :nth-child(4) { animation-delay:.15s; }
+  .cml-load > :nth-child(5) { animation-delay:.2s; } .cml-load > :nth-child(6) { animation-delay:.25s; } .cml-load > :nth-child(7) { animation-delay:.3s; }
+  @keyframes cmlRise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .cml-load .l-mark { width:30px; height:25px; margin-bottom:22px; fill:#C8402F; opacity:.95; }
+  .cml-load .l-eyebrow { margin:0 0 8px; font:500 .875rem/1.2 var(--font); color:var(--l-2); }
+  /* the address: the walkthrough sets a two-word name at 40 to 64px; a street line is longer, so it runs 32 to 52px and may wrap */
+  .cml-load .l-name { margin:0; max-width:min(44rem, 100%); font:400 clamp(2rem, 1.4rem + 2.6vw, 3.25rem)/1.06 var(--font-display); letter-spacing:-.02em; font-variant-numeric:lining-nums; font-synthesis:none; color:var(--l-ink); text-wrap:balance; overflow-wrap:anywhere; }
+  .cml-load .l-sub { margin:12px 0 0; font:500 .9375rem/1.3 var(--font); color:var(--l-muted); }
+  .cml-load .l-track { width:min(240px, 60vw); height:4px; margin-top:34px; border-radius:var(--pill); background:var(--l-track); overflow:hidden; }
+  .cml-load .l-bar { height:100%; border-radius:var(--pill); background:#F2D479; transform-origin:left center; transform:scaleX(.03); transition:transform .4s var(--ease-apple); }
+  .cml-load .l-msg { margin:14px 0 0; min-height:1.4em; max-width:min(26rem, 100%); font:500 .84375rem/1.4 var(--font); color:var(--l-2); text-wrap:balance; }
+  .cml-load .l-hint { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:28px 0 0; padding:0; list-style:none; }
+  .cml-load .l-hint li { padding:7px 12px; border-radius:var(--pill); background:rgba(255,255,255,.06); border:1px solid var(--l-hair); font:500 .8125rem/1 var(--font); color:var(--l-2); }
+  /* a phone: the longest status wraps to two lines (at 375px and under; up to 430px while the web font is still on its
+     way), so the line keeps room for two, a one-line status sits in the middle of it, and the chips never jump when
+     the step changes */
+  @media (max-width: 430px) { .cml-load .l-msg { display:grid; align-content:center; min-height:2.8em; } .cml-load .l-hint { margin-top:18px; } }
+  /* forced colours drop the ground, the hairline and the fills: an outline for the card and the track, the bar in the highlight colour */
+  @media (forced-colors: active) {
+    body.customer #result .loader { border:1px solid CanvasText; }
+    .cml-load .l-mark { fill:CanvasText; }
+    .cml-load .l-track { height:6px; border:1px solid CanvasText; }
+    .cml-load .l-bar { forced-color-adjust:none; background:Highlight; }
+  }
 
   @media (max-width: 480px) { body.customer .fgrid { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) {
-    html.cust .ls-sky { animation:none; }
+    .cml-load > * { animation:none; }                    /* the loading card appears at once... */
+    .cml-load .l-bar { transition:none !important; }     /* ...and its bar steps from mark to mark */
     body.customer #btnCheck .busy-lbl::before { display:none; }
     body.customer .sug .si, body.customer .choices .si { transition-property:background-color; }
     body.customer .sug .si:active, body.customer .choices .si:active { transform:none; }
@@ -954,22 +992,44 @@ const MD_SEPTIC = 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/serv
 const FEMA_FLOOD = 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28';
 const IMAGERY = 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export';
 const BRAND = 'Sidesuites'; // product name shown on the page - change it here if the brand changes
-// Unit models offered (footprint in feet, bedrooms). The first one is the default in the form. The 401 sq ft model is a
+// Unit models offered (footprint in feet, bedrooms). The first one is the default in the form. The 407 sq ft model is a
 // one-bedroom; the 352 sq ft model is a studio (an "efficiency" in code terms). That matters where a city sets a larger
 // minimum for a one-bedroom than for an efficiency: the City of Miami, 450 sf against 275 sf, so there only the studio qualifies.
 // (A list, not just an object: number-like object keys are always sorted ascending, which would put the smaller unit first.)
-// The 401 sq ft model's outside dimensions are not final yet: the fit test and the lot drawing keep the earlier
-// 11 × 37 ft footprint (a hair larger, so the check stays conservative), and Check My Lot never prints those
-// dimensions (custName). The staff map still shows them.
-const MODEL_LIST = [[401, 11, 37, 1], [352, 11, 32, 0]].map(([sf, w, l, beds]) => ({ key: String(sf), sf, w, l, beds, layout: beds ? '1-bedroom' : 'studio', name: `${BRAND} ${sf}\u00a0sq\u00a0ft ${beds ? '1-bedroom' : 'studio'} (${w}′ × ${l}′)` }));
+// Both models are drawn and tested with their inside dimensions (407 sq ft = 11 × 37 ft, 352 sq ft = 11 × 32 ft) until
+// the outside dimensions are confirmed, and Check My Lot never prints those dimensions (custName). The staff map
+// still shows them.
+const MODEL_LIST = [[407, 11, 37, 1], [352, 11, 32, 0]].map(([sf, w, l, beds]) => ({ key: String(sf), sf, w, l, beds, layout: beds ? '1-bedroom' : 'studio', name: `${BRAND} ${sf}\u00a0sq\u00a0ft ${beds ? '1-bedroom' : 'studio'} (${w}′ × ${l}′)` }));
 const MODELS = Object.fromEntries(MODEL_LIST.map(m => [m.key, m]));
-const custName = m => `${BRAND} ${m.sf}\u00a0sq\u00a0ft ${m.layout}`; // a model's name on Check My Lot: the size and layout, no dimensions
+<!--CUSTOMER-->// The two models by name (December 2026): the studio is The Cesar, the one-bedroom is The Marcos. Check My Lot names a
+// model that way wherever it speaks of one: "The Cesar (352 sq ft studio)" (custName: the name, then the size and the
+// layout as its descriptor), "The Cesar · 352 sq ft" on the plan's tag, or just the name once the picture's key has
+// introduced it (custModel). The name follows the layout, not the size, so it stays right if a model's square feet
+// change. The staff map, the lead sent to the team, the data keys and the URLs keep the sizes and layouts.
+const custModel = m => (m.beds ? 'The Marcos' : 'The Cesar');
+<!--/CUSTOMER-->const custName = m => <!--CUSTOMER-->CUSTOMER ? `${custModel(m)} (${m.sf}\u00a0sq\u00a0ft ${m.beds ? 'one-bedroom' : 'studio'})` : <!--/CUSTOMER-->`${BRAND} ${m.sf}\u00a0sq\u00a0ft ${m.layout}`; // a model's name on Check My Lot: the size and layout, no dimensions
 const DEFAULT_SB = { rear: 10, side: 7.5, street: 15, sep: 10, front: 20 };   // used when the city's numbers are not on the sheet
 const RELAXED_SB = { rear: 5, side: 5, street: 10, sep: 5 };
 function currentModel() { return MODEL_LIST[0]; } // every result is scored for all models; this is the one used first
 function distM(a, b) { const R = 6371000, toR = Math.PI / 180, dLat = (b[1] - a[1]) * toR, dLon = (b[0] - a[0]) * toR; const s = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * toR) * Math.cos(b[1] * toR) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(s)); }
 function ringCentroid(g) { const ring = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0]; let x = 0, y = 0; ring.forEach(c => { x += c[0]; y += c[1]; }); return [x / ring.length, y / ring.length]; }
-function titleCase(s) { return String(s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()); }
+<!--CUSTOMER-->// Check My Lot writes the street the visitor typed back to them (the loading card's headline, the "did you mean"
+// title, the street box), so a name typed with accents must get its capitals in the right places: "500 Española Way", not
+// "500 EspañOla Way" (to \b and [a-z] an accented letter is a word break). A letter here is any character whose upper
+// and lower case differ; it is capitalised when the character before it is not a letter, a digit or an underscore,
+// which for plain letters is exactly what the one-line helper below does. An accent typed as a separate combining mark
+// (U+0300 to U+036F) belongs to the letter before it. Written as a loop on purpose: a \p{L} class in a regular
+// expression is a syntax error, and so a page that does not start, in the few older browsers that still run this page.
+function custTitleCase(s) {
+  const t = String(s || '').toLowerCase(); let out = '', word = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t.charAt(i), n = t.charCodeAt(i), letter = ch.toLowerCase() !== ch.toUpperCase();
+    out += letter && !word ? ch.toUpperCase() : ch;
+    if (!(word && n >= 0x300 && n <= 0x36f)) word = letter || (ch >= '0' && ch <= '9') || ch === '_';
+  }
+  return out;
+}
+<!--/CUSTOMER-->function titleCase(s) { <!--CUSTOMER-->if (CUSTOMER) return custTitleCase(s); <!--/CUSTOMER-->return String(s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()); }
 function ordinal(n) { const k = +n % 100, d = +n % 10; return n + ((k >= 11 && k <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[d] || 'th')); }
 function prettyStreet(s) { return String(s || '').toUpperCase().split(/\s+/).filter(Boolean).map((w, i) => i === 0 && /^\d+[A-Z]?$/.test(w) ? w : DIRS[w] && w.length <= 2 ? w : /^\d+$/.test(w) ? ordinal(w) : /^\d+[A-Z]$/.test(w) ? w : titleCase(w)).join(' '); }
 
@@ -1772,8 +1832,9 @@ function drawLot(res, opts = {}) {
       g.beginPath(); rr.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.lineWidth = 3; g.strokeStyle = '#ffffff'; g.stroke(); }
     const cx = rr.reduce((a, q) => a + q[0], 0) / 4, cy = rr.reduce((a, q) => a + q[1], 0) / 4;
     const e1 = Math.hypot(rr[1][0] - rr[0][0], rr[1][1] - rr[0][1]), e2 = Math.hypot(rr[2][0] - rr[1][0], rr[2][1] - rr[1][1]), shortSide = Math.min(e1, e2), longSide = Math.max(e1, e2);
-    // Check My Lot labels the unit with its size only (the 401's final dimensions are not published yet)
-    const fs = Math.max(13 * k, Math.min(24 * k, shortSide / 3.2)), line1 = `${BRAND} ${res.model.sf} sq ft`, line2 = CUSTOMER ? '' : `${res.model.w}′ × ${res.model.l}′`;
+    // Check My Lot labels the unit with its size only (the 407's final outside dimensions are not published yet)
+<!--CUSTOMER-->    // ...and puts the model's name in front of it: "The Marcos · 407 sq ft" (on a narrow lot, the name over the size)
+<!--/CUSTOMER-->    const fs = Math.max(13 * k, Math.min(24 * k, shortSide / 3.2)), line1 = <!--CUSTOMER-->CUSTOMER ? `${custModel(res.model)} · ${res.model.sf} sq ft` : <!--/CUSTOMER-->`${BRAND} ${res.model.sf} sq ft`, line2 = CUSTOMER ? '' : `${res.model.w}′ × ${res.model.l}′`;
     g.font = `bold ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const tw = Math.max(g.measureText(line1).width, g.measureText(line2).width);
     // Check My Lot always labels the unit with a cream tag beside it (ink on cream, about 14:1 whatever the photo), so the
@@ -1783,7 +1844,7 @@ function drawLot(res, opts = {}) {
       g.save(); g.translate(cx, cy); g.rotate(a); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 3;
       if (line2) { g.fillText(line1, 0, -fs * 0.6); g.font = `${Math.max(Math.round(fs * 0.85), 12 * k)}px ${FONT}`; g.fillText(line2, 0, fs * 0.65); } else g.fillText(line1, 0, 0); g.restore();
     } else { // small on screen: a label pill above the unit, sized to the text it holds
-      // One line ("Sidesuites 401 sq ft · 11′ × 37′"; Check My Lot: "Sidesuites 401 sq ft") unless that is wider than 70% of the
+      // One line ("Sidesuites 407 sq ft · 11′ × 37′"; Check My Lot: "Sidesuites 407 sq ft") unless that is wider than 70% of the
       // picture (phones), then two lines.
       // The pill's centre is clamped so it never runs off either side, and it drops below the unit if there is no room above.
       // At the height of the north arrow (top right) or the scale bar (bottom left) the clamp also keeps it clear of them.
@@ -1814,7 +1875,7 @@ function drawLot(res, opts = {}) {
         const pick = [above, below].filter(fits).find(y => !crosses(pillX(y), y));
         if (pick !== undefined) { pcy = pick; pcx = pillX(pick); }
         else { // a narrow lot: try the tag on two lines ("Sidesuites" over "352 sq ft"), narrow enough to sit inside it
-          const keep = [two, lines, w2, ph, above, below]; two = true; lines = [BRAND, `${res.model.sf} sq ft`]; size();
+          const keep = [two, lines, w2, ph, above, below]; two = true; lines = [<!--CUSTOMER-->CUSTOMER ? custModel(res.model) : <!--/CUSTOMER-->BRAND, `${res.model.sf} sq ft`]; size();
           const pick2 = [above, below].filter(fits).find(y => !crosses(pillX(y), y));
           if (pick2 !== undefined) { pcy = pick2; pcx = pillX(pick2); } else [two, lines, w2, ph, above, below] = keep;
         }
@@ -1833,7 +1894,7 @@ function drawLot(res, opts = {}) {
           const was = [two, lines, w2, ph, above, below, pcx, pcy], xs = rr.map(q => q[0]), inW = x => x - w2 / 2 >= 6 * k && x + w2 / 2 <= W - 6 * k;
           let found = false;
           for (const strict of [true, false]) { for (const tl of [false, true]) {
-            two = tl; lines = tl ? [BRAND, `${res.model.sf} sq ft`] : [pill]; size();
+            two = tl; lines = tl ? [custModel(res.model), `${res.model.sf} sq ft`] : [pill]; size();
             const sy = Math.min(H - 6 * k - ph / 2, Math.max(6 * k + ph / 2, cy));
             const spots = [[pillX(above), above], [pillX(below), below], [Math.min(...xs) - gap - w2 / 2, sy], [Math.max(...xs) + gap + w2 / 2, sy]];
             const ok = spots.find(([x, y]) => fits(y) && inW(x) && !onChip(x, y) && !onBld(x, y) && (!strict || !crosses(x, y)));
@@ -1858,7 +1919,7 @@ function drawLot(res, opts = {}) {
   g.font = `bold 12px ${FONT}`; g.fillText('N', W - 34, 52); g.restore();
   let url = ''; try { url = cv.toDataURL('image/jpeg', 0.9); } catch (e) { return ''; }
   // the alt text says only what the picture shows: a photo or a plan, and the unit when it is drawn
-  const alt = `${img ? 'Satellite view' : 'Plan'} of the lot${fit && fit.fit ? (CUSTOMER ? `, with the ${custName(res.model)} drawn to scale where it could go` : ' with the unit footprint placed inside the setbacks') : ''}`;
+  const alt = `${img ? 'Satellite view' : 'Plan'} of the lot${fit && fit.fit ? (CUSTOMER ? <!--CUSTOMER-->CUSTOMER ? `, with ${custName(res.model)} drawn to scale where it could go` : <!--/CUSTOMER-->`, with the ${custName(res.model)} drawn to scale where it could go` : ' with the unit footprint placed inside the setbacks') : ''}`;
   return `<img class="lotfig" src="${url}"${CUSTOMER ? ` width="${W}" height="${H}"` : ''} alt="${esc(alt)}"><div class="figkey">${lotKey(res, analysis)}</div>`;
 }
 // The key under the lot picture (and the imagery credit when the photo loaded). Check My Lot's unit swatch is a tiny
@@ -1918,7 +1979,7 @@ function custStudioNote(U, res) {
   const oneBedOut = lists.some(l => l.some(r => r.score.checks.some(c => c.key === 'size1br')));
   const studio = lists.flatMap(l => l).find(r => !r.model.beds && r.score.rating !== 'Unlikely');
   if (!oneBedOut || !studio || !m || !m.rule.minAdu1br) return '';
-  return `${custPlace(res)}, a one-bedroom backyard home must be at least ${fmt(m.rule.minAdu1br)}\u00a0sq\u00a0ft, so the ${studio.model.sf}\u00a0sq\u00a0ft studio is the size that qualifies.`;
+  return <!--CUSTOMER-->CUSTOMER ? `${custPlace(res)}, a one-bedroom backyard home must be at least ${fmt(m.rule.minAdu1br)}\u00a0sq\u00a0ft, so ${custName(studio.model)} is the one that qualifies.` : <!--/CUSTOMER-->`${custPlace(res)}, a one-bedroom backyard home must be at least ${fmt(m.rule.minAdu1br)}\u00a0sq\u00a0ft, so the ${studio.model.sf}\u00a0sq\u00a0ft studio is the size that qualifies.`;
 }
 // Under a use's answer: which size it is for, when the sizes differ, and the form a guest-house city allows
 function custUseSub(v) {
@@ -1926,8 +1987,8 @@ function custUseSub(v) {
   const same = v.list.every(r => r.score.rating === s.rating), parts = [];
   if (s.label) parts.push(s.label); // the city's own wording: who may live in it, or who may rent it out
   else if (s.guest) parts.push(s.kitchen ? 'As a guest house' : 'As a guest house, without a kitchen');
-  if (!same) parts.push(`${parts.length ? 'the' : 'The'} ${b.model.sf}\u00a0sq\u00a0ft ${b.model.layout}`);
-  return parts.join(', ');
+  if (!same) parts.push(<!--CUSTOMER-->CUSTOMER ? custName(b.model) : <!--/CUSTOMER-->`${parts.length ? 'the' : 'The'} ${b.model.sf}\u00a0sq\u00a0ft ${b.model.layout}`);
+  return parts.join(<!--CUSTOMER-->CUSTOMER ? ' · ' : <!--/CUSTOMER-->', ');
 }
 // Who may live in it, where that changes the picture: unincorporated Miami-Dade lets the owner rent the unit out or house
 // family and guests in it, but an owner who lives on the property lives in the main house, not the ADU (County ADU page,
@@ -1945,8 +2006,82 @@ function custOwnerNote(res, R) {
 // green "$" (no coin disc) bouncing inside it, under a blue sky.
 const MARK_PATH = 'M0 .2 205.4 26.1V40.8L0 15Z M29.2 12H54.5V143.3H152.5V30H177.7V168.5H29.2Z';
 const HOUSE_SHAPES = '<polygon points="0,0 108,14 108,23 0,9"/><rect x="16" y="8" width="9" height="80"/><rect x="83" y="16" width="9" height="72"/><rect x="16" y="79" width="76" height="9"/>';
-function loaderHtml(text) {
-  const rays = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(16 * c).toFixed(1)}" y1="${(16 * s).toFixed(1)}" x2="${(22 * c).toFixed(1)}" y2="${(22 * s).toFixed(1)}"/>`; }).join('');
+<!--CUSTOMER-->// Check My Lot no longer draws that scene (December 2026). Its loading card takes the design of the 3D walkthrough's
+// loading screen (walkthrough/walk.css, #load; the styles are under "the loading card" in this page's CSS): the red
+// mark, a small line naming the tool, the address being checked in Newsreader (or "Checking your lot" when there is no
+// street line to show), whose records are read, a thin yellow bar, the status line (#steps, role="status": a screen
+// reader hears each step) and three chips naming what the check really covers, in the words of its own last step
+// ("Checking zoning, the lot layout and flood zone…"): the zoning district (zoningAt); the lot's size against the
+// minimum and its layout, the room left for the unit at the required distances (score: lot size; buildLot, lotFit);
+// the FEMA flood zone (loadExtras). Plain words: this page never says "setbacks" to a visitor.
+// loaderHtml() returns this card on Check My Lot; the scene below it is the staff map's.
+function custLoaderHtml(text, addr) {
+  clearTimeout(custLoad.timer);
+  return `<div class="loader cml-load">
+    <svg class="l-mark" viewBox="0 0 205.4 168.5" aria-hidden="true" focusable="false"><path d="${MARK_PATH}"/></svg>
+    <p class="l-eyebrow">${esc(BRAND)} · Check My Lot</p>
+    <p class="l-name">${addr ? esc(addr) : 'Checking your lot'}</p>
+    <p class="l-sub">Miami-Dade and Broward records</p>
+    <div class="l-track" role="presentation"><div class="l-bar" id="loadBar"></div></div>
+    <p class="l-msg" id="steps" role="status">${esc(text)}</p>
+    <ul class="l-hint" aria-label="What we check"><li>Zoning</li><li>Lot size and layout</li><li>Flood zone</li></ul>
+  </div>`;
+}
+// The street line for the card: the address the visitor picked from the list, or the one they typed, written the way
+// the county writes it ("123 main street" reads "123 Main St"). Empty for a lot looked up by its record number.
+function custLoadAddr(q) {
+  const v = String($('fStreet').value || '').trim(); if (!v || !(q.street || pick)) return '';
+  const a = pick ? null : parseAddress(v, true), s = a ? streetOf(a) : v;
+  return s.length > 48 ? s.slice(0, 47).trimEnd() + '…' : s;
+}
+// The bar is determinate by step. The check reports its steps through opts.onStep (runCheck); each step owns a band
+// of the bar, [from, to]: the bar moves to `from` when the step starts and then eases toward `to` for 22 s, a little
+// longer than the 20 s a county request is given (restJson), on a curve that slows down without coming to rest, so
+// the bar is still moving at the end of the longest wait one request can cause (HIG, Progress indicators: "Keep
+// progress indicators moving so people know something is continuing to happen"), and it is never ahead of the work.
+// Only a step that waits on several slow requests one after another can outlast the ease; the bar then rests at `to`
+// until the next step. A step this list does not know takes a small band of its own.
+// The bar only goes forward: a step starts from where the bar is at that instant when that is further along. It is
+// full only once the check has finished (custLoadDone). With reduced motion it steps from mark to mark; nothing eases.
+// The first pattern that matches wins, so the general one comes last ("lot" is in the zoning step's text too).
+const LOAD_BANDS = [
+  [/similar/i, .44, .56],              // "Looking for similar addresses…": no exact match in the county records
+  [/on the map/i, .56, .6],            // "Finding the lot on the map…": the last resort
+  [/zoning|flood|layout/i, .6, .94],   // "Checking zoning, the lot layout and flood zone…": the long step
+  [/parcel|lot/i, .1, .42]             // "Looking up your lot…", "Searching county parcel records…", "Looking up the lot…"
+];
+const LOAD_FINISH_MS = 240;            // the closing beat when MIN_LOADER_MS is already up: the bar fills, then the result shows
+const custLoad = { timer: 0 };
+function custBar(p, ms, ease) {
+  const b = $('loadBar'); if (!b) return;
+  b.style.transition = !ms || REDUCED_MOTION.matches ? 'none' : `transform ${ms}ms ${ease}`;
+  b.style.transform = `scaleX(${p})`;
+}
+function custProgress(text) {
+  const b = $('loadBar'); if (!b) return;
+  const now = parseFloat((getComputedStyle(b).transform.match(/matrix\(([^,]+)/) || [])[1]) || 0; // where the bar is at this instant, mid-ease included
+  const band = LOAD_BANDS.find(x => x[0].test(text)) || [null, now + .04, now + .1];
+  const from = Math.min(.94, Math.max(now, band[1])), to = Math.min(.94, Math.max(from, band[2]));
+  clearTimeout(custLoad.timer);
+  custBar(from, 400, 'cubic-bezier(.25,.1,.25,1)');
+  if (to > from && !REDUCED_MOTION.matches) custLoad.timer = setTimeout(() => custBar(to, 22000, 'cubic-bezier(.1,.5,.5,.8)'), 420);
+}
+// The check has finished. The bar fills in the time the card still has to stay up (MIN_LOADER_MS), or in a short
+// closing beat when that time is already up (LOAD_FINISH_MS: brief, so the answer is not held back for the sake of the
+// animation; HIG, Motion: "Aim for brevity and precision in feedback animations"), and is full just before the result
+// takes the card's place. doCheck starts this only once the fonts the result waits for are in (fontsReady, 1.5 s at
+// most): until then the bar keeps easing in its band, so a slow font never leaves a full bar standing under a status
+// that still says checking. Reduced motion: the bar is set full and the result does not wait for it.
+function custLoadDone(left) {
+  clearTimeout(custLoad.timer);
+  if (REDUCED_MOTION.matches) { custBar(1); return null; }
+  const wait = Math.max(left, LOAD_FINISH_MS);
+  custBar(1, Math.max(160, wait - 60), 'cubic-bezier(.25,.1,.25,1)');
+  return new Promise(ok => setTimeout(ok, wait));
+}
+<!--/CUSTOMER-->function loaderHtml(text<!--CUSTOMER-->, addr<!--/CUSTOMER-->) {
+<!--CUSTOMER-->  if (CUSTOMER) return custLoaderHtml(text, addr);
+<!--/CUSTOMER-->  const rays = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(16 * c).toFixed(1)}" y1="${(16 * s).toFixed(1)}" x2="${(22 * c).toFixed(1)}" y2="${(22 * s).toFixed(1)}"/>`; }).join('');
   const stars = [[30, 32], [188, 40], [38, 178], [196, 170], [150, 20], [16, 110], [205, 96], [70, 14], [178, 204]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7"/>`).join('');
   return `<div class="loader" role="status" aria-live="polite"><div class="ls-sky">
     <svg class="ls-svg" viewBox="0 0 220 220" aria-hidden="true">
@@ -2086,7 +2221,7 @@ function renderCustomer(res0) {
   }
   const notes = [res.matchWarn ? custMatchWarn(res) : '', custStudioNote(U, res), custOwnerNote(res, Rr)].filter(Boolean);
   const fig = R !== 'Unlikely' && !!res.lot; // the lot picture, drawn once its column's width is known
-  const cap = res.fit && res.fit.fit ? `A possible spot for the ${esc(custName(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : 'Your lot on the satellite view. A site plan will confirm the exact spot.';
+  const cap = res.fit && res.fit.fit ? <!--CUSTOMER-->CUSTOMER ? `A possible spot for ${esc(custModel(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : <!--/CUSTOMER-->`A possible spot for the ${esc(custName(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : 'Your lot on the satellite view. A site plan will confirm the exact spot.';
   const reviewer = /^unincorporated-/.test(res.slug || '') ? 'the county' : 'the city';
   const row = (key, label, v) => { const sub = custUseSub(v), r = v.best.score.rating;
     return `<li class="mbox" data-use="${key}" data-rating="${r}"><span class="mname">${label}${sub ? `<span class="msub">${sub}</span>` : ''}</span><span class="sr-only">: </span><span class="rating ${RCLASS[r]}">${r}</span></li>`; };
@@ -2410,11 +2545,12 @@ async function doCheck(opts = {}) {
     q = /^\d{12,13}$/.test(digits) ? { folio: digits } : { street, slugHint: $('fCity').value || null, zip: zipValue(), structured: true };
   }
   const token = ++checkSeq, t0 = Date.now(); ctaSent = {}; lastResult = null;
-  setBusy(true); $('result').innerHTML = loaderHtml(CUSTOMER ? 'Looking up your lot…' : 'Looking up the parcel, zoning and city rules…');
+  setBusy(true); $('result').innerHTML = loaderHtml(CUSTOMER ? 'Looking up your lot…' : 'Looking up the parcel, zoning and city rules…'<!--CUSTOMER-->, custLoadAddr(q)<!--/CUSTOMER-->);
   if (CUSTOMER) { fieldError(''); try { $('result').scrollIntoView({ behavior: REDUCED_MOTION.matches ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) { /* old browser */ } }
-  opts.onStep = t => { const el = $('steps'); if (el) el.textContent = t + (IN_VIEWER ? ' (via Firecrawl)' : ''); };
+<!--CUSTOMER-->  custProgress($('steps').textContent); // Check My Lot: the bar starts moving at once; each step the check reports takes it further
+<!--/CUSTOMER-->  opts.onStep = t => {<!--CUSTOMER--> if (CUSTOMER && token !== checkSeq) return;<!--/CUSTOMER--> const el = $('steps'); if (el) el.textContent = t + (IN_VIEWER ? ' (via Firecrawl)' : '');<!--CUSTOMER--> custProgress(t);<!--/CUSTOMER--> };
   try { const r = await runCheck(q, opts);
-    await Promise.all([fontsReady(), CUSTOMER && !REDUCED_MOTION.matches ? new Promise(ok => setTimeout(ok, MIN_LOADER_MS - (Date.now() - t0))) : null]);
+    await Promise.all([fontsReady(), CUSTOMER && !REDUCED_MOTION.matches ? new Promise(ok => setTimeout(ok, MIN_LOADER_MS - (Date.now() - t0))) : null<!--CUSTOMER-->, fontsReady().then(() => token === checkSeq ? custLoadDone(MIN_LOADER_MS - (Date.now() - t0)) : null)<!--/CUSTOMER-->]);
     if (token !== checkSeq) return; if (r.choices) renderChoices(r); else { lastResult = r; (CUSTOMER ? renderCustomer : renderResult)(r); if (!CUSTOMER) saveHistory(r); } }
   catch (e) { if (token !== checkSeq) return;
     const ce = CUSTOMER ? custError(e.message) : { text: e.message };

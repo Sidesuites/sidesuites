@@ -26,7 +26,7 @@
  {
   "input": "143 NE 90th St, El Portal, FL 33138",
   "expect": "Highly likely",
-  "why": "401 is over El Portal's 25%-of-house cap but the 352 fits"
+  "why": "407 is over El Portal's 25%-of-house cap but the 352 fits"
  },
  {
   "input": "4401 SW 24th Ave, Dania Beach, FL 33312",
@@ -36,8 +36,8 @@
  {
   "input": "3411 SW 25th St, Miami, FL 33133",
   "expect": "Highly likely",
-  "why": "Miami: the 352 sf studio is the size that qualifies (the 401 one-bedroom needs 450 sf)",
-  "expectText": "the 352 sq ft studio is the size that qualifies"
+  "why": "Miami: the 352 sf studio is the size that qualifies (the 407 one-bedroom needs 450 sf)",
+  "expectText": "The Cesar (352 sq ft studio) is the one that qualifies"
  },
  {
   "input": "4520 SW 62nd Ct, Miami, FL 33155",

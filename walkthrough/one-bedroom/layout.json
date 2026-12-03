@@ -1,0 +1,29 @@
+{
+  "unit": "one-bedroom",
+  "v": 2,
+  "rev": 1255,
+  "savedAt": "2026-12-02T18:22:00.442Z",
+  "start": [198, 18, 262, 100, -12],
+  "stops": {"kit": [92, 22, 14, 76, -12], "liv": [198, 18, 262, 100, -12], "bed": [304, 58, 430, 66, -12]},
+  "items": [
+    {"id": "s1", "rot": 330, "type": "dtable", "x": 34.37, "y": 33.46, "z": 0},
+    {"id": "s2", "rot": 240, "type": "dchair", "x": 52.79, "y": 20.95, "z": 0},
+    {"id": "s3", "rot": 150, "type": "dchair", "x": 29.22, "y": 24.55, "z": 0},
+    {"id": "s11", "rot": 30, "type": "lounge", "x": 314.9, "y": 111.08, "z": 0},
+    {"id": "s13", "rot": 0, "type": "lamp", "x": 304.62, "y": 80.21, "z": 0},
+    {"id": "imx59wrgrn3qj", "rot": 60, "type": "dchair", "x": 16.66, "y": 41.73, "z": 0},
+    {"id": "imx5di4qxhbzt", "rot": 270, "type": "rug2", "x": 237.25, "y": 73.11, "z": 0},
+    {"id": "imx6fmlpvz6wi", "rot": 180, "type": "bamboo", "x": 414.7, "y": 41.7, "z": 0},
+    {"id": "imx6fnynfp9ak", "rot": 180, "type": "nightstand", "x": 370.5, "y": 9.75, "z": 0},
+    {"id": "imx6frmw6at6j", "rot": 0, "type": "side_table_round", "x": 237.7, "y": 83.72, "z": 0},
+    {"id": "imx6ftsg9te3g", "rot": 0, "type": "lounge_chair_table", "x": 250.99, "y": 120.5, "z": 0},
+    {"id": "imx6fvrthor2z", "rot": 270, "type": "futon", "x": 271.5, "y": 73.43, "z": 0},
+    {"id": "imx6fy2z6742a", "rot": 330, "type": "dchair", "x": 39.77, "y": 39.73, "z": 0},
+    {"id": "imx6g0hhdp3pn", "rot": 0, "type": "side_table_round", "x": 238.12, "y": 68.02, "z": 0},
+    {"host": "imx6ftsg9te3g", "id": "imx6g1oiyy074", "lx": 16.58, "ly": -0.83, "rot": 0, "slot": -1, "type": "table_lamp", "x": 267.57, "y": 119.67, "z": 10.9},
+    {"id": "imx6g1v5ngz2c", "rot": 0, "type": "planter", "x": 204.95, "y": 124.85, "z": 0},
+    {"id": "imx6g2spoc7yu", "rot": 0, "type": "rug3", "x": 35.4, "y": 32.25, "z": 0},
+    {"id": "imx6g6n8kc8l9", "rot": 0, "type": "sideboard_oak", "x": 387.77, "y": 126.44, "z": 0},
+    {"id": "imx6gcm9xfblh", "rot": 30, "type": "ottoman", "x": 329.51, "y": 86.69, "z": 0}
+  ]
+}
