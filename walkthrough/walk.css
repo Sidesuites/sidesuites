@@ -77,8 +77,9 @@ body.locked #cross{display:block}
 /* round icon buttons (close, and the utility tools) */
 .icon-btn{position:relative;flex:none;width:36px;height:36px;min-height:36px!important;padding:0;border-radius:50%;display:grid;place-items:center}
 .icon-btn::before{margin:0!important}
-/* the small controls keep their size but answer a 44px touch: the round button all round, a segment above and below */
-.icon-btn::after{content:"";position:absolute;inset:-4px}
+/* the small controls keep their size but answer a 44px touch: the round button all round (5px out from inside its 1px
+   border), a segment above and below */
+.icon-btn::after{content:"";position:absolute;inset:-5px}
 .seg a::after{content:"";position:absolute;inset:-4px 0}
 
 /* ---------- the plan card ---------- */
@@ -277,4 +278,12 @@ body.embed.load-up #bClose{pointer-events:auto}
   #bar #bFurn[aria-busy="true"]::before{background:none}
   /* not adjusted, so their focus ring would stay the page's pale yellow: on a light system theme that is 1.5:1 */
   .seg a[aria-current="page"]:focus-visible,#rooms button.here:focus-visible,#bar button[aria-pressed="true"]:focus-visible{outline-color:CanvasText}
+  /* the loading screen's ground is a gradient, which is dropped here: a solid one, so it still covers the rooms and the
+     panels, with an outlined track and a Highlight bar so the progress still shows */
+  #load{background:Canvas}
+  #load .track{border:1px solid CanvasText}
+  #loadbar{forced-color-adjust:none;background:Highlight}
+  /* in the sheet, the raised title card is no more than a place for Close: its frame takes the screen's ground (not
+     removed, so Close stays exactly in place) */
+  body.embed.load-up #title{border-color:Canvas;box-shadow:none}
 }

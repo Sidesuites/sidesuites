@@ -17,7 +17,7 @@
   var embedded = params.get('embed') === '1' || window.self !== window.top;
   /* the furniture: `want` is what the visitor asked for (and what the button, the links and the page are told),
      `on` is what stands in the rooms */
-  var furn = { want: params.get('furnished') === '1', on: false, busy: false, kit: null, told: false };
+  var furn = { want: params.get('furnished') === '1', on: false, busy: false, kit: null, landed: false, told: false };
   var bFurn = $('bFurn');
   /* starting furnished: the loading screen stays until the furniture is in, but at most HOLD_MS once the rooms are
      ready; after that the rooms open and the furniture comes in under the usual line, as after a press */
@@ -99,17 +99,31 @@
      each toast of its own, whatever shows by then, and app.js cannot change: `keep` remembers the line of ours that is
      on show and for how long, so a stale hide is undone at once (before anything is drawn or read out), and a line the
      engine's toast replaced comes back, with its whole time, once that toast has gone. `done` runs only once a line
-     has stood its full time. A line already on show is not written again, so it is not read out twice */
-  var flashT = 0, keep = null;
+     has stood its full time. A line already on show is not written again when it is only kept up, so it is not read out
+     twice; asked for again (a second failure), it is blanked for a frame and written back (`anew`), so it is read out
+     again: out of sight meanwhile, it comes back with its usual entrance rather than a flicker */
+  var flashT = 0, keep = null, anew = 0;
+  /* finish a pending re-write at once, when the line is taken down or another takes its place */
+  function unblank(f, text){
+    if (!anew) return;
+    cancelAnimationFrame(anew); anew = 0;
+    f.style.opacity = f.style.animation = '';
+    if (!f.textContent) f.textContent = text;
+  }
   function flash(text, ms, done){
     var f = $('flash'); if (!f) return;
     ms = ms || 3200;
-    if (f.hidden || f.textContent !== text) f.textContent = text;
+    unblank(f, keep ? keep.text : text);
+    if (!f.hidden && f.textContent === text) {
+      f.textContent = ''; f.style.opacity = '0'; f.style.animation = 'none';
+      anew = requestAnimationFrame(function(){ anew = requestAnimationFrame(function(){ unblank(f, text); }); });
+    } else if (f.hidden || f.textContent !== text) f.textContent = text;
     f.hidden = false;
     keep = { text: text, ms: ms, until: Date.now() + ms, done: done };
     clearTimeout(flashT);
     flashT = setTimeout(function(){
       var k = keep; if (!k || k.text !== text) return;
+      unblank(f, text);
       keep = null;
       if (f.textContent === text) f.hidden = true;
       if (k.done) k.done();
@@ -117,13 +131,13 @@
   }
   function unflash(text){
     var f = $('flash'); if (!f) return;
-    if (keep && keep.text === text) { keep = null; clearTimeout(flashT); }
+    if (keep && keep.text === text) { unblank(f, text); keep = null; clearTimeout(flashT); }
     if (f.textContent === text) f.hidden = true;
   }
   (function(){
     var f = $('flash'); if (!f || !window.MutationObserver) return;
     new MutationObserver(function(){
-      var k = keep; if (!k) return;
+      var k = keep; if (!k || (anew && !f.textContent && !f.hidden)) return;   /* our own blank, before the line is written back */
       if (f.textContent === k.text) { if (f.hidden && Date.now() < k.until) f.hidden = false; return; }
       clearTimeout(flashT);                                           /* the engine's toast is over ours: wait for it to go */
       if (f.hidden) { keep = null; flash(k.text, k.ms, k.done); }
@@ -168,9 +182,13 @@
     s.text = text + '\n//# sourceURL=' + new URL(stamp(src), location.href).href;
     document.head.appendChild(s);
   }
-  /* the engine, up and drawing (or the reason it is not) */
+  /* the engine, up and drawing (or the reason it is not). One watch for the page, so all that waits on it (the kit, its
+     limit, the held screen's limit) goes on in the same turn, however late a starved page gets to it; a watch that
+     failed is not kept, so a later ask looks again */
+  var up = null;
   function engine(){
-    return new Promise(function(ok, no){
+    if (up) return up;
+    up = new Promise(function(ok, no){
       var t0 = Date.now();
       (function wait(){
         if (window.__wt && window.__wt.ready) return ok();
@@ -179,6 +197,8 @@
         setTimeout(wait, 60);
       })();
     });
+    up.catch(function(){ up = null; });
+    return up;
   }
   /* the furniture code and this unit's layout: fetched once, and only when asked for.
      - side by side: the three scripts are fetched as text together with the layout, and each runs, in their order, as
@@ -203,18 +223,18 @@
     var code = need.reduce(function(p, src, i){
       return p.then(function(){ return texts[i]; }).then(function(text){ if (!over) run(src, text); });
     }, Promise.resolve());
-    var layout = get('layout.json').then(function(r){ return r.json(); });
+    var layout = get('layout.json').then(function(r){ return r.json(); }), ready = engine();
     furn.kit = new Promise(function(ok, no){
       var timer = 0;
       var end = function(err, L){
         if (over) return;
         over = true; clearTimeout(timer);
-        if (err) { if (stop) stop.abort(); no(err); } else ok(L);
+        if (err) { if (stop) stop.abort(); no(err); } else { furn.landed = true; ok(L); }
       };
-      engine().then(function(){
+      ready.then(function(){
         if (!over) timer = setTimeout(function(){ end(new Error('the furniture was not in after ' + KIT_MS / 1000 + ' s')); }, KIT_MS);
       }, function(){});
-      Promise.all([code, layout, engine()]).then(function(a){
+      Promise.all([code, layout, ready]).then(function(a){
         if (over) return;
         var L = a[1];
         if (!window.SSCatalog || !window.SSCatalog.ITEMS.decor_art_a || !window.__furn) throw new Error('the furniture code did not start');
@@ -300,10 +320,11 @@
   sync();
   if (embedded) tell('unit');
   if (furn.want) reconcile();
-  /* the held screen's limit: the rooms open HOLD_MS after they are ready, with the furniture still on its way */
+  /* the held screen's limit: the rooms open HOLD_MS after they are ready, with the furniture still on its way (not when
+     it is in and only waiting its turn to be put in the rooms: that opens the screen itself, at the layout's start) */
   if (holding) engine().then(function(){
     setTimeout(function(){
-      if (!holding || !furn.busy) return;
+      if (!holding || !furn.busy || furn.landed) return;
       lift();
       if (furn.want) flash(WAIT, 60000);
     }, HOLD_MS);

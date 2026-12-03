@@ -502,6 +502,7 @@
     opts = o || {};
     var w = walk();
     clear();
+    if (!cur) cur = [];                                /* from here on there is something to release, should a step below fail */
     materials();                                       /* first: a painting whose picture could not be drawn is marked there, and left out here */
     cur = items = (items || []).filter(function (it) { var d = it && C.ITEMS[it.type]; return d && !d.unseen && isFinite(it.x) && isFinite(it.y); });
     items.forEach(buildItem);
