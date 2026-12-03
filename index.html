@@ -150,6 +150,8 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
      Its corners are concentric with the frame's: 24px less the 16px inset */
   .hero-copy{flex:none;width:clamp(400px,36vw,520px);
     border-radius:calc(var(--r-lg) - var(--hero-inset));padding:clamp(1.75rem,2.9vw,2.75rem);box-shadow:0 30px 60px -30px rgba(15,10,6,.55)}
+  /* Spanish: a slightly wider floor keeps the two outline actions on one row from 1024 (their row needs 363px) */
+  html[lang="es"] .hero-copy{width:clamp(436px,36vw,520px)}
 }
 .slogan{margin:0;padding-top:.2em;min-width:0;line-height:1.22;letter-spacing:-.025em;white-space:nowrap;font-weight:400;color:var(--ink);
   font-size:clamp(2.1rem,calc((100vw - 2 * var(--gut) - 3rem) / 6.6),4.5rem)}
@@ -449,7 +451,7 @@ html:not(.js) .hv-1{opacity:1}
    is a still rendered by the walkthrough itself. The size line breaks only after a dot, so a narrow card wraps it whole. */
 .units{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1rem,2.4vw,1.5rem)}
 @media (min-width:720px){.units{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.unit{position:relative;display:flex;flex-direction:column;background:var(--navy-2);border-radius:var(--r-lg);overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;
+.unit{position:relative;display:flex;flex-direction:column;container:unit / inline-size;background:var(--navy-2);border-radius:var(--r-lg);overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;
   outline-offset:4px;transition:background-color .2s var(--ease-apple)}
 .unit:visited{color:#fff}
 .unit:focus-visible{outline:2px solid var(--yellow)}
@@ -460,6 +462,9 @@ html:not(.js) .hv-1{opacity:1}
 .unit-3d svg{width:15px;height:15px;fill:none;stroke:var(--yellow);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .unit-body{display:grid;gap:.9rem;padding:1.5rem 1.6rem 1.6rem;flex:1 1 auto;align-content:start}
 .unit-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
+/* name and size line: both cards stack them or both keep them on one row, decided by the card's own width (the two
+   size lines differ in length, so wrapping alone let one card stack while the other did not) */
+@container unit (max-width:33rem){.unit-top{flex-direction:column;align-items:flex-start;gap:.35rem}}
 .unit h3{font-family:var(--font-display);font-weight:400;font-size:clamp(1.75rem,1.4rem + 1vw,2.25rem);line-height:1.05;letter-spacing:-.015em}
 .unit-size{font:500 .9375rem/1.2 var(--font);color:var(--inv-2);font-variant-numeric:tabular-nums}
 .unit p{color:var(--inv-2);font-size:1rem;max-width:34ch}
@@ -524,12 +529,12 @@ html:not(.js) .furn{display:none}
 .furn-face{position:relative;display:inline-flex;align-items:center;gap:.55rem;white-space:nowrap}
 .furn-size{display:grid;visibility:hidden;padding-left:calc(20px + .55rem);white-space:nowrap}
 .furn-size>span{grid-area:1/1}
-.furn-btn[aria-pressed="false"] .furn-on,.furn-btn[aria-pressed="true"] .furn-off{display:none}
+.ink-band:not(.is-furnished) .furn-on,.ink-band.is-furnished .furn-off{display:none}
 .furn-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ink-band .furn-btn[aria-pressed="true"]{--bg:#FFFFFF;--fg:var(--dark);--bd:#FFFFFF;--bg-h:#EEF2F6;--bg-a:#DCE3EA}
+.ink-band.is-furnished .furn-btn{--bg:#FFFFFF;--fg:var(--dark);--bd:#FFFFFF;--bg-h:#EEF2F6;--bg-a:#DCE3EA}
 .furn-note{flex:1 1 15rem;min-width:0;font-size:var(--t-small);line-height:1.45;color:var(--inv-2);opacity:0;visibility:hidden;
   transition:opacity .3s var(--ease-apple),visibility 0s linear .3s}
-.ink-band.furn-in .furn-note{opacity:1;visibility:visible;transition-delay:0s}
+.ink-band.furn-in .furn-note,.ink-band.furn-fail .furn-note{opacity:1;visibility:visible;transition-delay:0s}
 .furn-btn.is-busy{cursor:progress}
 .furn-btn.is-busy svg{visibility:hidden}
 .furn-btn.is-busy .furn-face::before{content:"";position:absolute;left:2px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:furn-spin .8s linear infinite}
@@ -542,9 +547,10 @@ html:not(.js) .furn{display:none}
 .plan-frame{position:relative}
 .plan-frame .furn-shot img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.furn-shot,.furn-note{transition:none}.furn-btn.is-busy .furn-face::before{animation:none}}
-/* Windows High Contrast: the pressed toggle takes the system's selected colours (its label has changed as well); system
-   colour keywords are kept as written, so the focus ring stays the system's own, as on every other control */
-@media (forced-colors:active){.ink-band .furn-btn[aria-pressed="true"]{background:Highlight;color:HighlightText;border-color:Highlight}}
+/* Windows High Contrast: in the furnished state the toggle takes the system's selected colours (its label has changed as
+   well). It opts out of the forced palette there, or the browser would paint its own backplate behind the words and the
+   label would vanish into it; so its fills and its focus ring are pinned to system colours by hand */
+@media (forced-colors:active){.ink-band.is-furnished .furn-btn{forced-color-adjust:none;--bg:Highlight;--bg-h:Highlight;--bg-a:Highlight;--fg:HighlightText;--bd:Highlight;outline-color:CanvasText}}
 
 /* ---------- PRICE: the equation ---------- */
 .equation{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:0 clamp(.75rem,1.6vw,1.5rem);align-items:stretch}
@@ -889,7 +895,7 @@ html:not(.js) .furn{display:none}
           <h2 id="walkTitle" data-i18n="walk_h2">Walk through it.</h2>
           <p class="lead" data-i18n="walk_lead">Two layouts, the same finishes. Pick one and walk in: drag to look, tap the floor to walk, open the doors. The kitchen and the bath come complete.</p>
           <div class="furn">
-            <button type="button" class="btn btn-secondary furn-btn" aria-pressed="false"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
+            <button type="button" class="btn btn-secondary furn-btn"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
             <p class="furn-note" data-i18n="furn_note">Furniture shows what fits. It is not included.</p>
           </div>
         </div>
@@ -945,7 +951,7 @@ html:not(.js) .furn{display:none}
           <p class="eyebrow" data-i18n="plan_eyebrow">Floor plans</p>
           <h2 id="planTitle" data-i18n="plan_h2">Built better. Priced for all.</h2>
           <div class="furn">
-            <button type="button" class="btn btn-secondary furn-btn" aria-pressed="false"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
+            <button type="button" class="btn btn-secondary furn-btn"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
             <p class="furn-note" data-i18n="furn_note">Furniture shows what fits. It is not included.</p>
           </div>
         </div>
@@ -1223,7 +1229,7 @@ const I18N = { en:{}, es:{
   alt_walk_studio:'Dentro de The Cesar, el estudio de Sidesuites, mirando desde el fondo: paredes bajas de nogal, piso de madera clara, el baño tras una puerta corrediza crema y la cocina más allá',
   alt_walk_onebedroom:'Dentro de The Marcos, el modelo de una habitación de Sidesuites, mirando desde la habitación por su puerta abierta hacia el pasillo y la cocina, con paredes bajas de nogal y piso de madera clara',
   walk_hint:'Se abre en pantalla completa. Usa el ratón, las flechas o el dedo. Esc para cerrar.',
-  furn_see:'Vela amueblada', furn_hide:'Vela vacía', furn_note:'Los muebles muestran lo que cabe. No están incluidos.', furn_on:'Vista amueblada activada.', furn_off:'Vista amueblada desactivada.',
+  furn_see:'Vela amueblada', furn_hide:'Vela vacía', furn_note:'Los muebles muestran lo que cabe. No están incluidos.', furn_on:'Vista amueblada activada.', furn_off:'Vista amueblada desactivada.', furn_fail:'Las imágenes con muebles no cargaron. Inténtalo de nuevo.',
   alt_walk_studio_furn:'The Cesar amueblada, en el lado de la cocina mirando hacia la puerta de entrada: una mesa de comedor ovalada con cuatro sillas de rejilla sobre una alfombra redonda, un cuadro en la pared de nogal, la puerta amarillo mantequilla con una ventana alta al lado y, a la derecha, la cocina con su estufa, gabinetes de madera y pared de piedra',
   alt_walk_onebedroom_furn:'The Marcos amueblada, en la sala: un sofá de cuero color caramelo bajo un cuadro abstracto, dos mesas redondas anaranjadas con una vela y libros sobre una alfombra terracota, una butaca estampada, una lámpara y una planta, y a la derecha la puerta abierta de la habitación con su cama al fondo',
   alt_plan_a_furn:'El plano de The Marcos, amueblada, visto desde arriba: una mesa de comedor para cuatro sobre una alfombra roja junto a la puerta y la cocina, el baño en el medio, una sala con un sofá de cuero, dos mesas redondas, una butaca y una planta, y al fondo una habitación con una cama doble, una butaca con su reposapiés y un mueble largo de madera.',
@@ -1280,7 +1286,7 @@ Object.assign(I18N.en, {
   photo_cap_red:'Wood siding, a terracotta roof and a red door', photo_cap_blue:'Wood siding, a terracotta roof and a blue door',
   use_default:"Whatever it's for, your lot is worth more with a Sidesuites ADU on it. "+CML+" tells you if one fits on yours. Free and instant.",
   sheet_aria:'3D walkthrough',
-  furn_on:'Furnished view on.', furn_off:'Furnished view off.',
+  furn_on:'Furnished view on.', furn_off:'Furnished view off.', furn_fail:'The furnished pictures did not load. Try again.',
   submit_check:'Join the waitlist', submit_reserve:'Reserve my spot',
   err_address:'Add the street address, city and ZIP, like 123 Sidesuites St, Miami, FL 33130.',
   err_name:'Add your name so we know who to reply to.', err_email:'Add your email so we can send the result.',
@@ -1612,16 +1618,27 @@ if(sheet){
 $$('.unit').forEach(a=>a.addEventListener('click',e=>{ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0) return; e.preventDefault(); openWalk(a.dataset.unit,a); }));
 
 /* ---------------- see it furnished: one state for the walkthrough cards and the floor plans ----------------
-   The same toggle stands in both section heads and they move together (aria-pressed; the CSS shows "See it furnished"
-   or "See it empty" to match). On: the band takes is-furnished, the furnished pictures are asked for (the first time
+   The same button stands in both section heads and they move together: the CSS shows "See it furnished" or "See it
+   empty" from the band's is-furnished class, so a button's name always says what a press will do (no aria-pressed: a
+   pressed state on a button named for the opposite action would read backwards). On: the band takes is-furnished, the furnished pictures are asked for (the first time
    only; nothing of them is downloaded before that) and each fades in over its empty picture once it has loaded and
    decoded, the cards' links and the sheet carry furnished=1, and a status line tells screen readers what changed. The
    note beside the toggles comes in with the first furnished picture (furn-in), and while pictures are still on their way
    after .4s the toggles show a small ring (is-busy). A picture that fails to load leaves its empty one standing and is
-   asked for again the next time the state is turned on. Only the picture on show is exposed to assistive technology
+   asked for again the next time the state is turned on; if every one of them fails, the state goes back to empty and
+   the note's line says so for a few seconds (furn-fail). "Furnished view on" is said once a furnished picture is
+   really on show. Only the picture on show is exposed to assistive technology
    (the hidden layer is visibility:hidden; a covered empty picture is aria-hidden). */
-const band=$('.ink-band'), furnBtns=$$('.furn-btn'), furnShots=$$('.furn-shot'), furnStatus=$('#furnStatus');
-let furnBusyT=0;
+const band=$('.ink-band'), furnBtns=$$('.furn-btn'), furnShots=$$('.furn-shot'), furnNotes=$$('.furn-note'), furnStatus=$('#furnStatus');
+let furnBusyT=0, furnFailT=0, furnSay=false;
+// the note's line: the note itself, or (on) the sentence that the furnished pictures did not arrive, for a few seconds
+function furnFail(on){
+  clearTimeout(furnFailT);
+  band.classList.toggle('furn-fail',on);
+  const k=on?'furn_fail':'furn_note';
+  furnNotes.forEach(n=>{ if(n.dataset.i18n!==k){ n.dataset.i18n=k; n.innerHTML=t(k); } });
+  if(on) furnFailT=setTimeout(()=>band.classList.remove('furn-fail'),6000);
+}
 function syncFurn(){
   let shown=false, waiting=false;
   furnShots.forEach(shot=>{ const on=furnished && shot.classList.contains('is-loaded'), under=shot.previousElementSibling && $('img',shot.previousElementSibling);
@@ -1631,6 +1648,12 @@ function syncFurn(){
   clearTimeout(furnBusyT);
   if(!waiting) furnBtns.forEach(b=>b.classList.remove('is-busy'));
   else furnBusyT=setTimeout(()=>{ if(furnished && furnShots.some(s=>s.dataset.state==='loading')) furnBtns.forEach(b=>b.classList.add('is-busy')); },400);
+  if(shown && furnSay){ furnSay=false; if(furnStatus) furnStatus.textContent=t('furn_on')+' '+t('furn_note'); }
+  // every furnished picture failed: back to the empty view, with a line that says so (as the walkthrough does for its furniture)
+  if(furnished && !shown && !waiting && furnShots.length && furnShots.every(s=>s.dataset.state==='failed')){
+    const say=furnSay; setFurnished(false,true); furnFail(true);
+    if(say && furnStatus) furnStatus.textContent=t('furn_fail');
+  }
 }
 function loadFurn(shot){
   const img=$('img',shot), st=shot.dataset.state;
@@ -1646,12 +1669,12 @@ function loadFurn(shot){
 }
 function setFurnished(on, quiet){
   on=!!on; if(on===furnished || !band) return;
-  furnished=on; band.classList.toggle('is-furnished',on);
-  furnBtns.forEach(b=>b.setAttribute('aria-pressed',String(on)));   // the label on show follows aria-pressed in the CSS
+  furnished=on; band.classList.toggle('is-furnished',on);              // the label on show and the look follow this class in the CSS
+  furnSay=on && !quiet;
   $$('.unit').forEach(a=>{ a.href=walkURL(a.dataset.unit,false); });
-  if(on) furnShots.forEach(loadFurn);
+  if(on){ furnFail(false); furnShots.forEach(loadFurn); }
+  if(furnStatus) furnStatus.textContent = (on || quiet) ? '' : t('furn_off');
   syncFurn();
-  if(furnStatus) furnStatus.textContent = quiet ? '' : (on ? t('furn_on')+' '+t('furn_note') : t('furn_off'));
 }
 furnBtns.forEach(b=>b.addEventListener('click',()=>setFurnished(!furnished)));
 langHooks.push(()=>{ if(furnStatus) furnStatus.textContent=''; });

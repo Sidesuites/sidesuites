@@ -269,4 +269,6 @@ body.furn-wait #load[hidden],body.furn-lift #load[hidden]{display:grid!important
   [data-ic]::before{background:ButtonText}
   #bar button[aria-pressed="true"]::before{background:HighlightText}
   #bar #bFurn[aria-busy="true"]::before{background:none}
+  /* not adjusted, so their focus ring would stay the page's pale yellow: on a light system theme that is 1.5:1 */
+  .seg a[aria-current="page"]:focus-visible,#rooms button.here:focus-visible,#bar button[aria-pressed="true"]:focus-visible{outline-color:CanvasText}
 }
