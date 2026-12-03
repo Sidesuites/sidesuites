@@ -665,7 +665,8 @@ html:not(.js) .furn{display:none}
 .rf-role{font-size:.9375rem;color:var(--text-2)}
 .rf-contact{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}
 .rf-contact a{display:inline-flex;align-items:center;min-height:44px;font-size:1.0625rem}
-.rf-legal{margin:0;font-size:.8125rem;line-height:1.55;color:var(--muted);max-width:62rem}
+.rf-legal{display:grid;gap:.5rem;padding-top:.25rem;max-width:72rem}
+.rf-legal p{margin:0;font-size:.6875rem;line-height:1.55;color:var(--muted);text-wrap:pretty}
 @media (max-width:1099.98px){.rf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.rf-officer{grid-template-columns:auto minmax(0,1fr)}.rf-contact{grid-column:1 / -1;grid-template-columns:auto auto;justify-content:start;gap:0 1.75rem}.rf-meet{grid-column:1 / -1;justify-self:start}}
 /* stacked: the panel keeps room above and below the card, so the yellow circle and the orange half-disc still read */
 @media (max-width:899.98px){.lend-wrap,.lend-split,.rf-facts{gap:12px}.lend-split{grid-template-columns:minmax(0,1fr)}.lend-media{min-height:440px;order:2;padding:clamp(3.25rem,10vw,4.5rem) clamp(1.25rem,5vw,3rem) clamp(4.5rem,15vw,6.5rem)}}
@@ -1140,7 +1141,7 @@ html:not(.js) .furn{display:none}
         <div class="lend-text">
           <p class="eyebrow" data-i18n="lend_eyebrow">Our financing partner</p>
           <h2 id="lendTitle" data-i18n="lend_h2">Finance your Sidesuite with RenoFi.</h2>
-          <p class="lead" data-i18n="lend_lead">RenoFi lends on what your home will be worth once the Sidesuite is built, not just the equity you have today, so you keep your first mortgage and its low rate. No draws, no inspections: the money arrives at closing.</p>
+          <p class="lead" data-i18n="lend_lead">With RenoFi, your borrowing power can be based on what your home will be worth once the Sidesuite is built, not just the equity you have today, and you keep your first mortgage and its rate. No draws, no inspections: the money arrives at closing.</p>
           <ol class="lend-steps">
             <li><i class="n" aria-hidden="true">1</i><span data-i18n="l1">Fill out RenoFi’s short form and see what you can borrow.</span></li>
             <li><i class="n" aria-hidden="true">2</i><span data-i18n="l2">Jon Hawes, your RenoFi loan officer, calls you. We send him your Sidesuite plans.</span></li>
@@ -1155,7 +1156,7 @@ html:not(.js) .furn{display:none}
         <li><b>$2B</b><span data-i18n="rf1">Of projects financed through RenoFi</span></li>
         <li><b>$750K</b><span data-i18n="rf2">The most you can borrow, without refinancing</span></li>
         <li><b>90%</b><span data-i18n="rf3">Of your home’s value after the build, set by appraisal</span></li>
-        <li><b><span data-i18n="rf4_b">3 weeks</span></b><span data-i18n="rf4">Usually, from the form to the money</span></li>
+        <li><b><span data-i18n="rf4_b">Options</span></b><span data-i18n="rf4">Multiple loan types, so you choose the one that fits your ADU and budget</span></li>
       </ul>
       <div class="rf-officer">
         <picture class="rf-photo">
@@ -1173,7 +1174,10 @@ html:not(.js) .furn{display:none}
         </ul>
         <a class="btn btn-secondary rf-meet" href="https://www.renofi.com/jon-hawes/" target="_blank" rel="noopener"><span data-i18n="off_cta">Meet Jon</span><span class="sr-only" data-i18n="new_tab_sr">(opens in a new tab)</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
       </div>
-      <p class="rf-legal" data-i18n="rf_legal">Sidesuites is not a lender. Loans are offered through RenoFi (NMLS ID 1802847) and its credit union partners, subject to credit approval and appraisal. RenoFi figures are RenoFi’s own.</p>
+      <div class="rf-legal" lang="en">
+        <p>Sidesuites is not a lender. Loans arranged by Renovation Finance LLC dba RenoFi (NMLS #1802847). RenoFi is a broker to third-party lenders; it does not fund loans or make loan commitments. Equal opportunity broker. This is not a commitment to lend or an offer of credit. All loans subject to credit approval, income and asset verification, underwriting and property qualification. Terms and conditions apply, including credit union membership. Not all borrowers or properties qualify. Loan fees and closing costs apply. For loans above $500,000, additional terms, conditions, and costs may apply. Up to 90% financing is a combined loan-to-value (CLTV) limit based on the home’s estimated after-renovation value and existing first mortgage. Program maximums shown. Actual borrowing amount depends on home value, renovation value, credit, and current lender guidelines. Program terms subject to change without notice.</p>
+        <p>RenoFi and Sidesuites are not affiliated and neither is responsible for the other’s products or services, the content or operation of their website, or how each party handles or uses your information. Information you provide to RenoFi is subject to its privacy policy and website terms of use. Neither RenoFi nor Sidesuites are compensated for any recommendations.</p>
+      </div>
     </div>
   </section>
 
@@ -1388,14 +1392,13 @@ const I18N = { en:{}, es:{
   eq3_b:'Tu número', eq3_s:'Empieza con Check My Lot. Luego te cotizamos la instalación para tu lote, gratis.',
   eq3_note:'Antes de los costos propios de tu lote (permisos, preparación del terreno y conexiones), que detalla la cotización de tu plano.', price_foot:'La mayoría la financia.', see_how:'Mira cómo',
   lend_eyebrow:'Nuestro socio de financiamiento', lend_h2:'Financia tu Sidesuite con RenoFi.',
-  lend_lead:'RenoFi presta según lo que valdrá tu casa una vez construida la Sidesuite, no solo según el capital que tienes hoy, así conservas tu primera hipoteca y su tasa baja. Sin desembolsos por etapas ni inspecciones: el dinero llega al cierre.',
+  lend_lead:'Con RenoFi, tu capacidad de préstamo puede basarse en lo que valdrá tu casa una vez construida la Sidesuite, no solo en el capital que tienes hoy, y conservas tu primera hipoteca y su tasa. Sin desembolsos por etapas ni inspecciones: el dinero llega al cierre.',
   l1:'Llena el formulario corto de RenoFi y ve cuánto puedes pedir prestado.', l2:'Jon Hawes, tu oficial de préstamos de RenoFi, te llama. Nosotros le enviamos los planos de tu Sidesuite.',
   l3:'Una tasación fija el valor de tu casa después de la obra. El préstamo cierra.', lend_cta:'Ve cuánto puedo pedir', new_tab_sr:'(se abre en una pestaña nueva)',
   est_title:'Tu Sidesuite, todo incluido', est_tag:'Estimado', est_varies:'Costo total estimado. Varía según la ubicación.',
   est_1:'La Sidesuite', est_2:'Instalación', est_3:'Honorarios de arquitectura', est_4:'Planificación y permisos', est_5:'Tarifas de impacto', est_6:'Honorarios del contratista general', est_fin:'Financiado con',
-  rf1:'En proyectos financiados con RenoFi', rf2:'Lo máximo que puedes pedir, sin refinanciar', rf3:'Del valor de tu casa después de la obra, según tasación', rf4_b:'3 semanas', rf4:'Lo usual, del formulario al dinero',
+  rf1:'En proyectos financiados con RenoFi', rf2:'Lo máximo que puedes pedir, sin refinanciar', rf3:'Del valor de tu casa después de la obra, según tasación', rf4_b:'Opciones', rf4:'Varios tipos de préstamo, para que elijas el que se ajusta a tu ADU y a tu presupuesto',
   off_label:'Tu oficial de préstamos', off_role:'Oficial de préstamos hipotecarios, RenoFi', off_cta:'Conoce a Jon', alt_jon:'Jon Hawes, oficial de préstamos de RenoFi',
-  rf_legal:'Sidesuites no es un prestamista. Los préstamos se ofrecen a través de RenoFi (NMLS ID 1802847) y sus cooperativas de crédito asociadas, sujetos a aprobación de crédito y tasación. Las cifras de RenoFi son de RenoFi.',
   faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas',
   q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$89,999 por The Cesar y $99,999 por The Marcos</strong>, terminadas, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí</a>.',
   q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu plano del sitio diga otra cosa.',
