@@ -1661,20 +1661,51 @@ if('IntersectionObserver' in window && howVis && howList && howSec){
    click, or no script, opens the page itself. While "See it furnished" is on, both addresses carry furnished=1.
    The walkthrough posts { source:'sidesuites-walk', type, unit, furnished } to this page: "close" (its Close button, or
    Esc), "unit" (as each model loads in the sheet, so also after its The Cesar / The Marcos switch) and "furnished" (its
-   own Furnished toggle). */
-const sheet=$('#walkSheet'); let sheetFrom=null, furnished=false;
+   own Furnished toggle).
+   The browser's Back closes the sheet: opening it adds one history entry (same address), Back takes that entry away and
+   the sheet with it, and the page behind stays where it was. Closed by its own controls (Close, Esc), the sheet takes
+   its entry away itself. Nothing inside the frame adds entries (the walkthrough switches models with location.replace
+   when embedded), so that entry stays the current one for as long as the sheet is open. */
+const sheet=$('#walkSheet'); let sheetFrom=null, sheetHist=false, sheetBack=false, sheetY=0, furnished=false;
 // a model's walkthrough address: the page itself, or the sheet's (?embed=1); furnished=1 rides along while the state is on
 const walkURL=(slug, embed)=>'/walkthrough/'+slug+'/'+(embed ? '?embed=1'+(furnished?'&furnished=1':'') : (furnished?'?furnished=1':''));
 function openWalk(slug, from){
   if(!sheet || typeof sheet.showModal!=='function'){ location.href=walkURL(slug,false); return; }
-  sheetFrom=from||null;
+  sheetFrom=from||null; sheetY=window.scrollY; sheetBack=false;
+  try{ history.pushState({walkSheet:1},''); sheetHist=true; }catch(e){ sheetHist=false; }   // the entry Back will take away
   sheet.innerHTML='<iframe src="'+walkURL(slug,true)+'" title="'+t('sheet_aria')+'" allow="fullscreen" allowfullscreen></iframe>';
   sheet.showModal(); document.documentElement.classList.add('sheet-open');
   const fr=sheet.querySelector('iframe'); fr.addEventListener('load',()=>{ try{ fr.contentWindow.focus(); }catch(e){} },{once:true});
 }
 function closeWalk(){ if(sheet && sheet.open) sheet.close(); }
+// after the sheet closes, the page is where it was when the sheet opened and focus is back on the card that opened it
+// (stepping back to an entry with a #hash would otherwise scroll to the hash's section, and focus can drop to <body>)
+function sheetSettle(){
+  if(Math.abs(window.scrollY-sheetY)>1){ try{ window.scrollTo({top:sheetY,left:window.scrollX,behavior:'instant'}); }catch(e){ window.scrollTo(window.scrollX,sheetY); } }
+  if(sheetFrom && document.activeElement!==sheetFrom) sheetFrom.focus({preventScroll:true});
+}
+// Chromium, stepping back onto an entry with a #hash, then scrolls (smoothly) to that hash's section. For a moment after
+// the step back, a scroll the visitor did not make is undone; any input of theirs ends the hold at once.
+function sheetHold(){
+  const ins=['wheel','touchstart','keydown','pointerdown'];
+  const end=()=>{ clearTimeout(tm); removeEventListener('scroll',on); ins.forEach(n=>removeEventListener(n,end,true)); };
+  const on=()=>{ if(Math.abs(window.scrollY-sheetY)>1) sheetSettle(); };
+  const tm=setTimeout(end,1200);
+  addEventListener('scroll',on,{passive:true}); ins.forEach(n=>addEventListener(n,end,{capture:true,passive:true}));
+}
 if(sheet){
-  sheet.addEventListener('close',()=>{ sheet.innerHTML=''; document.documentElement.classList.remove('sheet-open'); if(sheetFrom) sheetFrom.focus({preventScroll:true}); });
+  sheet.addEventListener('close',()=>{ sheet.innerHTML=''; document.documentElement.classList.remove('sheet-open');
+    if(sheetHist){ sheetHist=false; sheetBack=true; history.back(); }   // closed by its own controls: its history entry goes with it
+    sheetSettle(); });
+  // Back with the sheet open: its entry is already gone, so only close it. Forward onto that entry later (the sheet is
+  // not reopened): step back over it, so the button does nothing rather than leave a dead entry current.
+  window.addEventListener('popstate',e=>{
+    if(sheet.open){ sheetHist=false; closeWalk(); sheetSettle(); sheetHold(); }
+    else if(sheetBack){ sheetBack=false; sheetSettle(); sheetHold(); }   // our own step back has landed
+    else if(e.state && e.state.walkSheet) history.back();
+  });
+  // a reload while the sheet was open leaves its entry current with no sheet: step back to the page's own entry
+  if(history.state && history.state.walkSheet){ try{ history.back(); }catch(e){} }
   window.addEventListener('message',e=>{ if(e.origin!==location.origin || !e.data || e.data.source!=='sidesuites-walk') return;
     if(e.data.type==='close') closeWalk();
     // the walkthrough's own Furnished toggle ("furnished"), and the state it reports with each model ("unit"), set the page's
