@@ -46,7 +46,7 @@ Honest, not hidden: the app and panel stay plain, but the member terms must say 
 
 ### Decisions so far (Dec 6, founder)
 
-- **Names:** people are **SideNet members**; the money is **Tennys** ("Pay with Tennys"). Happy Tenant is retired as a name for now (the founder has a logo for it, to decide where it goes).
+- **Names:** people are **SideNet members**; the money is **Tennys** ("Pay with Tennys"), confirmed by the founder Dec 6. Happy Tenant is retired as a name for now (the founder has a logo for it, to decide where it goes).
 - 1 Tennys = $1. The founder asked for "pegged to inflation, maybe to USDC". Those two pull in opposite directions; see the open question below.
 - The $100 a month for paying with the token is **on top of** the $200 SideNet perk: up to $300 off a month in year one.
 - The founder wants the token open to non-tenants who want to invest, and wants Sidesuites purchases paid in it. **Open, pending legal review** (securities and stablecoin law).
