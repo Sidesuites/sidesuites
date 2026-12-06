@@ -30,6 +30,29 @@ Every sign-up is also emailed through Web3Forms, so nothing is lost before the b
 - **The SideNet token** (the old SAI idea): a rewards token renters earn for on-time rent and spend for rent discounts. Keep it as **non-transferable points** inside SideNet until a securities lawyer signs off. A token that can be bought and sold, or that promises rental income like the 2022 NFTs did, is likely a security.
 - Ethereum works too, through a cheap layer 2 such as Base, but USDC on Solana is the simpler path for small monthly payments.
 
+## Happy Tenant: paying with the token, without the crypto (decided Dec 6)
+
+The founder's direction: renters see **"Pay with Happy Tenant"** as one more way to pay, next to Apple Pay, a card or a tap at the door. No wallet to set up, no seed phrase, no crypto words in the app or on the panel. It should feel like a safer, cheaper way to pay rent, not like crypto.
+
+How that works under the hood (recommended):
+
+- **Every member gets a Happy Tenant balance automatically** when they join, held in a wallet SideNet creates and manages for them on Solana (an embedded, custodial wallet from a provider such as Circle, Privy or Crossmint). The member signs in with email or Apple. They never see an address, a key or a blockchain.
+- **Adding to the balance:** Apple Pay, card or bank, the same as any payment. SideNet converts it behind the scenes.
+- **Earning:** on-time rent, referrals and member votes add to the balance (the loyalty rewards in the SideNet Plan).
+- **Paying rent with it** gives the Happy Tenant discount. On the panel and in the app it is just a button: *Pay with Happy Tenant*.
+- **On-chain record:** each payment settles on Solana, so the rent history is permanent and checkable later, which matters once the token grows into the bigger network.
+
+Honest, not hidden: the app and panel stay plain, but the member terms must say clearly what a Happy Tenant balance is, who holds it and how to cash it out. Keeping the wording simple is good design. Leaving the facts out would bring back the "is this a scam?" worry, and break consumer-protection law.
+
+### Where this comes from (earlier Sailed work, found Dec 6)
+
+- **Sailed Homes, Tenants & Marketplace deck (Oct 2022, Canva):** *Happy Tenants* started as four NFT characters (with *Floaties*), 12,000 supply and 7–10% royalties. Holders got DAO membership and early access to the Sailed Marketplace.
+- **The SAI token (same deck and the Nov 2022 Web3 deck):** 10 billion supply, 2 billion kept by Sailed Homes, used to buy Marketplace NFTs and to pay holders. Rent was collected into the **NFTed Tenant Payment Pool (NTP)** and paid to holders by smart contract. The units used **prepaid utility metering** ("reduce the risk of squatters", about 35% less energy).
+- **Tooly Protocol whiteboard (Canva):** landowner pays $5K for site plan review → approved? → can afford $25K? (if not, a **layaway program**, 12 months) → triggers the **IWV** vault and a queue → **USDC** moves to the **IWP** (on-site prep), the **SoMP** (material orders) and the **TCP** (construction). It also has a **HIVE** with returns and landowner distributions.
+- **Not found:** a Tooly white paper. Checked Gmail (including Giancarlo's emails), Google Drive, Canva and Notion.
+
+What carries over to SideNet: rent collected in one pool and paid out by rules (the NTP becomes SideNet's rent flow), USDC as the settlement currency (as in the Tooly Protocol), and Happy Tenants as the renter-facing name. What changes per the founder: tenants never touch crypto directly, and Happy Tenant is a way to pay, not an investment NFT.
+
 ## Legal checks before rent runs through SideNet
 
 1. **Florida Chapter 475 real estate licensing.** Collecting rent for someone else's property for pay needs a licensed broker, either in the company or as a partner. (Already open decision 3 in the plan.)
