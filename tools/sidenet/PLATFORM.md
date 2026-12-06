@@ -44,6 +44,13 @@ How that works under the hood (recommended):
 
 Honest, not hidden: the app and panel stay plain, but the member terms must say clearly what a Happy Tenant balance is, who holds it and how to cash it out. Keeping the wording simple is good design. Leaving the facts out would bring back the "is this a scam?" worry, and break consumer-protection law.
 
+### Decisions so far (Dec 6, founder)
+
+- 1 Happy Tenant (working name; *Tennys* proposed) = $1. The founder asked for "pegged to inflation, maybe to USDC". Those two pull in opposite directions; see the open question below.
+- The $100 a month for paying with the token is **on top of** the $200 SideNet perk: up to $300 off a month in year one.
+- The founder wants the token open to non-tenants who want to invest, and wants Sidesuites purchases paid in it. **Open, pending legal review** (securities and stablecoin law).
+- Chain: Solana recommended over Algorand (see the chat of Dec 6). Not yet confirmed.
+
 ### Where this comes from (earlier Sailed work, found Dec 6)
 
 - **Sailed Homes, Tenants & Marketplace deck (Oct 2022, Canva):** *Happy Tenants* started as four NFT characters (with *Floaties*), 12,000 supply and 7–10% royalties. Holders got DAO membership and early access to the Sailed Marketplace.
