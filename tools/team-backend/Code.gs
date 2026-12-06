@@ -29,6 +29,8 @@ const SHEETS = {
   Waitlist: ['Received', 'Name', 'Email', 'Phone', 'Address', 'City', 'ZIP', 'Folio', 'Use', 'Payment', 'Reserve', 'Lot check', 'Request', 'Best time', 'Language', 'Source'],
   Lookups: ['Received', 'Address', 'City', 'ZIP', 'Folio', 'County', 'Jurisdiction', 'Likelihood', 'Detail', 'Source'],
   Bookings: ['Received', 'Start', 'End', 'Name', 'Email', 'Phone', 'Address', 'Notes', 'Event ID', 'Source'],
+  // SideNet members (/sidenet/renter/ and /sidenet/owner/). Member numbers count up from 1 across both roles.
+  SideNet: ['Received', 'Member', 'Role', 'Name', 'Email', 'Phone', 'ZIP', 'Area', 'Address', 'Budget', 'When', 'Household', 'Pets', 'Owns', 'Stage', 'Model', 'Invited by', 'Updates', 'Page'],
 };
 function ss_() {
   const props = PropertiesService.getScriptProperties();
@@ -64,6 +66,8 @@ function doPost(e) {
   try {
     switch (b.action) {
       case 'waitlist': if (b.botcheck) return json_({ ok: true }); append_('Waitlist', b.data || {}); return json_({ ok: true });
+      case 'sidenet_join': if (b.botcheck) return json_({ ok: true }); return json_(sidenetJoin_(b.data || {}));
+      case 'sidenet_waiting': return json_({ ok: true, waiting: sidenetWaiting_(b.zip) });
       case 'lookup': append_('Lookups', b.data || {}); return json_({ ok: true });
       case 'slots': return json_(slots_());
       case 'book': return json_(book_(b.data || {}));
@@ -163,7 +167,31 @@ function check_(token) {
 }
 function data_(token) {
   if (!check_(token)) return { ok: false, auth: false, error: 'Please log in again.' };
-  return { ok: true, sheet: ss_().getUrl(), waitlist: rows_('Waitlist'), lookups: rows_('Lookups'), bookings: rows_('Bookings') };
+  return { ok: true, sheet: ss_().getUrl(), waitlist: rows_('Waitlist'), lookups: rows_('Lookups'), bookings: rows_('Bookings'), sidenet: rows_('SideNet') };
+}
+
+// ---------------------------------------------------------------- SideNet
+// One row per sign-up. The same email signing up again keeps its first member number.
+function sidenetJoin_(d) {
+  const email = String(d.email || '').trim().toLowerCase();
+  if (!email || !d.name) return { ok: false, error: 'Name and email are needed.' };
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const rows = rows_('SideNet');
+    const seen = rows.find(r => String(r.Email).toLowerCase() === email && r.Role === d.role);
+    let member = seen ? Number(seen.Member) : rows.reduce((m, r) => Math.max(m, Number(r.Member) || 0), 0) + 1;
+    if (!seen) append_('SideNet', {
+      Member: member, Role: d.role === 'owner' ? 'owner' : 'renter', Name: d.name, Email: email, Phone: d.phone, ZIP: d.zip, Area: d.area,
+      Address: d.address, Budget: d.budget, When: d.when, Household: d.household, Pets: d.pets, Owns: d.owns, Stage: d.stage,
+      Model: d.model, 'Invited by': d.ref, Updates: d.updates, Page: d.page,
+    });
+    return { ok: true, member: member, ref: String(member), again: !!seen, waiting: d.role === 'owner' ? sidenetWaiting_(d.zip) : undefined };
+  } finally { lock.releaseLock(); }
+}
+// Renters who asked for this ZIP code: the number owners see.
+function sidenetWaiting_(zip) {
+  zip = String(zip || '').trim(); if (!/^\d{5}$/.test(zip)) return 0;
+  return rows_('SideNet').filter(r => r.Role === 'renter' && String(r.ZIP) === zip).length;
 }
 
 // ---------------------------------------------------------------- one-time setup helper

@@ -1,0 +1,47 @@
+# SideNet platform plan
+
+Draft, December 6, 2026. Built from the SideNet Plan (Dec 6), the Sailed Homes Web3 deck (SAI token, USDC pools) and the Tooly protocol whiteboard.
+
+## What is live in this repo now
+
+| Path | What it is |
+| --- | --- |
+| `/sidenet/` | The SideNet page: renters, owners, how rent flows, the door panel, founding members. |
+| `/sidenet/renter/` | Renter sign-up: name, email, phone, ZIP, budget, move timing, household, pets, invite code. |
+| `/sidenet/owner/` | Owner sign-up: name, email, phone, address, ZIP, ownership, Sidesuite stage, model, invite code. |
+| `tools/team-backend/Code.gs` | New `sidenet_join` action: saves each member to a **SideNet** tab, gives a member number and invite link, and tells owners how many renters asked for their ZIP. |
+
+Every sign-up is also emailed through Web3Forms, so nothing is lost before the backend is deployed. Member numbers and the "renters waiting near you" count appear once the Apps Script URL is pasted into `js/team-api.js` (steps in `tools/team-backend/README.md`; redeploy a new version after pulling the updated `Code.gs`).
+
+## How rent should move (recommended)
+
+**Phase 1: card and bank rails, live first.**
+
+- **Stripe Connect.** The renter pays SideNet. Stripe splits the payment and sends the owner's share to the owner's bank. SideNet keeps its fee through Stripe's application fee. SideNet controls the flow but never holds the money itself, which is the model Uber and Airbnb use.
+- **Apple Pay, Google Pay, cards and bank autopay (ACH)** all come with Stripe. Bank autopay costs far less than cards (about 0.8% capped at $5, against about 2.9% + 30¢), so it should be the default.
+- **The $200 perk:** each month SideNet charges the renter rent minus $200, and Sidesuites tops up the owner's payout from its own balance. The rules (one per home, 12 months total, months carry over on a move) live in the SideNet database, keyed to the renter and the unit.
+
+**The door panel.** Nest can't take payments. The closest thing to a "built-in Stripe box" is a **Stripe Reader S700**: an Android countertop reader with a screen that runs our own app and takes Apple Pay, Google Pay and card taps. Mounted by the door, it shows rent due, the perk, repairs and votes. Another option is a wall tablet with Tap to Pay on Android. Cost, power and Wi-Fi go in the unit plans.
+
+**Phase 2: on-chain, once the legal answers are in.**
+
+- **Recommended chain: Solana.** USDC is native there, fees are a fraction of a cent, Solana Pay works with a tap or a QR code, and Stripe can already pay out in USDC on Solana. Programs are written in **Rust** with the Anchor framework.
+- **What goes on-chain first:** a rent-receipt record per unit per month (proof of on-time payment, which also feeds loyalty rewards), then USDC rent payments that split renter → owner + SideNet fee in a single transaction.
+- **The SideNet token** (the old SAI idea): a rewards token renters earn for on-time rent and spend for rent discounts. Keep it as **non-transferable points** inside SideNet until a securities lawyer signs off. A token that can be bought and sold, or that promises rental income like the 2022 NFTs did, is likely a security.
+- Ethereum works too, through a cheap layer 2 such as Base, but USDC on Solana is the simpler path for small monthly payments.
+
+## Legal checks before rent runs through SideNet
+
+1. **Florida Chapter 475 real estate licensing.** Collecting rent for someone else's property for pay needs a licensed broker, either in the company or as a partner. (Already open decision 3 in the plan.)
+2. **Money transmission.** Stripe Connect keeps the money with Stripe, which avoids SideNet needing a money transmitter licence. Holding renters' funds or crypto ourselves would not.
+3. **Florida Statute 83.67.** A landlord may not lock a tenant out or cut power or water to collect rent. The panel takes payments only. It must never control the lock, the AC or the utilities. The page already says so.
+4. **Token and crypto discounts.** Securities law (the Howey test) and Florida money-services rules. Points first, token later.
+5. **Fair housing.** Renter sign-ups can't screen on protected classes. The form asks only for budget, timing, household size and pets.
+
+## Proposed next steps
+
+1. Deploy the updated backend, so member numbers and the waiting counts go live.
+2. SideNet accounts: sign in with email (magic link) or Apple, a member dashboard, and the waiting-near-you map for owners.
+3. A Stripe Connect sandbox: owner onboarding, a test rent charge with the $200 perk and the fee split.
+4. A door-panel app prototype for the S700.
+5. A Solana devnet program in Rust/Anchor for rent receipts and rewards points.
