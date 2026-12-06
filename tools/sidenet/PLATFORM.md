@@ -47,9 +47,9 @@ Honest, not hidden: the app and panel stay plain, but the member terms must say 
 ### Decisions so far (Dec 6, founder)
 
 - **Names:** people are **SideNet members**; the money is **Tennys** ("Pay with Tennys"), confirmed by the founder Dec 6. Happy Tenant is retired as a name for now (the founder has a logo for it, to decide where it goes).
-- 1 Tennys = $1. The founder asked for "pegged to inflation, maybe to USDC". Those two pull in opposite directions; see the open question below.
+- **Tennys float in price** (founder, Dec 6): rent stays fixed in dollars for the renter; the number of Tennys it takes changes with the price. This replaces the earlier "1 Tennys = $1". Proposed mechanics: the app locks a quote at payment ("$1,250 = 1,000 Tennys at $1.25"); the renter can pay with Apple Pay or a bank and the app buys the Tennys for them in the same step, so renters who don't want to hold Tennys carry no price risk; the owner is paid in dollars (USDC); a share of the SideNet fee buys Tennys back and burns them. A token sold to the public on the expectation of a rising price is a security: Reg A+ (or similar) filing before any public sale or exchange listing. The founder asked for "pegged to inflation, maybe to USDC". Those two pull in opposite directions; see the open question below.
 - The $100 a month for paying with the token is **on top of** the $200 SideNet perk: up to $300 off a month in year one.
-- **Tennys are used only for payments for now** (decided Dec 6): rent, perks and Sidesuite purchases. Opening them to outside investors is set aside for later, as a separate, properly filed investment product after legal review.
+- **Tennys are used for payments** (rent, perks, Sidesuite purchases), and the founder wants people outside the network to be able to buy them on other platforms because they believe in SideNet. That makes Tennys a security: public sale only after an SEC filing.
 - Chain: Solana recommended over Algorand (see the chat of Dec 6). Not yet confirmed.
 
 ### Where this comes from (earlier Sailed work, found Dec 6)
