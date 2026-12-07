@@ -34,7 +34,8 @@
     chat: '<path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
-    pin: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>'
+    pin: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>'
   };
   var ic = function (n, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + I[n] + '</svg>'; };
   var starSvg = '<svg viewBox="0 0 24 24" aria-hidden="true">' + '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>' + '</svg>';
@@ -58,7 +59,7 @@
   var TABS = {
     // a 4th value of 'side' = sidebar only; the phone tab bar keeps five (Apple's limit)
     renter: [['#/', 'Home', 'home'], ['#/homes', 'Homes', 'search'], ['#/messages', 'Messages', 'chat'], ['#/payments', 'Payments', 'card', 'side'], ['#/rewards', 'Rewards', 'gift', 'side'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']],
-    owner: [['#/', 'Earnings', 'chart'], ['#/units', 'Units', 'units'], ['#/messages', 'Messages', 'chat'], ['#/renters', 'Renters', 'people', 'side'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']]
+    owner: [['#/', 'Earnings', 'chart'], ['#/units', 'Units', 'units'], ['#/messages', 'Messages', 'chat'], ['#/renters', 'Renters', 'people', 'side'], ['#/returns', 'Returns', 'calc', 'side'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']]
   };
 
   // ------------------------------------------------------------ shell
@@ -411,6 +412,7 @@
         var r = u.renterId && SN.renter(u.renterId), paid = SN.paidThisMonth(u.id);
         return '<li><a class="row" href="#/units"><span class="ic">' + ic('home') + '</span><span class="main"><span class="t">' + esc(u.model) + ' · ' + esc(u.label) + '</span><span class="s">' + (r ? esc(r.name) + ' · ' + usd(SN.rentFor(u)) + '/mo' : 'Vacant · ' + waiting + ' renters waiting nearby') + '</span></span><span class="end">' + (r ? (paid ? '<span class="pill ok">Dec paid</span>' : '<span class="pill due">Dec due</span>') : '<span class="pill mute">Vacant</span>') + '</span>' + chev + '</a></li>';
       }).join('') + '</ul>' +
+      '<a class="card own" href="#/returns" style="margin-top:1rem"><div><div class="k">Your investment</div><div class="t">What you keep each month, and when your money comes back.</div><div class="s">The loan, property tax, insurance, upkeep and rent, in plain numbers.</div></div>' + chev + '</a>' +
       '<h2 class="sec">Activity</h2>' + activityRows(SN.activity().slice(0, 5)) +
       '<h2 class="sec">Renters near you</h2>' +
       '<a class="card" href="#/renters" style="display:flex;align-items:center;gap:1rem"><span class="rent-amt num">' + waiting + '</span><span class="rent-sub" style="margin:0;flex:1">renters joined SideNet looking for a home in ' + esc(me.zip) + '.</span>' + chev + '</a>';
@@ -470,14 +472,23 @@
       '<ul class="rows">' + list.map(function (w, i) { return '<li><div class="row"><span class="ic">' + ic('person') + '</span><span class="main"><span class="t">Renter ' + (i + 1) + ' · ' + esc(w.household) + '</span><span class="s">Budget ' + esc(w.budget) + ' · ' + esc(w.when) + '</span></span></div></li>'; }).join('') + '</ul>' +
       '<p class="rent-sub" style="font-size:.875rem;margin-top:1rem">Names and contact details stay private until a renter requests your home.</p>';
   }
+  function oReturns() {
+    return head('Returns', 'What a Sidesuite costs, what it earns, and when your money comes back.') + '<div id="rc-app"></div>';
+  }
+  function mountReturns() { // the calculator lives in /sidenet/owner/returns/calc.js, shared with the public page
+    var el = $('#rc-app'); if (!el || !window.SNReturns) return;
+    SNReturns.mount(el, { presets: SN.units().map(function (u) {
+      return { label: u.model + ' \u00b7 ' + u.label + ' (' + usd(u.rent) + ')', start: { model: /Cesar/.test(u.model) ? 'cesar' : 'marcos', county: /Broward/.test(SN.county(u.zip)) ? 'broward' : 'miami-dade', rent: u.rent, utilIncluded: !!(u.utilities && u.utilities.included) } };
+    }) });
+  }
   function oRepairs() { return head('Repairs', 'Requests from your renters.') + repairRows(SN.repairs(), true); }
 
   // ------------------------------------------------------------ router
   var ROUTES = {
     renter: { '#/': rHome, '#/homes': rHomes, '#/messages': messages, '#/payments': rPayments, '#/rewards': rRewards, '#/repairs': rRepairs, '#/account': account },
-    owner: { '#/': oHome, '#/units': oUnits, '#/messages': messages, '#/renters': oRenters, '#/repairs': oRepairs, '#/account': account }
+    owner: { '#/': oHome, '#/units': oUnits, '#/messages': messages, '#/renters': oRenters, '#/returns': oReturns, '#/repairs': oRepairs, '#/account': account }
   };
-  var TITLES = { '#/rewards': 'Rewards', '#/messages': 'Messages', '#/': 'Home', '#/homes': 'Homes', '#/payments': 'Payments', '#/repairs': 'Repairs', '#/account': 'Account', '#/units': 'Units', '#/renters': 'Renters' };
+  var TITLES = { '#/rewards': 'Rewards', '#/messages': 'Messages', '#/': 'Home', '#/homes': 'Homes', '#/payments': 'Payments', '#/repairs': 'Repairs', '#/account': 'Account', '#/units': 'Units', '#/renters': 'Renters', '#/returns': 'Returns' };
   var prevRoute = null;
   function render() {
     var me = SN.me();
@@ -486,6 +497,7 @@
     var tm = route.match(/^#\/messages\/(\w+)$/);
     var view = tm ? function (m) { return threadView(m, tm[1]); } : ROUTES[me.role][route]; if (!view) { route = '#/'; view = ROUTES[me.role][route]; }
     shell(me, route, view(me));
+    if (route === '#/returns' && me.role === 'owner') mountReturns();
     document.title = (tm ? 'Messages' : me.role === 'owner' && route === '#/' ? 'Earnings' : TITLES[route]) + ' | SideNet';
     if (tm) { var bb = $('#bubbles'); if (bb) bb.scrollTop = bb.scrollHeight; window.scrollTo(0, document.body.scrollHeight); }
     if (prevRoute && prevRoute !== route && !tm) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }

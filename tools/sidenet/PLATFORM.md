@@ -95,4 +95,59 @@ What carries over to SideNet: rent collected in one pool and paid out by rules (
 - **Due date and on time:** rent is due each month on the day of the month the lease was signed; paid on or before that day is on time. Short months use their last day. Owner payouts go out the day after.
 - **Invite reward:** $100 off the inviter's next rent when someone they invited signs a SideNet lease. Paid by Sidesuites; the owner still gets full rent. Rewards stack.
 - **Points:** 1 SideNet point per $1 of rent paid on time. What points are worth and what they buy is still open (Tennys later).
-- **Credit reporting:** renters opt in; on-time payments go to the bureaus through a partner (Esusu, Rent Reporters, Jetty Credit or similar, to choose). The partner handles credit-reporting law (FCRA) compliance.
+- **Credit reporting:** renters opt in; on-time payments go to the bureaus through a partner, free to the renter. The partner handles credit-reporting law (FCRA) compliance. Partner comparison in `CREDIT-REPORTING.md` (Boom first, Esusu second, Piñata as backup; founder to choose).
+
+## Added Dec 7, 2026: owner returns calculator
+
+`/sidenet/owner/returns/` (public, linked from the landing page and the owner sign-up page) and **Returns** in the owner app use the same script, `sidenet/owner/returns/calc.js`. It models every month from loan closing:
+
+- **Cost:** The Cesar $125,000 and The Marcos $140,000 all in by default (Sidesuites quotes $115,000–$150,000).
+- **Cash and loan:** $10,000 cash. The loan covers the rest plus 2% closing costs at 8.5% for 20 years (RenoFi ADU loans run 8.5%–11%, HELOCs 7.5%–9.5%). Loan payments start right away, and the 4 build months with no rent count as money the owner puts in.
+- **Rent:** defaults to HUD's FY2027 Fair Market Rent minus the renter's utilities. Miami-Dade: studio $1,953, one bedroom $2,121 (with utilities). Broward: $1,759 and $1,902. The slider stops at the SideNet affordability limit.
+- **Costs:**
+  - Empty weeks 5%.
+  - SideNet fee 3%.
+  - Property tax 1.4% of cost a year. The county adds about 60%–80% of the cost to the home's value, at about 17–22 mills.
+  - Insurance $1,200 a year. This is higher than the $60/mo on `/adu-rental-income/`, on purpose: Florida premiums.
+  - Upkeep $100/mo.
+  - Utilities only if included in rent.
+- **Growth:** rent +2% a year, costs +3%. The loan payment stays fixed.
+- **Not counted:** income tax (the notes show the year-one interest and depreciation deductions) and the home's higher value.
+
+Results at the default numbers ($10,000 cash, 20-year loan at 8.5%), after every cost:
+
+| Sidesuite | Rent | Keeps a month, year 1 | Year 1 | Money back after move-in | After payoff (yr 21) |
+| --- | --- | --- | --- | --- | --- |
+| Marcos, Miami-Dade | $2,000 | $329 | $3,947 | 3 yrs 5 mos | $24,989 |
+| Cesar, Miami-Dade | $1,850 | $341 | $4,092 | 3 yrs 3 mos | $22,903 |
+| Marcos, Broward | $1,775 | $122 | $1,459 | 6 yrs 8 mos | $21,291 |
+| Cesar, Broward | $1,650 | $157 | $1,880 | 5 yrs 9 mos | $19,617 |
+| Marcos, Miami-Dade, 30-year loan | $2,000 | $460 | $5,521 | 2 yrs 6 mos | $29,477 (yr 31) |
+| Marcos, Miami-Dade, at the limit | $2,445 | $739 | $8,868 | 1 yr 8 mos | $32,301 |
+| Marcos, Miami-Dade, $1,500 rent | $1,500 | −$132 | −$1,582 | 20 yrs 1 mo | $16,773 |
+
+Rents in the app's sample data ($1,250–$1,525) are below what a financed owner needs. At those rents with a 20-year loan, owners lose money every month for years. Rents near the typical (Fair Market) rent work, and still sit well under the SideNet limit.
+
+## Utiliflex (prepaid utility meters), reviewed Dec 7, 2026
+
+- **What it is.** Utiliflex sells prepaid smart-meter software to utilities. When the prepaid balance runs out, the meter cuts the power through a disconnect relay. Sailed talked to them in 2020–2022 about the EMT low-income housing project, not about Sidesuites.
+- **What they offered then.**
+  - Joe Gordon said the platform "can collect rent and other costs along with the cost of electricity."
+  - Meters ran about $100 without a connection and about $250–$300 with cellular.
+  - Prepay cut electricity use about 15% in US and EU studies.
+  - Submetering needs a master meter from the utility.
+  - In April 2022 he said it was "not going to be the quick fix you need."
+- **Why it can't be used as designed for SideNet.** Florida Statutes 83.67 bars a landlord from cutting off a tenant's utilities, electricity included, even for unpaid rent. A prepaid shut-off on a SideNet rental would break that law. The door panel rule already says SideNet never controls the door, power or water, and the same applies here.
+- **What SideNet can borrow.**
+  - **Usage you can see.** Show the renter's electric and water use in the app, without any shut-off. That gets the conservation effect.
+  - **One payment.** Rent and utilities in one payment, when the owner includes utilities or bills them back at cost under the lease.
+
+## Owner invite reward (recommendation, Dec 7, 2026; founder to decide)
+
+- **Recommended reward:** 12 months with no SideNet fee, for the inviting owner and the new owner.
+  - Paid once the new owner's Sidesuite is installed and listed on SideNet, not when they sign up.
+  - At 3% of a $2,000 rent, that is about $720 a year to each owner. The new owner's waived fees are revenue Sidesuites would not have had without the invite. The inviter's waived fees are a real cost, about $720 per new owner.
+  - Rewards stack: invite two owners and get two fee-free years, one after the other.
+- **Simpler alternative:** $1,000 off the next Sidesuite or a $1,000 payment, made when the new owner's Sidesuite is installed.
+- **Legal check.** Florida's real estate license law (chapter 475) limits paying unlicensed people for real estate referrals. Tie the reward to buying a Sidesuite (a product sale), never to renting or leasing a home. Ask counsel before launch.
+

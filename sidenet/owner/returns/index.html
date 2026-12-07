@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What a Sidesuite earns you | SideNet owner math</title>
+<meta name="description" content="The real math on a Sidesuite in Miami-Dade or Broward: the loan, property tax, insurance, upkeep and rent, what you keep each month, and when your money comes back.">
+<link rel="canonical" href="https://sidesuites.com/sidenet/owner/returns/">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SideNet by Sidesuites">
+<meta property="og:url" content="https://sidesuites.com/sidenet/owner/returns/">
+<meta property="og:title" content="What a Sidesuite earns you">
+<meta property="og:description" content="Your loan, property tax, insurance and rent in one place: what you keep each month and when your money comes back.">
+<meta property="og:image" content="https://sidesuites.com/img/home/sidesuites-aerial-1500.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/sidenet/sidenet.css">
+<link rel="stylesheet" href="/sidenet/owner/returns/calc.css">
+<script src="/sidenet/owner/returns/calc.js" defer></script>
+<style>
+  .returns{padding-block:clamp(2.5rem,6vw,4.5rem) clamp(4rem,8vw,6rem);border:0}
+  .returns-head{max-width:46rem;margin-bottom:clamp(1.75rem,4vw,2.75rem)}
+  .returns-head h1{font-size:clamp(2.25rem,5.2vw,3.75rem)}
+  .returns-next{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2.5rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/sidenet/" aria-label="SideNet home">
+      <svg viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="2" width="15" height="16" rx="4" fill="none" stroke="#f5f5f7" stroke-width="2"/><path d="M16 12h5" stroke="#3b8eff" stroke-width="2"/><rect x="21" y="8" width="8" height="10" rx="2.5" fill="#3b8eff"/></svg>
+      SideNet
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sidenet/#owners">For owners</a></li>
+      <li><a href="/adu-financing/">Financing</a></li>
+    </ul>
+    <a class="btn btn-primary btn-sm" href="/sidenet/owner/">Join as an owner</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="returns">
+    <div class="wrap">
+      <div class="returns-head" data-enter>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Owner math</p>
+        <h1>What a Sidesuite earns you.</h1>
+        <p class="lede">Every cost in one place: the loan, property tax, insurance, upkeep and the SideNet fee. Move the sliders to see what you keep each month and when your money comes back.</p>
+      </div>
+      <div id="calc" data-enter="2"><noscript><p class="muted">The calculator needs JavaScript turned on.</p></noscript></div>
+      <div class="returns-next">
+        <a class="btn btn-primary" href="/sidenet/owner/">Join as an owner</a>
+        <a class="btn btn-ghost" href="/check-my-lot/">Check my lot</a>
+        <a class="btn btn-ghost" href="/adu-financing/">Compare loans</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>SideNet by Sidesuites</span>
+    <nav aria-label="Footer"><a href="/">Sidesuites.com</a><a href="/sidenet/owner/">Join as an owner</a><a href="/adu-rental-income/">ADU rental income</a><a href="/faq/">FAQ</a></nav>
+  </div>
+</footer>
+<script>document.addEventListener('DOMContentLoaded', function () { SNReturns.mount(document.getElementById('calc')); });</script>
+</body>
+</html>
