@@ -60,7 +60,7 @@
   function capWhy(c) {
     return c.limit === 'zip'
       ? 'Set by HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + ' (FY' + c.zipFy + '), which is under 30% of income at ' + c.pct + '% of area median (' + usd(c.byIncome) + ').'
-      : 'Set by 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (HUD FY' + c.fy + ')' + (c.byZip ? ', which is under HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ').' : '.');
+      : 'Set by 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (HUD FY' + c.fy + ')' + (c.floored ? '. HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ') is too low to cover a new Sidesuite, so the income limit applies there.' : c.byZip ? ', which is under HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ').' : '.');
   }
   function utilText(u) { return u.utilities && !u.utilities.included ? '+ about ' + usd(u.utilities.estimate) + ' utilities' : 'Utilities included'; }
   function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
@@ -469,7 +469,7 @@
       var n = Math.round(+input.value || 0), s = SN.split(n), c = SN.cap({ zip: u.zip, kind: u.kind, utilities: util() });
       $('#rent-fee-k').textContent = s.free ? 'Sidenet fee · free through ' + monthYear(s.freeTo) : 'Sidenet fee (' + Math.round(s.rate * 100) + '%)';
       $('#rent-fee').textContent = s.free ? '$0' : '−' + usd(s.fee); $('#rent-net').textContent = usd(s.net);
-      if (c) $('#rent-help').innerHTML = '<b style="color:var(--text)">Up to ' + usd(c.cap) + (c.utilities ? ' + ' + usd(c.utilities) + ' utilities' : ', utilities included') + '.</b> Rent plus utilities stays at or under ' + usd(c.gross) + ', the lower of 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + ') and HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + (c.byZip ? ' (' + usd(c.byZip) + ')' : '') + '. It updates when HUD publishes new numbers.';
+      if (c) $('#rent-help').innerHTML = '<b style="color:var(--text)">Up to ' + usd(c.cap) + (c.utilities ? ' + ' + usd(c.utilities) + ' utilities' : ', utilities included') + '.</b> Rent plus utilities stays at or under ' + usd(c.gross) + ', ' + (c.floored ? '30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + '). HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ') is too low to cover a new Sidesuite, so it isn\u2019t used' : 'the lower of 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + ') and HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + (c.byZip ? ' (' + usd(c.byZip) + ')' : '')) + '. It updates when HUD publishes new numbers.';
       var over = c && n > c.cap; input.setAttribute('aria-invalid', over ? 'true' : 'false');
       err.textContent = over ? 'Above the limit. The most is ' + usd(c.cap) + '.' : '';
     };

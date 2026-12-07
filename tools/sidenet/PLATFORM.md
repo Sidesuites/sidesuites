@@ -180,27 +180,11 @@ The founder moved the cap to 80% of area median income and added a ZIP code limi
 - `zipPercent` is one number to change if the ZIP limit is too tight: HUD lets housing authorities set voucher limits at 90% to 110% of these rents.
 - The weekly `Sidenet AMI watch` Action now refreshes both parts. HUD publishes the ZIP rents each September for the year starting October 1. A bad read never lowers rents: the Action keeps the old numbers when a page fails its sanity checks.
 
-**Where owners lose money under this rule (flag for the founder).** With the calculator's typical numbers (all-in cost $125,000 Cesar / $140,000 Marcos, $10,000 cash, 8.5% for 20 years, renter pays utilities, rent at the cap), the owner's first-year cash flow is negative in the ADU-friendly ZIP codes where HUD's typical rent is lowest:
+**Owner floor on the ZIP limit (founder's decision, Dec 7 2026).** At HUD's ZIP rent, owners lost money in 11 of the 77 ADU-friendly ZIP codes (the Marcos in all 11, the Cesar in 3: 33023, 33060, 33127). The founder's rule: a homeowner should never pay for a tenant to live in their backyard. So `policy.zipFloor` = $1,775: HUD's ZIP rent sets the cap only where it is at least that much. Below it, the 80% AMI limit alone applies. With the calculator's typical numbers (all-in $140,000 Marcos / $125,000 Cesar, $10,000 cash, 8.5% for 20 years, renter pays utilities) a Marcos owner breaks even at about $1,754 a month with utilities and a Cesar owner at about $1,575; one floor covers both, including the Marcos renting as a studio in the City of Miami. It also lifts the studio limit in ZIP codes where HUD's studio rent is between $1,575 and $1,775.
 
-In the City of Miami a one bedroom needs 450 sq ft, so the Marcos (407 sq ft) rents as a studio there and gets the studio cap.
+Result: every ADU-friendly ZIP code is positive in year one. The thinnest is 33024 Pembroke Pines (+$34 a month for the Marcos). In the 11 former losers, the Marcos owner now keeps about $136 (Broward), $267 (Miami-Dade) or $142 (City of Miami, as a studio). HUD's ZIP rent now sets the cap in 17 of the 77.
 
-| Heat-map rank | ZIP | Place | Marcos cap | Marcos owner keeps a month | Cesar owner keeps a month |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 33023 | Miramar | $1,650 | −$95 | −$51 |
-| 15 | 33060 | Pompano Beach | $1,610 | −$132 | −$78 |
-| 22 | 33030 | Redland (unincorporated) | $1,700 | −$49 | not allowed |
-| 32 | 33138 | Upper East Side, City of Miami | $1,750 (studio) | −$3 | $161 |
-| 47 | 33150 | Unincorporated Miami-Dade | $1,660 | −$86 | not allowed |
-| 51 | 33034 | Unincorporated Miami-Dade | $1,660 | −$86 | not allowed |
-| 55 | 33004 | Dania Beach | $1,750 | −$3 | $41 |
-| 63 | 33127 | City of Miami | $1,570 (studio) | −$169 | −$5 |
-| 65 | 33135 | City of Miami | $1,740 (studio) | −$12 | $152 |
-| 68 | 33136 | City of Miami | $1,580 (studio) | −$159 | $5 |
-| 70 | 33128 | City of Miami | $1,610 (studio) | −$132 | $32 |
-
-So the Marcos loses money in 11 of the 77 ADU-friendly ZIP codes and the Cesar in 3. With `zipPercent` at 110, about 9 of the 11 turn positive (33023 goes to about +$57); 33127 and 33136 stay a little under (about −$25 and −$15).
-
-Thin but positive (under $100 a month for the Marcos): 33024 Pembroke Pines, 33167, 33147, 33319, 33313. Everywhere the 80% limit applies, owners keep about $264 a month with a Marcos in Miami-Dade and $135 in Broward. Full table: every ADU-friendly ZIP code, in the review page. Options: keep the rule and sell less in those ZIP codes; set `zipPercent` to 110; or use the ZIP limit only where it is above the owner's break-even.
+Market check for those 11 ZIP codes (Zillow, Dec 7 2026). Typical asking rent for all homes (ZORI, October 2026): 33023 $2,512, 33060 $2,379, 33138 $2,380, 33150 $2,330, 33034 $2,537, 33004 $2,561, 33127 $2,904, 33135 $2,029, 33136 $2,528, 33128 $2,472 (33030 not published). Miami metro: single-family homes $3,407 vs apartments $2,421, but single-family homes are mostly 2 to 4 bedrooms. Small detached homes listed for rent in these ZIP codes the same day (houses with a studio or one bedroom, 900 sq ft or less; 17 listings, rent usually without utilities): $925 to $2,500, median $1,500, average about $1,640. The newer ones (450 to 800 sq ft in 33127 and 33138) ask $2,000 to $2,500. So a new Sidesuite at the 80% limit ($1,901 to $2,043 with utilities) sits at the top of what small detached homes rent for there: it should lease, but slower than in Westchester or Kendall. Going above 80% AMI (100% would be about $2,550 for a one bedroom in Miami-Dade) would price these homes above that market.
 
 **Renters near you.** Backend action `sidenet_demand` (`tools/team-backend/Code.gs`): renters who signed up in the last 180 days, each email once, whose ZIP code's center is within 3 miles of the asked ZIP code's center (Census ZCTA shapes from the heat map, also in `sidenet/app/zips.json`). Counts only, never names. Cached 10 minutes. Shown on the owner sign-up page (as the owner types a ZIP code, and after joining), on Check My Lot results (when renting is possible) and in the returns calculator (once a ZIP code is entered), through `sidenet/demand.js`. Nothing shows until the backend is deployed, or when fewer than 3 renters are near: no estimated or padded numbers.
 

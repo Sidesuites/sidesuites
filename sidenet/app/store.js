@@ -155,7 +155,7 @@
     return v ? { rent: Math.floor(v * pct / 100), hud: v, pct: pct, listed: !!row, fy: s.fiscalYear, source: a.source } : null;
   }
   // The cap: rent + utilities stays at or under the lower of (a) 30% of income at the policy's % of area median and
-  // (b) HUD's rent for the ZIP code. limit says which one set it: 'income' or 'zip'.
+  // (b) HUD's rent for the ZIP code, when that is at least policy.zipFloor. limit says which one set it: 'income' or 'zip'.
   function capFor(unit) {
     if (!AMI) return null;
     var key = countyOf(unit.zip), c = AMI.counties[key], p = AMI.policy, beds = bedroomsOf(unit);
@@ -163,9 +163,10 @@
     var income = incomeAt(c, p.amiPercent, persons);
     var byIncome = Math.floor(income * p.rentShareOfIncome / 12);
     var z = zipRent(String(unit.zip), beds, key);
-    var gross = z ? Math.min(byIncome, z.rent) : byIncome;             // rent + utilities may not exceed this
+    var floored = !!(z && p.zipFloor && z.rent < p.zipFloor);           // HUD's ZIP rent too low to cover a Sidesuite: not used
+    var gross = z && !floored ? Math.min(byIncome, z.rent) : byIncome;  // rent + utilities may not exceed this
     var util = unit.utilities && !unit.utilities.included ? (unit.utilities.estimate || 0) : 0;
-    return { cap: gross - util, gross: gross, byIncome: byIncome, byZip: z ? z.rent : null, limit: z && z.rent < byIncome ? 'zip' : 'income', zip: String(unit.zip), zipFy: z ? z.fy : null,
+    return { cap: gross - util, gross: gross, byIncome: byIncome, byZip: z ? z.rent : null, limit: z && !floored && z.rent < byIncome ? 'zip' : 'income', floored: floored, floor: p.zipFloor || null, zip: String(unit.zip), zipFy: z ? z.fy : null,
       utilities: util, utilitiesIncluded: !util, utilitiesWhat: unit.utilities && unit.utilities.what, county: c.name, fy: c.fiscalYear, pct: p.amiPercent, persons: persons, bedrooms: beds, income: Math.round(income), source: c.source, zipSource: z ? z.source : null };
   }
   function rentFor(unit) { var c = capFor(unit); return c ? Math.min(unit.rent, c.cap) : unit.rent; }

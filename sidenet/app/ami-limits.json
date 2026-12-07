@@ -12,9 +12,9 @@
       "3": 4.5
     },
     "utilitiesCount": true,
-    "note": "Affordable (Florida Statutes 420.0004): rent plus utilities no more than 30% of income at the chosen percent of area median income. Sidenet uses 80% of area median (founder's decision, Dec 7 2026; it was 100%). Income is HUD's limit for the household size HUD assigns the bedroom count (studio = 1 person, one bedroom = 1.5). 50% and 80% use HUD's published limits; other percents scale HUD's 50% limit. ZIP limit (zipLimit): rent plus utilities also stays at or under HUD's Small Area Fair Market Rent for the home's ZIP code (what a typical home rents for there, utilities included; HUD's voucher limit in both counties). The cap is the lower of the two. zipPercent scales the ZIP limit (HUD lets housing authorities set voucher limits at 90% to 110% of it); 100 = HUD's number as published. When the renter pays utilities, the owner's estimate comes off the cap.",
+    "note": "Affordable (Florida Statutes 420.0004): rent plus utilities no more than 30% of income at the chosen percent of area median income. Sidenet uses 80% of area median (founder's decision, Dec 7 2026; it was 100%). Income is HUD's limit for the household size HUD assigns the bedroom count (studio = 1 person, one bedroom = 1.5). 50% and 80% use HUD's published limits; other percents scale HUD's 50% limit. ZIP limit (zipLimit): rent plus utilities also stays at or under HUD's Small Area Fair Market Rent for the home's ZIP code (what a typical home rents for there, utilities included; HUD's voucher limit in both counties). The cap is the lower of the two. zipPercent scales the ZIP limit (HUD lets housing authorities set voucher limits at 90% to 110% of it); 100 = HUD's number as published. zipFloor (founder's decision, Dec 7 2026): the ZIP limit is used only where it is at least this much. Where HUD's ZIP rent is lower, it would not cover a new Sidesuite (a typical Marcos owner breaks even at about $1,754 a month with utilities, a Cesar owner at about $1,575), so the income limit alone applies there. When the renter pays utilities, the owner's estimate comes off the cap.",
     "zipLimit": true,
-    "zipPercent": 100
+    "zipPercent": 100, "zipFloor": 1775
   },
   "counties": {
     "miami-dade": {
