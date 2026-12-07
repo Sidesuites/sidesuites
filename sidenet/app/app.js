@@ -29,9 +29,21 @@
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.5M12 16.8v.2"/>',
     out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
     gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>',
+    star: '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.3 2.9 8 7 9.5 4.1-1.5 7-5.2 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
     pin: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>'
   };
   var ic = function (n, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + I[n] + '</svg>'; };
+  var starSvg = '<svg viewBox="0 0 24 24" aria-hidden="true">' + '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>' + '</svg>';
+  function stars(id) { // "★ 4.9 · 12" (Uber / Airbnb style)
+    var r = SN.rating(id);
+    if (!r.count) return '<span class="stars new">New on SideNet</span>';
+    return '<span class="stars" aria-label="Rated ' + r.avg.toFixed(1) + ' out of 5 from ' + r.count + ' review' + (r.count > 1 ? 's' : '') + '">' + starSvg + r.avg.toFixed(1) + '<small>· ' + r.count + '</small></span>';
+  }
+  function starRow(n) { var h = ''; for (var i = 1; i <= 5; i++) h += '<svg viewBox="0 0 24 24" class="' + (i <= n ? 'on' : '') + '" aria-hidden="true">' + I.star + '</svg>'; return '<span class="srow" aria-label="' + n + ' out of 5 stars">' + h + '</span>'; }
+  function first(name) { return String(name).split(' ')[0]; }
+  function inDays(n) { var d = new Date(Date.now() + n * 864e5); return MONTHS[d.getMonth()] + ' ' + d.getDate(); }
+  function capText(c) { return 'HUD limit for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.county + ': ' + usd(c.cap) + '/mo'; }
   var chev = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true">' + I.chev + '</svg>';
   var LOGO = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="2" width="15" height="16" rx="4" fill="none" stroke="#f5f5f7" stroke-width="2"/><path d="M16 12h5" stroke="#3b8eff" stroke-width="2"/><rect x="21" y="8" width="8" height="10" rx="2.5" fill="#3b8eff"/></svg>';
 
@@ -118,10 +130,16 @@
         '<div class="ticks" aria-hidden="true">' + ticks + '</div><div class="rent-sub" style="margin:0">Sidesuites pays the $200, so your owner still gets full rent. If you move to another Sidesuite, you keep the months left.</div></div>' +
 
       '<h2 class="sec">Your home</h2>' +
-      '<ul class="rows"><li><a class="row" href="#/homes">' + '<span class="ic">' + ic('home') + '</span><span class="main"><span class="t">' + esc(u.model) + ' · ' + esc(u.label) + '</span><span class="s">' + esc(u.area) + ' · Owner ' + esc(owner.name) + '</span></span>' + chev + '</a></li></ul>' +
+      '<ul class="rows"><li><button class="row" type="button" data-reviews="' + owner.id + '">' + '<span class="ic">' + ic('home') + '</span><span class="main"><span class="t">' + esc(u.model) + ' · ' + esc(u.label) + '</span><span class="s">' + esc(u.area) + ' · Owner ' + esc(owner.name) + '</span></span><span class="end">' + stars(owner.id) + '</span>' + chev + '</button></li>' +
+        rateRow(owner, 'How is ' + esc(first(owner.name)) + ' as an owner?') + '</ul>' +
 
       '<h2 class="sec">Recent <a href="#/payments">See all</a></h2>' +
       payRows(hist);
+  }
+  function rateRow(other, ask) {
+    if (!SN.canReview(other.id)) return '';
+    var mine = SN.myReviewOf(other.id);
+    return '<li><button class="row" type="button" data-rate="' + other.id + '"><span class="ic blue">' + ic('star') + '</span><span class="main"><span class="t">' + (mine ? 'Your review of ' + esc(first(other.name)) : 'Rate ' + esc(other.name)) + '</span><span class="s">' + (mine ? esc(mine.text || 'No comment') : ask) + '</span></span>' + (mine ? '<span class="end">' + starRow(mine.stars) + '</span>' : '') + chev + '</button></li>';
   }
   function payRows(list) {
     if (!list.length) return '<div class="card empty">No payments yet.</div>';
@@ -137,6 +155,7 @@
       '<div class="split"><span>Rent</span><b class="num">' + usd(b.rent) + '</b></div>' +
       (b.perk ? '<div class="split"><span>SideNet perk · month ' + b.perkMonth + ' of 12</span><b class="num plus">−' + usd(b.perk) + '</b></div>' : '') +
       '<div class="split total"><span>You pay</span><b class="num">' + usd(b.total) + '</b></div>' +
+      (b.capped ? '<p class="note">HUD lowered the limit for this home, so your rent is capped at ' + usd(b.rent) + '.</p>' : '') +
       '<fieldset class="methods"><legend class="sr">Pay with</legend>' + me.methods.map(function (m, i) {
         return '<label class="method"><input type="radio" name="method" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span class="mi">' + ic(icons[m.kind]) + '</span><span class="mt">' + esc(m.label) + '<small>' + esc(m.sub) + '</small></span><span class="dot" aria-hidden="true"></span></label>';
       }).join('') + '</fieldset>' +
@@ -156,32 +175,70 @@
   var filter = 'all';
   function rHomes() {
     var list = SN.homes().filter(function (u) {
-      return filter === 'all' || (filter === 'studio' && u.kind === 'Studio') || (filter === 'one' && u.kind === 'One bedroom') || (filter === 'under' && u.rent - SN.PERK < 1200) || (filter === 'now' && u.available === 'Now');
+      return filter === 'all' || (filter === 'studio' && u.kind === 'Studio') || (filter === 'one' && u.kind === 'One bedroom') || (filter === 'under' && SN.rentFor(u) - SN.PERK < 1200) || (filter === 'now' && u.available === 'Now');
     });
     var chips = [['all', 'All'], ['studio', 'Studio'], ['one', 'One bedroom'], ['under', 'Under $1,200 with perk'], ['now', 'Available now']];
     return head('Homes', 'Sidesuites for rent in Miami-Dade and Broward.') +
       '<div class="chips" role="group" aria-label="Filter homes">' + chips.map(function (c) { return '<button class="chip" type="button" data-filter="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (list.length ? '<div class="homes">' + list.map(function (u) {
+        var rent = SN.rentFor(u);
         return '<button class="home" type="button" data-home="' + u.id + '"><div class="ph"><img src="' + u.photo + '" alt="" loading="lazy" width="720" height="540"><span class="pill">' + esc(u.available === 'Now' ? 'Available now' : 'From ' + u.available) + '</span></div>' +
-          '<div class="meta"><div><div class="t">' + esc(u.model) + ' · ' + esc(u.area) + '</div><div class="s">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div></div><div class="price"><b class="num">' + usd(u.rent - SN.PERK) + '/mo</b><s class="num">' + usd(u.rent) + '</s></div></div></button>';
+          '<div class="meta"><div><div class="t">' + esc(u.model) + ' · ' + esc(u.area) + '</div><div class="s">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div>' + stars(u.ownerId) + '</div><div class="price"><b class="num">' + usd(rent - SN.PERK) + '/mo</b><s class="num">' + usd(rent) + '</s></div></div></button>';
       }).join('') + '</div>' : '<div class="card empty">No homes match. Try another filter.</div>') +
-      '<p class="rent-sub" style="margin-top:1.5rem;font-size:.875rem">Prices show your first year with the $200 SideNet perk. Rent is set by each owner.</p>';
+      '<p class="rent-sub" style="margin-top:1.5rem;font-size:.875rem">Prices show your first year with the $200 SideNet perk. Owners set rent, and every rent on SideNet stays within HUD\u2019s affordability limit for its county. Stars are owner ratings from past renters.</p>';
   }
   function homeSheet(id) {
-    var u = SN.unit(id), done = SN.requested(id);
+    var u = SN.unit(id), done = SN.requested(id), rent = SN.rentFor(u), c = SN.cap(u), owner = SN.member(u.ownerId), revs = SN.reviewsOf(owner.id).slice(0, 2);
     var el = sheet(
       '<div style="margin:-1.5rem -1.5rem 1.25rem;aspect-ratio:16/10;overflow:hidden;border-radius:26px 26px 0 0"><img src="' + u.photo + '" alt="' + esc(u.model) + ' in ' + esc(u.area) + '" style="width:100%;height:100%;object-fit:cover"></div>' +
       '<h2 id="sheet-title">' + esc(u.model) + ' · ' + esc(u.area) + '</h2><p class="sub">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft · ' + (u.available === 'Now' ? 'Available now' : 'Available ' + esc(u.available)) + '</p>' +
-      '<div class="split"><span>Rent</span><b class="num">' + usd(u.rent) + '/mo</b></div>' +
+      '<div class="split"><span>Rent</span><b class="num">' + usd(rent) + '/mo</b></div>' +
       '<div class="split"><span>SideNet perk, first 12 months</span><b class="num plus">−' + usd(SN.PERK) + '</b></div>' +
-      '<div class="split total"><span>You pay</span><b class="num">' + usd(u.rent - SN.PERK) + '/mo</b></div>' +
-      '<p class="rent-sub" style="margin:1rem 0 1.25rem">Furnished. Its own door, kitchen and bath. Pay at the panel by the door, by bank or with Apple Pay.</p>' +
+      '<div class="split total"><span>You pay</span><b class="num">' + usd(rent - SN.PERK) + '/mo</b></div>' +
+      (c ? '<div class="afford">' + ic('shield') + '<span><b>Within HUD\u2019s affordability limit</b>' + capText(c) + ' (' + c.pct + '% of area median income, FY' + c.fy + ').</span></div>' : '') +
+      '<button class="owner" type="button" data-reviews="' + owner.id + '"><span class="avatar" aria-hidden="true">' + esc(owner.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><b>Owner ' + esc(owner.name) + '</b>' + stars(owner.id) + '</span>' + chev + '</button>' +
+      revs.map(reviewHtml).join('') +
+      '<p class="rent-sub" style="margin:1.25rem 0">Furnished. Its own door, kitchen and bath. Pay at the panel by the door, by bank or with Apple Pay.</p>' +
       '<button class="btn btn-primary btn-wide" type="button" data-act="request" data-id="' + id + '"' + (done ? ' disabled' : '') + '>' + (done ? 'Request sent' : 'Request to rent') + '</button>');
     el.querySelector('[data-act="request"]').addEventListener('click', function (e) {
       var b = e.currentTarget; b.disabled = true; b.textContent = 'Sending…';
       SN.requestHome(id).then(function () { b.textContent = 'Request sent'; toast('Request sent. The owner will reply in SideNet.'); });
     });
   }
+  // ------------------------------------------------------------ ratings
+  function reviewHtml(v) {
+    return '<div class="review"><div class="who"><b>' + esc(v.fromName) + '</b><span>' + starRow(v.stars) + '</span></div>' + (v.text ? '<p>' + esc(v.text) + '</p>' : '') + '<small>' + day(v.at) + '</small></div>';
+  }
+  function reviewsSheet(id) {
+    var m = SN.member(id), me = SN.me(), r = SN.rating(id), list = SN.reviewsOf(id), hidden = id === me.id ? SN.hiddenFor(id) : [];
+    var role = m.role === 'owner' ? 'Owner' : 'Renter';
+    sheet('<h2 id="sheet-title">' + esc(id === me.id ? 'Your reviews' : m.name) + '</h2><p class="sub">' + role + ' · Member #' + String(m.memberNo).padStart(4, '0') + (m.since ? ' · On SideNet since ' + m.since : '') + '</p>' +
+      (r.count ? '<div class="big" style="margin:0 0 .5rem"><div class="v num" style="display:flex;align-items:center;gap:.5rem">' + r.avg.toFixed(1) + '<span class="srow lg">' + starRow(Math.round(r.avg)) + '</span></div><div class="d">' + r.count + ' review' + (r.count > 1 ? 's' : '') + ' from ' + (m.role === 'owner' ? 'renters' : 'owners') + '</div></div>' : '<p class="note">No reviews yet.</p>') +
+      (hidden.length ? '<p class="note">' + hidden.length + ' new review' + (hidden.length > 1 ? 's' : '') + ' waiting. ' + (hidden.length > 1 ? 'They show' : 'It shows') + ' once you review back, or after ' + SN.BLIND_DAYS + ' days.</p>' : '') +
+      list.map(reviewHtml).join(''));
+  }
+  function rateSheet(id) {
+    var m = SN.member(id), me = SN.me(), mine = SN.myReviewOf(id), val = mine ? mine.stars : 0;
+    var words = ['', 'Poor', 'Not great', 'Okay', 'Good', 'Great'];
+    var opts = ''; for (var i = 1; i <= 5; i++) opts += '<label data-star="' + i + '"><input type="radio" name="stars" value="' + i + '"' + (i === val ? ' checked' : '') + '><span class="sr">' + i + ' star' + (i > 1 ? 's' : '') + ', ' + words[i] + '</span><svg viewBox="0 0 24 24" aria-hidden="true">' + I.star + '</svg></label>';
+    var el = sheet('<h2 id="sheet-title">' + (mine ? 'Edit your review' : 'Rate ' + esc(m.name)) + '</h2><p class="sub">' + (m.role === 'owner' ? 'Your owner' : 'Your renter') + '. ' + (m.role === 'owner' ? 'Upkeep, repairs, how they communicate.' : 'Paying on time, care of the home, communication.') + '</p>' +
+      '<fieldset class="rate"><legend class="sr">Stars</legend>' + opts + '</fieldset><p class="rate-word" aria-live="polite">' + (words[val] || 'Tap a star') + '</p>' +
+      '<div class="field"><label for="rv-text">Comment <span style="color:var(--text-2);font-weight:400">(optional)</span></label><textarea id="rv-text" maxlength="500" placeholder="' + (m.role === 'owner' ? 'Fixed the AC the same day.' : 'Always paid on time and kept the place spotless.') + '">' + esc(mine ? mine.text : '') + '</textarea><span class="err" id="rv-err" aria-live="polite"></span></div>' +
+      '<p class="note" style="margin-top:0">Keep it about the home and how things went. Leave out race, religion, national origin, sex, disability, family status and other protected traits. Reviews show once ' + esc(first(m.name)) + ' reviews you back, or after ' + SN.BLIND_DAYS + ' days.</p>' +
+      '<button class="btn btn-primary btn-wide" type="button" data-act="post-review">' + (mine ? 'Update review' : 'Post review') + '</button>');
+    var paint = function () { el.querySelectorAll('[data-star]').forEach(function (l) { l.classList.toggle('on', +l.getAttribute('data-star') <= val); }); el.querySelector('.rate-word').textContent = words[val] || 'Tap a star'; };
+    el.querySelectorAll('input[name=stars]').forEach(function (r) { r.addEventListener('change', function () { val = +r.value; paint(); $('#rv-err').textContent = ''; }); });
+    paint();
+    el.querySelector('[data-act="post-review"]').addEventListener('click', function (e) {
+      if (!val) { $('#rv-err').textContent = 'Choose 1 to 5 stars.'; el.querySelector('input[name=stars]').focus(); return; }
+      var b = e.currentTarget; b.disabled = true;
+      SN.review(id, val, $('#rv-text').value).then(function (res) {
+        el.innerHTML = '<div class="done"><div class="check"><svg viewBox="0 0 38 38" aria-hidden="true">' + I.check + '</svg></div><h2 id="sheet-title" tabindex="-1">Thanks for your review</h2><p class="sub">' + (res.shown ? 'It\u2019s live on ' + esc(first(m.name)) + '\u2019s profile.' : 'It shows once ' + esc(first(m.name)) + ' reviews you back, or on ' + inDays(SN.BLIND_DAYS) + '.') + '</p><button class="btn btn-quiet btn-wide" type="button" data-act="close">Done</button></div>';
+        el.querySelector('h2').focus(); render();
+      }, function (err) { b.disabled = false; $('#rv-err').textContent = err.message; });
+    });
+  }
+
   function rPayments(me) {
     var all = SN.history(), total = all.reduce(function (s, p) { return s + p.perk; }, 0);
     return head('Payments', 'Every rent payment through SideNet.') +
@@ -236,6 +293,7 @@
       : [['bank', 'Payout account', me.payout], ['doc', 'Leases and tax forms', '1099 ready in January'], ['bell', 'Notifications', 'Payments, repairs, new renters nearby'], ['help', 'Help', 'Chat with the SideNet team']];
     return head('Account') +
       '<div class="card" style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem"><span class="avatar" style="width:56px;height:56px;font-size:1.125rem" aria-hidden="true">' + esc(me.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><div><div style="font-weight:600;font-size:1.125rem">' + esc(me.name) + '</div><div class="rent-sub" style="margin:0">' + esc(me.email) + '</div></div><span class="pill info" style="margin-left:auto">Member #' + String(me.memberNo).padStart(4, '0') + '</span></div>' +
+      '<ul class="rows" style="margin-bottom:1rem"><li><button class="row" type="button" data-reviews="' + me.id + '"><span class="ic">' + ic('star') + '</span><span class="main"><span class="t">Your rating</span><span class="s">' + (me.role === 'owner' ? 'What renters say about you' : 'What owners say about you') + (SN.hiddenFor(me.id).length ? ' · ' + SN.hiddenFor(me.id).length + ' new' : '') + '</span></span><span class="end">' + stars(me.id) + '</span>' + chev + '</button></li></ul>' +
       '<ul class="rows">' + rows.map(function (r) { return '<li><button class="row" type="button" data-act="soon"><span class="ic">' + ic(r[0]) + '</span><span class="main"><span class="t">' + r[1] + '</span><span class="s">' + esc(r[2]) + '</span></span>' + chev + '</button></li>'; }).join('') + '</ul>' +
       '<ul class="rows" style="margin-top:1rem"><li><button class="row" type="button" data-act="signout"><span class="ic">' + ic('out') + '</span><span class="main"><span class="t">Sign out</span></span></button></li></ul>';
   }
@@ -245,7 +303,7 @@
     var units = SN.units(), pts = SN.payouts(), max = Math.max.apply(null, pts.map(function (p) { return p.amount; }).concat([1]));
     var year = pts.reduce(function (s, p) { return s + p.amount; }, 0);
     var rented = units.filter(function (u) { return u.renterId; });
-    var next = rented.reduce(function (s, u) { return s + SN.split(u.rent).net; }, 0);
+    var next = rented.reduce(function (s, u) { return s + SN.split(u).net; }, 0);
     var waiting = SN.waiting(me.zip).length;
     return head('Earnings') +
       '<section class="big" aria-label="Earnings"><div class="k">Paid to you in 2026</div><div class="v num">' + usd(year) + '</div><div class="d">Next payout <b>' + usd(next) + '</b> on Jan 2 · to ' + esc(me.payout) + '</div></section>' +
@@ -253,22 +311,44 @@
       '<h2 class="sec">Your units <a href="#/units">Details</a></h2>' +
       '<ul class="rows">' + units.map(function (u) {
         var r = u.renterId && SN.renter(u.renterId), paid = SN.paidThisMonth(u.id);
-        return '<li><a class="row" href="#/units"><span class="ic">' + ic('home') + '</span><span class="main"><span class="t">' + esc(u.model) + ' · ' + esc(u.label) + '</span><span class="s">' + (r ? esc(r.name) + ' · ' + usd(u.rent) + '/mo' : 'Vacant · ' + waiting + ' renters waiting nearby') + '</span></span><span class="end">' + (r ? (paid ? '<span class="pill ok">Dec paid</span>' : '<span class="pill due">Dec due</span>') : '<span class="pill mute">Vacant</span>') + '</span>' + chev + '</a></li>';
+        return '<li><a class="row" href="#/units"><span class="ic">' + ic('home') + '</span><span class="main"><span class="t">' + esc(u.model) + ' · ' + esc(u.label) + '</span><span class="s">' + (r ? esc(r.name) + ' · ' + usd(SN.rentFor(u)) + '/mo' : 'Vacant · ' + waiting + ' renters waiting nearby') + '</span></span><span class="end">' + (r ? (paid ? '<span class="pill ok">Dec paid</span>' : '<span class="pill due">Dec due</span>') : '<span class="pill mute">Vacant</span>') + '</span>' + chev + '</a></li>';
       }).join('') + '</ul>' +
       '<h2 class="sec">Renters near you</h2>' +
       '<a class="card" href="#/renters" style="display:flex;align-items:center;gap:1rem"><span class="rent-amt num">' + waiting + '</span><span class="rent-sub" style="margin:0;flex:1">renters joined SideNet looking for a home in ' + esc(me.zip) + '.</span>' + chev + '</a>';
   }
   function oUnits() {
     return head('Units', 'What each Sidesuite earns, after the SideNet fee.') + SN.units().map(function (u) {
-      var r = u.renterId && SN.renter(u.renterId), s = SN.split(u.rent);
+      var r = u.renterId && SN.renter(u.renterId), s = SN.split(u), c = SN.cap(u);
       return '<div class="card"><div class="rent-top"><div><div style="font-weight:600;font-size:1.125rem">' + esc(u.model) + ' · ' + esc(u.label) + '</div><div class="rent-sub">' + esc(u.area) + ' · ' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div></div>' + (r ? '<span class="pill ok">Rented</span>' : '<span class="pill mute">Vacant</span>') + '</div>' +
         '<div style="margin-top:1rem"><div class="split"><span>Rent</span><b class="num">' + usd(s.rent) + '</b></div>' +
         (r ? '<div class="split"><span>Renter’s $200 perk</span><b>Paid by Sidesuites</b></div>' : '') +
         '<div class="split"><span>SideNet fee (' + Math.round(s.rate * 100) + '%)</span><b class="num">−' + usd(s.fee) + '</b></div>' +
         '<div class="split total"><span>You get each month</span><b class="num">' + usd(s.net) + '</b></div></div>' +
-        (r ? '<p class="rent-sub" style="margin:.75rem 0 0">Renter: ' + esc(r.name) + ' · Member #' + String(r.memberNo).padStart(4, '0') + (SN.paidThisMonth(u.id) ? ' · December paid' : '') + '</p>' : '<div class="actions" style="margin-top:1rem"><a class="btn btn-primary btn-sm" href="#/renters">See renters waiting</a></div>') +
+        (c ? '<div class="afford">' + ic('shield') + '<span><b>' + (u.rent > c.cap ? 'Capped at the new HUD limit' : 'Within HUD\u2019s affordability limit') + '</b>' + capText(c) + ' · FY' + c.fy + '. ' + (u.rent > c.cap ? 'You set ' + usd(u.rent) + '; renters pay ' + usd(c.cap) + ' until you change it.' : usd(c.cap - u.rent) + ' of room.') + '</span></div>' : '') +
+        (r ? '<ul class="rows" style="margin-top:1rem"><li><button class="row" type="button" data-reviews="' + r.id + '"><span class="avatar" aria-hidden="true">' + esc(r.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><span class="t">' + esc(r.name) + '</span><span class="s">Member #' + String(r.memberNo).padStart(4, '0') + (SN.paidThisMonth(u.id) ? ' · December paid' : '') + '</span></span><span class="end">' + stars(r.id) + '</span>' + chev + '</button></li>' + rateRow(r, 'Paying on time, care of the home') + '</ul>' : '') +
+        '<div class="actions" style="margin-top:1rem"><button class="btn btn-quiet btn-sm" type="button" data-setrent="' + u.id + '">Change rent</button>' + (r ? '' : '<a class="btn btn-primary btn-sm" href="#/renters">See renters waiting</a>') + '</div>' +
         '</div>';
     }).join('');
+  }
+  function rentSheet(id) {
+    var u = SN.unit(id), c = SN.cap(u);
+    var el = sheet('<h2 id="sheet-title">Change rent</h2><p class="sub">' + esc(u.model) + ' · ' + esc(u.label) + ' · ' + esc(u.area) + '</p>' +
+      '<div class="field"><label for="rent-in">Monthly rent</label><div class="money"><span aria-hidden="true">$</span><input id="rent-in" type="number" inputmode="numeric" min="300" step="5" value="' + u.rent + '"' + (c ? ' max="' + c.cap + '"' : '') + ' aria-describedby="rent-help rent-err"></div><span class="err" id="rent-err" aria-live="polite"></span></div>' +
+      (c ? '<p class="note" id="rent-help"><b style="color:var(--text)">Up to ' + usd(c.cap) + '.</b> That is HUD\u2019s limit for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.county + ': 30% of the income limit at ' + c.pct + '% of area median (FY' + c.fy + '). It updates when HUD publishes new limits.</p>' : '') +
+      '<div class="split"><span>SideNet fee (' + Math.round(SN.NETWORK_FEE * 100) + '%)</span><b class="num" id="rent-fee"></b></div><div class="split total"><span>You get each month</span><b class="num" id="rent-net"></b></div>' +
+      '<button class="btn btn-primary btn-wide" type="button" data-act="save-rent" style="margin-top:1rem">Save rent</button>');
+    var input = $('#rent-in'), err = $('#rent-err');
+    var upd = function () {
+      var n = Math.round(+input.value || 0), s = SN.split(n);
+      $('#rent-fee').textContent = '−' + usd(s.fee); $('#rent-net').textContent = usd(s.net);
+      var over = c && n > c.cap; input.setAttribute('aria-invalid', over ? 'true' : 'false');
+      err.textContent = over ? 'Above the HUD limit. The most is ' + usd(c.cap) + '.' : '';
+    };
+    input.addEventListener('input', upd); upd(); input.focus(); input.select();
+    el.querySelector('[data-act="save-rent"]').addEventListener('click', function (e) {
+      var b = e.currentTarget; b.disabled = true;
+      SN.setRent(id, input.value).then(function (x) { closeSheet(); render(); toast('Rent set to ' + usd(x.rent) + '. Your renter is told 30 days ahead.'); }, function (er) { b.disabled = false; err.textContent = er.message; input.focus(); });
+    });
   }
   function oRenters(me) {
     var list = SN.waiting(me.zip);
@@ -300,7 +380,10 @@
 
   // ------------------------------------------------------------ events
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-act],[data-signin],[data-home],[data-filter],[data-repair]'); if (!t) return;
+    var t = e.target.closest('[data-act],[data-signin],[data-home],[data-filter],[data-repair],[data-rate],[data-reviews],[data-setrent]'); if (!t) return;
+    if (t.hasAttribute('data-rate')) return rateSheet(t.getAttribute('data-rate'));
+    if (t.hasAttribute('data-reviews')) return reviewsSheet(t.getAttribute('data-reviews'));
+    if (t.hasAttribute('data-setrent')) return rentSheet(t.getAttribute('data-setrent'));
     if (t.hasAttribute('data-signin')) { t.disabled = true; return SN.signIn(t.getAttribute('data-signin')).then(function () { location.hash = '#/'; render(); }); }
     if (t.hasAttribute('data-home')) return homeSheet(t.getAttribute('data-home'));
     if (t.hasAttribute('data-filter')) { filter = t.getAttribute('data-filter'); render(); var f = document.querySelector('[data-filter="' + filter + '"]'); if (f) f.focus(); return; }
@@ -318,5 +401,5 @@
     if (e.target.matches('[data-act="autopay"]')) { SN.setAutopay(e.target.checked); render(); toast(e.target.checked ? 'Autopay is on.' : 'Autopay is off.'); var a = $('#autopay'); if (a) a.focus(); }
   });
 
-  render();
+  SN.ready.then(render);
 })();

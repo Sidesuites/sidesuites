@@ -1,0 +1,34 @@
+{
+  "about": "HUD income limits for the SideNet counties. The app computes every rent cap from these numbers. tools/sidenet/update_ami.mjs refreshes them when HUD publishes a new fiscal year (GitHub Action: sidenet-ami-watch). Do not edit the HUD numbers by hand.",
+  "fiscalYear": 2026,
+  "updated": "2026-12-07",
+  "policy": {
+    "amiPercent": 60,
+    "rentShareOfIncome": 0.3,
+    "personsByBedrooms": { "0": 1, "1": 1.5, "2": 3, "3": 4.5 },
+    "utilityAllowance": 0,
+    "note": "Rent cap = 30% of the income limit at amiPercent of area median, for the household size HUD imputes to the bedroom count (studio = 1 person, one bedroom = 1.5), divided by 12, minus the utility allowance. 50% and 80% use HUD's published limits; other percents scale HUD's 50% limit (60% = 1.2 x the 50% limit, the HUD and tax-credit convention). amiPercent and utilityAllowance are placeholders for the founder to confirm."
+  },
+  "counties": {
+    "miami-dade": {
+      "name": "Miami-Dade",
+      "hudArea": "Miami-Miami Beach-Kendall, FL HUD Metro FMR Area",
+      "hudEntityId": "1208699999",
+      "fiscalYear": 2026,
+      "mfi": 89800,
+      "vli50": [47700, 54500, 61300, 68100, 73550, 79000, 84450, 89900],
+      "li80": [76300, 87200, 98100, 109000, 117750, 126450, 135150, 143900],
+      "source": "https://www.huduser.gov/datasets/il/il2026/summary?counties=1208699999&reporttype=county&states=12&year=2026"
+    },
+    "broward": {
+      "name": "Broward",
+      "hudArea": "Fort Lauderdale, FL HUD Metro FMR Area",
+      "hudEntityId": "1201199999",
+      "fiscalYear": 2026,
+      "mfi": 102500,
+      "vli50": [44350, 50700, 57000, 63400, 68450, 73550, 78650, 83700],
+      "li80": [71000, 81150, 91300, 101400, 109550, 117650, 125750, 133850],
+      "source": "https://www.huduser.gov/datasets/il/il2026/summary?counties=1201199999&reporttype=county&states=12&year=2026"
+    }
+  }
+}

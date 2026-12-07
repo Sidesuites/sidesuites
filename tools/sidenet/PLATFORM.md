@@ -76,3 +76,16 @@ What carries over to SideNet: rent collected in one pool and paid out by rules (
 3. A Stripe Connect sandbox: owner onboarding, a test rent charge with the $200 perk and the fee split.
 4. A door-panel app prototype for the S700.
 5. A Solana devnet program in Rust/Anchor for rent receipts and rewards points.
+
+## Added Dec 7, 2026: ratings and affordability caps
+
+**Ratings.** Renters and owners rate each other, 1 to 5 stars with an optional comment (up to 500 characters), once they have shared a paid month. Reviews are double-blind: a review shows once the other person reviews back, or after 14 days, so nobody rates in retaliation. Ratings show on listings (owner stars), in the home sheet, on the owner's unit card (renter stars) and in Account. The rating sheet reminds people to leave out protected traits (Fair Housing). Anyone can edit their own review.
+
+**Affordability caps.** Every rent stays within a HUD income-limit cap for its county and bedroom count:
+- Cap = 30% of the HUD income limit at the chosen percent of area median income, for the household size HUD assigns the bedroom count (studio = 1 person, one bedroom = 1.5), divided by 12, minus a utility allowance.
+- Numbers live in `sidenet/app/ami-limits.json` (HUD FY2026: Miami-Dade median family income $89,800, Broward $102,500).
+- At 60% of median, FY2026 caps are: Miami-Dade studio $1,431, one bedroom $1,533; Broward studio $1,330, one bedroom $1,425.
+- Owners cannot save a rent above the cap. If HUD lowers a cap, renters are charged the cap until the owner sets a new rent.
+- The `SideNet AMI watch` GitHub Action checks HUD every Tuesday. When HUD publishes a new fiscal year or a correction, it updates the JSON and opens an issue. It reads HUD's public page; add a free `HUD_API_TOKEN` repository secret to use HUD's API instead.
+
+**To confirm:** which percent of area median caps rent (60% is the placeholder; 80% gives Miami-Dade $1,907 studio and $2,043 one bedroom), and whether a utility allowance comes off the cap (placeholder $0).

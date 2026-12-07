@@ -88,6 +88,7 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
 .row .ic svg{width:20px;height:20px;fill:none;stroke:var(--text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .row .ic.ok svg{stroke:var(--ok)} .row .ic.blue svg{stroke:var(--accent)}
 .row .main{flex:1;min-width:0}
+.row .main > .t,.row .main > .s{display:block}
 .row .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .s{font-size:.875rem;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .end{text-align:right;flex:none}
@@ -230,3 +231,39 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
 @media (min-width:900px){.toast{bottom:1.5rem}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.done .check svg{stroke-dashoffset:0}}
+
+/* ---------------------------------------------------------- ratings */
+.stars{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;font-weight:600;color:var(--text);white-space:nowrap;margin-top:.15rem}
+.stars svg{width:13px;height:13px;fill:var(--text)}
+.stars small{color:var(--text-2);font-weight:400;font-size:.875rem}
+.stars.new{color:var(--text-2);font-weight:500}
+.srow{display:inline-flex;gap:1px}
+.srow svg{width:14px;height:14px;fill:var(--surface-3)}
+.srow svg.on{fill:var(--text)}
+.srow.lg svg{width:22px;height:22px}
+.rate{display:flex;justify-content:center;gap:.25rem;border:0;padding:0;margin:.25rem 0 .25rem}
+.rate label{position:relative;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;cursor:pointer}
+.rate input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.rate label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:0}
+.rate svg{width:38px;height:38px;fill:none;stroke:var(--text-3);stroke-width:1.4;stroke-linejoin:round;transition:transform .18s var(--ease),fill .15s,stroke .15s}
+.rate label.on svg{fill:var(--text);stroke:var(--text)}
+.rate label:active svg{transform:scale(.88)}
+.rate-word{text-align:center;color:var(--text-2);font-weight:500;margin:0 0 1.1rem;min-height:1.5em}
+.review{padding:1rem 0;border-top:1px solid var(--line)}
+.review .who{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.review p{margin:.35rem 0 .2rem;color:var(--text)}
+.review small{color:var(--text-3);font-size:.8125rem}
+.owner{display:flex;align-items:center;gap:.85rem;width:100%;margin:1.25rem 0 0;padding:.85rem 0;background:none;border:0;border-top:1px solid var(--line);text-align:left}
+.owner .main{flex:1;display:flex;flex-direction:column}
+.owner .chev{width:16px;height:16px;fill:none;stroke:var(--text-3);stroke-width:2}
+.row .avatar{width:38px;height:38px}
+
+/* ---------------------------------------------------------- affordability */
+.afford{display:flex;gap:.75rem;align-items:flex-start;margin-top:1rem;padding:.85rem 1rem;border-radius:14px;background:var(--ok-bg);font-size:.875rem;color:var(--text-2)}
+.afford svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ok);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.afford b{display:block;color:var(--text);font-weight:600;font-size:.9375rem}
+.note{background:var(--surface-2);border-radius:14px;padding:.85rem 1rem;font-size:.875rem;color:var(--text-2);margin:1rem 0}
+.money{position:relative}
+.money span{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);color:var(--text-2);pointer-events:none}
+.money input{padding-left:1.85rem}
+.field input[aria-invalid="true"]{border-color:var(--err)}
