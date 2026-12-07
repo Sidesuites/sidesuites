@@ -287,7 +287,7 @@
   }
 
   // ------------------------------------------------------------------ sheets
-  var TITLES = { signup: 'Sign up', login: 'Log in', perk: 'Your $200 pass', whygray: 'The map' };
+  var TITLES = { signup: 'Sign up', login: 'Log in', perk: 'Your $200 pass', whygray: 'The map', 'delete': 'Delete account' };
   var lastFocus;
   function closeSheet() {
     var s = $('.scrim'); if (!s) return;
@@ -320,6 +320,11 @@
     }
   });
   doc.addEventListener('click', function (e) {
+    if (e.target.closest('[data-delete-yes]')) {   // sign-up never reached the team: nothing to delete there
+      var unsent = (S.outbox || []).some(function (i) { return i.kind === 'signup'; });
+      if (unsent) S = {}; else { queue('delete'); S = { outbox: S.outbox }; }
+      save(); closeSheet(); toast('Your account is deleted.'); go(''); return;
+    }
     var o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openSheet(o.getAttribute('data-open')); return; }
     if (e.target.closest('[data-close]')) { closeSheet(); return; }
     var g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.getAttribute('data-go')); return; }
@@ -629,10 +634,14 @@
   function shareUrl() { var a = S.acct; return SITE + (a && a.ref ? '?ref=' + encodeURIComponent(a.ref) : ''); }
   function share() {
     var url = shareUrl(), text = 'I signed up for Sidenet: small backyard homes in Miami-Dade and Broward, priced for real paychecks. You get $200 off rent a month for your first year.';
-    if (navigator.share) { navigator.share({ title: 'Sidenet', text: text, url: url }).catch(function () {}); return; }
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied. Paste it in a text to a friend.'); }, function () {
-      var i = $('#share-url'); if (i) { i.value = url; i.select(); try { doc.execCommand('copy'); toast('Link copied.'); } catch (e) {} }
-    });
+    function copy() {
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied. Paste it in a text to a friend.'); }, function () {
+        var i = $('#share-url'); if (i && i.offsetParent) { i.value = url; i.select(); try { doc.execCommand('copy'); toast('Link copied.'); return; } catch (e) {} }
+        toast('Share this link: ' + url);
+      });
+    }
+    if (navigator.share) { navigator.share({ title: 'Sidenet', text: text, url: url }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); }); return; }
+    copy();
   }
 
   // ---------- profile
@@ -649,10 +658,7 @@
       $('[data-initial]').textContent = (first(n)[0] || 'S').toUpperCase();
     });
     $('[data-logout]').addEventListener('click', function () { S.on = false; save(); toast('You’re logged out.'); go(''); });
-    $('[data-delete]').addEventListener('click', function () {
-      if (!confirm('Delete your Sidenet account? Your $200 pass and your answers will be removed.')) return;
-      queue('delete'); var box = S.outbox; S = { outbox: box }; save(); toast('Your account is deleted.'); go('');
-    });
+    $('[data-delete]').addEventListener('click', function () { openSheet('delete'); });
   };
 
   // ------------------------------------------------------------------ start

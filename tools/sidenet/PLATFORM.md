@@ -192,3 +192,15 @@ Market check for those 11 ZIP codes (Zillow, Dec 7 2026). Typical asking rent fo
 
 **Sample homes** in the preview app moved to the top of the heat map ranking (Westchester 33155, Miramar 33029 and 33027, Palmetto Estates 33157, Pompano Beach 33064, Olympia Heights 33165, Kendall 33176, Miami Gardens 33056), each a model the local code allows: no Cesar (352 sq ft) where the minimum is 400 (unincorporated Miami-Dade, Miami Gardens, Plantation); no Marcos sold as a one bedroom in the City of Miami (450 minimum). Hollywood, North Miami and Hialeah are out of the samples (the heat map rates them too tough or conditional).
 
+
+## Renter site (Dec 7, 2026, night): /sidenet/ is white and renter-only
+
+The founder paused the owner side and asked for a renter sign-up that people who know nothing about housing can use.
+
+* **Flow:** Sign up (name, email, optional phone) → the Sidenet Pass ($200 off rent a month, first 12 months in a Sidesuite) is saved right away, rules behind "Learn more" → pick neighborhoods in order on the map (up to 10) → yearly pay (per year, month or hour) and household size, with a live budget (30% of pay) against the most a Sidesuite in their top pick can rent for → "Thank you" with their neighborhoods lighting up on a map → a signed-in home (pass, budget, neighborhoods, optional move timing, pets, car, share link).
+* **Map:** `sidenet/rent/areas.json`, built by `tools/sidenet/build_areas.mjs` from the ADU heat map. Each ZIP code takes its main city's verdict: GO = blue (pickable), CONDITIONAL = light blue "a few allowed" (pickable), TOO TOUGH = gray "not yet" (shown, not pickable). 93 pickable. 33101 (post-office boxes) is left out and Fisher Island is gray.
+* **Pay is never called AMI on the page.** What the team receives adds each renter's pay as a % of HUD's area median for their household size (HUD's 50% limit × 2) and a band: up to 50%, 50 to 80%, 80 to 120%, over 120%.
+* **Until the backend is deployed:** each sign-up, each set of answers and each later change is emailed to the team through Web3Forms (subject "Sidenet: new renter", "renter answers", "renter update"). Sends wait in the browser and retry if the connection drops. Log-in works only on the device the renter signed up with. Web3Forms' free plan allows 250 emails a month, about 120 renters.
+* **After the backend is deployed:** rows go to the SideNet tab (new columns: Areas, Area ZIPs, Income, Pay entered, AMI %, AMI band, Car, Updated), emails stop for renters whose save worked, log-in on any device uses a 6-digit emailed code, and the team page's **Sidenet renters** tab shows renters per neighborhood, top picks, typical budget and the AMI mix. Owner pages show "X people want to rent near you" plus their typical budget from 3 renters up.
+* **Moved:** the old dark landing is now `/sidenet/how/` (linked from the footer and the owner pages). `/sidenet/renter/` forwards to the sign-up, keeping `?ref=`.
+* **Not built (ideas for later):** Spanish; "near my work" (type a work ZIP to see neighborhoods within a short drive); a text message when a home opens; a weekly "people in your neighborhood" count once the backend is live.
