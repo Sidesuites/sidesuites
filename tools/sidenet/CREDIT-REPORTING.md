@@ -1,19 +1,19 @@
-# SideNet rent credit reporting: partner comparison
+# Sidenet rent credit reporting: partner comparison
 
 Research date: December 7, 2026. Public web pages only. Nobody was contacted. Every fact has a source link. "Not published" means I could not find it on a public page. Anything marked **(estimate)** is my estimate, not a vendor number.
 
 ## Summary and recommendation
 
-SideNet needs a partner that takes rent data from the platform (Stripe Connect ledger), reports on-time rent to all three bureaus, acts as the FCRA data furnisher, and handles disputes, at a price that works for tens to a few hundred leases. Only a few vendors sell that as a platform product with an API: Boom, Esusu, Piñata and CredHub. Boom is the only one with a published B2B price ($2 per renter per month, no monthly minimum, no implementation fee), but that price is stated for portfolios of 1,000+ units, so the small-volume price still needs a quote. Esusu has the strongest balance sheet, a documented dispute process, and is positive-only by policy, but its B2B price is quote-only and its client list is large operators. CredHub has a 50-unit minimum and is built around negative reporting. Jetty Credit and RentReporters are not set up for a platform like SideNet. LevelCredit is shutting down on January 6, 2027. Reporting directly to Experian and TransUnion is free, but it would make SideNet the furnisher with all the FCRA duties, which is too much at launch.
+Sidenet needs a partner that takes rent data from the platform (Stripe Connect ledger), reports on-time rent to all three bureaus, acts as the FCRA data furnisher, and handles disputes, at a price that works for tens to a few hundred leases. Only a few vendors sell that as a platform product with an API: Boom, Esusu, Piñata and CredHub. Boom is the only one with a published B2B price ($2 per renter per month, no monthly minimum, no implementation fee), but that price is stated for portfolios of 1,000+ units, so the small-volume price still needs a quote. Esusu has the strongest balance sheet, a documented dispute process, and is positive-only by policy, but its B2B price is quote-only and its client list is large operators. CredHub has a 50-unit minimum and is built around negative reporting. Jetty Credit and RentReporters are not set up for a platform like Sidenet. LevelCredit is shutting down on January 6, 2027. Reporting directly to Experian and TransUnion is free, but it would make Sidenet the furnisher with all the FCRA duties, which is too much at launch.
 
 **Recommendation: talk to Boom first and Esusu second.**
 
 1. **Boom (Rent Reporting-as-a-Service / BoomReport).** Built for "fintechs" and "system of record companies" with APIs, a sandbox, SDKs and webhooks. The partner sets the renter price, including $0. On-time-only reporting and opt-in enrollment are settings. Boom says it is an FCRA-regulated consumer reporting agency, manages Metro 2 furnishing, and resolves disputes with the bureaus. Watch-outs: the $2 price is for 1,000+ unit portfolios; Boom's main business is now a leasing CRM; many consumer complaints are about property managers auto-enrolling renters into a paid plan.
 2. **Esusu (Embedded rent reporting / RaaS).** APIs, SDKs and a sandbox for fintechs. Reports on-time payments only, to all three bureaus, with up to 24 months of backfill at no extra cost to the renter. Residents of partner properties are enrolled free. Esusu is the furnisher, uses e-Oscar for disputes, and raised $50M at a $1.2B valuation in December 2025. Watch-outs: price is quote-only; it may not take a platform this small; it has BBB complaints about renters enrolled by landlords without consent.
 
-**Backup:** Piñata ("Powered by Piñata"). It has an API link-out model for platforms, says it is the official data furnisher to all three bureaus, includes 24 months of back-reporting, and adds rewards that fit SideNet's loyalty idea. It did a similar deal with the rental platform RentSpree in November 2026. Platform pricing and dispute handling are not published.
+**Backup:** Piñata ("Powered by Piñata"). It has an API link-out model for platforms, says it is the official data furnisher to all three bureaus, includes 24 months of back-reporting, and adds rewards that fit Sidenet's loyalty idea. It did a similar deal with the rental platform RentSpree in November 2026. Platform pricing and dispute handling are not published.
 
-**Day-one stopgap (no integration):** renters can sign up themselves for Self's free rent reporting (3 bureaus, bank link). SideNet would not be involved in the reporting.
+**Day-one stopgap (no integration):** renters can sign up themselves for Self's free rent reporting (3 bureaus, bank link). Sidenet would not be involved in the reporting.
 
 ## Comparison table
 
@@ -26,7 +26,7 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 | **Jetty Credit** | Free at properties with Fannie Mae or Freddie Mac loans; otherwise a renter subscription, price set per property. | Experian, Equifax, TransUnion | Late payers are unenrolled, not reported late. | Not published. | Major PMS integrations. No public API. | Jetty is the furnisher. Jetty merged with Rhino (Feb 2025); focus is deposit insurance. Pages date from 2023–2024. |
 | **RentReporters** | Renter pays $94.95 setup + $10.95/mo or $105/yr. | Experian, Equifax, TransUnion | No. Late payments go to Equifax and TransUnion. | 2 years on current lease included; $50 per earlier lease. | Landlord confirms each month by text/email, or renter bank link. PM software tie-in (Rentec Direct), renter still pays. | Renter-paid only. No platform-paid program found. |
 | **LevelCredit** | n/a | n/a | n/a | n/a | n/a | Shutting down January 6, 2027. Moving users to Self. Exclude. |
-| **Experian RentBureau (direct)** | Free to furnish. SideNet carries all costs of being a furnisher. | Experian only | Only positive rent shows on Experian credit reports. | Furnisher decides. | Metro 2 file by secure transfer, or approved PMS | SideNet becomes the furnisher: credentialing, policies, e-Oscar disputes. Recommends 50+ records. |
+| **Experian RentBureau (direct)** | Free to furnish. Sidenet carries all costs of being a furnisher. | Experian only | Only positive rent shows on Experian credit reports. | Furnisher decides. | Metro 2 file by secure transfer, or approved PMS | Sidenet becomes the furnisher: credentialing, policies, e-Oscar disputes. Recommends 50+ records. |
 | **TransUnion Resident Credit (direct)** | "Costs nothing." | TransUnion only | No. Accepts positive and negative. | Not published. | Not published (contact sales). | Same furnisher burden as above. Boom, CredHub, Esusu and Piñata are listed TU partner furnishers. |
 | **Bloom Credit (Bloom+)** | Tiered, not published. | TransUnion and Experian only for consumer-permissioned rent | Yes. | Up to 24 months. | REST/GraphQL API | Bloom can be the furnisher. Rent must be paid "to verified property managers." Missing Equifax. |
 | **Self (renter-direct)** | Free to the renter. | Experian, Equifax, TransUnion | Not stated on page read. | Not stated on page read. | Renter links bank via Plaid. No platform integration. | Day-one stopgap only. "Only available for Self users." |
@@ -35,7 +35,7 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 
 ### Boom (boompay.app)
 
-- **What it sells to platforms.** "Rent Reporting-as-a-Service": "Modern APIs and UI tools for property management software and fintechs." It targets "companies that serve as a source of truth for rental payment data." SideNet fits that, since rent moves through its Stripe account. [boompay.app/rent-reporting-as-a-service](https://www.boompay.app/rent-reporting-as-a-service)
+- **What it sells to platforms.** "Rent Reporting-as-a-Service": "Modern APIs and UI tools for property management software and fintechs." It targets "companies that serve as a source of truth for rental payment data." Sidenet fits that, since rent moves through its Stripe account. [boompay.app/rent-reporting-as-a-service](https://www.boompay.app/rent-reporting-as-a-service)
 - **Who pays.** "Configure pricing to make rent reporting revenue-generating or offer it at no cost." Partners may "offer rent reporting for free and absorb the cost." [same page](https://www.boompay.app/rent-reporting-as-a-service)
 - **B2B price.** BoomReport Standard: $2 per renter per month. "No monthly minimum. No implementation fee." Fine print: "Pricing for companies with 1000+ unit portfolio size, subject to change." Custom tier: "Contact us," "100+ units." [boompay.app/boomreport](https://www.boompay.app/boomreport). A third-party review notes the $2 figure does not apply below 1,000 units and says to ask. [webpossible.com/vendors/boom](https://webpossible.com/vendors/boom/)
 - **Renter-direct price (for reference).** $5/month billed $60/year. Past rent: $25 one time for up to 24 months. 7-day money-back. [boompay.app/renters](https://www.boompay.app/renters). A 2025 review listed $3/month, so the renter price has gone up. [Business Insider 2025](https://www.businessinsider.com/personal-finance/credit-score/best-rent-reporting-services)
@@ -45,7 +45,7 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 - **Integration.** "Lifecycle APIs: Programmatically enroll users, pre-fill their data." Sandbox, SDKs, webhooks, changelog, dedicated Slack channel. Branded UI components or your own UI. Optional KYC module. "Ledger integrations: Detect rental payments ... via PMS or bank ledger." "Tradeline name customization on a user's credit report." SOC 2 Type 2. [RRaaS page](https://www.boompay.app/rent-reporting-as-a-service). PMS list: Buildium Premium, Entrata, ManageAmerica, Quext, Propertyware, Rent Manager, Rentvine, ResMan, Yardi, AppFolio (Lite). [boompay.app](https://www.boompay.app/). CSV upload also. Credentialing "in as few as 24 hours." [boompay.app/boomreport](https://www.boompay.app/boomreport)
 - **Furnisher and disputes.** "FCRA-regulated CRA: Trust Boom to manage FCRA compliance, audit logs, and Metro 2 furnishment guidelines." "Rapid dispute management ... (.12% average rate), rely on Boom to resolve issues directly with the CRAs." [RRaaS page](https://www.boompay.app/rent-reporting-as-a-service). "Boom is a credentialed rental payment data furnisher with the three major credit bureaus." [boompay.app/renters](https://www.boompay.app/renters)
 - **Opt-in model.** Three settings: Required, Opt-in, Opt-out. [boompay.app/boomreport](https://www.boompay.app/boomreport)
-- **Fit issues.** No minimum, which suits SideNet. The published price is for large portfolios, so the small-volume price is unknown. It works for "fintechs," which suggests it can work with a payment platform rather than a property manager.
+- **Fit issues.** No minimum, which suits Sidenet. The published price is for large portfolios, so the small-volume price is unknown. It works for "fintechs," which suggests it can work with a payment platform rather than a property manager.
 - **Company news.** $15M Series A announced August 18, 2026, led by S3 Ventures. [boompay.app/post](https://www.boompay.app/post/boomcrm-launch-series-a-funding). $20.5M raised since 2020. [s3vc.com](https://www.s3vc.com/news-and-insights/boom-raises-15m-series-a). The homepage now leads with "The Leasing Operating System" (BoomCRM, BoomScreen); rent reporting is one of three products. [boompay.app](https://www.boompay.app/)
 - **Reviews.** Boom cites a 4.6 app rating from 1,300+ reviews. [boompay.app/renters](https://www.boompay.app/renters). Trustpilot and BBB have many 1-star reviews. Common themes: renters auto-enrolled by their property manager into a paid plan, hard to opt out, fee not disclosed up front, verification failures. [Trustpilot](https://www.trustpilot.com/review/boompay.app), [BBB](https://www.bbb.org/us/tx/austin/profile/financial-technology/boom-pay-inc-0825-1000219980/customer-reviews). Most of these come from opt-out, renter-paid setups. A free, opt-in setup avoids them.
 - **Extras.** BoomReport+ adds identity theft protection (Aura, $1M insurance), price from sales. [boompay.app/boomreport](https://www.boompay.app/boomreport)
@@ -78,7 +78,7 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 - **Disputes.** Not published on the pages read.
 - **Opt-in model.** Opt-in or opt-out, platform's choice. [pinata.ai/platforms](https://www.pinata.ai/platforms/)
 - **Minimum units.** Not published.
-- **Recent news.** Partnership with RentSpree, announced November 17, 2026. RentSpree renters "opt in right inside RentSpree." This is the closest public example to what SideNet wants. [Business Wire](https://www.businesswire.com/news/home/20261111007717/en/Piata-Partners-With-RentSpree-to-Make-Rent-Rewarding-New-Partnership-Helps-Millions-of-Renters-Build-Credit-and-Earn-Rewards-With-Every-On-Time-Rent-Payment). Claims 2,200 property managers. [pinata.ai/property-managers](https://www.pinata.ai/property-managers/). Funding: not checked.
+- **Recent news.** Partnership with RentSpree, announced November 17, 2026. RentSpree renters "opt in right inside RentSpree." This is the closest public example to what Sidenet wants. [Business Wire](https://www.businesswire.com/news/home/20261111007717/en/Piata-Partners-With-RentSpree-to-Make-Rent-Rewarding-New-Partnership-Helps-Millions-of-Renters-Build-Credit-and-Earn-Rewards-With-Every-On-Time-Rent-Payment). Claims 2,200 property managers. [pinata.ai/property-managers](https://www.pinata.ai/property-managers/). Funding: not checked.
 - **Reviews.** A Reddit post reports a landlord enrolling a renter without permission. [Reddit](https://www.reddit.com/r/CRedit/comments/1nozqqb/landlord_signed_me_up_with_pi%C3%B1ata_without_my/)
 - **Extras.** Monthly reward points, gifts for move-in or renewal, ID theft protection, renters insurance. [pinata.ai/platforms](https://www.pinata.ai/platforms/)
 
@@ -92,7 +92,7 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 - **Integration.** "CRaaS" API for platforms; "We handle compliance and bureau reporting"; "Built-in dispute and support handling." [credhub.com/developers](https://credhub.com/developers/). PMS logos include Yardi, RealPage, Entrata, Buildium, MRI, Rent Manager, ResMan, Rentvine. [credhub.com](https://credhub.com/)
 - **Minimum units.** "CredHub does have a 50 unit minimum to get started." [credhub.com/faqs](https://credhub.com/faqs/)
 - **Furnisher and disputes.** "CredHub handles all questions and disputes with your residents." "CredHub handles credit bureau audits on behalf of platform providers." [credhub.com/faqs](https://credhub.com/faqs/). Who holds the bureau subscriber relationship is unclear. The FAQ says landlords "can now have a relationship with the major credit bureaus by partnering with CredHub" and that setting up a tradeline takes three to six weeks.
-- **Fit issues.** The 50-unit minimum is a blocker at launch. Negative reporting is the core product, which SideNet does not want by default.
+- **Fit issues.** The 50-unit minimum is a blocker at launch. Negative reporting is the core product, which Sidenet does not want by default.
 - **Reviews.** A Reddit post says a past landlord's CredHub reporting hurt a renter's score. [Reddit](https://www.reddit.com/r/personalfinance/comments/195tjmt/past_landlord_enrolled_me_in_credhub_tanked_my/)
 - **Extras.** CredHub Perks, ID theft protection (Allstate/InfoArmor). [credhub.com/faqs](https://credhub.com/faqs/)
 
@@ -122,14 +122,14 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 ### LevelCredit
 
 - Shutting down. "All LevelCredit accounts will close on January 6, 2027." Users move to Self Rent & Bills. Tradelines "will be closed in good standing." [levelcredit.com](https://www.levelcredit.com/). Exclude.
-- Lesson for SideNet: if a partner shuts down, renters' tradelines can be closed. Ask each vendor what happens to tradelines if the contract ends.
+- Lesson for Sidenet: if a partner shuts down, renters' tradelines can be closed. Ask each vendor what happens to tradelines if the contract ends.
 
 ### Direct furnishing: Experian RentBureau and TransUnion Resident Credit
 
 - **Experian RentBureau.** "RentBureau doesn't charge data furnishers for reporting rental data." Requires a credentialing application, a data release agreement, and "a copy of your company's policies and procedures regarding compliance." Data in Metro 2 by secure file transfer, or via an approved PMS. "No minimum ... but it's recommended to submit at least 50 records." SSN or date of birth is mandatory. Negative data is accepted, but "only positive rental history is included in Experian credit reports." The furnisher decides who opts in. Disputes come through e-Oscar. Experian does not sell Metro 2 software. [Experian RentBureau FAQ](https://www.experian.com/rental-property-solutions/rentbureau/frequently-asked-questions)
 - **TransUnion TruVision Resident Credit.** "Reporting rental payment information to TransUnion is fast, easy and costs nothing." It "accepts and discloses both positive and negative data." Listed partner furnishers include Boom, CredHub, Esusu, Piñata, Self and RentPlus. [transunion.com](https://www.transunion.com/solution/truvision/tenant-risk/resident-credit-risk)
 - **Equifax direct.** Not researched.
-- **What direct means for SideNet.** SideNet would be the furnisher. Under Regulation V it must investigate direct disputes and finish within the same window a bureau has under FCRA section 611(a)(1), then correct the data with every bureau it reported to. [12 CFR 1022.43](https://www.law.cornell.edu/cfr/text/12/1022.43). It would need three bureau setups, Metro 2 software and written compliance policies. Not worth it below a few thousand leases **(estimate)**.
+- **What direct means for Sidenet.** Sidenet would be the furnisher. Under Regulation V it must investigate direct disputes and finish within the same window a bureau has under FCRA section 611(a)(1), then correct the data with every bureau it reported to. [12 CFR 1022.43](https://www.law.cornell.edu/cfr/text/12/1022.43). It would need three bureau setups, Metro 2 software and written compliance policies. Not worth it below a few thousand leases **(estimate)**.
 
 ### Other options checked
 
@@ -143,10 +143,10 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 
 - Florida has no rent reporting statute today. A 2026 bill (SB 1626, House companion HB 1355) would have created section 83.684. Both died on March 13, 2026. [flsenate.gov SB 1626](https://www.flsenate.gov/Session/Bill/2026/1626)
 - What the bill would have required: written consent at lease signing or renewal, explaining benefits and risks "including the possibility of negative reporting"; the right to opt out at any time; 30 days' notice before starting or stopping reporting; a renter fee capped at the lesser of actual cost or $10/month; no reporting of the fee itself; no retaliation for opting out. Landlords with 15 or fewer units were exempt unless corporate and owning more than one building. [SB 1626 text](https://www.flsenate.gov/Session/Bill/2026/1626/BillText/Filed/HTML)
-- The bill could return in 2027 **(estimate)**. SideNet's plan (opt-in, free, positive-only) already meets every rule in it.
+- The bill could return in 2027 **(estimate)**. Sidenet's plan (opt-in, free, positive-only) already meets every rule in it.
 - California's AB 2747 and SB 1157 are the models vendors already build for. [Rentec Direct help](https://help.rentecdirect.com/article/690-integrations-rentreporters), [credhub.com/property_managers](https://credhub.com/property_managers/)
 
-## Design notes for SideNet
+## Design notes for Sidenet
 
 - **Opt-in, free, on-time only.** Most complaints across Boom, Esusu, Piñata and CredHub come from auto-enrollment, opt-out windows and surprise fees. See the review links above.
 - **Collect SSN or date of birth with consent.** Experian requires one of them. [Experian FAQ](https://www.experian.com/rental-property-solutions/rentbureau/frequently-asked-questions)
@@ -157,7 +157,7 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 
 **Pricing at low volume**
 1. What is the per-renter monthly price for 25, 100 and 300 enrolled renters? Is there a monthly minimum, setup fee or annual commitment?
-2. Can SideNet pay the full cost so renters pay $0? Is there a cheaper "positive-only, opt-in" tier?
+2. Can Sidenet pay the full cost so renters pay $0? Is there a cheaper "positive-only, opt-in" tier?
 3. Is the 24-month backfill included for platform-sponsored renters, or extra? What does it cost?
 4. Are there extra charges for disputes, bureau audits, API calls or support?
 
@@ -166,13 +166,13 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 6. Is there a sandbox, and how long does a typical integration take?
 7. Which fields do you need per renter and per payment? Is SSN required, or is date of birth enough?
 8. How do you verify the lease and the payment? Will you accept our payment ledger as proof, or do you need each owner to confirm?
-9. Our owners are mostly individuals with one ADU. Do the bureaus or your program accept rent paid to individual owners, with SideNet as the payee?
+9. Our owners are mostly individuals with one ADU. Do the bureaus or your program accept rent paid to individual owners, with Sidenet as the payee?
 10. The renter pays rent minus a $200 platform credit. Which amount do we report as rent?
-11. How are roommates, co-signers, move-outs, lease renewals and moves between SideNet homes handled?
-12. Can the tradeline show "SideNet" as the name? (Boom says it can customize tradeline names.)
+11. How are roommates, co-signers, move-outs, lease renewals and moves between Sidenet homes handled?
+12. Can the tradeline show "Sidenet" as the name? (Boom says it can customize tradeline names.)
 
 **Furnisher of record and disputes**
-13. Who is the furnisher of record with each bureau: you or SideNet? Whose subscriber code is used?
+13. Who is the furnisher of record with each bureau: you or Sidenet? Whose subscriber code is used?
 14. Who receives and answers direct disputes and e-Oscar disputes? What is your average time to resolve? What do you need from us, and how fast?
 15. Who keeps the written FCRA policies and procedures (Reg V accuracy and integrity) and handles bureau audits?
 16. Is reporting positive-only by contract, or can it be switched to full-file later? Who controls that switch?
@@ -180,7 +180,7 @@ SideNet needs a partner that takes rent data from the platform (Stripe Connect l
 **Florida-specific**
 17. Do you have Florida clients today? Any Florida-specific disclosures in your consent flow?
 18. If Florida passes a bill like SB 1626 (2026), will your consent and opt-out flow comply? Who updates it?
-19. Is your consent text written for SideNet as a platform, not a landlord?
+19. Is your consent text written for Sidenet as a platform, not a landlord?
 
 **Contract and risk**
 20. Contract length, auto-renewal and termination terms?

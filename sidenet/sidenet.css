@@ -1,4 +1,4 @@
-/* SideNet: the Sidesuites network. Its own look, separate from the main site:
+/* Sidenet: the Sidesuites network. Its own look, separate from the main site:
    black ground, one blue signal colour, system type, nothing decorative.
    Contrast on #000: text #F5F5F7 19.3:1, text-2 #A1A1A6 8.1:1, accent #3B8EFF 6.3:1. */
 :root{
@@ -26,7 +26,7 @@ a{color:inherit}
 .nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:1.5rem;height:60px}
 .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:600;font-size:1.125rem;letter-spacing:-.01em}
-.brand svg{width:30px;height:20px}
+.brand svg{width:26px;height:26px}
 .nav-links{display:flex;gap:1.75rem;margin-left:auto;list-style:none;padding:0;margin-block:0}
 .nav-links a{color:var(--text-2);text-decoration:none;font-size:.9375rem;padding:.5rem 0;transition:color .2s}
 .nav-links a:hover{color:var(--text)}
@@ -140,7 +140,7 @@ a.card:hover{transform:translateY(-2px);border-color:var(--line-2)}
 /* ------------------------------------------------ member card */
 .member{border-radius:var(--r-lg);padding:clamp(1.5rem,3vw,2.25rem);background:radial-gradient(120% 90% at 0% 0%,rgba(59,142,255,.28),transparent 55%),#0b0c0f;border:1px solid var(--line-2);aspect-ratio:1.586;display:flex;flex-direction:column;justify-content:space-between;max-width:440px;width:100%;margin-inline:auto;box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
 .member-top{display:flex;justify-content:space-between;align-items:center;font-weight:600}
-.member-top svg{width:36px;height:24px}
+.member-top svg{width:30px;height:30px}
 .member-no{font:600 clamp(2.25rem,5vw,3rem)/1 var(--mono);letter-spacing:-.02em}
 .member-sub{display:flex;justify-content:space-between;color:var(--text-2);font-size:.875rem}
 

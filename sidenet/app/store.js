@@ -1,12 +1,12 @@
-/* SideNet data layer.
+/* Sidenet data layer.
    Every screen talks only to window.SN (the functions at the bottom). Today they run on sample data kept in this
    browser (localStorage), so the app can be clicked through end to end with no real money. To go live, replace the
    bodies of these functions with calls to the real backend (database + Stripe Connect); the screens stay the same.
 
-   Money rules (from the SideNet Plan, Dec 6 2026):
-   - The SideNet perk: $200 off rent each month for a renter's first 12 months in a Sidesuite, one perk per home,
+   Money rules (from the Sidenet Plan, Dec 6 2026):
+   - The Sidenet perk: $200 off rent each month for a renter's first 12 months in a Sidesuite, one perk per home,
      paid by Sidesuites, so the owner still receives full rent.
-   - Money flows renter -> SideNet -> owner. SideNet keeps its network fee from the owner's side.
+   - Money flows renter -> Sidenet -> owner. Sidenet keeps its network fee from the owner's side.
    - NETWORK_FEE is a placeholder until the founder sets the fee.
 
    Affordability rule: every rent stays within the HUD income-limit cap for its county and bedroom count
@@ -16,9 +16,14 @@
    Due date: rent is due each month on the day of the month the lease between owner and renter was signed
    (a lease signed Oct 14 is due on the 14th). Paid on or before that day = on time. Short months use their last day.
 
-   Rewards (Dec 7 2026): 1 SideNet point per $1 of rent paid on time (value of a point: to be set by the founder).
-   Invites: $100 off the inviter's next rent when someone they invited signs a SideNet lease. Paid by Sidesuites,
+   Rewards (Dec 7 2026): 1 Sidenet point per $1 of rent paid on time (value of a point: to be set by the founder).
+   Invites: $100 off the inviter's next rent when someone they invited signs a Sidenet lease. Paid by Sidesuites,
    like the perk, so the owner still gets full rent.
+   Owner invites (Dec 7 2026): when an owner invites someone who then has a Sidesuite installed (final inspection
+   passed), the inviter gets $1,000 cash and 12 months with no Sidenet fee, paid by Sidesuites. The reward is for the
+   Sidesuite sale only: it does not depend on the new owner listing, renting or financing through Sidenet (Florida
+   ch. 475 bars paying unlicensed people for finding renters; RESPA bars paying for loan referrals). Free years from
+   more than one install run back to back. A W-9 is collected before the first payout; 1099-MISC at $2,000 a year.
    Credit: renters can opt in to have on-time rent reported to the credit bureaus (through a reporting partner).
 
    Ratings: renters and owners rate each other, 1 to 5 stars with a comment, once they have shared a paid month.
@@ -27,7 +32,9 @@
   var NETWORK_FEE = 0.03;           // placeholder: 3% of rent, charged to the owner
   var PERK = 200, PERK_MONTHS = 12;
   var INVITE_REWARD = 100, POINTS_PER_DOLLAR = 1;
-  var KEY = 'sidenet.preview.v4';
+  var OWNER_INVITE = { cash: 1000, months: 12 };   // per invited owner whose Sidesuite is installed
+  var NOW = '2026-12';                             // this month in the preview
+  var KEY = 'sidenet.preview.v5';
   var BLIND_DAYS = 14;
   var AMI = null;   // ami-limits.json, loaded below
 
@@ -38,7 +45,8 @@
         r1: { id: 'r1', role: 'renter', name: 'Ana Morales', email: 'ana@example.com', memberNo: 12, zip: '33135', unitId: 'u1', perkUsed: 2, autopay: false, creditReporting: false,
               invites: [{ name: 'Carla M.', status: 'leased', at: '2026-11-20', credit: 100, used: false }, { name: 'Diego R.', status: 'joined', at: '2026-12-03' }],
               methods: [{ id: 'apple', kind: 'apple', label: 'Apple Pay', sub: 'Visa •• 4242' }, { id: 'bank', kind: 'bank', label: 'Bank account', sub: 'Chase •• 6789 · No fee' }, { id: 'card', kind: 'card', label: 'Debit card', sub: 'Visa •• 4242' }] },
-        o1: { id: 'o1', role: 'owner', name: 'Luis Ortega', email: 'luis@example.com', memberNo: 7, zip: '33135', payout: 'Bank of America •• 1180', since: 2025 },
+        o1: { id: 'o1', role: 'owner', name: 'Luis Ortega', email: 'luis@example.com', memberNo: 7, zip: '33135', payout: 'Bank of America •• 1180', since: 2025,
+              invites: [{ name: 'Rosa D.', status: 'installed', at: '2026-06-09', installed: '2026-11-18', paid: '2026-11-25' }, { name: 'Tomás V.', status: 'building', at: '2026-10-02' }, { name: 'Kim L.', status: 'joined', at: '2026-12-01' }] },
         x1: { id: 'x1', role: 'owner', name: 'Marta Ruiz', memberNo: 3, since: 2025 },
         x2: { id: 'x2', role: 'owner', name: 'Carlos Peña', memberNo: 9, since: 2026 },
         x3: { id: 'x3', role: 'owner', name: 'Denise Brown', memberNo: 15, since: 2026 },
@@ -97,7 +105,7 @@
   var later = function (v) { return new Promise(function (r) { setTimeout(function () { r(v); }, 250); }); };
 
   // ------------------------------------------------------------ affordability (HUD income limits)
-  // Broward ZIP codes; every other SideNet ZIP (330xx to 332xx) is Miami-Dade.
+  // Broward ZIP codes; every other Sidenet ZIP (330xx to 332xx) is Miami-Dade.
   var BROWARD = /^(3300[49]|3301[9]|3302[0-9]|3306[0-9]|3307[0-9]|333\d\d|3344[12])$/;
   function countyOf(zip) { return BROWARD.test(String(zip)) ? 'broward' : 'miami-dade'; }
   function bedroomsOf(unit) { return unit.kind === 'Studio' ? 0 : unit.kind === 'One bedroom' ? 1 : (unit.bedrooms || 1); }
@@ -177,10 +185,25 @@
     var invite = Math.min(credits.reduce(function (s, i) { return s + i.credit; }, 0), rent - perk);
     return { unit: unit, period: period, due: dueDate(unit, period), rent: rent, perk: perk, invite: invite, inviteCount: credits.length, total: rent - perk - invite, perkMonth: perk ? renter.perkUsed + 1 : null, perkLeft: perkLeft, capped: rent < unit.rent };
   }
-  function ownerSplit(rent) { var fee = Math.round(rent * NETWORK_FEE); return { rent: rent, fee: fee, net: rent - fee, rate: NETWORK_FEE }; }
+  function addMonths(period, n) { var y = +period.slice(0, 4), m = +period.slice(5, 7) - 1 + n; return (y + Math.floor(m / 12)) + '-' + String(m % 12 + 1).padStart(2, '0'); }
+  // fee-free months an owner has earned from invites: 12 per installed Sidesuite, starting the month after it was
+  // installed, run back to back when they overlap
+  function freeWindow(owner) {
+    var done = ((owner && owner.invites) || []).filter(function (i) { return i.status === 'installed'; }).sort(function (a, b) { return a.installed < b.installed ? -1 : 1; });
+    if (!done.length) return null;
+    var from = addMonths(done[0].installed.slice(0, 7), 1), end = from;
+    done.forEach(function (i) { var start = addMonths(i.installed.slice(0, 7), 1); if (start < end) start = end; end = addMonths(start, OWNER_INVITE.months); });
+    return { from: from, to: addMonths(end, -1) };   // inclusive
+  }
+  function ownerSplit(rent, owner, period) {
+    var w = freeWindow(owner), p = period || NOW, free = !!(w && p >= w.from && p <= w.to);
+    var fee = free ? 0 : Math.round(rent * NETWORK_FEE);
+    return { rent: rent, fee: fee, net: rent - fee, rate: NETWORK_FEE, free: free, freeTo: free ? w.to : null, saved: free ? Math.round(rent * NETWORK_FEE) : 0 };
+  }
+  function ownerOf(unitId) { return db.units[unitId] && db.members[db.units[unitId].ownerId]; }
 
   window.SN = {
-    PERK: PERK, PERK_MONTHS: PERK_MONTHS, NETWORK_FEE: NETWORK_FEE, BLIND_DAYS: BLIND_DAYS, INVITE_REWARD: INVITE_REWARD,
+    PERK: PERK, PERK_MONTHS: PERK_MONTHS, NETWORK_FEE: NETWORK_FEE, BLIND_DAYS: BLIND_DAYS, INVITE_REWARD: INVITE_REWARD, OWNER_INVITE: OWNER_INVITE,
     dueDay: function (unit) { return dueDay(unit); },
     points: function () {
       var me = window.SN.me(), list = db.payments.filter(function (p) { return p.renterId === me.id && p.points; });
@@ -252,10 +275,11 @@
     // owner activity feed (newest first)
     activity: function () {
       var me = window.SN.me(), mine = function (unitId) { return db.units[unitId] && db.units[unitId].ownerId === me.id; }, ev = [];
-      db.payments.forEach(function (p) { if (mine(p.unitId)) ev.push({ kind: 'pay', at: p.paidAt, title: db.members[p.renterId].name.split(' ')[0] + ' paid ' + LONGM[+p.period.slice(5, 7) - 1] + ' rent', amount: ownerSplit(p.rent).net, sub: onTime(p) ? 'On time · ' + p.method : p.method }); });
+      db.payments.forEach(function (p) { if (mine(p.unitId)) ev.push({ kind: 'pay', at: p.paidAt, title: db.members[p.renterId].name.split(' ')[0] + ' paid ' + LONGM[+p.period.slice(5, 7) - 1] + ' rent', amount: ownerSplit(p.rent, me, p.period).net, sub: onTime(p) ? 'On time · ' + p.method : p.method }); });
+      (me.invites || []).forEach(function (i) { if (i.paid) ev.push({ kind: 'reward', at: i.paid, title: 'Invite reward: ' + i.name.split(' ')[0] + '\u2019s Sidesuite is installed', amount: OWNER_INVITE.cash, sub: OWNER_INVITE.months + ' months with no Sidenet fee' }); });
       db.reviews.forEach(function (v) { if (v.toId === me.id && visible(v)) ev.push({ kind: 'review', at: v.at, title: v.fromName + ' rated you ' + v.stars + ' stars', sub: v.text }); });
       db.repairs.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'repair', at: q.createdAt, title: 'Repair request: ' + q.area, sub: q.text }); });
-      db.requests.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'request', at: q.at.slice(0, 10), title: 'A renter asked about ' + db.units[q.unitId].model + ' · ' + db.units[q.unitId].label, sub: 'SideNet member · see Messages' }); });
+      db.requests.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'request', at: q.at.slice(0, 10), title: 'A renter asked about ' + db.units[q.unitId].model + ' · ' + db.units[q.unitId].label, sub: 'Sidenet member · see Messages' }); });
       return ev.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     },
     reset: function () { localStorage.removeItem(KEY); load(); },
@@ -290,13 +314,22 @@
     // owner
     units: function () { var me = window.SN.me(); return Object.keys(db.units).map(function (k) { return db.units[k]; }).filter(function (u) { return u.ownerId === me.id; }); },
     renter: function (id) { return db.members[id]; },
-    split: function (unitOrRent) { return ownerSplit(typeof unitOrRent === 'object' ? rentFor(unitOrRent) : unitOrRent); },
+    // what an owner keeps from a rent this month; the invite fee waiver counts only for the signed-in owner's own units
+    split: function (unitOrRent) {
+      var me = window.SN.me(), unit = typeof unitOrRent === 'object' ? unitOrRent : null;
+      var owner = me && me.role === 'owner' && (!unit || unit.ownerId === me.id) ? me : null;
+      return ownerSplit(unit ? rentFor(unit) : unitOrRent, owner);
+    },
+    ownerInvites: function () {
+      var me = window.SN.me(), list = me.invites || [], w = freeWindow(me);
+      return { list: list, window: w, installed: list.filter(function (i) { return i.status === 'installed'; }).length, cash: list.filter(function (i) { return i.paid; }).length * OWNER_INVITE.cash };
+    },
     paidThisMonth: function (unitId) { return db.payments.some(function (p) { return p.unitId === unitId && p.period === '2026-12'; }); },
     payouts: function () {
-      // the last six months of payouts to this owner (sample history before SideNet data begins)
+      // the last six months of payouts to this owner (sample history before Sidenet data begins)
       var base = [0, 0, 0, 0], hist = window.SN.history();
       var byMonth = { '2026-11': 0, '2026-12': 0 };
-      hist.forEach(function (p) { if (byMonth[p.period] != null) byMonth[p.period] += ownerSplit(p.rent).net; });
+      hist.forEach(function (p) { if (byMonth[p.period] != null) byMonth[p.period] += ownerSplit(p.rent, ownerOf(p.unitId), p.period).net; });
       var labels = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       return labels.map(function (l, i) { return { label: l, amount: i < 4 ? base[i] : byMonth[i === 4 ? '2026-11' : '2026-12'] }; });
     },

@@ -1,6 +1,6 @@
-/* SideNet join forms (/sidenet/renter/ and /sidenet/owner/).
+/* Sidenet join forms (/sidenet/renter/ and /sidenet/owner/).
    Each sign-up goes two ways so nothing is lost:
-   1. the Sidesuites backend (tools/team-backend, action "sidenet_join"), which saves it to the SideNet tab
+   1. the Sidesuites backend (tools/team-backend, action "sidenet_join"), which saves it to the "SideNet" sheet tab
       of the team Sheet and answers with a member number and a referral code;
    2. a Web3Forms email to the team, the same as the other forms on sidesuites.com.
    Until the backend URL is set in /js/team-api.js only the email is sent, and the page shows no member number. */
@@ -68,7 +68,7 @@
     var label = role === 'owner' ? 'owner' : 'renter';
     var mail = fetch(W3F.url, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(Object.assign({ access_key: W3F.key, subject: 'SideNet: new ' + label + ' - ' + (d.name || ''), from_name: 'SideNet' }, d))
+      body: JSON.stringify(Object.assign({ access_key: W3F.key, subject: 'Sidenet: new ' + label + ' - ' + (d.name || ''), from_name: 'Sidenet' }, d))
     }).then(function (r) { return r.json(); }).then(function (j) { if (!j.success) throw new Error('mail'); return true; });
 
     var saved = (window.SSTeam && SSTeam.configured())

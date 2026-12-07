@@ -2,7 +2,7 @@
 /* Keeps sidenet/app/ami-limits.json in step with HUD's income limits.
 
    HUD publishes new income limits once a fiscal year (usually in spring). This script looks for the newest
-   fiscal year HUD has published for each SideNet county, and rewrites the JSON when any number changes.
+   fiscal year HUD has published for each Sidenet county, and rewrites the JSON when any number changes.
    The app computes every rent cap from these numbers, so a HUD update changes the caps everywhere at once.
 
    Sources, in order:

@@ -1,10 +1,10 @@
-/* SideNet owner returns: what a Sidesuite costs, what it earns, and when the owner's money comes back.
+/* Sidenet owner returns: what a Sidesuite costs, what it earns, and when the owner's money comes back.
    One script for both places it lives: the public page (/sidenet/owner/returns/) and the owner app (#/returns).
 
    The math, month by month from the day the loan closes:
    - Loan = (all-in cost - cash from pocket) + closing costs, fixed payment over the term.
    - Loan payments start right away; rent starts after the build months. Those payments are part of what the owner puts in.
-   - Each rent month: rent - empty weeks - SideNet fee - property tax - insurance - upkeep - utilities (if included) - loan payment.
+   - Each rent month: rent - empty weeks - Sidenet fee - property tax - insurance - upkeep - utilities (if included) - loan payment.
    - Rent grows by rentGrowth and costs by costGrowth once a year. The loan payment stays fixed.
    - "Money back" = the first month the running total of everything paid and earned is back to zero.
    - "Counting the loan paid down" adds the principal paid, which is the owner's equity.
@@ -209,7 +209,7 @@
       });
       var m = MODELS[o.model];
       el.querySelector('[data-cost-hint]').textContent = m.name + ' is ' + usd(m.price) + '. With installation, architect, permits, impact fees and contractor, Sidesuites quotes $115,000–$150,000 for most lots.';
-      el.querySelector('[data-rent-hint]').innerHTML = 'Typical in ' + COUNTIES[o.county] + ': <b>' + usd(L.fmr - L.util) + '</b>' + (L.util ? ' + utilities' : '') + '. SideNet limit: <b>' + usd(L.max) + '</b>' + (L.util ? ' + utilities' : '') + '.';
+      el.querySelector('[data-rent-hint]').innerHTML = 'Typical in ' + COUNTIES[o.county] + ': <b>' + usd(L.fmr - L.util) + '</b>' + (L.util ? ' + utilities' : '') + '. Sidenet limit: <b>' + usd(L.max) + '</b>' + (L.util ? ' + utilities' : '') + '.';
       state = o;
       draw(model(o), o, L);
     }
@@ -218,7 +218,7 @@
       var m1 = R.month1, keep = m1.profit, back = dur(R.beCash), backEq = dur(R.beEq), y5 = R.at(5), y10 = R.at(10), m = MODELS[o.model];
       var put = R.mostIn > R.cashIn + 1 ? R.mostIn : R.cashIn;
       el.querySelector('[data-hero]').innerHTML = keep >= 0
-        ? '<div class="k">You keep each month, year one</div><div class="v num">' + usd(keep) + '</div><p>After the loan payment, property tax, insurance, upkeep, empty weeks and the SideNet fee. That’s <b>' + usd(R.years[0].profit) + '</b> in your first year, on <b>' + usd(put) + '</b> from your pocket.</p>'
+        ? '<div class="k">You keep each month, year one</div><div class="v num">' + usd(keep) + '</div><p>After the loan payment, property tax, insurance, upkeep, empty weeks and the Sidenet fee. That’s <b>' + usd(R.years[0].profit) + '</b> in your first year, on <b>' + usd(put) + '</b> from your pocket.</p>'
         : '<div class="k">You add each month, year one</div><div class="v num neg">' + usd(-keep) + '</div><p>At this rent the costs are higher than the rent for now. A rent closer to the typical <b>' + usd(L.fmr - L.util) + '</b>, a longer loan or more cash up front turns it around. Rent rises each year and the loan payment doesn’t, so it gets better with time.</p>';
       el.querySelector('[data-tiles]').innerHTML =
         tile('Your money back', back || 'Not in ' + R.horizon + ' years', back ? 'after the renter moves in. You put in ' + usd(R.cashIn) + ': ' + usd(Math.min(o.cash, o.cost)) + ' cash' + (o.build && R.loan ? ' + ' + o.build + ' loan payment' + (o.build > 1 ? 's' : '') + ' while it’s built' : '') + '.' + (R.mostIn > R.cashIn + 1 ? ' The early months add ' + usd(R.mostIn - R.cashIn) + ' more.' : '') : 'At this rent the cash never comes back. Try a higher rent or a longer loan.') +
@@ -238,14 +238,14 @@
     function bar(box, m1, o) {
       var parts = [['Loan payment', m1.loan], ['Property tax', m1.tax], ['Insurance', m1.insurance], ['Upkeep and repairs', m1.upkeep]];
       if (o.utilIncluded) parts.push(['Utilities', m1.util]);
-      parts.push(['Empty weeks (' + F.pct(o.vacancy) + ')', m1.empty], ['SideNet fee (' + o.fee + '%)', m1.fee]);
+      parts.push(['Empty weeks (' + F.pct(o.vacancy) + ')', m1.empty], ['Sidenet fee (' + o.fee + '%)', m1.fee]);
       var cost = parts.reduce(function (s, p) { return s + p[1]; }, 0), keep = m1.rent - cost, total = Math.max(m1.rent, cost);
       var segs = parts.map(function (p) { return '<i style="flex-grow:' + (p[1] / total).toFixed(4) + '" title="' + esc(p[0]) + ' ' + usd(p[1]) + '"></i>'; }).join('') + (keep > 0 ? '<i class="keep" style="flex-grow:' + (keep / total).toFixed(4) + '" title="You keep ' + usd(keep) + '"></i>' : '');
       box.innerHTML = '<div class="rc-bar" role="img" aria-label="Of ' + usd(m1.rent) + ' rent, ' + parts.map(function (p) { return p[0] + ' ' + usd(p[1]); }).join(', ') + (keep >= 0 ? ', you keep ' + usd(keep) : '; costs are ' + usd(-keep) + ' more than the rent') + '.">' + segs + '</div>' +
         '<dl class="rc-lines"><div class="top"><dt>Rent</dt><dd class="num">' + usd(m1.rent) + '</dd></div>' +
         parts.map(function (p) { return '<div><dt><i></i>' + p[0] + '</dt><dd class="num">−' + usd(p[1]).replace('−', '') + '</dd></div>'; }).join('') +
         '<div class="sum"><dt><i class="keep"></i>' + (keep >= 0 ? 'You keep' : 'You add') + '</dt><dd class="num">' + usd(Math.abs(keep)) + '</dd></div></dl>' +
-        '<p class="rc-foot">The renter’s $200 SideNet perk is paid by Sidesuites, so you get the full rent. Of the ' + usd(m1.loan) + ' loan payment, ' + usd(m1.principal) + ' pays down the loan and stays yours.</p>';
+        '<p class="rc-foot">The renter’s $200 Sidenet perk is paid by Sidesuites, so you get the full rent. Of the ' + usd(m1.loan) + ' loan payment, ' + usd(m1.principal) + ' pays down the loan and stays yours.</p>';
     }
 
     function nice(v) { var p = Math.pow(10, Math.floor(Math.log10(Math.max(1, Math.abs(v))))), d = v / p; return (d <= 1 ? 1 : d <= 2 ? 2 : d <= 2.5 ? 2.5 : d <= 5 ? 5 : 10) * p; }
@@ -306,12 +306,12 @@
       var items = [
         ['The cost', usd(o.cost) + ' all in: ' + m.name + ' (' + usd(m.price) + '), installation, architect, permits, impact fees and the contractor. Sidesuites quotes $115,000–$150,000 depending on the lot.'],
         ['The loan', 'You pay ' + usd(Math.min(o.cash, o.cost)) + '. The loan covers the other ' + usd(Math.max(0, o.cost - o.cash)) + (o.closing ? ' plus ' + usd(R.closingCost) + ' of closing costs (' + F.pct(o.closing) + ')' : '') + ': ' + usd(R.loan) + ' at ' + F.pct(o.rate) + ' for ' + o.term + ' years, ' + usd(R.payment) + ' a month. Payments start about a month after closing, so you make about ' + o.build + ' while the Sidesuite is built and permitted. Sidesuites’ lending partner RenoFi lends on your home’s value after the Sidesuite is built; its ADU loans run about 8.5%–11% (2026). A HELOC (7.5%–9.5%) can cost less if you have equity.'],
-        ['The rent', 'Typical rent for a ' + m.kind + ' in ' + COUNTIES[o.county] + ' is ' + usd(L.fmr) + ' a month with utilities (HUD Fair Market Rent, FY' + FMR.fy + ').' + (cap ? ' SideNet keeps rent plus utilities within ' + usd(cap.gross) + ', 30% of income at ' + cap.pct + '% of the area median (HUD FY' + cap.fy + '), so renters can afford it.' : '') + ' The renter’s $200 perk is paid by Sidesuites, not you.'],
-        ['Empty weeks', F.pct(o.vacancy) + ' of the rent, about ' + Math.round(o.vacancy / 100 * 365) + ' days a year between renters. SideNet members waiting near you help keep this low.'],
+        ['The rent', 'Typical rent for a ' + m.kind + ' in ' + COUNTIES[o.county] + ' is ' + usd(L.fmr) + ' a month with utilities (HUD Fair Market Rent, FY' + FMR.fy + ').' + (cap ? ' Sidenet keeps rent plus utilities within ' + usd(cap.gross) + ', 30% of income at ' + cap.pct + '% of the area median (HUD FY' + cap.fy + '), so renters can afford it.' : '') + ' The renter’s $200 perk is paid by Sidesuites, not you.'],
+        ['Empty weeks', F.pct(o.vacancy) + ' of the rent, about ' + Math.round(o.vacancy / 100 * 365) + ' days a year between renters. Sidenet members waiting near you help keep this low.'],
         ['Property tax', F.pct(o.taxPct) + ' of the cost a year: ' + usd(o.cost * o.taxPct / 100) + '. The county adds the Sidesuite to your home’s value at about 60%–80% of what it cost, and Miami-Dade and Broward rates run about 17–22 mills ($17–$22 per $1,000). Your homestead exemption still covers your house; the Sidesuite is taxed at the full rate.'],
         ['Insurance', usd(o.insurance) + ' a year to add the Sidesuite to your policy and cover it as a rental. Florida premiums vary more than anything else here, so get a quote. Homes built to the Florida hurricane code usually earn wind discounts.'],
         ['Upkeep', usd(o.upkeep) + ' a month set aside for repairs and, over the years, a new AC, water heater and appliances.'],
-        ['Utilities', o.utilIncluded ? 'Included in the rent: you pay about ' + usd(o.util) + ' a month.' : 'The renter pays them (about ' + usd(o.util) + ' a month), so they’re not your cost. SideNet subtracts them from the rent limit.'],
+        ['Utilities', o.utilIncluded ? 'Included in the rent: you pay about ' + usd(o.util) + ' a month.' : 'The renter pays them (about ' + usd(o.util) + ' a month), so they’re not your cost. Sidenet subtracts them from the rent limit.'],
         ['Over time', 'Rent rises ' + F.pct(o.rentGrowth) + ' a year and costs ' + F.pct(o.costGrowth) + '. The loan payment never changes, which is why profit grows each year.'],
         ['Income tax', 'Not taken out above. The IRS lets you deduct the loan interest (' + usd(y1.interest) + ' in year one) and depreciation (the cost spread over 27.5 years: about ' + usd(R.depreciation) + ' a year), so year one shows about ' + (taxable >= 0 ? usd(taxable) + ' of taxable profit' : 'a ' + usd(-taxable) + ' loss') + ' on paper. Ask your tax preparer.'],
         ['Not counted', 'What the Sidesuite adds to your home’s value. Appraisers usually count it, but we leave it out so the numbers stay conservative.']

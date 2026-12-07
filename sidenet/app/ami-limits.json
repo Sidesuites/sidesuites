@@ -1,5 +1,5 @@
 {
-  "about": "HUD income limits for the SideNet counties. The app computes every rent cap from these numbers. tools/sidenet/update_ami.mjs refreshes them when HUD publishes a new fiscal year (GitHub Action: sidenet-ami-watch). Do not edit the HUD numbers by hand.",
+  "about": "HUD income limits for the Sidenet counties. The app computes every rent cap from these numbers. tools/sidenet/update_ami.mjs refreshes them when HUD publishes a new fiscal year (GitHub Action: sidenet-ami-watch). Do not edit the HUD numbers by hand.",
   "fiscalYear": 2026,
   "updated": "2026-12-07",
   "policy": {
@@ -12,7 +12,7 @@
       "3": 4.5
     },
     "utilitiesCount": true,
-    "note": "Affordable (Florida Statutes 420.0004): rent plus utilities no more than 30% of income at the chosen percent of area median income. Florida counts households up to 120% of median (moderate income); SideNet uses 100% (founder's decision, Dec 7 2026). Income is HUD's limit for the household size HUD assigns the bedroom count (studio = 1 person, one bedroom = 1.5). 50% and 80% use HUD's published limits; other percents scale HUD's 50% limit (100% = 2 x the 50% limit, the HUD convention). When the renter pays utilities, the owner's estimate comes off the rent limit."
+    "note": "Affordable (Florida Statutes 420.0004): rent plus utilities no more than 30% of income at the chosen percent of area median income. Florida counts households up to 120% of median (moderate income); Sidenet uses 100% (founder's decision, Dec 7 2026). Income is HUD's limit for the household size HUD assigns the bedroom count (studio = 1 person, one bedroom = 1.5). 50% and 80% use HUD's published limits; other percents scale HUD's 50% limit (100% = 2 x the 50% limit, the HUD convention). When the renter pays utilities, the owner's estimate comes off the rent limit."
   },
   "counties": {
     "miami-dade": {

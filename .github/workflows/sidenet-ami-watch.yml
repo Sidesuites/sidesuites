@@ -1,8 +1,8 @@
-name: SideNet AMI watch
+name: Sidenet AMI watch
 
 # Weekly check for new HUD income limits (Miami-Dade and Broward). When HUD publishes a new fiscal
 # year, or corrects the current one, this updates sidenet/app/ami-limits.json, which moves every
-# SideNet rent cap, and opens an issue so the team sees which rents changed.
+# Sidenet rent cap, and opens an issue so the team sees which rents changed.
 # Optional secret HUD_API_TOKEN (free from huduser.gov) makes it use HUD's API instead of the web page.
 on:
   schedule:
@@ -32,7 +32,7 @@ jobs:
           git config user.name "sidenet-ami-bot"
           git config user.email "sidenet-ami-bot@users.noreply.github.com"
           git add sidenet/app/ami-limits.json
-          git commit -m "SideNet: HUD income limits update $(date -u +%F)"
+          git commit -m "Sidenet: HUD income limits update $(date -u +%F)"
           git push
       - name: Open an issue
         if: steps.ami.outputs.changed == '1'
@@ -40,5 +40,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NOTES: ${{ steps.ami.outputs.notes }}
         run: |
-          printf 'HUD published new income limits. SideNet rent caps now follow them.\n\n%s\n\nCheck any listing whose rent is now above its cap: the app charges the cap until the owner confirms.\n' "$NOTES" > body.md
-          gh issue create --title "SideNet: new HUD income limits $(date -u +%F)" --body-file body.md
+          printf 'HUD published new income limits. Sidenet rent caps now follow them.\n\n%s\n\nCheck any listing whose rent is now above its cap: the app charges the cap until the owner confirms.\n' "$NOTES" > body.md
+          gh issue create --title "Sidenet: new HUD income limits $(date -u +%F)" --body-file body.md
