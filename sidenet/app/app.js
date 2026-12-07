@@ -46,13 +46,18 @@
   function starRow(n) { var h = ''; for (var i = 1; i <= 5; i++) h += '<svg viewBox="0 0 24 24" class="' + (i <= n ? 'on' : '') + '" aria-hidden="true">' + I.star + '</svg>'; return '<span class="srow" aria-label="' + n + ' out of 5 stars">' + h + '</span>'; }
   function first(name) { return String(name).split(' ')[0]; }
   function inDays(n) { var d = new Date(Date.now() + n * 864e5); return MONTHS[d.getMonth()] + ' ' + d.getDate(); }
-  function capText(c) { return 'HUD limit for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.county + ': ' + usd(c.cap) + '/mo'; }
+  // "Limit for a one bedroom in Miami-Dade: $2,555/mo with utilities, so rent up to $2,460 + $95 FPL electric"
+  function capText(c) {
+    return 'Limit for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.county + ': ' + usd(c.gross) + '/mo with utilities' + (c.utilities ? ', so rent up to ' + usd(c.cap) + ' + ' + usd(c.utilities) + ' ' + esc(c.utilitiesWhat || 'utilities') : ', utilities included in rent');
+  }
+  function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function dueLabel(iso) { return LONG[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8, 10)); }
   var chev = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true">' + I.chev + '</svg>';
   var LOGO = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="2" width="15" height="16" rx="4" fill="none" stroke="#f5f5f7" stroke-width="2"/><path d="M16 12h5" stroke="#3b8eff" stroke-width="2"/><rect x="21" y="8" width="8" height="10" rx="2.5" fill="#3b8eff"/></svg>';
 
   var TABS = {
     // a 4th value of 'side' = sidebar only; the phone tab bar keeps five (Apple's limit)
-    renter: [['#/', 'Home', 'home'], ['#/homes', 'Homes', 'search'], ['#/messages', 'Messages', 'chat'], ['#/payments', 'Payments', 'card', 'side'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']],
+    renter: [['#/', 'Home', 'home'], ['#/homes', 'Homes', 'search'], ['#/messages', 'Messages', 'chat'], ['#/payments', 'Payments', 'card', 'side'], ['#/rewards', 'Rewards', 'gift', 'side'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']],
     owner: [['#/', 'Earnings', 'chart'], ['#/units', 'Units', 'units'], ['#/messages', 'Messages', 'chat'], ['#/renters', 'Renters', 'people', 'side'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']]
   };
 
@@ -126,16 +131,17 @@
     var hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
     return head(hi + ', ' + esc(me.name.split(' ')[0]) + '.') +
       '<section class="big" aria-label="Next rent">' +
-        '<div class="k">Rent due ' + month(b.period) + ' 1</div>' +
+        '<div class="k">Rent due ' + dueLabel(b.due) + '</div>' +
         '<div class="v num">' + usd(b.total) + '</div>' +
-        '<div class="d">' + (b.perk ? '<b>' + usd(b.perk) + ' off</b> with your SideNet perk · rent is ' + usd(b.rent) : 'Rent ' + usd(b.rent)) + '</div>' +
+        '<div class="d">' + (b.perk || b.invite ? '<b>' + usd(b.perk + b.invite) + ' off</b> with your ' + (b.perk && b.invite ? 'perk and invite reward' : b.perk ? 'SideNet perk' : 'invite reward') + ' · rent is ' + usd(b.rent) : 'Rent ' + usd(b.rent)) + '</div>' +
       '</section>' +
       '<div class="actions" style="margin-bottom:1rem"><button class="btn btn-primary" type="button" data-act="pay" style="flex:1;max-width:320px">Pay ' + usd(b.total) + '</button></div>' +
-      '<ul class="rows"><li><label class="row" for="autopay"><span class="ic blue">' + ic('bolt') + '</span><span class="main"><span class="t">Autopay</span><span class="s">' + (me.autopay ? 'On · paid from Chase •• 6789 on the 1st' : 'Pay on the 1st without thinking about it') + '</span></span><span class="switch"><input id="autopay" type="checkbox" data-act="autopay"' + (me.autopay ? ' checked' : '') + '><span></span></span></label></li>' + streakRow(me) + '</ul>' +
+      '<ul class="rows"><li><label class="row" for="autopay"><span class="ic blue">' + ic('bolt') + '</span><span class="main"><span class="t">Autopay</span><span class="s">' + (me.autopay ? 'On · paid from Chase •• 6789 on the ' + ord(SN.dueDay(b.unit)) : 'Pay on the ' + ord(SN.dueDay(b.unit)) + ' without thinking about it') + '</span></span><span class="switch"><input id="autopay" type="checkbox" data-act="autopay"' + (me.autopay ? ' checked' : '') + '><span></span></span></label></li>' + streakRow(me) + '</ul>' +
 
       '<h2 class="sec">Your SideNet perk</h2>' +
       '<div class="card"><div class="rent-top"><div><div class="t" style="font-weight:600">' + (b.perkLeft ? 'Month ' + (me.perkUsed + 1) + ' of 12' : 'All 12 months used') + '</div><div class="rent-sub">' + usd(saved) + ' saved so far · ' + usd(b.perkLeft * SN.PERK) + ' to go</div></div><span class="pill info">' + usd(SN.PERK) + ' a month</span></div>' +
         '<div class="ticks" aria-hidden="true">' + ticks + '</div><div class="rent-sub" style="margin:0">Sidesuites pays the $200, so your owner still gets full rent. If you move to another Sidesuite, you keep the months left.</div></div>' +
+      rewardsCard(me) +
 
       '<h2 class="sec">Your home</h2>' +
       '<ul class="rows"><li><button class="row" type="button" data-reviews="' + owner.id + '">' + '<span class="ic">' + ic('home') + '</span><span class="main"><span class="t">' + esc(u.model) + ' · ' + esc(u.label) + '</span><span class="s">' + esc(u.area) + ' · Owner ' + esc(owner.name) + '</span></span><span class="end">' + stars(owner.id) + '</span>' + chev + '</button></li>' +
@@ -147,7 +153,7 @@
   function streakRow(me) {
     var st = SN.streak(me.id), b = SN.bill(), next = st.months + 1;
     var dots = ''; for (var i = 0; i < 6; i++) dots += '<i class="' + (i < Math.min(st.months, 6) ? 'on' : '') + '"></i>';
-    return '<li><div class="row"><span class="ic ok">' + ic('bolt') + '</span><span class="main"><span class="t">' + (st.months ? st.months + ' month' + (st.months > 1 ? 's' : '') + ' on time' : 'Start your on-time streak') + '</span><span class="s">Pay by ' + month(b.period).slice(0, 3) + ' 5 to make it ' + next + '</span></span><span class="streak" aria-hidden="true">' + dots + '</span></div></li>';
+    return '<li><div class="row"><span class="ic ok">' + ic('bolt') + '</span><span class="main"><span class="t">' + (st.months ? st.months + ' month' + (st.months > 1 ? 's' : '') + ' on time' : 'Start your on-time streak') + '</span><span class="s">Pay by ' + dueLabel(b.due).slice(0, 3) + ' ' + (+b.due.slice(8, 10)) + ' to make it ' + next + '</span></span><span class="streak" aria-hidden="true">' + dots + '</span></div></li>';
   }
   function msgRow(other) {
     var t = SN.threadWith(other.id); if (!t) return '';
@@ -158,6 +164,31 @@
     var s = SN.split(u);
     return '<a class="card own" href="/" target="_blank" rel="noopener"><div><div class="k">Own one next</div><div class="t">A Sidesuite like yours earns its owner about <b class="num">' + usd(s.net) + '</b> a month.</div><div class="s">Have a backyard, or family with one? See how Sidesuites are built.</div></div>' + chev + '</a>';
   }
+  function rewardsCard(me) {
+    var pts = SN.points(), inv = SN.invites(), earned = inv.filter(function (i) { return i.credit; }).length;
+    return '<h2 class="sec">Rewards <a href="#/rewards">See all</a></h2>' +
+      '<div class="grid2 keep"><a class="card tile" href="#/rewards"><span class="ic-lg">' + ic('star') + '</span><div class="k">SideNet points</div><div class="v num">' + pts.total.toLocaleString('en-US') + '</div><div class="s">1 point per $1 of rent paid on time</div></a>' +
+      '<a class="card tile" href="#/rewards" data-scroll="invite"><span class="ic-lg blue">' + ic('gift') + '</span><div class="k">Invite friends</div><div class="v num">' + usd(SN.INVITE_REWARD) + '</div><div class="s">off your rent for each friend who signs a lease' + (earned ? ' · ' + earned + ' earned' : '') + '</div></a></div>';
+  }
+  function rRewards(me) {
+    var pts = SN.points(), inv = SN.invites(), b = SN.bill(), code = String(me.memberNo).padStart(4, '0'), link = location.origin + '/sidenet/?ref=' + code;
+    var status = { joined: ['Joined SideNet', 'mute'], leased: ['Signed a lease', 'ok'] };
+    return head('Rewards', 'For paying on time and bringing friends.') +
+      '<section class="big"><div class="k">SideNet points</div><div class="v num">' + pts.total.toLocaleString('en-US') + '</div><div class="d">1 point for every $1 of rent paid by the due date. Pay by ' + dueLabel(b.due) + ' to earn <b>' + b.rent.toLocaleString('en-US') + '</b> more.</div></section>' +
+      '<p class="note" style="margin-top:0">Ways to use points are coming soon.</p>' +
+      '<h2 class="sec" id="invite">Invite friends, get ' + usd(SN.INVITE_REWARD) + ' off rent</h2>' +
+      '<div class="card"><p class="rent-sub" style="margin:0 0 1rem">When someone you invite signs a lease on SideNet, you get ' + usd(SN.INVITE_REWARD) + ' off your next rent. They get the $200 a month SideNet perk. Sidesuites pays both, so owners still get full rent.</p>' +
+        '<div class="invite"><span class="code">' + esc(link.replace(/^https?:\/\//, '')) + '</span><button class="btn btn-primary btn-sm" type="button" data-act="share" data-link="' + esc(link) + '">Share link</button></div></div>' +
+      (inv.length ? '<ul class="rows" style="margin-top:.75rem">' + inv.map(function (i) {
+        var st = status[i.status] || status.joined;
+        return '<li><div class="row"><span class="avatar" aria-hidden="true">' + esc(i.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><span class="t">' + esc(i.name) + '</span><span class="s">' + st[0] + ' · ' + day(i.at) + '</span></span><span class="end">' + (i.credit ? '<span class="t num plus">' + usd(i.credit) + '</span><span class="pill ' + (i.used ? 'mute' : 'ok') + '">' + (i.used ? 'Used' : 'On next rent') + '</span>' : '<span class="pill mute">No lease yet</span>') + '</span></div></li>';
+      }).join('') + '</ul>' : '') +
+      '<h2 class="sec">Build credit with rent</h2>' +
+      '<ul class="rows"><li><label class="row" for="credit"><span class="ic blue">' + ic('chart') + '</span><span class="main"><span class="t">Report on-time rent</span><span class="s">' + (me.creditReporting ? 'On · ' + SN.streak(me.id).onTime + ' on-time payments to report' : 'Free. On-time rent can raise your score.') + '</span></span><span class="switch"><input id="credit" type="checkbox" data-act="credit"' + (me.creditReporting ? ' checked' : '') + '><span></span></span></label></li></ul>' +
+      '<p class="rent-sub" style="font-size:.875rem;margin-top:.75rem">SideNet sends your on-time payments to the credit bureaus through a reporting partner. Turn it off any time. Preview: nothing is reported yet.</p>' +
+      '<h2 class="sec">Points history</h2>' +
+      (pts.list.length ? '<ul class="rows">' + pts.list.map(function (p) { return '<li><div class="row"><span class="ic ok">' + ic('star') + '</span><span class="main"><span class="t">' + month(p.period) + ' rent, on time</span><span class="s">Paid ' + day(p.paidAt) + ' · due ' + day(p.due) + '</span></span><span class="end"><span class="t num plus">+' + p.points.toLocaleString('en-US') + '</span></span></div></li>'; }).join('') + '</ul>' : '<div class="card empty">Pay on time to earn your first points.</div>');
+  }
   function rateRow(other, ask) {
     if (!SN.canReview(other.id)) return '';
     var mine = SN.myReviewOf(other.id);
@@ -166,7 +197,7 @@
   function payRows(list) {
     if (!list.length) return '<div class="card empty">No payments yet.</div>';
     return '<ul class="rows">' + list.map(function (p) {
-      return '<li><div class="row"><span class="ic ok">' + ic('card') + '</span><span class="main"><span class="t">' + month(p.period) + ' rent</span><span class="s">' + day(p.paidAt) + ' · ' + esc(p.method) + (p.perk ? ' · perk −' + usd(p.perk) : '') + '</span></span><span class="end"><span class="t num">' + usd(p.rent - p.perk) + '</span><span class="pill ok">Paid</span></span></div></li>';
+      return '<li><div class="row"><span class="ic ok">' + ic('card') + '</span><span class="main"><span class="t">' + month(p.period) + ' rent</span><span class="s">' + day(p.paidAt) + ' · ' + esc(p.method) + (p.perk ? ' · perk −' + usd(p.perk) : '') + (p.invite ? ' · invite −' + usd(p.invite) : '') + '</span></span><span class="end"><span class="t num">' + usd(p.rent - p.perk - (p.invite || 0)) + '</span><span class="pill ok">Paid</span></span></div></li>';
     }).join('') + '</ul>';
   }
   function paySheet() {
@@ -176,6 +207,7 @@
       '<h2 id="sheet-title">Pay ' + month(b.period) + ' rent</h2><p class="sub">' + esc(b.unit.model) + ' · ' + esc(b.unit.area) + '</p>' +
       '<div class="split"><span>Rent</span><b class="num">' + usd(b.rent) + '</b></div>' +
       (b.perk ? '<div class="split"><span>SideNet perk · month ' + b.perkMonth + ' of 12</span><b class="num plus">−' + usd(b.perk) + '</b></div>' : '') +
+      (b.invite ? '<div class="split"><span>Invite reward' + (b.inviteCount > 1 ? ' × ' + b.inviteCount : '') + '</span><b class="num plus">−' + usd(b.invite) + '</b></div>' : '') +
       '<div class="split total"><span>You pay</span><b class="num">' + usd(b.total) + '</b></div>' +
       (b.capped ? '<p class="note">HUD lowered the limit for this home, so your rent is capped at ' + usd(b.rent) + '.</p>' : '') +
       '<fieldset class="methods"><legend class="sr">Pay with</legend>' + me.methods.map(function (m, i) {
@@ -187,7 +219,7 @@
       var btn = e.currentTarget, m = el.querySelector('input[name=method]:checked').value;
       btn.disabled = true; btn.textContent = 'Paying…';
       SN.pay(m).then(function (p) {
-        el.innerHTML = '<div class="done"><div class="check">' + '<svg viewBox="0 0 38 38" aria-hidden="true">' + I.check + '</svg></div><h2 id="sheet-title" tabindex="-1">Paid ' + usd(p.rent - p.perk) + '</h2><p class="sub">' + month(p.period) + ' rent · ' + esc(p.method) + '. A receipt is on its way to ' + esc(me.email) + '.</p><button class="btn btn-quiet btn-wide" type="button" data-act="close">Done</button></div>';
+        el.innerHTML = '<div class="done"><div class="check">' + '<svg viewBox="0 0 38 38" aria-hidden="true">' + I.check + '</svg></div><h2 id="sheet-title" tabindex="-1">Paid ' + usd(p.rent - p.perk - (p.invite || 0)) + '</h2>' + (p.points ? '<p class="earned">+' + p.points.toLocaleString('en-US') + ' points for paying on time</p>' : '') + '<p class="sub">' + month(p.period) + ' rent · ' + esc(p.method) + '. A receipt is on its way to ' + esc(me.email) + '.</p><button class="btn btn-quiet btn-wide" type="button" data-act="close">Done</button></div>';
         el.querySelector('h2').focus();
         render();
       });
@@ -217,7 +249,7 @@
       '<div class="split"><span>Rent</span><b class="num">' + usd(rent) + '/mo</b></div>' +
       '<div class="split"><span>SideNet perk, first 12 months</span><b class="num plus">−' + usd(SN.PERK) + '</b></div>' +
       '<div class="split total"><span>You pay</span><b class="num">' + usd(rent - SN.PERK) + '/mo</b></div>' +
-      (c ? '<div class="afford">' + ic('shield') + '<span><b>Within HUD\u2019s affordability limit</b>' + capText(c) + ' (' + c.pct + '% of area median income, FY' + c.fy + ').</span></div>' : '') +
+      (c ? '<div class="afford">' + ic('shield') + '<span><b>Within the affordability limit</b>' + capText(c) + ' (' + c.pct + '% of area median income, HUD FY' + c.fy + ').</span></div>' : '') +
       '<button class="owner" type="button" data-reviews="' + owner.id + '"><span class="avatar" aria-hidden="true">' + esc(owner.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><b>Owner ' + esc(owner.name) + '</b>' + stars(owner.id) + '</span>' + chev + '</button>' +
       revs.map(reviewHtml).join('') +
       '<p class="rent-sub" style="margin:1.25rem 0">Furnished. Its own door, kitchen and bath. Pay at the panel by the door, by bank or with Apple Pay.</p>' +
@@ -351,16 +383,20 @@
 
   function account(me) {
     var rows = me.role === 'renter'
-      ? [['card', 'Payment methods', 'Apple Pay, Chase •• 6789, Visa •• 4242'], ['doc', 'Lease', 'The Marcos · Unit B · 12 months'], ['bell', 'Notifications', 'Rent reminders, repairs, SideNet updates'], ['help', 'Help', 'Chat with the SideNet team']]
+      ? [['card', 'Payment methods', 'Apple Pay, Chase •• 6789, Visa •• 4242'], ['gift', 'Rewards', 'Points, invites, credit reporting'], ['doc', 'Lease', 'The Marcos · Unit B · signed Oct 14 · due the 14th'], ['bell', 'Notifications', 'Rent reminders, repairs, SideNet updates'], ['help', 'Help', 'Chat with the SideNet team']]
       : [['bank', 'Payout account', me.payout], ['doc', 'Leases and tax forms', '1099 ready in January'], ['bell', 'Notifications', 'Payments, repairs, new renters nearby'], ['help', 'Help', 'Chat with the SideNet team']];
     return head('Account') +
       '<div class="card" style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem"><span class="avatar" style="width:56px;height:56px;font-size:1.125rem" aria-hidden="true">' + esc(me.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><div><div style="font-weight:600;font-size:1.125rem">' + esc(me.name) + '</div><div class="rent-sub" style="margin:0">' + esc(me.email) + '</div></div><span class="pill info" style="margin-left:auto">Member #' + String(me.memberNo).padStart(4, '0') + '</span></div>' +
       '<ul class="rows" style="margin-bottom:1rem"><li><button class="row" type="button" data-reviews="' + me.id + '"><span class="ic">' + ic('star') + '</span><span class="main"><span class="t">Your rating</span><span class="s">' + (me.role === 'owner' ? 'What renters say about you' : 'What owners say about you') + (SN.hiddenFor(me.id).length ? ' · ' + SN.hiddenFor(me.id).length + ' new' : '') + '</span></span><span class="end">' + stars(me.id) + '</span>' + chev + '</button></li></ul>' +
-      '<ul class="rows">' + rows.map(function (r) { return '<li><button class="row" type="button" data-act="soon"><span class="ic">' + ic(r[0]) + '</span><span class="main"><span class="t">' + r[1] + '</span><span class="s">' + esc(r[2]) + '</span></span>' + chev + '</button></li>'; }).join('') + '</ul>' +
+      '<ul class="rows">' + rows.map(function (r) { return '<li><button class="row" type="button" ' + (r[1] === 'Rewards' ? 'data-go="#/rewards"' : 'data-act="soon"') + '><span class="ic">' + ic(r[0]) + '</span><span class="main"><span class="t">' + r[1] + '</span><span class="s">' + esc(r[2]) + '</span></span>' + chev + '</button></li>'; }).join('') + '</ul>' +
       '<ul class="rows" style="margin-top:1rem"><li><button class="row" type="button" data-act="signout"><span class="ic">' + ic('out') + '</span><span class="main"><span class="t">Sign out</span></span></button></li></ul>';
   }
 
   // ------------------------------------------------------------ owner screens
+  function payoutDay(rented) { // the day after the earliest rent due date
+    if (!rented.length) return 'the day after rent is due';
+    return 'Jan ' + (Math.min.apply(null, rented.map(function (u) { return SN.dueDay(u); })) + 1);
+  }
   function oHome(me) {
     var units = SN.units(), pts = SN.payouts(), max = Math.max.apply(null, pts.map(function (p) { return p.amount; }).concat([1]));
     var year = pts.reduce(function (s, p) { return s + p.amount; }, 0);
@@ -368,7 +404,7 @@
     var next = rented.reduce(function (s, u) { return s + SN.split(u).net; }, 0);
     var waiting = SN.waiting(me.zip).length;
     return head('Earnings') +
-      '<section class="big" aria-label="Earnings"><div class="k">Paid to you in 2026</div><div class="v num">' + usd(year) + '</div><div class="d">Next payout <b>' + usd(next) + '</b> on Jan 2 · to ' + esc(me.payout) + '</div></section>' +
+      '<section class="big" aria-label="Earnings"><div class="k">Paid to you in 2026</div><div class="v num">' + usd(year) + '</div><div class="d">Next payout <b>' + usd(next) + '</b> on ' + payoutDay(rented) + ' · to ' + esc(me.payout) + '</div></section>' +
       '<div class="card"><div class="chart" role="img" aria-label="Monthly payouts, July to December: ' + pts.map(function (p) { return p.label + ' ' + usd(p.amount); }).join(', ') + '">' + pts.map(function (p) { return '<div><i style="height:' + Math.max(4, p.amount / max * 100) + '%"></i><span>' + p.label + '</span></div>'; }).join('') + '</div></div>' +
       '<h2 class="sec">Your units <a href="#/units">Details</a></h2>' +
       '<ul class="rows">' + units.map(function (u) {
@@ -395,30 +431,36 @@
         (r ? '<div class="split"><span>Renter’s $200 perk</span><b>Paid by Sidesuites</b></div>' : '') +
         '<div class="split"><span>SideNet fee (' + Math.round(s.rate * 100) + '%)</span><b class="num">−' + usd(s.fee) + '</b></div>' +
         '<div class="split total"><span>You get each month</span><b class="num">' + usd(s.net) + '</b></div></div>' +
-        (c ? '<div class="afford">' + ic('shield') + '<span><b>' + (u.rent > c.cap ? 'Capped at the new HUD limit' : 'Within HUD\u2019s affordability limit') + '</b>' + capText(c) + ' · FY' + c.fy + '. ' + (u.rent > c.cap ? 'You set ' + usd(u.rent) + '; renters pay ' + usd(c.cap) + ' until you change it.' : usd(c.cap - u.rent) + ' of room.') + '</span></div>' : '') +
-        (r ? '<ul class="rows" style="margin-top:1rem"><li><button class="row" type="button" data-reviews="' + r.id + '"><span class="avatar" aria-hidden="true">' + esc(r.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><span class="t">' + esc(r.name) + '</span><span class="s">' + SN.streak(r.id).onTime + ' of ' + SN.streak(r.id).total + ' payments on time' + (SN.paidThisMonth(u.id) ? ' · December paid' : '') + '</span></span><span class="end">' + stars(r.id) + '</span>' + chev + '</button></li>' + msgRow(r) + rateRow(r, 'Paying on time, care of the home') + '</ul>' : '') +
+        (c ? '<div class="afford">' + ic('shield') + '<span><b>' + (u.rent > c.cap ? 'Capped at the new limit' : 'Within the affordability limit') + '</b>' + capText(c) + ' · ' + c.pct + '% of area median, HUD FY' + c.fy + '. ' + (u.rent > c.cap ? 'You set ' + usd(u.rent) + '; renters pay ' + usd(c.cap) + ' until you change it.' : usd(c.cap - u.rent) + ' of room.') + '</span></div>' : '') +
+        (r ? '<ul class="rows" style="margin-top:1rem"><li><button class="row" type="button" data-reviews="' + r.id + '"><span class="avatar" aria-hidden="true">' + esc(r.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><span class="t">' + esc(r.name) + '</span><span class="s">' + SN.streak(r.id).onTime + ' of ' + SN.streak(r.id).total + ' payments on time · due the ' + ord(SN.dueDay(u)) + (SN.paidThisMonth(u.id) ? ' · December paid' : '') + '</span></span><span class="end">' + stars(r.id) + '</span>' + chev + '</button></li>' + msgRow(r) + rateRow(r, 'Paying on time, care of the home') + '</ul>' : '') +
         '<div class="actions" style="margin-top:1rem"><button class="btn btn-quiet btn-sm" type="button" data-setrent="' + u.id + '">Change rent</button>' + (r ? '' : '<a class="btn btn-primary btn-sm" href="#/renters">See renters waiting</a>') + '</div>' +
         '</div>';
     }).join('');
   }
   function rentSheet(id) {
-    var u = SN.unit(id), c = SN.cap(u);
+    var u = SN.unit(id), ut = u.utilities || { included: true, estimate: 0 };
     var el = sheet('<h2 id="sheet-title">Change rent</h2><p class="sub">' + esc(u.model) + ' · ' + esc(u.label) + ' · ' + esc(u.area) + '</p>' +
-      '<div class="field"><label for="rent-in">Monthly rent</label><div class="money"><span aria-hidden="true">$</span><input id="rent-in" type="number" inputmode="numeric" min="300" step="5" value="' + u.rent + '"' + (c ? ' max="' + c.cap + '"' : '') + ' aria-describedby="rent-help rent-err"></div><span class="err" id="rent-err" aria-live="polite"></span></div>' +
-      (c ? '<p class="note" id="rent-help"><b style="color:var(--text)">Up to ' + usd(c.cap) + '.</b> That is HUD\u2019s limit for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.county + ': 30% of the income limit at ' + c.pct + '% of area median (FY' + c.fy + '). It updates when HUD publishes new limits.</p>' : '') +
+      '<div class="field"><label for="rent-in">Monthly rent</label><div class="money"><span aria-hidden="true">$</span><input id="rent-in" type="number" inputmode="numeric" min="300" step="5" value="' + u.rent + '" aria-describedby="rent-help rent-err"></div><span class="err" id="rent-err" aria-live="polite"></span></div>' +
+      '<ul class="rows" style="margin-bottom:1rem"><li><label class="row" for="util-inc"><span class="ic">' + ic('bolt') + '</span><span class="main"><span class="t">Utilities included</span><span class="s">Electric and water are in the rent</span></span><span class="switch"><input id="util-inc" type="checkbox"' + (ut.included ? ' checked' : '') + '><span></span></span></label></li></ul>' +
+      '<div class="field" id="util-field"' + (ut.included ? ' hidden' : '') + '><label for="util-in">Renter pays for utilities, about</label><div class="money"><span aria-hidden="true">$</span><input id="util-in" type="number" inputmode="numeric" min="0" step="5" value="' + (ut.estimate || '') + '" placeholder="95"></div></div>' +
+      '<p class="note" id="rent-help"></p>' +
       '<div class="split"><span>SideNet fee (' + Math.round(SN.NETWORK_FEE * 100) + '%)</span><b class="num" id="rent-fee"></b></div><div class="split total"><span>You get each month</span><b class="num" id="rent-net"></b></div>' +
       '<button class="btn btn-primary btn-wide" type="button" data-act="save-rent" style="margin-top:1rem">Save rent</button>');
-    var input = $('#rent-in'), err = $('#rent-err');
+    var input = $('#rent-in'), err = $('#rent-err'), inc = $('#util-inc'), uin = $('#util-in');
+    var util = function () { return { included: inc.checked, estimate: inc.checked ? 0 : Math.round(+uin.value || 0) }; };
     var upd = function () {
-      var n = Math.round(+input.value || 0), s = SN.split(n);
+      $('#util-field').hidden = inc.checked;
+      var n = Math.round(+input.value || 0), s = SN.split(n), c = SN.cap({ zip: u.zip, kind: u.kind, utilities: util() });
       $('#rent-fee').textContent = '−' + usd(s.fee); $('#rent-net').textContent = usd(s.net);
+      if (c) $('#rent-help').innerHTML = '<b style="color:var(--text)">Up to ' + usd(c.cap) + (c.utilities ? ' + ' + usd(c.utilities) + ' utilities' : ', utilities included') + '.</b> Rent plus utilities stays within 30% of income at ' + c.pct + '% of area median for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.county + ': ' + usd(c.gross) + ' (HUD FY' + c.fy + '). It updates when HUD publishes new limits.';
       var over = c && n > c.cap; input.setAttribute('aria-invalid', over ? 'true' : 'false');
-      err.textContent = over ? 'Above the HUD limit. The most is ' + usd(c.cap) + '.' : '';
+      err.textContent = over ? 'Above the limit. The most is ' + usd(c.cap) + '.' : '';
     };
-    input.addEventListener('input', upd); upd(); input.focus(); input.select();
+    [input, uin].forEach(function (x) { x.addEventListener('input', upd); }); inc.addEventListener('change', upd);
+    upd(); input.focus(); input.select();
     el.querySelector('[data-act="save-rent"]').addEventListener('click', function (e) {
       var b = e.currentTarget; b.disabled = true;
-      SN.setRent(id, input.value).then(function (x) { closeSheet(); render(); toast('Rent set to ' + usd(x.rent) + '. Your renter is told 30 days ahead.'); }, function (er) { b.disabled = false; err.textContent = er.message; input.focus(); });
+      SN.setRent(id, input.value, util()).then(function (x) { closeSheet(); render(); toast('Rent set to ' + usd(x.rent) + '. Your renter is told 30 days ahead.'); }, function (er) { b.disabled = false; err.textContent = er.message; input.focus(); });
     });
   }
   function oRenters(me) {
@@ -432,10 +474,10 @@
 
   // ------------------------------------------------------------ router
   var ROUTES = {
-    renter: { '#/': rHome, '#/homes': rHomes, '#/messages': messages, '#/payments': rPayments, '#/repairs': rRepairs, '#/account': account },
+    renter: { '#/': rHome, '#/homes': rHomes, '#/messages': messages, '#/payments': rPayments, '#/rewards': rRewards, '#/repairs': rRepairs, '#/account': account },
     owner: { '#/': oHome, '#/units': oUnits, '#/messages': messages, '#/renters': oRenters, '#/repairs': oRepairs, '#/account': account }
   };
-  var TITLES = { '#/messages': 'Messages', '#/': 'Home', '#/homes': 'Homes', '#/payments': 'Payments', '#/repairs': 'Repairs', '#/account': 'Account', '#/units': 'Units', '#/renters': 'Renters' };
+  var TITLES = { '#/rewards': 'Rewards', '#/messages': 'Messages', '#/': 'Home', '#/homes': 'Homes', '#/payments': 'Payments', '#/repairs': 'Repairs', '#/account': 'Account', '#/units': 'Units', '#/renters': 'Renters' };
   var prevRoute = null;
   function render() {
     var me = SN.me();
@@ -453,6 +495,8 @@
 
   // ------------------------------------------------------------ events
   document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (g) { location.hash = g.getAttribute('data-go'); return; }
+    var sc = e.target.closest('[data-scroll]'); if (sc) { e.preventDefault(); location.hash = '#/rewards'; setTimeout(function () { var x = document.getElementById(sc.getAttribute('data-scroll')); if (x) x.scrollIntoView(); }, 50); return; }
     var t = e.target.closest('[data-act],[data-signin],[data-home],[data-filter],[data-repair],[data-rate],[data-reviews],[data-setrent],[data-quick]'); if (!t) return;
     if (t.hasAttribute('data-quick')) return sendMsg(t.closest('form').getAttribute('data-thread'), t.getAttribute('data-quick'));
     if (t.hasAttribute('data-rate')) return rateSheet(t.getAttribute('data-rate'));
@@ -469,6 +513,12 @@
       case 'signout': SN.signOut(); location.hash = ''; return render();
       case 'reset': SN.reset(); closeSheet(); location.hash = ''; render(); return toast('Preview reset.');
       case 'soon': return toast('Coming in the next build.');
+      case 'share': {
+        var link = t.getAttribute('data-link'), text = 'Join me on SideNet: affordable Sidesuite homes, and $200 off rent each month for your first year.';
+        if (navigator.share) return navigator.share({ title: 'SideNet', text: text, url: link }).catch(function () {});
+        if (navigator.clipboard) return navigator.clipboard.writeText(link).then(function () { toast('Link copied.'); }, function () { toast(link); });
+        return toast(link);
+      }
     }
   });
   document.addEventListener('submit', function (e) {
@@ -476,6 +526,7 @@
     var m = $('#msg'); sendMsg(f.getAttribute('data-thread'), m.value);
   });
   document.addEventListener('change', function (e) {
+    if (e.target.matches('[data-act="credit"]')) { SN.setCreditReporting(e.target.checked); render(); toast(e.target.checked ? 'Credit reporting is on.' : 'Credit reporting is off.'); var c = $('#credit'); if (c) c.focus(); return; }
     if (e.target.matches('[data-act="autopay"]')) { SN.setAutopay(e.target.checked); render(); toast(e.target.checked ? 'Autopay is on.' : 'Autopay is off.'); var a = $('#autopay'); if (a) a.focus(); }
   });
 

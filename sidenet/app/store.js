@@ -13,12 +13,21 @@
    (ami-limits.json, kept current by the sidenet-ami-watch GitHub Action). Owners cannot set a rent above the cap,
    and if HUD lowers a cap, renters are charged the cap until the owner sets a new rent.
 
+   Due date: rent is due each month on the day of the month the lease between owner and renter was signed
+   (a lease signed Oct 14 is due on the 14th). Paid on or before that day = on time. Short months use their last day.
+
+   Rewards (Dec 7 2026): 1 SideNet point per $1 of rent paid on time (value of a point: to be set by the founder).
+   Invites: $100 off the inviter's next rent when someone they invited signs a SideNet lease. Paid by Sidesuites,
+   like the perk, so the owner still gets full rent.
+   Credit: renters can opt in to have on-time rent reported to the credit bureaus (through a reporting partner).
+
    Ratings: renters and owners rate each other, 1 to 5 stars with a comment, once they have shared a paid month.
    Reviews are double-blind (Airbnb style): a review shows once the other person has reviewed back, or after 14 days. */
 (function () {
-  var NETWORK_FEE = 0.08;           // placeholder: 8% of rent, charged to the owner
+  var NETWORK_FEE = 0.03;           // placeholder: 3% of rent, charged to the owner
   var PERK = 200, PERK_MONTHS = 12;
-  var KEY = 'sidenet.preview.v3';
+  var INVITE_REWARD = 100, POINTS_PER_DOLLAR = 1;
+  var KEY = 'sidenet.preview.v4';
   var BLIND_DAYS = 14;
   var AMI = null;   // ami-limits.json, loaded below
 
@@ -26,7 +35,8 @@
     return {
       me: null,
       members: {
-        r1: { id: 'r1', role: 'renter', name: 'Ana Morales', email: 'ana@example.com', memberNo: 12, zip: '33135', unitId: 'u1', perkUsed: 2, autopay: false,
+        r1: { id: 'r1', role: 'renter', name: 'Ana Morales', email: 'ana@example.com', memberNo: 12, zip: '33135', unitId: 'u1', perkUsed: 2, autopay: false, creditReporting: false,
+              invites: [{ name: 'Carla M.', status: 'leased', at: '2026-11-20', credit: 100, used: false }, { name: 'Diego R.', status: 'joined', at: '2026-12-03' }],
               methods: [{ id: 'apple', kind: 'apple', label: 'Apple Pay', sub: 'Visa •• 4242' }, { id: 'bank', kind: 'bank', label: 'Bank account', sub: 'Chase •• 6789 · No fee' }, { id: 'card', kind: 'card', label: 'Debit card', sub: 'Visa •• 4242' }] },
         o1: { id: 'o1', role: 'owner', name: 'Luis Ortega', email: 'luis@example.com', memberNo: 7, zip: '33135', payout: 'Bank of America •• 1180', since: 2025 },
         x1: { id: 'x1', role: 'owner', name: 'Marta Ruiz', memberNo: 3, since: 2025 },
@@ -35,16 +45,16 @@
         x4: { id: 'x4', role: 'owner', name: 'Joel Pierre', memberNo: 21, since: 2026 }
       },
       units: {
-        u1: { id: 'u1', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Coral Way', zip: '33135', rent: 1450, ownerId: 'o1', renterId: 'r1', photo: '/img/home/interior-marcos-living-720.webp', label: 'Unit B' },
-        u2: { id: 'u2', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Little Havana', zip: '33135', rent: 1295, ownerId: 'o1', renterId: null, photo: '/img/home/interior-cesar-dining-720.webp', label: 'Backyard studio', available: 'Feb 1' },
-        u3: { id: 'u3', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Westchester', zip: '33155', rent: 1525, ownerId: 'x1', renterId: null, photo: '/img/home/sidesuites-door-960.webp', label: 'Yellow door', available: 'Now' },
-        u4: { id: 'u4', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Hialeah', zip: '33012', rent: 1250, ownerId: 'x2', renterId: null, photo: '/img/home/sidesuites-angle-blue-960.webp', label: 'Blue door', available: 'Mar 1' },
-        u5: { id: 'u5', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Hollywood', zip: '33020', rent: 1425, ownerId: 'x3', renterId: null, photo: '/img/home/sidesuites-angle-red-960.webp', label: 'Red door', available: 'Now' },
-        u6: { id: 'u6', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'North Miami', zip: '33161', rent: 1275, ownerId: 'x4', renterId: null, photo: '/img/home/sidesuites-angle-yellow-960.webp', label: 'Corner lot', available: 'Feb 15' }
+        u1: { id: 'u1', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Coral Way', zip: '33135', rent: 1450, ownerId: 'o1', renterId: 'r1', photo: '/img/home/interior-marcos-living-720.webp', label: 'Unit B', lease: { signed: '2026-10-14' }, utilities: { included: true, estimate: 0 } },
+        u2: { id: 'u2', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Little Havana', zip: '33135', rent: 1295, ownerId: 'o1', renterId: null, photo: '/img/home/interior-cesar-dining-720.webp', label: 'Backyard studio', available: 'Feb 1', utilities: { included: false, estimate: 95, what: 'FPL electric' } },
+        u3: { id: 'u3', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Westchester', zip: '33155', rent: 1525, ownerId: 'x1', renterId: null, photo: '/img/home/sidesuites-door-960.webp', label: 'Yellow door', available: 'Now', utilities: { included: true, estimate: 0 } },
+        u4: { id: 'u4', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Hialeah', zip: '33012', rent: 1250, ownerId: 'x2', renterId: null, photo: '/img/home/sidesuites-angle-blue-960.webp', label: 'Blue door', available: 'Mar 1', utilities: { included: false, estimate: 85, what: 'FPL electric' } },
+        u5: { id: 'u5', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Hollywood', zip: '33020', rent: 1425, ownerId: 'x3', renterId: null, photo: '/img/home/sidesuites-angle-red-960.webp', label: 'Red door', available: 'Now', utilities: { included: false, estimate: 110, what: 'FPL electric and water' } },
+        u6: { id: 'u6', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'North Miami', zip: '33161', rent: 1275, ownerId: 'x4', renterId: null, photo: '/img/home/sidesuites-angle-yellow-960.webp', label: 'Corner lot', available: 'Feb 15', utilities: { included: true, estimate: 0 } }
       },
       payments: [
-        { id: 'p1', unitId: 'u1', renterId: 'r1', period: '2026-11', rent: 1450, perk: 200, method: 'Bank account', paidAt: '2026-11-01' },
-        { id: 'p2', unitId: 'u1', renterId: 'r1', period: '2026-12', rent: 1450, perk: 200, method: 'Apple Pay', paidAt: '2026-12-01' }
+        { id: 'p1', unitId: 'u1', renterId: 'r1', period: '2026-11', rent: 1450, perk: 200, invite: 0, method: 'Bank account', paidAt: '2026-11-10', due: '2026-11-14', points: 1450 },
+        { id: 'p2', unitId: 'u1', renterId: 'r1', period: '2026-12', rent: 1450, perk: 200, invite: 0, method: 'Apple Pay', paidAt: '2026-12-01', due: '2026-12-14', points: 1450 }
       ],
       repairs: [
         { id: 'q1', unitId: 'u1', renterId: 'r1', area: 'Kitchen', text: 'The sink drains slowly.', status: 'scheduled', createdAt: '2026-12-02', when: 'Tue Dec 9, 9–11am' }
@@ -106,8 +116,9 @@
     var key = countyOf(unit.zip), c = AMI.counties[key], p = AMI.policy, beds = bedroomsOf(unit);
     var persons = p.personsByBedrooms[String(beds)];
     var income = incomeAt(c, p.amiPercent, persons);
-    var cap = Math.floor(income * p.rentShareOfIncome / 12) - (p.utilityAllowance || 0);
-    return { cap: cap, county: c.name, fy: c.fiscalYear, pct: p.amiPercent, persons: persons, bedrooms: beds, income: Math.round(income), source: c.source };
+    var gross = Math.floor(income * p.rentShareOfIncome / 12);           // rent + utilities may not exceed this
+    var util = unit.utilities && !unit.utilities.included ? (unit.utilities.estimate || 0) : 0;
+    return { cap: gross - util, gross: gross, utilities: util, utilitiesIncluded: !util, utilitiesWhat: unit.utilities && unit.utilities.what, county: c.name, fy: c.fiscalYear, pct: p.amiPercent, persons: persons, bedrooms: beds, income: Math.round(income), source: c.source };
   }
   function rentFor(unit) { var c = capFor(unit); return c ? Math.min(unit.rent, c.cap) : unit.rent; }
 
@@ -127,8 +138,13 @@
   }
 
   // ------------------------------------------------------------ on-time streak
-  // Rent counts as on time if paid by the 5th of its month (the Florida grace period most leases use).
-  function onTime(p) { return p.paidAt <= p.period + '-05'; }
+  // Rent is due on the lease-signing day of each month; paid on or before it = on time.
+  function dueDay(unit) { return unit && unit.lease ? +unit.lease.signed.slice(8, 10) : 1; }
+  function dueDate(unit, period) {
+    var y = +period.slice(0, 4), m = +period.slice(5, 7), last = new Date(y, m, 0).getDate();
+    return period + '-' + String(Math.min(dueDay(unit), last)).padStart(2, '0');
+  }
+  function onTime(p) { return p.paidAt <= (p.due || dueDate(db.units[p.unitId], p.period)); }
   function streak(renterId) {
     var list = db.payments.filter(function (p) { return p.renterId === renterId; }).sort(function (a, b) { return a.period < b.period ? 1 : -1; });
     var n = 0; for (var i = 0; i < list.length && onTime(list[i]); i++) n++;
@@ -157,23 +173,36 @@
     var perk = perkLeft > 0 ? PERK : 0;
     var period = nextPeriod(renter);
     var rent = rentFor(unit);
-    return { unit: unit, period: period, due: period + '-01', rent: rent, perk: perk, total: rent - perk, perkMonth: perk ? renter.perkUsed + 1 : null, perkLeft: perkLeft, capped: rent < unit.rent };
+    var credits = (renter.invites || []).filter(function (i) { return i.credit && !i.used; });
+    var invite = Math.min(credits.reduce(function (s, i) { return s + i.credit; }, 0), rent - perk);
+    return { unit: unit, period: period, due: dueDate(unit, period), rent: rent, perk: perk, invite: invite, inviteCount: credits.length, total: rent - perk - invite, perkMonth: perk ? renter.perkUsed + 1 : null, perkLeft: perkLeft, capped: rent < unit.rent };
   }
   function ownerSplit(rent) { var fee = Math.round(rent * NETWORK_FEE); return { rent: rent, fee: fee, net: rent - fee, rate: NETWORK_FEE }; }
 
   window.SN = {
-    PERK: PERK, PERK_MONTHS: PERK_MONTHS, NETWORK_FEE: NETWORK_FEE, BLIND_DAYS: BLIND_DAYS,
+    PERK: PERK, PERK_MONTHS: PERK_MONTHS, NETWORK_FEE: NETWORK_FEE, BLIND_DAYS: BLIND_DAYS, INVITE_REWARD: INVITE_REWARD,
+    dueDay: function (unit) { return dueDay(unit); },
+    points: function () {
+      var me = window.SN.me(), list = db.payments.filter(function (p) { return p.renterId === me.id && p.points; });
+      return { total: list.reduce(function (s, p) { return s + p.points; }, 0), list: list.slice().sort(function (a, b) { return a.paidAt < b.paidAt ? 1 : -1; }) };
+    },
+    invites: function () { return window.SN.me().invites || []; },
+    setCreditReporting: function (on) { var me = window.SN.me(); me.creditReporting = !!on; if (on && !me.creditSince) me.creditSince = new Date().toISOString().slice(0, 10); save(); },
     ready: ready,
     ami: function () { return AMI; },
     cap: capFor,
     rentFor: rentFor,
     county: function (zip) { return AMI ? AMI.counties[countyOf(zip)].name : ''; },
-    setRent: function (unitId, amount) {
-      var u = db.units[unitId], me = window.SN.me(), c = capFor(u), n = Math.round(+amount);
+    // utilities: { included: bool, estimate: monthly $ the renter pays on top of rent when not included }
+    setRent: function (unitId, amount, utilities) {
+      var u = db.units[unitId], me = window.SN.me(), n = Math.round(+amount);
       if (!u || u.ownerId !== me.id) return Promise.reject(new Error('Not your unit.'));
       if (!(n >= 300)) return Promise.reject(new Error('Enter a monthly rent.'));
-      if (c && n > c.cap) return Promise.reject(new Error('The most this home can rent for is $' + c.cap.toLocaleString('en-US') + ', the HUD limit for ' + c.county + '.'));
-      u.rent = n; save(); return later(u);
+      var util = utilities ? { included: !!utilities.included, estimate: utilities.included ? 0 : Math.max(0, Math.round(+utilities.estimate || 0)), what: (u.utilities && u.utilities.what) || 'Utilities' } : u.utilities;
+      if (utilities && !utilities.included && !(util.estimate > 0)) return Promise.reject(new Error('Enter what utilities cost a month, or turn on Utilities included.'));
+      var c = capFor({ zip: u.zip, kind: u.kind, utilities: util });
+      if (c && n > c.cap) return Promise.reject(new Error('The most this home can rent for is $' + c.cap.toLocaleString('en-US') + (c.utilities ? ' plus $' + c.utilities + ' utilities' : ', utilities included') + ': the affordability limit for ' + c.county + '.'));
+      u.rent = n; u.utilities = util; save(); return later(u);
     },
 
     // ratings
@@ -239,7 +268,9 @@
     bill: function () { return bill(window.SN.me()); },
     pay: function (methodId) {
       var me = window.SN.me(), b = bill(me), m = me.methods.filter(function (x) { return x.id === methodId; })[0];
-      var p = { id: 'p' + Date.now(), unitId: b.unit.id, renterId: me.id, period: b.period, rent: b.rent, perk: b.perk, method: m.label, paidAt: new Date().toISOString().slice(0, 10) };
+      var p = { id: 'p' + Date.now(), unitId: b.unit.id, renterId: me.id, period: b.period, rent: b.rent, perk: b.perk, invite: b.invite, method: m.label, paidAt: new Date().toISOString().slice(0, 10), due: b.due };
+      p.points = onTime(p) ? (b.rent) * POINTS_PER_DOLLAR : 0;   // points on the full rent, perk and invite included
+      if (b.invite) (me.invites || []).forEach(function (i) { if (i.credit && !i.used) i.used = true; });
       db.payments.push(p); if (b.perk) me.perkUsed++; save();
       return later(p);
     },

@@ -82,10 +82,17 @@ What carries over to SideNet: rent collected in one pool and paid out by rules (
 **Ratings.** Renters and owners rate each other, 1 to 5 stars with an optional comment (up to 500 characters), once they have shared a paid month. Reviews are double-blind: a review shows once the other person reviews back, or after 14 days, so nobody rates in retaliation. Ratings show on listings (owner stars), in the home sheet, on the owner's unit card (renter stars) and in Account. The rating sheet reminds people to leave out protected traits (Fair Housing). Anyone can edit their own review.
 
 **Affordability caps.** Every rent stays within a HUD income-limit cap for its county and bedroom count:
-- Cap = 30% of the HUD income limit at the chosen percent of area median income, for the household size HUD assigns the bedroom count (studio = 1 person, one bedroom = 1.5), divided by 12, minus a utility allowance.
+- Cap = rent **plus utilities** no more than 30% of the HUD income limit at 100% of area median income (Florida Statutes 420.0004 counts up to 120% as affordable), for the household size HUD assigns the bedroom count (studio = 1 person, one bedroom = 1.5), divided by 12. When the renter pays utilities, the owner's monthly estimate comes off the rent limit.
 - Numbers live in `sidenet/app/ami-limits.json` (HUD FY2026: Miami-Dade median family income $89,800, Broward $102,500).
-- At 60% of median, FY2026 caps are: Miami-Dade studio $1,431, one bedroom $1,533; Broward studio $1,330, one bedroom $1,425.
+- At 100% of median, FY2026 limits (rent + utilities) are: Miami-Dade studio $2,385, one bedroom $2,555; Broward studio $2,217, one bedroom $2,376.
 - Owners cannot save a rent above the cap. If HUD lowers a cap, renters are charged the cap until the owner sets a new rent.
 - The `SideNet AMI watch` GitHub Action checks HUD every Tuesday. When HUD publishes a new fiscal year or a correction, it updates the JSON and opens an issue. It reads HUD's public page; add a free `HUD_API_TOKEN` repository secret to use HUD's API instead.
 
-**To confirm:** which percent of area median caps rent (60% is the placeholder; 80% gives Miami-Dade $1,907 studio and $2,043 one bedroom), and whether a utility allowance comes off the cap (placeholder $0).
+## Decided Dec 7, 2026
+
+- **SideNet fee:** 3% of rent, charged to the owner (stand-in).
+- **Affordability:** 100% of area median income, utilities counted (see above).
+- **Due date and on time:** rent is due each month on the day of the month the lease was signed; paid on or before that day is on time. Short months use their last day. Owner payouts go out the day after.
+- **Invite reward:** $100 off the inviter's next rent when someone they invited signs a SideNet lease. Paid by Sidesuites; the owner still gets full rent. Rewards stack.
+- **Points:** 1 SideNet point per $1 of rent paid on time. What points are worth and what they buy is still open (Tennys later).
+- **Credit reporting:** renters opt in; on-time payments go to the bureaus through a partner (Esusu, Rent Reporters, Jetty Credit or similar, to choose). The partner handles credit-reporting law (FCRA) compliance.

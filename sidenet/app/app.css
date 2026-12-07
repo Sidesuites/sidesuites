@@ -323,3 +323,18 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
   .unit-tag{display:none}
 }
 .chev{width:16px;height:16px;fill:none;stroke:var(--text-3);stroke-width:2;flex:none}
+
+/* ---------------------------------------------------------- rewards */
+.tile{display:block;position:relative;transition:border-color .15s,background .15s}
+.tile:hover{border-color:var(--line-2);background:var(--surface-2)}
+.tile .k{color:var(--text-2);font-size:.875rem;font-weight:500;margin-top:.85rem}
+.tile .v{font-size:2rem;font-weight:650;letter-spacing:-.03em;line-height:1.1;margin:.15rem 0 .2rem}
+.tile .s{color:var(--text-2);font-size:.875rem}
+.ic-lg{width:40px;height:40px;border-radius:12px;background:var(--surface-3);display:grid;place-items:center}
+.ic-lg svg{width:22px;height:22px;fill:none;stroke:var(--text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic-lg.blue{background:var(--accent-bg)} .ic-lg.blue svg{stroke:var(--accent)}
+.invite{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.invite .code{flex:1;min-width:0;padding:.6rem .9rem;border-radius:12px;background:#000;border:1px solid var(--line-2);font-size:.9375rem;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.earned{display:inline-block;margin:0 0 .6rem;padding:.3rem .8rem;border-radius:99px;background:var(--ok-bg);color:var(--ok);font-weight:600;font-size:.9375rem;animation:pop .35s .25s var(--ease) both}
+[hidden]{display:none!important}
+@media (max-width:640px){.grid2.keep{grid-template-columns:1fr 1fr}.grid2.keep .tile{padding:1rem}.tile .v{font-size:1.625rem}.tile .s{font-size:.8125rem}}
