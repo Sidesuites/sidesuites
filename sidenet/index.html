@@ -299,9 +299,9 @@
         <h1>Your profile</h1>
         <form class="box" data-profile novalidate>
           <h2>About you</h2>
-          <label class="field"><span>Name</span><input class="input" name="name" autocomplete="name" aria-describedby="pf-name-err"><span class="err" id="pf-name-err"></span></label>
+          <label class="field"><span>Full name</span><input class="input" name="name" autocomplete="name" aria-describedby="pf-name-err"><span class="err" id="pf-name-err"></span></label>
           <label class="field"><span>Email</span><input class="input" name="email" type="email" readonly aria-describedby="pf-email-note"><span class="muted" id="pf-email-note" style="font-size:13px;display:block;margin-top:6px">To change your email, write to contact@sidesuites.com.</span></label>
-          <label class="field"><span>Phone <i>(optional)</i></span><input class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+          <label class="field"><span>Phone</span><input class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="pf-phone-err"><span class="err" id="pf-phone-err"></span></label>
           <label class="check"><input type="checkbox" name="updates"><span>Email me when homes open in my neighborhoods.</span></label>
           <div class="form-msg" role="status"></div>
           <button class="btn btn-dark" type="submit">Save</button>
@@ -337,11 +337,11 @@
 <template id="t-signup">
   <div class="sheet-body">
     <h3>Sign up for Sidenet</h3>
-    <p class="intro">Free. Your $200-a-month pass is saved the moment you join.</p>
+    <p class="intro">Free. Your $200-a-month pass is saved the moment you join. We’ll call or email you when a home opens.</p>
     <form data-signup novalidate>
-      <label class="field"><span>First and last name</span><input class="input" name="name" autocomplete="name" required aria-describedby="su-name-err"><span class="err" id="su-name-err" aria-live="polite"></span></label>
+      <label class="field"><span>Full name</span><input class="input" name="name" autocomplete="name" required placeholder="First and last name" aria-describedby="su-name-err"><span class="err" id="su-name-err" aria-live="polite"></span></label>
       <label class="field"><span>Email</span><input class="input" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="su-email-err"><span class="err" id="su-email-err" aria-live="polite"></span></label>
-      <label class="field"><span>Phone <i>(optional)</i></span><input class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label class="field"><span>Phone</span><input class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(305) 555-0123" aria-describedby="su-phone-err"><span class="err" id="su-phone-err" aria-live="polite"></span></label>
       <label class="check"><input type="checkbox" name="updates" checked><span>Email me when homes open in my neighborhoods.</span></label>
       <label class="hp" aria-hidden="true">Leave this empty <input type="checkbox" name="botcheck" tabindex="-1"></label>
       <div class="form-msg" role="alert"></div>
@@ -381,6 +381,17 @@
     </ul>
     <p class="fineprint">Sidesuites are not on the market yet. The pass can't be traded for cash or moved to another person. Sidesuites may change this offer for people who haven't signed up yet; a pass already saved to your account keeps these terms.</p>
     <button class="btn btn-dark btn-block" type="button" data-close style="margin-top:20px">Got it</button>
+  </div>
+</template>
+
+<template id="t-phone">
+  <div class="sheet-body">
+    <h3>Add your phone number</h3>
+    <p class="intro">So we can call or text you the moment a home opens in your neighborhoods.</p>
+    <form novalidate>
+      <label class="field"><span>Phone</span><input class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(305) 555-0123" aria-describedby="ph-err"><span class="err" id="ph-err" aria-live="polite"></span></label>
+      <button class="btn btn-dark btn-block btn-lg" type="submit">Save</button>
+    </form>
   </div>
 </template>
 

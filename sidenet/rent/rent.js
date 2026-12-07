@@ -55,6 +55,15 @@
     if (box && box.classList.contains('err')) box.textContent = text || '';
   }
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // Full name = at least a first and a last name. Phone = a 10-digit US number (a leading 1 is fine), or + and 8 to 15 digits.
+  function fullName(v) { v = String(v || '').trim().replace(/\s+/g, ' '); return /^\S{1,}\s\S{1,}/.test(v) && v.replace(/[^A-Za-z\u00C0-\u024F]/g, '').length >= 3 ? v : ''; }
+  function phoneOf(v) {
+    v = String(v || '').trim(); var d = v.replace(/\D/g, '');
+    if (/^\+/.test(v) && !/^\+1\b/.test(v.replace(/\s/g, ' '))) return d.length >= 8 && d.length <= 15 ? '+' + d : '';
+    if (d.length === 11 && d[0] === '1') d = d.slice(1);
+    return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : '';
+  }
+  var NAME_ERR = 'Enter your first and last name.', PHONE_ERR = 'Enter a 10-digit phone number, like (305) 555-0123.';
   var MARK = '<svg viewBox="-1 -1 42 42" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M14.3 13.6L8.58 7.66M24.36 13.29L29.05 7.78M12.54 21.79L7.1 23.96M24.97 24.13L33.31 31.95" stroke="#bcd8ff"/><g stroke="#fff"><circle cx="19.5" cy="19" r="7.5"/><circle cx="6.5" cy="5.5" r="3"/><circle cx="31" cy="5.5" r="3"/><circle cx="4.5" cy="25" r="2.8"/><circle cx="35.5" cy="34" r="3"/></g></g></svg>';
   function passHTML(a, cls) {
     var j = new Date((a && a.joined) || today()), since = MONTHS[j.getUTCMonth()] + ' ' + j.getUTCFullYear();
@@ -122,6 +131,7 @@
     if (!window.SSTeam || !SSTeam.configured()) return Promise.reject(new Error('not-configured'));
     var tok = (S.acct && S.acct.token) || who.token;
     if (kind === 'delete' && !tok) return Promise.reject(new Error('no-token'));   // the team gets the email instead
+    if (kind === 'extras') kind = 'update';
     var call = kind === 'signup' || !tok ? SSTeam.post('sidenet_join', { data: d }) : SSTeam.post(kind === 'delete' ? 'sidenet_delete' : 'sidenet_update', { token: tok, data: d });
     return call.then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || 'save');
@@ -135,7 +145,7 @@
     flushing = true;
     var item = S.outbox[0], a = item.kind === 'delete' ? item.who : (S.acct && S.acct.email === item.who.email ? S.acct : item.who);
     var d = payload(item.kind, a);
-    backend(item.kind, d, item.who).catch(function () { return mail(item.kind, d, keep); }).then(function () { return true; }, function () { return false; }).then(function (ok) {
+    backend(item.kind, d, item.who).catch(function () { if (item.kind === 'extras') return true; return mail(item.kind, d, keep); }).then(function () { return true; }, function () { return false; }).then(function (ok) {
       flushing = false;
       if (ok) { S.outbox.shift(); save(); flush(keep); }
     });
@@ -287,7 +297,7 @@
   }
 
   // ------------------------------------------------------------------ sheets
-  var TITLES = { signup: 'Sign up', login: 'Log in', perk: 'Your $200 pass', whygray: 'The map', 'delete': 'Delete account' };
+  var TITLES = { signup: 'Sign up', login: 'Log in', perk: 'Your $200 pass', whygray: 'The map', 'delete': 'Delete account', phone: 'Your phone' };
   var lastFocus;
   function closeSheet() {
     var s = $('.scrim'); if (!s) return;
@@ -306,6 +316,11 @@
     scrim.addEventListener('mousedown', function (e) { if (e.target === scrim) closeSheet(); });
     if (name === 'signup') bindSignup($('form', sheet));
     if (name === 'login') bindLogin($('form', sheet));
+    if (name === 'phone') $('form', sheet).addEventListener('submit', function (e) {
+      e.preventDefault(); var i = this.elements.phone, ph = phoneOf(i.value), m = me();
+      setErr(i, ph ? '' : PHONE_ERR); if (!ph || !m) { i.focus(); return; }
+      m.phone = ph; save(); queue('update'); closeSheet(); toast('Thanks. We’ll call or text you when a home opens.');
+    });
     var f = $('input:not([type=checkbox]):not([readonly])', sheet) || $('[data-close]', sheet);
     setTimeout(function () { f.focus(); }, 60);
   }
@@ -336,15 +351,16 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (form.elements.botcheck.checked) return;
-      var n = form.elements.name, em = form.elements.email, ok = true;
-      var name = n.value.trim().replace(/\s+/g, ' '), email = em.value.trim().toLowerCase();
-      setErr(n, name.length < 2 ? 'Enter your name.' : ''); if (name.length < 2) ok = false;
+      var n = form.elements.name, em = form.elements.email, ph = form.elements.phone, ok = true;
+      var name = fullName(n.value), email = em.value.trim().toLowerCase(), phone = phoneOf(ph.value);
+      setErr(n, name ? '' : NAME_ERR); if (!name) ok = false;
       setErr(em, !email ? 'Enter your email.' : !EMAIL.test(email) ? 'Enter an email like name@gmail.com.' : ''); if (!EMAIL.test(email)) ok = false;
+      setErr(ph, phone ? '' : PHONE_ERR); if (!phone) ok = false;
       if (!ok) { $('[aria-invalid="true"]', form).focus(); return; }
       if (S.acct && S.acct.email === email) {   // already joined on this device: just sign in
         S.on = true; save(); closeSheet(); toast('Welcome back, ' + first(S.acct.name) + '.'); go(''); return;
       }
-      S.acct = { name: name, email: email, phone: form.elements.phone.value.trim(), updates: form.elements.updates.checked, joined: today(), areas: [], hh: 1, extras: {}, finished: false };
+      S.acct = { name: name, email: email, phone: phone, updates: form.elements.updates.checked, joined: today(), areas: [], hh: 1, extras: {}, finished: false };
       if (S.ref) S.acct.invitedBy = S.ref;
       S.on = true; S.outbox = (S.outbox || []).filter(function (i) { return i.kind === 'delete'; });
       save(); queue('signup');
@@ -401,7 +417,7 @@
   var NEEDS_ACCT = { welcome: 1, areas: 1, income: 1, done: 1, home: 1, profile: 1 };
   function next(a) { return !a.areas.length ? 'areas' : !a.annual ? 'income' : 'home'; }
   function go(v) { if (('#' + v) === location.hash || (!v && !location.hash)) route(); else location.hash = v; }
-  var current;
+  var current, askedPhone = false;   // members who joined before the phone number was required are asked once a visit
   function route() {
     var h = location.hash.replace(/^#\/?/, ''), a = me(), v = h;
     if (h === 'signup' || h === 'login' || h === 'perk') { history.replaceState(null, '', location.pathname + location.search); v = ''; if (!(a && h !== 'perk')) setTimeout(function () { openSheet(h); }, 50); }
@@ -420,6 +436,7 @@
     current = v;
     ready.then(function () { (RENDER[v] || function () {})(a); });
     var h1 = $('h1', el); if (h1 && v !== 'landing') { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+    if (a && !a.phone && !askedPhone && v !== 'profile' && v !== 'welcome') { askedPhone = true; setTimeout(function () { if (!$('.scrim')) openSheet('phone'); }, 700); }
     doc.title = (TITLE[v] ? TITLE[v] + ' | ' : '') + 'Sidenet | Rent a home in your budget, finally.';
   }
   var TITLE = { welcome: 'Your pass', areas: 'Pick your neighborhoods', income: 'Your budget', done: 'Thank you', home: 'My Sidenet', profile: 'Profile' };
@@ -625,12 +642,12 @@
         m.extras[k] = m.extras[k] === c.textContent ? '' : c.textContent; save();
         $$('.chip', g).forEach(function (x) { x.setAttribute('aria-pressed', m.extras[k] === x.textContent ? 'true' : 'false'); });
         var s = $('[data-extras-saved]'); s.hidden = false; clearTimeout(g.t); g.t = setTimeout(function () { s.hidden = true; }, 1600);
-        clearTimeout(extrasT); extrasT = setTimeout(function () { queue('update'); }, 5000);
+        clearTimeout(extrasT); extrasT = setTimeout(function () { queue('extras'); }, 5000);
       }); }
     });
   };
   var extrasT;
-  window.addEventListener('pagehide', function () { if (extrasT) { clearTimeout(extrasT); extrasT = null; S.outbox = S.outbox || []; if (!S.outbox.some(function (i) { return i.kind === 'update'; }) && S.acct) S.outbox.push({ kind: 'update', at: Date.now(), who: { name: S.acct.name, email: S.acct.email, token: S.acct.token } }); save(); flush(true); } });
+  window.addEventListener('pagehide', function () { if (extrasT) { clearTimeout(extrasT); extrasT = null; S.outbox = S.outbox || []; if (!S.outbox.some(function (i) { return i.kind === 'update' || i.kind === 'extras'; }) && S.acct) S.outbox.push({ kind: 'extras', at: Date.now(), who: { name: S.acct.name, email: S.acct.email, token: S.acct.token } }); save(); flush(true); } });
   function shareUrl() { var a = S.acct; return SITE + (a && a.ref ? '?ref=' + encodeURIComponent(a.ref) : ''); }
   function share() {
     var url = shareUrl(), text = 'I signed up for Sidenet: small backyard homes in Miami-Dade and Broward, priced for real paychecks. You get $200 off rent a month for your first year.';
@@ -651,9 +668,10 @@
     $('.form-msg', f).textContent = '';
     if (f.bound) return; f.bound = true;
     f.addEventListener('submit', function (e) {
-      e.preventDefault(); var m = me(), n = f.elements.name.value.trim().replace(/\s+/g, ' ');
-      setErr(f.elements.name, n.length < 2 ? 'Enter your name.' : ''); if (n.length < 2) return;
-      m.name = n; m.phone = f.elements.phone.value.trim(); m.updates = f.elements.updates.checked; save(); queue('update');
+      e.preventDefault(); var m = me(), n = fullName(f.elements.name.value), ph = phoneOf(f.elements.phone.value);
+      setErr(f.elements.name, n ? '' : NAME_ERR); setErr(f.elements.phone, ph ? '' : PHONE_ERR);
+      if (!n || !ph) { (n ? f.elements.phone : f.elements.name).focus(); return; }
+      m.name = n; m.phone = ph; m.updates = f.elements.updates.checked; save(); queue('update');
       var msg = $('.form-msg', f); msg.className = 'form-msg ok'; msg.textContent = 'Saved.';
       $('[data-initial]').textContent = (first(n)[0] || 'S').toUpperCase();
     });
