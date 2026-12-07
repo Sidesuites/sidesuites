@@ -182,11 +182,23 @@ The founder moved the cap to 80% of area median income and added a ZIP code limi
 
 **Where owners lose money under this rule (flag for the founder).** With the calculator's typical numbers (all-in cost $125,000 Cesar / $140,000 Marcos, $10,000 cash, 8.5% for 20 years, renter pays utilities, rent at the cap), the owner's first-year cash flow is negative in the ADU-friendly ZIP codes where HUD's typical rent is lowest:
 
-| ZIP | Place | Cap (studio / 1 bed) | Owner keeps a month (Cesar / Marcos) |
-| --- | --- | --- | --- |
-| 33023 | Miramar (No. 1 on the heat map) | $1,520 / $1,650 | −$51 / −$95 |
-| 33060 | Pompano Beach | $1,490 / $1,610 | −$78 / −$132 |
-| 33030 | Homestead area (unincorporated) | $1,560 / $1,700 | Marcos only: −$49 |
+In the City of Miami a one bedroom needs 450 sq ft, so the Marcos (407 sq ft) rents as a studio there and gets the studio cap.
+
+| Heat-map rank | ZIP | Place | Marcos cap | Marcos owner keeps a month | Cesar owner keeps a month |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 33023 | Miramar | $1,650 | −$95 | −$51 |
+| 15 | 33060 | Pompano Beach | $1,610 | −$132 | −$78 |
+| 22 | 33030 | Redland (unincorporated) | $1,700 | −$49 | not allowed |
+| 32 | 33138 | Upper East Side, City of Miami | $1,750 (studio) | −$3 | $161 |
+| 47 | 33150 | Unincorporated Miami-Dade | $1,660 | −$86 | not allowed |
+| 51 | 33034 | Unincorporated Miami-Dade | $1,660 | −$86 | not allowed |
+| 55 | 33004 | Dania Beach | $1,750 | −$3 | $41 |
+| 63 | 33127 | City of Miami | $1,570 (studio) | −$169 | −$5 |
+| 65 | 33135 | City of Miami | $1,740 (studio) | −$12 | $152 |
+| 68 | 33136 | City of Miami | $1,580 (studio) | −$159 | $5 |
+| 70 | 33128 | City of Miami | $1,610 (studio) | −$132 | $32 |
+
+So the Marcos loses money in 11 of the 77 ADU-friendly ZIP codes and the Cesar in 3. With `zipPercent` at 110, about 9 of the 11 turn positive (33023 goes to about +$57); 33127 and 33136 stay a little under (about −$25 and −$15).
 
 Thin but positive (under $100 a month for the Marcos): 33024 Pembroke Pines, 33167, 33147, 33319, 33313. Everywhere the 80% limit applies, owners keep about $264 a month with a Marcos in Miami-Dade and $135 in Broward. Full table: every ADU-friendly ZIP code, in the review page. Options: keep the rule and sell less in those ZIP codes; set `zipPercent` to 110; or use the ZIP limit only where it is above the owner's break-even.
 

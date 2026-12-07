@@ -204,7 +204,7 @@ footer a:hover{color:var(--text)}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 /* renters near a ZIP code (sidenet/demand.js) */
-.demand{margin:0;padding:.85rem 1rem;border-radius:14px;background:rgba(59,142,255,.12);color:var(--text);font-size:.9375rem;line-height:1.45}
+.demand{grid-column:1/-1;margin:0;padding:.85rem 1rem;border-radius:14px;background:rgba(59,142,255,.12);color:var(--text);font-size:.9375rem;line-height:1.45}
 .demand b{color:#6aa8ff}
 .demand span{display:block;color:var(--text-2);font-size:.8125rem;margin-top:.15rem}
 /* "In your budget": the rent limits (sidenet/caps.js) */
