@@ -125,6 +125,7 @@
       <button class="tab" role="tab" id="t-wait" aria-controls="p-wait" aria-selected="true">Waitlist<span class="n" id="nWait"></span></button>
       <button class="tab" role="tab" id="t-look" aria-controls="p-look" aria-selected="false" tabindex="-1">Lookups by likelihood<span class="n" id="nLook"></span></button>
       <button class="tab" role="tab" id="t-calls" aria-controls="p-calls" aria-selected="false" tabindex="-1">Booked calls<span class="n" id="nCalls"></span></button>
+      <button class="tab" role="tab" id="t-rent" aria-controls="p-rent" aria-selected="false" tabindex="-1">Sidenet renters<span class="n" id="nRent"></span></button>
       <button class="tab" role="tab" id="t-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Heat map</button>
     </div>
 
@@ -140,6 +141,12 @@
     <div role="tabpanel" id="p-calls" aria-labelledby="t-calls" hidden>
       <div class="tools"><button type="button" class="btn btn-secondary btn-sm2" data-csv="bookings">Download CSV</button></div>
       <div id="calls"></div>
+    </div>
+    <div role="tabpanel" id="p-rent" aria-labelledby="t-rent" hidden>
+      <p class="sub">Renters who signed up at <a href="/sidenet/" target="_blank" rel="noopener">/sidenet/</a>, by the neighborhoods they picked. Use these numbers with homeowners: how many people want to live in their ZIP code and what they can pay (30% of pay, the middle renter; shown from 3 renters up). AMI is each renter's yearly pay as a % of HUD's area median for their household size. Renters never see it.</p>
+      <div class="stats" id="rentStats"></div>
+      <div class="tools"><input class="tm-search" id="qRent" type="search" placeholder="Search neighborhood, ZIP, name…" aria-label="Search renters"><button type="button" class="btn btn-secondary btn-sm2" data-csv="sidenet">Download CSV</button></div>
+      <div id="rent"></div>
     </div>
     <div role="tabpanel" id="p-map" aria-labelledby="t-map" hidden>
       <p class="sub">The ADU targeting heat map. Use <b>Batch check</b> in its side panel to paste a list of addresses or folios and export the results. <a href="/internal/adu-map/" target="_blank" rel="noopener">Open it full screen</a>.</p>
@@ -210,7 +217,28 @@
     var up=B.filter(function(r){return new Date(r.Start)>=now;}), past=B.filter(function(r){return new Date(r.Start)<now;}).reverse();
     var bc=[['Call time',function(r){return when(r.Start);}],['Name'],['Email',function(r){return r.Email?'<a href="mailto:'+esc(r.Email)+'">'+esc(r.Email)+'</a>':'';}],['Phone'],['Address'],['Notes'],['Booked',function(r){return when(r.Received);}]];
     $('calls').innerHTML='<h2 class="group-h">Upcoming · '+up.length+'</h2>'+table(up,bc)+'<h2 class="group-h">Past · '+past.length+'</h2>'+table(past,bc);
+    renters();
   }
+  // Sidenet renters: the newest answers per email, then demand by neighborhood (every pick counts; the first is the top pick)
+  var AREAS={}; fetch('/sidenet/rent/areas.json').then(function(r){return r.json();}).then(function(d){ d.areas.forEach(function(a){AREAS[a.z]=a;}); if(data) render(); }).catch(function(){});
+  var usd=function(n){ return '$'+Math.round(n).toLocaleString('en-US'); };
+  function renters(){
+    var by={}, sn=(data.sidenet||[]).slice().sort(function(x,y){return new Date(x.Received)-new Date(y.Received);});
+    sn.forEach(function(r){ if(r.Role!=='renter') return; var e=String(r.Email||'').toLowerCase(); if(!e) return; var o=by[e]||(by[e]={Received:r.Received}); Object.keys(r).forEach(function(k){ if(k!=='Received'&&r[k]!==''&&r[k]!=null) o[k]=r[k]; }); });
+    var R=Object.keys(by).map(function(e){ var r=by[e]; r.zips=String(r['Area ZIPs']||r.ZIP||'').split(',').map(function(z){return z.trim();}).filter(function(z){return /^\d{5}$/.test(z);}); return r; });
+    var q=$('qRent').value.trim(); $('nRent').textContent=R.length;
+    var Z={}; R.forEach(function(r){ r.zips.forEach(function(z,i){ var t=Z[z]||(Z[z]={z:z,n:0,top:0,pay:[],ami:[0,0,0,0]}); t.n++; if(!i) t.top++; var inc=+r.Income; if(inc>0) t.pay.push(inc*0.3/12);
+      var a=+r['AMI %']; if(a>0) t.ami[a<=50?0:a<=80?1:a<=120?2:3]++; }); });
+    var med=function(a){ a=a.slice().sort(function(x,y){return x-y;}); var m=a.length; return m?(m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2):0; };
+    var withPay=R.filter(function(r){return +r.Income>0;}), allPay=withPay.map(function(r){return +r.Income*0.3/12;});
+    $('rentStats').innerHTML='<div class="stat"><b>'+R.length+'</b><span>renters</span></div><div class="stat"><b>'+withPay.length+'</b><span>gave their pay</span></div><div class="stat"><b>'+Object.keys(Z).length+'</b><span>neighborhoods picked</span></div>'+(allPay.length>=3?'<div class="stat"><b>'+usd(Math.round(med(allPay)/25)*25)+'</b><span>middle budget a month</span></div>':'');
+    var rows=Object.keys(Z).map(function(z){ var t=Z[z], a=AREAS[z]||{}; return {Neighborhood:a.n||'', ZIP:z, City:a.city||'', Renters:t.n, 'Top pick':t.top, 'Can pay':t.pay.length>=3?usd(Math.round(med(t.pay)/25)*25)+' a month':'('+t.pay.length+' gave pay)', AMI:t.ami.join(' / ')}; })
+      .filter(function(r){return match(r,q);}).sort(function(x,y){ return y.Renters-x.Renters||y['Top pick']-x['Top pick']; });
+    var people=newest(R).filter(function(r){return match(r,q);});
+    $('rent').innerHTML='<h2 class="group-h">By neighborhood · '+rows.length+'</h2>'+table(rows,[['Neighborhood'],['ZIP'],['City'],['Renters'],['Top pick'],['Can pay'],['AMI',function(r){return '<span title="up to 50% / 50 to 80% / 80 to 120% / over 120%">'+esc(r.AMI)+'</span>';}]])+
+      '<h2 class="group-h">Renters · '+people.length+'</h2>'+table(people,[['Joined',function(r){return when(r.Received);}],['Name'],['Email',function(r){return r.Email?'<a href="mailto:'+esc(r.Email)+'">'+esc(r.Email)+'</a>':'';}],['Phone'],['Picks',function(r){return esc(r.zips.map(function(z,i){return (i+1)+'. '+((AREAS[z]||{}).n||z);}).join(', '));}],['Income',function(r){return +r.Income?usd(+r.Income):'';}],['AMI %'],['Household'],['When'],['Pets'],['Car'],['Stage']]);
+  }
+  $('qRent').addEventListener('input',function(){ if(data) render(); });
   $('qWait').addEventListener('input',function(){ if(data) render(); });
   $('qLook').addEventListener('input',function(){ if(data) render(); });
   $('lookStats').addEventListener('click',function(e){ var b=e.target.closest('.stat'); if(!b) return; lookFilter=lookFilter===b.dataset.g?'':b.dataset.g; render(); });

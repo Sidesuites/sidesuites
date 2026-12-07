@@ -4,231 +4,320 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sidenet | Rent a home in your budget, finally.</title>
-<meta name="description" content="Whole backyard homes in Miami-Dade and Broward, priced for real paychecks: rent plus utilities stays within 30% of income at 80% of the area median, and never above HUD's typical rent for the ZIP code. Renters get $200 off rent every month of their first year.">
+<meta name="description" content="Sign up free for Sidenet and get $200 off rent every month for your first 12 months in a Sidesuite, a small backyard home in Miami-Dade or Broward. Pick the neighborhoods you'd like to live in and we'll tell you when a home opens there.">
 <link rel="canonical" href="https://sidesuites.com/sidenet/">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/sidenet/sidenet-favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/sidenet/sidenet-apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sidenet by Sidesuites">
 <meta property="og:url" content="https://sidesuites.com/sidenet/">
 <meta property="og:title" content="Rent a home in your budget, finally.">
-<meta property="og:description" content="Whole backyard homes in Miami-Dade and Broward, priced for real paychecks. $200 off rent every month of your first year.">
-<meta property="og:image" content="https://sidesuites.com/img/home/sidesuites-door-1500.jpg">
-<meta property="og:image:alt" content="A Sidesuites backyard home with wood siding and a butter-yellow front door.">
+<meta property="og:description" content="Sign up free and get $200 off rent every month for your first year in a Sidesuite. Miami-Dade and Broward.">
+<meta property="og:image" content="https://sidesuites.com/img/home/sidesuites-yard-1500.jpg">
+<meta property="og:image:alt" content="A small wood backyard home with a yellow door, in a garden of palms.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/sidenet/sidenet.css">
+<link rel="stylesheet" href="/sidenet/rent/rent.css">
+<script src="/js/team-api.js"></script>
+<script src="/sidenet/caps.js" defer></script>
+<script src="/sidenet/rent/rent.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav">
+<header class="bar">
   <div class="wrap">
-    <a class="brand" href="/sidenet/" aria-label="Sidenet home">
-      <svg viewBox="-1 -1 42 42" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M14.3 13.6L8.58 7.66M24.36 13.29L29.05 7.78M12.54 21.79L7.1 23.96M24.97 24.13L33.31 31.95" stroke="#3b8eff"/><g stroke="#f5f5f7"><circle cx="19.5" cy="19" r="7.5"/><circle cx="6.5" cy="5.5" r="3"/><circle cx="31" cy="5.5" r="3"/><circle cx="4.5" cy="25" r="2.8"/><circle cx="35.5" cy="34" r="3"/></g></g></svg>
+    <a class="brand" href="#" data-go="" aria-label="Sidenet home">
+      <svg viewBox="-1 -1 42 42" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M14.3 13.6L8.58 7.66M24.36 13.29L29.05 7.78M12.54 21.79L7.1 23.96M24.97 24.13L33.31 31.95" stroke="#3b8eff"/><g stroke="#1d1d1f"><circle cx="19.5" cy="19" r="7.5"/><circle cx="6.5" cy="5.5" r="3"/><circle cx="31" cy="5.5" r="3"/><circle cx="4.5" cy="25" r="2.8"/><circle cx="35.5" cy="34" r="3"/></g></g></svg>
       Sidenet
     </a>
-    <ul class="nav-links">
-      <li><a href="#budget">Your budget</a></li>
-      <li><a href="#renters">Renters</a></li>
-      <li><a href="#owners">Owners</a></li>
-      <li><a href="#rent">How rent works</a></li>
-    </ul>
-    <a class="btn btn-primary btn-sm" href="/sidenet/renter/">Join the Sidenet</a>
+    <nav class="bar-links" data-out aria-label="Account">
+      <button class="link-btn" type="button" data-open="login">Log in</button>
+      <button class="btn btn-dark btn-sm" type="button" data-open="signup">Sign up</button>
+    </nav>
+    <nav class="bar-links" data-in hidden aria-label="Account">
+      <a class="plain hide-sm" href="#home">My Sidenet</a>
+      <a class="avatar" href="#profile" aria-label="Your profile" data-initial>S</a>
+    </nav>
   </div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div data-enter>
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>The Sidesuites network · Miami-Dade and Broward</p>
+  <!-- ===================== Landing (signed out) ===================== -->
+  <div class="view" data-view="landing" hidden>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Miami-Dade and Broward</p>
         <h1>Rent a home in your budget, finally.</h1>
-        <p class="lede">Whole backyard homes, priced for real paychecks. On Sidenet, rent plus utilities stays within what a household at 80% of the area’s median income can afford, and never above what a typical home rents for in that ZIP code. Your first year is $200 a month less.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="/sidenet/renter/">Join as a renter</a>
-          <a class="btn btn-ghost" href="#budget">See what homes cost</a>
+        <p class="sub">Small backyard homes with their own door, kitchen and bath, priced for real paychecks.</p>
+        <div class="ctas">
+          <button class="btn btn-dark btn-lg" type="button" data-open="signup">Sign up free</button>
+          <button class="btn btn-light btn-lg" type="button" data-open="login">Log in</button>
         </div>
-        <ul class="hero-facts">
-          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>Free to join</li>
-          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>A whole home, not a room</li>
-          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>No HOA, no building fees</li>
-        </ul>
+        <p class="perk-line"><span>Sign up and get <b>$200 off rent</b> a month for a year.</span><button class="link-btn" type="button" data-open="perk">Learn more</button></p>
+        <div class="hero-photo">
+          <picture>
+            <source type="image/webp" srcset="/img/home/sidesuites-yard-960.webp 960w, /img/home/sidesuites-yard-1500.webp 1500w, /img/home/sidesuites-yard-1812.webp 1812w" sizes="(max-width: 1168px) calc(100vw - 40px), 1120px">
+            <img src="/img/home/sidesuites-yard-1500.jpg" width="1500" height="838" alt="A small wood backyard home with a yellow door, in a garden of palms and tropical plants." fetchpriority="high">
+          </picture>
+        </div>
       </div>
+    </section>
 
-      <div data-enter="2">
-        <div class="panel" role="img" aria-label="The Sidenet panel by a Sidesuite's front door. It shows rent due on January 14: $1,650 after the $200 Sidenet perk, with Tap to pay, Pay with Tennys, Repairs and Votes.">
-          <div class="panel-screen" aria-hidden="true">
-            <div class="ps-top"><b>The Marcos · Unit B</b><span class="num">9:41</span></div>
-            <div>
-              <p class="ps-label">Rent due Jan 14</p>
-              <p class="ps-amount num"><s>$1,850</s>$1,650</p>
-            </div>
-            <div class="ps-perk"><span>Sidenet perk</span><span class="num">−$200 · month 3 of 12</span></div>
-            <div class="ps-tap">
-              <span class="ring"><svg viewBox="0 0 24 24"><path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M5 10a2.5 2.5 0 0 1 0 4"/></svg></span>
-              Hold your phone or card here
-            </div>
-            <div class="ps-row"><span class="ps-chip">Tennys</span><span class="ps-chip">Repairs</span><span class="ps-chip">Votes</span></div>
+    <section class="band band-grey" aria-labelledby="how-h">
+      <div class="wrap">
+        <h2 id="how-h">Three steps. About two minutes.</h2>
+        <ol class="steps">
+          <li><div class="n" aria-hidden="true">1</div><h3>Sign up free</h3><p>Your $200-a-month pass is saved to your account right away. No card, no deposit.</p></li>
+          <li><div class="n" aria-hidden="true">2</div><h3>Pick where you'd live</h3><p>Tap the neighborhoods you like on the map, your favorite first.</p></li>
+          <li><div class="n" aria-hidden="true">3</div><h3>Hear first</h3><p>We'll email you when a home opens in your neighborhoods, at a price that fits your pay.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="home-h">
+      <div class="wrap">
+        <h2 id="home-h">A whole home. Not a room.</h2>
+        <p class="band-sub">A studio or a one-bedroom in a homeowner's backyard, with its own front door.</p>
+        <div class="cards">
+          <div class="card">
+            <div class="card-photo"><picture><source type="image/webp" srcset="/img/home/sidesuites-angle-yellow-640.webp 640w, /img/home/sidesuites-angle-yellow-960.webp 960w" sizes="(max-width: 1020px) 50vw, 270px"><img src="/img/home/sidesuites-angle-yellow-640.jpg" width="640" height="478" loading="lazy" alt="A Sidesuite with wood siding and a yellow front door, on a paved backyard patio."></picture></div>
+            <h3>Your own front door</h3><p>Private, behind the main house.</p>
+          </div>
+          <div class="card">
+            <div class="card-photo"><picture><source type="image/webp" srcset="/img/home/interior-marcos-living-480.webp 480w, /img/home/interior-marcos-living-720.webp 720w" sizes="(max-width: 1020px) 50vw, 270px"><img src="/img/home/interior-marcos-living-480.jpg" width="480" height="607" loading="lazy" alt="A living room with a brown leather sofa, a round rug and colorful art."></picture></div>
+            <h3>One bedroom</h3><p>A living room and a separate bedroom.</p>
+          </div>
+          <div class="card">
+            <div class="card-photo"><picture><source type="image/webp" srcset="/img/home/walk-studio-furnished-640.webp 640w, /img/home/walk-studio-furnished-960.webp 960w" sizes="(max-width: 1020px) 50vw, 270px"><img src="/img/home/walk-studio-furnished-640.jpg" width="640" height="400" loading="lazy" alt="A studio with a kitchen, an oven and a small dining table."></picture></div>
+            <h3>Studio</h3><p>Kitchen, bath and room to live.</p>
+          </div>
+          <div class="card">
+            <div class="card-photo"><picture><source type="image/webp" srcset="/img/home/sidesuites-angle-blue-640.webp 640w, /img/home/sidesuites-angle-blue-960.webp 960w" sizes="(max-width: 1020px) 50vw, 270px"><img src="/img/home/sidesuites-angle-blue-640.jpg" width="640" height="478" loading="lazy" alt="A Sidesuite with a blue front door, among flowers and a stone path."></picture></div>
+            <h3>Priced for local pay</h3><p>Rent and utilities stay under a set limit.</p>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="budget">
-    <div class="wrap">
-      <p class="eyebrow">In your budget</p>
-      <h2>The most a Sidesuite can rent for. <span class="muted">Utilities included.</span></h2>
-      <p class="lede">Two limits, and every home stays under the lower one: 30% of income at 80% of the area median (HUD’s numbers for each county), and HUD’s typical rent for the ZIP code. Owners can charge less, never more. When HUD updates its numbers each year, the limits update too.</p>
-      <div class="caps" role="list">
-        <div class="cap" role="listitem"><span class="cap-k">Studio · Miami-Dade</span><span class="cap-v num" data-cap="miami-dade:0">$1,907</span><span class="cap-n">a month at most, with utilities</span></div>
-        <div class="cap" role="listitem"><span class="cap-k">One bedroom · Miami-Dade</span><span class="cap-v num" data-cap="miami-dade:1">$2,043</span><span class="cap-n">a month at most, with utilities</span></div>
-        <div class="cap" role="listitem"><span class="cap-k">Studio · Broward</span><span class="cap-v num" data-cap="broward:0">$1,775</span><span class="cap-n">a month at most, with utilities</span></div>
-        <div class="cap" role="listitem"><span class="cap-k">One bedroom · Broward</span><span class="cap-v num" data-cap="broward:1">$1,901</span><span class="cap-n">a month at most, with utilities</span></div>
-      </div>
-      <form class="capcheck" id="capcheck" onsubmit="return false" aria-labelledby="capcheck-h">
-        <h3 id="capcheck-h">Check a ZIP code</h3>
-        <div class="capcheck-row">
-          <label class="f"><span>ZIP code</span><input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33155"></label>
-          <fieldset class="seg"><legend class="hp">Home size</legend>
-            <label><input type="radio" name="beds" value="0"><span>Studio</span></label>
-            <label><input type="radio" name="beds" value="1" checked><span>One bedroom</span></label>
-          </fieldset>
+    <section class="band band-grey" aria-labelledby="where-h">
+      <div class="wrap mapteaser">
+        <div>
+          <h2 id="where-h">Where they can go.</h2>
+          <p class="band-sub">Each city has its own rules for backyard homes. The blue areas allow them. Pick yours after you sign up.</p>
+          <div class="stat-row">
+            <div class="stat"><b class="num" data-count="go">93</b><span>neighborhoods</span></div>
+            <div class="stat"><b>2</b><span>counties</span></div>
+            <div class="stat"><b>$0</b><span>to sign up</span></div>
+          </div>
+          <div class="ctas" style="justify-content:flex-start;display:flex;margin-top:30px"><button class="btn btn-dark" type="button" data-open="signup">Sign up and pick yours</button></div>
         </div>
-        <p class="capcheck-out" aria-live="polite" data-out>Type a Miami-Dade or Broward ZIP code.</p>
-      </form>
-      <p class="flow-note">In your first year, the $200 Sidenet perk comes off whatever the rent is. Amounts are HUD FY2026 income limits and FY2027 Small Area Fair Market Rents.</p>
-    </div>
-  </section>
+        <div class="mini" data-mini="teaser" role="img" aria-label="Map of Miami-Dade and Broward. Neighborhoods that allow backyard homes are blue."></div>
+      </div>
+    </section>
 
-  <section id="renters">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">For renters</p>
-        <h2>$200 off rent, every month of your first year.</h2>
-        <p class="lede">Join free today. The perk starts the month you move into a Sidesuite and runs for 12 months, up to $2,400.</p>
-        <ul class="facts">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg><div><b>A whole home, not a room</b><span>A studio or a one-bedroom with its own door, kitchen and bath.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M13 7l5 5-5 5"/></svg><div><b>Move without starting over</b><span>Change jobs across Miami and move into another Sidesuite. You keep the months left on your perk.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M15.5 14.6c2.4-.3 4.6 1.4 5 4.4"/></svg><div><b>One perk per home</b><span>Roommates or a couple sharing one Sidesuite get $200 a month together.</span></div></li>
-        </ul>
-        <div class="actions"><a class="btn btn-primary" href="/sidenet/renter/">Join as a renter</a></div>
-      </div>
-      <div class="photo">
-        <picture>
-          <source type="image/webp" srcset="/img/home/interior-marcos-living-720.webp 720w, /img/home/interior-marcos-living-1000.webp 1000w" sizes="(max-width:900px) 100vw, 50vw">
-          <img src="/img/home/interior-marcos-living-1000.jpg" width="988" height="1250" loading="lazy" alt="The living room of The Marcos, a Sidesuites one-bedroom: a sofa, a rug and tall windows onto the yard.">
-        </picture>
-      </div>
-    </div>
-  </section>
-
-  <section id="rent">
-    <div class="wrap">
-      <p class="eyebrow">How rent works</p>
-      <h2>Rent goes through Sidenet. <span class="muted">So the perks apply themselves.</span></h2>
-      <div class="flow" role="list" aria-label="How one month of rent moves">
-        <div class="node" role="listitem">
-          <span class="node-k">The renter pays</span>
-          <span class="node-v num">$1,650</span>
-          <span class="node-n">With Apple Pay, a tap at the door, bank autopay, or Tennys.</span>
-        </div>
-        <div class="pipe" aria-hidden="true"></div>
-        <div class="node mid" role="listitem">
-          <span class="node-k">Sidenet adds the perk</span>
-          <span class="node-v num">+$200</span>
-          <span class="node-n">Sidesuites pays the $200 for the renter's first 12 months.</span>
-        </div>
-        <div class="pipe" aria-hidden="true"></div>
-        <div class="node" role="listitem">
-          <span class="node-k">The owner gets</span>
-          <span class="node-v num">$1,850</span>
-          <span class="node-n">Full rent, less the Sidenet network fee, paid to the owner's bank.</span>
+    <section class="close">
+      <div class="wrap">
+        <h2>Your next home, in your budget.</h2>
+        <div class="ctas">
+          <button class="btn btn-dark btn-lg" type="button" data-open="signup">Sign up free</button>
+          <button class="btn btn-light btn-lg" type="button" data-open="perk">How the $200 works</button>
         </div>
       </div>
-      <p class="flow-note">Example with a $1,850 rent, a Marcos in Westchester with utilities included. Each owner sets their own rent. Because every payment runs through Sidenet, the network knows which homes have paid and which perks apply, without paperwork.</p>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <section id="panel">
-    <div class="wrap split">
-      <div class="photo">
-        <picture>
-          <source type="image/webp" srcset="/img/home/sidesuites-door-960.webp 960w, /img/home/sidesuites-door-1500.webp 1500w" sizes="(max-width:900px) 100vw, 50vw">
-          <img src="/img/home/sidesuites-door-1500.jpg" width="1500" height="837" loading="lazy" alt="The front of a Sidesuite: wood siding and a butter-yellow door.">
-        </picture>
-      </div>
-      <div>
-        <p class="eyebrow">Built into every Sidesuite</p>
-        <h2>A panel by the door for rent, repairs and votes.</h2>
-        <ul class="facts">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 17.5h4"/></svg><div><b>Pay with a tap</b><span>Hold a phone or card to the panel, or pay with Tennys. Nobody types a card number on a wall screen.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17v3h3l5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><div><b>Ask for a repair</b><span>Send a request from the panel and follow it until it's fixed.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Vote with the network</b><span>Members vote on door colours, finishes and new perks.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><div><b>It never locks you out</b><span>The panel takes payments. It doesn't control your door, power or water.</span></div></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="owners">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">For owners</p>
-        <h2>Own a home? People want to rent near you.</h2>
-        <p class="lede">Put a Sidesuite in your backyard and rent it to Sidenet renters already looking near your ZIP code. Sidenet collects the rent and pays you every month.</p>
-        <ul class="facts">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><div><b>See who's looking near you</b><span>How many renters joined within 3 miles of your ZIP code in the last 6 months. Counted once each, never padded.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M16.5 7.5c-.8-1.3-2.5-2-4.5-2-2.5 0-4.5 1.3-4.5 3.2 0 4.6 9 2.4 9 7 0 2-2 3.3-4.5 3.3-2.1 0-3.9-.8-4.7-2.2"/></svg><div><b>Full rent, even with the perk</b><span>Sidesuites pays the renter's $200 perk, not you.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5h4v5"/></svg><div><b>Two models</b><span>The Cesar, a 352 sq ft studio, $89,999. The Marcos, a 407 sq ft one-bedroom, $99,999.</span></div></li>
-        </ul>
-        <div class="actions">
-          <a class="btn btn-primary" href="/sidenet/owner/">Join as an owner</a>
-          <a class="btn btn-ghost" href="/sidenet/owner/returns/">See the math</a>
+  <!-- ===================== Welcome: the pass ===================== -->
+  <div class="view" data-view="welcome" hidden>
+    <section class="welcome">
+      <div class="wrap">
+        <div data-pass></div>
+        <h1 data-welcome-h>You've got $200 off for 12 months.</h1>
+        <p class="lead">It starts the month you move into a Sidesuite. Now tell us where you'd like to live, so we know where to build.</p>
+        <div class="ctas">
+          <a class="btn btn-dark btn-lg" href="#areas">Pick my neighborhoods</a>
+          <button class="link-btn" type="button" data-open="perk">How the $200 works</button>
         </div>
       </div>
-      <div class="photo">
-        <picture>
-          <source type="image/webp" srcset="/img/home/sidesuites-aerial-960.webp 960w, /img/home/sidesuites-aerial-1500.webp 1500w" sizes="(max-width:900px) 100vw, 50vw">
-          <img src="/img/home/sidesuites-aerial-1500.jpg" width="1500" height="837" loading="lazy" alt="Seen from above, a Sidesuite in the backyard of a Florida house, with palms and stepping stones across the lawn.">
-        </picture>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <section id="founders">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">Founding members</p>
-        <h2>Get your member number before the first homes open.</h2>
-        <p class="lede">Everyone who joins gets a Sidenet member number and a place in line. Invite friends with your link to move up.</p>
-        <ul class="facts">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg><div><b>First pick of new homes</b><span>Lower member numbers see new Sidesuites first.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg><div><b>A weekly Sidenet update</b><span>Member count, vote results and install days.</span></div></li>
-        </ul>
+  <!-- ===================== Step 1: areas ===================== -->
+  <div class="view" data-view="areas" hidden>
+    <section class="step">
+      <div class="wrap">
+        <div class="progress" aria-hidden="true"><span>Step 1 of 2</span><div class="track"><div class="fill" style="width:50%"></div></div></div>
+        <h1>Where would you like to live?</h1>
+        <p class="lead">Tap the neighborhoods you like, your favorite first. Pick as many as 10.</p>
+        <div class="areas-grid">
+          <div class="panel">
+            <div class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <label class="sr" for="area-q">Search a neighborhood, city or ZIP code</label>
+              <input class="input" id="area-q" type="search" placeholder="Search a neighborhood, city or ZIP" autocomplete="off" enterkeyhint="search">
+            </div>
+            <ul class="results" data-results hidden></ul>
+            <div class="picks-h"><h2>Your picks</h2><span data-pick-count>0 of 10</span></div>
+            <ol class="picks" data-picks aria-live="polite"></ol>
+            <p class="picks-empty" data-picks-empty>Tap the map or search to add a neighborhood.</p>
+            <div class="legend">
+              <span><i style="background:var(--go)"></i>Sidesuites allowed</span>
+              <span><i style="background:var(--maybe);outline:1px solid #c9d8f2"></i>A few allowed</span>
+              <span><i style="background:var(--no)"></i>Not yet</span>
+              <button class="link-btn why" type="button" data-open="whygray" style="font-size:13px">Why?</button>
+            </div>
+          </div>
+          <div class="map" data-map>
+            <div class="seg" role="group" aria-label="Zoom to a county">
+              <button type="button" data-zoom="all" aria-pressed="true">Both</button>
+              <button type="button" data-zoom="M" aria-pressed="false">Miami-Dade</button>
+              <button type="button" data-zoom="B" aria-pressed="false">Broward</button>
+            </div>
+            <div class="map-ctl"><button type="button" data-zin aria-label="Zoom in">+</button><button type="button" data-zout aria-label="Zoom out">&minus;</button></div>
+          </div>
+        </div>
       </div>
-      <div class="member" aria-hidden="true">
-        <div class="member-top"><span>Sidenet</span><svg viewBox="-1 -1 42 42"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M14.3 13.6L8.58 7.66M24.36 13.29L29.05 7.78M12.54 21.79L7.1 23.96M24.97 24.13L33.31 31.95" stroke="#3b8eff"/><g stroke="#f5f5f7"><circle cx="19.5" cy="19" r="7.5"/><circle cx="6.5" cy="5.5" r="3"/><circle cx="31" cy="5.5" r="3"/><circle cx="4.5" cy="25" r="2.8"/><circle cx="35.5" cy="34" r="3"/></g></g></svg></div>
-        <div class="member-no num">#0012</div>
-        <div class="member-sub"><span>Founding member</span><span>Renter</span></div>
-      </div>
-    </div>
-  </section>
+    </section>
+    <div class="dock"><div class="wrap"><span class="hint" data-dock-hint>Pick at least one neighborhood</span><button class="btn btn-dark" type="button" data-next-areas disabled>Next</button></div></div>
+  </div>
 
-  <section class="close">
-    <div class="wrap">
-      <h2>Join the Sidenet.</h2>
-      <p class="lede">Free to join. Homes priced for real paychecks, and $200 off rent every month of your first year.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="/sidenet/renter/">Join as a renter</a>
-        <a class="btn btn-ghost" href="/sidenet/owner/">Join as an owner</a>
+  <!-- ===================== Step 2: income ===================== -->
+  <div class="view" data-view="income" hidden>
+    <section class="step">
+      <div class="wrap">
+        <div class="progress" aria-hidden="true"><span>Step 2 of 2</span><div class="track"><div class="fill" style="width:100%"></div></div></div>
+        <h1>What do you make in a year?</h1>
+        <p class="lead">So we can show you homes you can afford, and tell you when one opens.</p>
+        <div class="income-grid">
+          <form data-income novalidate>
+            <div class="q">
+              <span class="ql" id="pay-l">Your pay, before taxes</span>
+              <p class="qs">Add up everyone who'd live with you. A best guess is fine.</p>
+              <div class="seg" role="group" aria-label="How you're paid" style="margin-bottom:14px">
+                <button type="button" data-per="year" aria-pressed="true">Per year</button>
+                <button type="button" data-per="month" aria-pressed="false">Per month</button>
+                <button type="button" data-per="hour" aria-pressed="false">Per hour</button>
+              </div>
+              <div class="money"><b aria-hidden="true">$</b><input class="input num" id="pay" inputmode="decimal" autocomplete="off" aria-labelledby="pay-l" aria-describedby="pay-err"><em data-per-label>a year</em></div>
+              <div data-hours-box hidden class="hours">
+                <label class="field"><span>Hours a week</span><input class="input num" id="hours" inputmode="numeric" value="40" autocomplete="off"></label>
+              </div>
+              <input class="range" type="range" min="10000" max="150000" step="1000" value="45000" data-slider aria-label="Yearly pay slider">
+              <div class="range-ends" data-slider-ends><span>$10k</span><span>$150k+</span></div>
+              <p class="yearly" data-yearly hidden></p>
+              <span class="err" id="pay-err" aria-live="polite"></span>
+            </div>
+            <div class="q">
+              <span class="ql" id="hh-l">How many people would live there?</span>
+              <p class="qs">Including you.</p>
+              <div class="stepper" role="group" aria-labelledby="hh-l">
+                <button type="button" data-hh="-1" aria-label="Fewer people">&minus;</button>
+                <output data-hh-out aria-live="polite">Just me</output>
+                <button type="button" data-hh="1" aria-label="More people">+</button>
+              </div>
+            </div>
+            <p class="private"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>Private. Homeowners never see your pay. We only use it to match you with homes you can afford.</span></p>
+          </form>
+          <aside class="budget" aria-live="polite" data-budget></aside>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+    <div class="dock"><div class="wrap"><a class="link-btn" href="#areas">Back</a><button class="btn btn-dark" type="button" data-finish>Finish</button></div></div>
+  </div>
 
+  <!-- ===================== Thank you / coming soon ===================== -->
+  <div class="view" data-view="done" hidden>
+    <section class="thanks">
+      <div class="wrap">
+        <div class="mini" data-mini="done" role="img" aria-label="Your neighborhoods on the map"></div>
+        <h1 data-thanks-h>Thank you!</h1>
+        <p class="lead" data-thanks-p></p>
+        <p class="soon"><i aria-hidden="true"></i>Your next home: coming soon</p>
+        <ol class="next">
+          <li><span class="n">Now</span><b>We build where you are</b><span>We show homeowners in your neighborhoods how many people want to live there.</span></li>
+          <li><span class="n">Soon</span><b>We email you first</b><span>When a home opens in one of your neighborhoods, you hear before anyone else.</span></li>
+          <li><span class="n">Move-in</span><b>Your $200 starts</b><span>Every month for your first 12 months, taken off your rent.</span></li>
+        </ol>
+        <div class="ctas">
+          <a class="btn btn-dark btn-lg" href="#home">Go to my Sidenet</a>
+          <button class="btn btn-light btn-lg" type="button" data-share>Tell a friend</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== Home (signed in) ===================== -->
+  <div class="view" data-view="home" hidden>
+    <section class="home">
+      <div class="wrap">
+        <div class="home-head">
+          <h1 data-hi>Hi.</h1>
+          <p class="soon"><i aria-hidden="true"></i>Homes coming soon</p>
+        </div>
+        <div class="tiles">
+          <div class="tile">
+            <div class="tile-h"><h2>Your pass</h2><button class="link-btn" type="button" data-open="perk">How it works</button></div>
+            <div data-pass-small></div>
+            <p>Starts the month you move into a Sidesuite. Up to $2,400 off in your first year.</p>
+          </div>
+          <div class="tile">
+            <div class="tile-h"><h2>Your budget</h2><a href="#income">Edit</a></div>
+            <div class="big num" data-home-budget>—</div>
+            <p data-home-budget-p></p>
+          </div>
+          <div class="tile wide">
+            <div class="tile-h"><h2>Your neighborhoods</h2><a href="#areas">Edit</a></div>
+            <div class="tile-areas">
+              <ol class="olist" data-home-areas></ol>
+              <div class="mini" data-mini="home" role="img" aria-label="Your neighborhoods on the map"></div>
+            </div>
+          </div>
+          <div class="tile">
+            <div class="tile-h"><h2>Help us find your fit</h2><span class="saved" data-extras-saved hidden>Saved</span></div>
+            <p>Three quick taps. All optional.</p>
+            <div class="qrow"><b>When would you like to move?</b><div class="chips" data-chips="move"><button class="chip" type="button" aria-pressed="false">As soon as I can</button><button class="chip" type="button" aria-pressed="false">In 3 to 6 months</button><button class="chip" type="button" aria-pressed="false">In 6 to 12 months</button><button class="chip" type="button" aria-pressed="false">Just looking</button></div></div>
+            <div class="qrow"><b>Pets?</b><div class="chips" data-chips="pets"><button class="chip" type="button" aria-pressed="false">No pets</button><button class="chip" type="button" aria-pressed="false">Cat</button><button class="chip" type="button" aria-pressed="false">Dog</button><button class="chip" type="button" aria-pressed="false">Other</button></div></div>
+            <div class="qrow"><b>Do you have a car?</b><div class="chips" data-chips="car"><button class="chip" type="button" aria-pressed="false">Yes</button><button class="chip" type="button" aria-pressed="false">No</button></div></div>
+          </div>
+          <div class="tile">
+            <div class="tile-h"><h2>Know someone who needs a place?</h2></div>
+            <p>The more people who sign up in a neighborhood, the sooner homes get built there.</p>
+            <div class="share-row"><label class="sr" for="share-url">Sidenet link</label><input class="input" id="share-url" readonly><button class="btn btn-dark btn-sm" type="button" data-share>Share</button></div>
+            <p style="margin-top:auto">Own a home? <a href="/check-my-lot/">See if your yard fits a Sidesuite</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== Profile ===================== -->
+  <div class="view" data-view="profile" hidden>
+    <section class="profile">
+      <div class="narrow">
+        <h1>Your profile</h1>
+        <form class="box" data-profile novalidate>
+          <h2>About you</h2>
+          <label class="field"><span>Name</span><input class="input" name="name" autocomplete="name" aria-describedby="pf-name-err"><span class="err" id="pf-name-err"></span></label>
+          <label class="field"><span>Email</span><input class="input" name="email" type="email" readonly aria-describedby="pf-email-note"><span class="muted" id="pf-email-note" style="font-size:13px;display:block;margin-top:6px">To change your email, write to contact@sidesuites.com.</span></label>
+          <label class="field"><span>Phone <i>(optional)</i></span><input class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+          <label class="check"><input type="checkbox" name="updates"><span>Email me when homes open in my neighborhoods.</span></label>
+          <div class="form-msg" role="status"></div>
+          <button class="btn btn-dark" type="submit">Save</button>
+        </form>
+        <div class="box">
+          <h2>Your answers</h2>
+          <p class="muted" style="margin-bottom:14px">Change your neighborhoods or your budget anytime.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-light btn-sm" href="#areas">Neighborhoods</a><a class="btn btn-light btn-sm" href="#income">Budget</a></div>
+        </div>
+        <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-light" type="button" data-logout>Log out</button>
+          <button class="link-btn danger" type="button" data-delete>Delete my account</button>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>
 
 <footer>
@@ -236,12 +325,76 @@
     <span>Sidenet by Sidesuites</span>
     <nav aria-label="Footer">
       <a href="/">Sidesuites.com</a>
-      <a href="/check-my-lot/">Check my lot</a>
+      <a href="/sidenet/how/">How Sidenet works</a>
+      <a href="/check-my-lot/">Own a home?</a>
       <a href="/faq/">FAQ</a>
     </nav>
-    <p class="fine">Rent plus utilities on every Sidenet home stays at or under the lower of 30% of income at 80% of area median income (HUD income limits for Miami-Dade and Broward) and HUD’s Small Area Fair Market Rent for the home’s ZIP code. The $200 Sidenet perk applies to a renter's first 12 months living in a Sidesuite, one perk per home, and is paid by Sidesuites. Amounts on this page are examples. Rents are set by each owner.</p>
+    <p class="fine">Sidesuites are not on the market yet. Rent plus utilities on every Sidenet home stays within 30% of income at 80% of the area median (HUD income limits for Miami-Dade and Broward). The $200 Sidenet pass applies to your first 12 months living in a Sidesuite, one pass per home, and is paid by Sidesuites.</p>
   </div>
 </footer>
-<script src="/sidenet/caps.js" defer></script>
+
+<!-- ===================== Sheets ===================== -->
+<template id="t-signup">
+  <div class="sheet-body">
+    <h3>Sign up for Sidenet</h3>
+    <p class="intro">Free. Your $200-a-month pass is saved the moment you join.</p>
+    <form data-signup novalidate>
+      <label class="field"><span>First and last name</span><input class="input" name="name" autocomplete="name" required aria-describedby="su-name-err"><span class="err" id="su-name-err" aria-live="polite"></span></label>
+      <label class="field"><span>Email</span><input class="input" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="su-email-err"><span class="err" id="su-email-err" aria-live="polite"></span></label>
+      <label class="field"><span>Phone <i>(optional)</i></span><input class="input" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label class="check"><input type="checkbox" name="updates" checked><span>Email me when homes open in my neighborhoods.</span></label>
+      <label class="hp" aria-hidden="true">Leave this empty <input type="checkbox" name="botcheck" tabindex="-1"></label>
+      <div class="form-msg" role="alert"></div>
+      <button class="btn btn-dark btn-block btn-lg" type="submit">Sign up and get my pass</button>
+      <p class="form-note">By signing up you agree to the <button class="link-btn" type="button" data-open="perk" style="font-size:13px;padding:0">pass rules</button>. We never sell your information.</p>
+    </form>
+    <div class="or">Already a member?</div>
+    <button class="btn btn-light btn-block" type="button" data-open="login">Log in</button>
+  </div>
+</template>
+
+<template id="t-login">
+  <div class="sheet-body">
+    <h3>Welcome back</h3>
+    <p class="intro" data-login-intro>Enter the email you signed up with.</p>
+    <form data-login novalidate>
+      <label class="field" data-email-row><span>Email</span><input class="input" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="li-email-err"><span class="err" id="li-email-err" aria-live="polite"></span></label>
+      <label class="field" data-code-row hidden><span>6-digit code</span><input class="input num" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="li-code-err"><span class="err" id="li-code-err" aria-live="polite"></span></label>
+      <div class="form-msg" role="alert"></div>
+      <button class="btn btn-dark btn-block btn-lg" type="submit" data-login-btn>Continue</button>
+    </form>
+    <div class="or">New here?</div>
+    <button class="btn btn-light btn-block" type="button" data-open="signup">Sign up free</button>
+  </div>
+</template>
+
+<template id="t-perk">
+  <div class="sheet-body">
+    <h3>$200 off rent, 12 months</h3>
+    <p class="intro">How your Sidenet pass works.</p>
+    <ul class="rules">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Yours when you sign up</b><span>The pass is saved to your account the day you join. It's free.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div><b>Starts the month you move in</b><span>$200 comes off your rent every month for your first 12 months in a Sidesuite. That's up to $2,400.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg><div><b>Any Sidesuite, any neighborhood</b><span>Use it on any Sidesuite in Miami-Dade or Broward. Move to another one and the months you have left come with you.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M15.5 14.6c2.4-.3 4.6 1.4 5 4.4"/></svg><div><b>One pass per home</b><span>If two members share one Sidesuite, the home gets $200 a month, not $400.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><div><b>Pay rent through Sidenet</b><span>The $200 comes off automatically when you pay rent through Sidenet. Sidesuites pays it, not your landlord.</span></div></li>
+    </ul>
+    <p class="fineprint">Sidesuites are not on the market yet. The pass can't be traded for cash or moved to another person. Sidesuites may change this offer for people who haven't signed up yet; a pass already saved to your account keeps these terms.</p>
+    <button class="btn btn-dark btn-block" type="button" data-close style="margin-top:20px">Got it</button>
+  </div>
+</template>
+
+<template id="t-whygray">
+  <div class="sheet-body">
+    <h3>Why some areas are gray</h3>
+    <p class="intro">Each city sets its own rules for backyard homes.</p>
+    <ul class="rules">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:none"><rect x="3" y="5" width="18" height="14" rx="4" fill="#cfe1ff"/></svg><div><b>Blue: Sidesuites allowed</b><span>The city's rules let homeowners add a backyard home.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:none"><rect x="3" y="5" width="18" height="14" rx="4" fill="#e6effd" stroke="#c9d8f2"/></svg><div><b>Light blue: a few allowed</b><span>Allowed, with stricter rules, so fewer homes will open here.</span></div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:none"><rect x="3" y="5" width="18" height="14" rx="4" fill="#ededf0"/></svg><div><b>Gray: not yet</b><span>The rules make backyard homes too hard for now. When they change, these areas turn blue.</span></div></li>
+    </ul>
+    <button class="btn btn-dark btn-block" type="button" data-close style="margin-top:24px">Got it</button>
+  </div>
+</template>
 </body>
 </html>

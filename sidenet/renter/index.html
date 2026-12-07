@@ -2,134 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Join Sidenet as a renter | Rent a home in your budget, finally.</title>
-<meta name="description" content="Join Sidenet free. When you move into a Sidesuite in Miami-Dade or Broward, you get $200 off rent every month for your first 12 months.">
-<link rel="canonical" href="https://sidesuites.com/sidenet/renter/">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
-<link rel="icon" type="image/png" sizes="64x64" href="/img/sidenet/sidenet-favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/img/sidenet/sidenet-apple-touch-icon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Sidenet by Sidesuites">
-<meta property="og:url" content="https://sidesuites.com/sidenet/renter/">
-<meta property="og:title" content="Rent a home in your budget, finally.">
-<meta property="og:description" content="Free to join. Get a member number and a place in line for a Sidesuite in Miami-Dade or Broward.">
-<meta property="og:image" content="https://sidesuites.com/img/home/interior-marcos-living-1000.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/sidenet/sidenet.css">
-<script src="/js/team-api.js"></script>
-<script src="/sidenet/sidenet.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up for Sidenet</title>
+<link rel="canonical" href="https://sidesuites.com/sidenet/">
+<meta name="robots" content="noindex">
+<script>location.replace('/sidenet/' + location.search + '#signup');</script>
+<meta http-equiv="refresh" content="0; url=/sidenet/#signup">
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="/sidenet/" aria-label="Sidenet home">
-      <svg viewBox="-1 -1 42 42" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M14.3 13.6L8.58 7.66M24.36 13.29L29.05 7.78M12.54 21.79L7.1 23.96M24.97 24.13L33.31 31.95" stroke="#3b8eff"/><g stroke="#f5f5f7"><circle cx="19.5" cy="19" r="7.5"/><circle cx="6.5" cy="5.5" r="3"/><circle cx="31" cy="5.5" r="3"/><circle cx="4.5" cy="25" r="2.8"/><circle cx="35.5" cy="34" r="3"/></g></g></svg>
-      Sidenet
-    </a>
-    <ul class="nav-links">
-      <li><a href="/sidenet/#rent">How rent works</a></li>
-      <li><a href="/sidenet/owner/">I'm an owner</a></li>
-    </ul>
-  </div>
-</header>
-
-<main id="main">
-  <section class="join">
-    <div class="wrap join-grid">
-      <div class="join-side" data-enter>
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>For renters</p>
-        <h1>Rent a home in your budget, finally.</h1>
-        <p class="lede">Join free and get a Sidenet member number. Every Sidesuite on Sidenet is priced for real paychecks, and when you move in, you pay $200 less every month for your first 12 months.</p>
-        <ul class="facts">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Priced for real paychecks</b><span>Rent plus utilities stays within 30% of income at 80% of the area median, and under HUD’s typical rent for the ZIP code. <a class="link" href="/sidenet/#budget">See the limits</a></span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Free to join</b><span>No card and no deposit to sign up.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Miami-Dade and Broward</b><span>The first Sidesuites are going in here.</span></div></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>A place in line</b><span>Invite friends with your link to move up.</span></div></li>
-        </ul>
-      </div>
-
-      <div>
-        <form class="form" data-sidenet="renter" novalidate>
-          <fieldset class="fieldset">
-            <legend>About you</legend>
-            <div class="f full"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required data-need="Enter your name."><span class="err" id="name-err" aria-live="polite"></span></div>
-            <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required data-need="Enter your email."><span class="err" id="email-err" aria-live="polite"></span></div>
-            <div class="f"><label for="phone">Phone <span>(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
-          </fieldset>
-
-          <fieldset class="fieldset">
-            <legend>The home you want<span>So we can match you with Sidesuites near you.</span></legend>
-            <div class="f"><label for="zip">ZIP code you'd like to live in</label><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33133" required data-need="Enter a ZIP code."><span class="err" id="zip-err" aria-live="polite"></span></div>
-            <div class="f"><label for="area">Neighborhood <span>(optional)</span></label><input id="area" name="area" placeholder="Coconut Grove"></div>
-            <fieldset class="choices f full">
-              <legend>Monthly rent you can pay <span>(utilities included)</span></legend>
-              <label class="choice"><input type="radio" name="budget" value="Under $1,200" required><span>Under $1,200</span></label>
-              <label class="choice"><input type="radio" name="budget" value="$1,200 to $1,500"><span>$1,200 to $1,500</span></label>
-              <label class="choice"><input type="radio" name="budget" value="$1,500 to $1,800"><span>$1,500 to $1,800</span></label>
-              <label class="choice"><input type="radio" name="budget" value="$1,800 to $2,100"><span>$1,800 to $2,100</span></label>
-              <span class="err" id="budget-err" aria-live="polite" style="flex-basis:100%"></span>
-            </fieldset>
-            <fieldset class="choices f full">
-              <legend>When you'd move</legend>
-              <label class="choice"><input type="radio" name="when" value="Within 3 months" required><span>Within 3 months</span></label>
-              <label class="choice"><input type="radio" name="when" value="3 to 6 months"><span>3 to 6 months</span></label>
-              <label class="choice"><input type="radio" name="when" value="6 to 12 months"><span>6 to 12 months</span></label>
-              <label class="choice"><input type="radio" name="when" value="Just looking"><span>Just looking</span></label>
-              <span class="err" id="when-err" aria-live="polite" style="flex-basis:100%"></span>
-            </fieldset>
-            <fieldset class="choices f full">
-              <legend>Who would live there</legend>
-              <label class="choice"><input type="radio" name="household" value="Just me" required><span>Just me</span></label>
-              <label class="choice"><input type="radio" name="household" value="Two people"><span>Two people</span></label>
-              <label class="choice"><input type="radio" name="household" value="Three or more"><span>Three or more</span></label>
-              <span class="err" id="household-err" aria-live="polite" style="flex-basis:100%"></span>
-            </fieldset>
-            <fieldset class="choices f full">
-              <legend>Pets <span>(optional)</span></legend>
-              <label class="choice"><input type="radio" name="pets" value="No pets"><span>No pets</span></label>
-              <label class="choice"><input type="radio" name="pets" value="Cat"><span>Cat</span></label>
-              <label class="choice"><input type="radio" name="pets" value="Dog"><span>Dog</span></label>
-            </fieldset>
-            <div class="f full"><label for="ref">Invite code <span>(optional)</span></label><input id="ref" name="ref" autocomplete="off" placeholder="From a friend's Sidenet link"></div>
-          </fieldset>
-
-          <label class="check"><input type="checkbox" name="updates" checked><span>Email me the weekly Sidenet update and new homes near my ZIP code.</span></label>
-          <label class="hp" aria-hidden="true">Leave this empty <input type="checkbox" name="botcheck" tabindex="-1"></label>
-
-          <div class="form-msg" role="alert"></div>
-          <button class="btn btn-primary" type="submit" data-label="Join the Sidenet">Join the Sidenet</button>
-          <p class="muted" style="margin:0;font-size:.875rem">The perk is $200 a month for your first 12 months living in a Sidesuite, one perk per home, paid by Sidesuites.</p>
-        </form>
-
-        <div class="done form" id="done" hidden>
-          <div class="member">
-            <div class="member-top"><span>Sidenet</span><svg viewBox="-1 -1 42 42" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M14.3 13.6L8.58 7.66M24.36 13.29L29.05 7.78M12.54 21.79L7.1 23.96M24.97 24.13L33.31 31.95" stroke="#3b8eff"/><g stroke="#f5f5f7"><circle cx="19.5" cy="19" r="7.5"/><circle cx="6.5" cy="5.5" r="3"/><circle cx="31" cy="5.5" r="3"/><circle cx="4.5" cy="25" r="2.8"/><circle cx="35.5" cy="34" r="3"/></g></g></svg></div>
-            <div class="member-no num" data-member></div>
-            <div class="member-sub"><span>Founding member</span><span>Renter</span></div>
-          </div>
-          <h2 tabindex="-1">You're in the Sidenet.</h2>
-          <p class="lede">We'll email you when Sidesuites open near your ZIP code. Your $200 perk starts the month you move in.</p>
-          <div class="share" data-share hidden>
-            <label class="hp" for="share-link">Your invite link</label>
-            <input id="share-link" readonly>
-            <button class="btn btn-ghost btn-sm" type="button" data-copy>Copy link</button>
-          </div>
-          <a class="link" href="/sidenet/">Back to Sidenet</a>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>Sidenet by Sidesuites</span>
-    <nav aria-label="Footer"><a href="/">Sidesuites.com</a><a href="/sidenet/owner/">Join as an owner</a><a href="/faq/">FAQ</a></nav>
-  </div>
-</footer>
+<body style="font:17px -apple-system,BlinkMacSystemFont,Inter,Arial,sans-serif;padding:40px">
+<p>Sidenet sign-up has moved. <a href="/sidenet/#signup">Sign up for Sidenet</a>.</p>
 </body>
 </html>
