@@ -254,6 +254,12 @@ html:not(.js) .bubble-sizer>span+span{display:none}
 .hero-more{display:flex;flex-wrap:wrap;gap:.75rem;flex:2 1 auto;min-width:0}
 .hero-more .btn{padding-inline:1.2rem}
 .hero-note{margin-top:.85rem;font-size:.9375rem;color:var(--muted)}
+/* who each action is for: homeowners (the three above), renters (Sidenet, below a hairline) */
+.hero-q{margin:clamp(1.2rem,2.2vw,1.6rem) 0 0;font-size:.9375rem;font-weight:600;color:var(--text-2)}
+.hero-q + .hero-ctas{margin-top:.6rem}
+.hero-rent{margin-top:1.1rem;padding-top:.1rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.hero-rent .hero-q{margin-top:1rem;flex:1 1 12rem}
+.hero-rent .btn{flex:1 1 auto;margin-top:1rem}
 .hero-note:empty{display:none}
 @media (max-width:379.98px){.hero-ctas,.hero-more{display:grid;grid-template-columns:minmax(0,1fr)}.hero-ctas .btn{width:100%}}
 /* the entrance, once on load: the photograph settles from 1.04, the box rises 12px; under Reduce Motion it simply stands */
@@ -807,12 +813,17 @@ html:not(.js) .furn-btn{display:none}
           <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
           <p class="hero-mcm label" data-i18n="hero_mcm">Mid-century modern homes.</p>
           <p class="hero-price"><span class="price-line"><span class="price-from" data-i18n="price_from">Starting at</span> <span class="price-big">$89,999</span></span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
+          <p class="hero-q" data-i18n="q_owner">Are you a homeowner?</p>
           <div class="hero-ctas">
             <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
             <div class="hero-more">
               <a class="btn btn-secondary btn-lg" href="#reserve" data-i18n="cta_wait">Join the waitlist</a>
               <a class="btn btn-secondary btn-lg" href="#walkthrough" data-i18n="cta_walk">Walk through</a>
             </div>
+          </div>
+          <div class="hero-rent">
+            <p class="hero-q" data-i18n="q_renter">Are you a renter? Find a home in your budget.</p>
+            <a class="btn btn-secondary btn-lg" href="/sidenet/"><span data-i18n="cta_sidenet">Join the Sidenet</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
           </div>
           <p class="hero-note" data-i18n="hero_note"></p>
         </div>
@@ -1332,7 +1343,7 @@ const I18N = { en:{}, es:{
   alt_hero:'Una ADU Sidesuites en un patio de Florida: revestimiento de madera, techo terracota y puerta amarillo mantequilla, con un camino de piedras sobre el césped y palmas alrededor',
   hero_mcm:'Casas de estilo moderno de mediados de siglo.',
   price_from:'Desde', price_cav:'+ costos de instalación que varían según la ubicación',
-  cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
+  cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', q_owner:'¿Tienes casa propia?', q_renter:'¿Alquilas? Encuentra un hogar a tu alcance.', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
   proof_h:'De un vistazo', pf1_b:'1&nbsp;habitación · 1&nbsp;baño', pf1_s:'The&nbsp;Marcos. Cocina&nbsp;completa.', pf2_s:'Del pedido a la instalación', pf3_b:'$999 para reservar', pf3_s:'Totalmente reembolsables',
   pf4_b:'<span class="nobr">Miami-Dade</span> y&nbsp;Broward', pf4_s:'Ahora. Orlando después.', pf5_b:'Electrodomésticos incluidos',
   uses_label:'¿Para qué la quieres?', uses_hint:'Toca una.',
