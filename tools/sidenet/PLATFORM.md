@@ -91,7 +91,7 @@ What carries over to Sidenet: rent collected in one pool and paid out by rules (
 ## Decided Dec 7, 2026
 
 - **Sidenet fee:** 3% of rent, charged to the owner (stand-in).
-- **Affordability:** 100% of area median income, utilities counted (see above).
+- **Affordability:** 100% of area median income, utilities counted (see above). *Changed later on Dec 7: 80% plus a ZIP code limit; see below.*
 - **Due date and on time:** rent is due each month on the day of the month the lease was signed; paid on or before that day is on time. Short months use their last day. Owner payouts go out the day after.
 - **Invite reward:** $100 off the inviter's next rent when someone they invited signs a Sidenet lease. Paid by Sidesuites; the owner still gets full rent. Rewards stack. *Flagged Dec 7: conflicts with Florida s. 475.25(1)(h); see "Owner invite reward" below.*
 - **Points:** 1 Sidenet point per $1 of rent paid on time. What points are worth and what they buy is still open (Tennys later).
@@ -168,3 +168,31 @@ Rents in the app's sample data ($1,250–$1,525) are below what a financed owner
 **The renter invite has the same problem.** The $100 renter reward (decided earlier) is paid when the invited friend signs a Sidenet lease. That is a payment to an unlicensed person for procuring a lessee, which conflicts with s. 475.25(1)(h). The $50 exception does not cover it: Sidenet is not the apartment owner or manager, and the homes are not an apartment complex.
 - **Recommended fix:** give the $100 to the new renter as a welcome credit, with no paid reward to the inviter. Inviting can still move people up the waiting list, which is not compensation.
 - **Status:** founder to decide. Unchanged in the app until then.
+
+## Changed Dec 7, 2026 (evening): 80% of median, a ZIP code limit, renters first
+
+The founder moved the cap to 80% of area median income and added a ZIP code limit, so homes are "in your budget" and the network fills with renters first. Owners and buyers then see "X people want to rent a Sidesuite near you."
+
+**The cap now.** Rent plus utilities stays at or under the **lower** of:
+1. 30% of HUD's income limit at **80%** of area median (HUD's published "Low (80%)" limits), for the household size HUD assigns the bedroom count, divided by 12. FY2026: Miami-Dade studio **$1,907**, one bedroom **$2,043**; Broward studio **$1,775**, one bedroom **$1,901**.
+2. HUD's **Small Area Fair Market Rent** for the home's ZIP code (FY2027; the 40th-percentile rent plus utilities for a typical home there, and the voucher limit both counties already use). Westchester 33155 one bedroom: $2,290, so the 80% limit ($2,043) applies. Palmetto Estates 33157: $1,910, so the ZIP limit applies.
+- Both parts live in `sidenet/app/ami-limits.json` (`policy.amiPercent: 80`, `policy.zipLimit: true`, `policy.zipPercent: 100`, and `safmr` with every Miami-Dade and Broward ZIP code). The same rule runs in the app (`store.js capFor`), the public page (`sidenet/caps.js`) and the returns calculator (`calc.js capGross`). A browser test checks that all three agree for every ZIP code.
+- `zipPercent` is one number to change if the ZIP limit is too tight: HUD lets housing authorities set voucher limits at 90% to 110% of these rents.
+- The weekly `Sidenet AMI watch` Action now refreshes both parts. HUD publishes the ZIP rents each September for the year starting October 1. A bad read never lowers rents: the Action keeps the old numbers when a page fails its sanity checks.
+
+**Where owners lose money under this rule (flag for the founder).** With the calculator's typical numbers (all-in cost $125,000 Cesar / $140,000 Marcos, $10,000 cash, 8.5% for 20 years, renter pays utilities, rent at the cap), the owner's first-year cash flow is negative in the ADU-friendly ZIP codes where HUD's typical rent is lowest:
+
+| ZIP | Place | Cap (studio / 1 bed) | Owner keeps a month (Cesar / Marcos) |
+| --- | --- | --- | --- |
+| 33023 | Miramar (No. 1 on the heat map) | $1,520 / $1,650 | −$51 / −$95 |
+| 33060 | Pompano Beach | $1,490 / $1,610 | −$78 / −$132 |
+| 33030 | Homestead area (unincorporated) | $1,560 / $1,700 | Marcos only: −$49 |
+
+Thin but positive (under $100 a month for the Marcos): 33024 Pembroke Pines, 33167, 33147, 33319, 33313. Everywhere the 80% limit applies, owners keep about $264 a month with a Marcos in Miami-Dade and $135 in Broward. Full table: every ADU-friendly ZIP code, in the review page. Options: keep the rule and sell less in those ZIP codes; set `zipPercent` to 110; or use the ZIP limit only where it is above the owner's break-even.
+
+**Renters near you.** Backend action `sidenet_demand` (`tools/team-backend/Code.gs`): renters who signed up in the last 180 days, each email once, whose ZIP code's center is within 3 miles of the asked ZIP code's center (Census ZCTA shapes from the heat map, also in `sidenet/app/zips.json`). Counts only, never names. Cached 10 minutes. Shown on the owner sign-up page (as the owner types a ZIP code, and after joining), on Check My Lot results (when renting is possible) and in the returns calculator (once a ZIP code is entered), through `sidenet/demand.js`. Nothing shows until the backend is deployed, or when fewer than 3 renters are near: no estimated or padded numbers.
+
+**Renter first.** `/sidenet/` now leads with "Rent a home in your budget, finally.", the four county limits (read live from the JSON) and a ZIP code checker. The renter sign-up page has the same headline and asks for a budget with utilities included ($1,800 to $2,100 replaces "Over $1,800", since no home can go above $2,043).
+
+**Sample homes** in the preview app moved to the top of the heat map ranking (Westchester 33155, Miramar 33029 and 33027, Palmetto Estates 33157, Pompano Beach 33064, Olympia Heights 33165, Kendall 33176, Miami Gardens 33056), each a model the local code allows: no Cesar (352 sq ft) where the minimum is 400 (unincorporated Miami-Dade, Miami Gardens, Plantation); no Marcos sold as a one bedroom in the City of Miami (450 minimum). Hollywood, North Miami and Hialeah are out of the samples (the heat map rates them too tough or conditional).
+

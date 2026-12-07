@@ -21,7 +21,7 @@
     cesar: { name: 'The Cesar', kind: 'studio', beds: 0, price: 89999, cost: 125000, util: 95 },
     marcos: { name: 'The Marcos', kind: 'one bedroom', beds: 1, price: 99999, cost: 140000, util: 110 }
   };
-  var BASE = { model: 'marcos', county: 'miami-dade', cost: 140000, cash: 10000, rate: 8.5, term: 20, closing: 2, build: 4, taxPct: 1.4, insurance: 1200, upkeep: 100, vacancy: 5, fee: 3, utilIncluded: false, util: 110, rentGrowth: 2, costGrowth: 3 };
+  var BASE = { zip: '', model: 'marcos', county: 'miami-dade', cost: 140000, cash: 10000, rate: 8.5, term: 20, closing: 2, build: 4, taxPct: 1.4, insurance: 1200, upkeep: 100, vacancy: 5, fee: 3, utilIncluded: false, util: 110, rentGrowth: 2, costGrowth: 3 };
 
   function typicalRent(county, model, utilIncluded, util) {
     var gross = FMR[county][MODELS[model].beds];
@@ -35,13 +35,27 @@
     return o;
   }
 
-  // Same rule as the app's capFor (sidenet/app/store.js): rent + utilities <= 30% of income at the policy's % of median.
-  function capGross(ami, county, beds) {
+  // Broward ZIP codes (same list as sidenet/app/store.js); every other Sidenet ZIP is Miami-Dade.
+  var BROWARD = /^(3300[49]|3301[9]|3302[0-9]|3306[0-9]|3307[0-9]|333\d\d|3344[12])$/;
+  function countyOfZip(zip) { return BROWARD.test(String(zip)) ? 'broward' : 'miami-dade'; }
+  function validZip(zip) { return /^3[23]\d{3}$/.test(String(zip || '')); }
+  // HUD Small Area Fair Market Rent for the ZIP code (rent + utilities for a typical home there), or null
+  function zipRent(ami, zip, beds) {
+    var s = ami && ami.safmr; if (!s || !validZip(zip)) return null;
+    var a = s.areas[countyOfZip(zip)], row = a && a.zips[zip];
+    if (!row) Object.keys(s.areas).forEach(function (k) { if (!row && s.areas[k].zips[zip]) row = s.areas[k].zips[zip]; });
+    var v = (row || (a && a.default) || [])[Math.min(beds, 1)], pct = ami.policy.zipPercent || 100;
+    return v ? { rent: Math.floor(v * pct / 100), fy: s.fiscalYear } : null;
+  }
+  // Same rule as the app's capFor (sidenet/app/store.js): rent + utilities <= the lower of 30% of income at the
+  // policy's % of median and, when a ZIP code is given, HUD's typical rent for that ZIP code.
+  function capGross(ami, county, beds, zip) {
     if (!ami) return null;
     var c = ami.counties[county], p = ami.policy, persons = p.personsByBedrooms[String(beds)], pct = p.amiPercent;
     var at = function (n) { var i = Math.min(8, Math.max(1, n)) - 1; return pct === 50 ? c.vli50[i] : pct === 80 ? c.li80[i] : c.vli50[i] * pct / 50; };
     var lo = Math.floor(persons), hi = Math.ceil(persons), income = lo === hi ? at(lo) : (at(lo) + at(hi)) / 2;
-    return { gross: Math.floor(income * p.rentShareOfIncome / 12), pct: pct, fy: c.fiscalYear };
+    var byIncome = Math.floor(income * p.rentShareOfIncome / 12), z = p.zipLimit ? zipRent(ami, zip, beds) : null;
+    return { gross: z ? Math.min(byIncome, z.rent) : byIncome, byIncome: byIncome, byZip: z ? z.rent : null, limit: z && z.rent < byIncome ? 'zip' : 'income', zip: z ? String(zip) : null, zipFy: z ? z.fy : null, pct: pct, fy: c.fiscalYear };
   }
 
   function payment(P, ratePct, years) {
@@ -90,7 +104,7 @@
     };
   }
 
-  var api = { model: model, defaults: defaults, typicalRent: typicalRent, capGross: capGross, payment: payment, FMR: FMR, MODELS: MODELS, COUNTIES: COUNTIES };
+  var api = { model: model, defaults: defaults, typicalRent: typicalRent, capGross: capGross, zipRent: zipRent, countyOfZip: countyOfZip, payment: payment, FMR: FMR, MODELS: MODELS, COUNTIES: COUNTIES };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   // ---------------------------------------------------------------------------------------------- view
@@ -152,6 +166,8 @@
       '<div class="rc-grid">' +
       '<form class="rc-in" aria-label="Your numbers" onsubmit="return false">' +
         (presets.length ? '<label class="rc-pick"><span>Start from</span><select name="preset"><option value="">A new Sidesuite</option>' + presets.map(function (p, i) { return '<option value="' + i + '">' + esc(p.label) + '</option>'; }).join('') + '</select></label>' : '') +
+        '<label class="rc-pick rc-zip"><span>Your ZIP code <small>(optional)</small></span><input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33155" value="' + esc(state.zip || '') + '"></label>' +
+        '<p class="rc-demand" data-demand hidden aria-live="polite"></p>' +
         seg('model', 'Model', [['cesar', 'The Cesar <small>Studio</small>'], ['marcos', 'The Marcos <small>1 bedroom</small>']], state.model) +
         seg('county', 'County', [['miami-dade', 'Miami-Dade'], ['broward', 'Broward']], state.county) +
         MAIN.slice(0, 3).map(function (s) { return slider(id, s, state[s[0]]); }).join('') +
@@ -179,6 +195,7 @@
     function read() {
       var fd = new FormData(form), o = Object.assign({}, state);
       ['model', 'county'].forEach(function (k) { o[k] = fd.get(k); });
+      o.zip = String(fd.get('zip') || '').replace(/\D/g, '').slice(0, 5);
       o.term = +fd.get('term');
       MAIN.concat(MORE).concat([['util']]).forEach(function (s) { var x = form.elements[s[0]]; if (x) o[s[0]] = +x.value; });
       o.utilIncluded = form.elements.utilIncluded.checked;
@@ -189,13 +206,16 @@
       ['model', 'county', 'term'].forEach(function (k) { form.querySelectorAll('[name="' + k + '"]').forEach(function (r) { r.checked = String(r.value) === String(o[k]); }); });
       MAIN.concat(MORE).concat([['util']]).forEach(function (s) { setVal(s[0], o[s[0]]); });
       form.elements.utilIncluded.checked = o.utilIncluded;
+      form.elements.zip.value = o.zip || '';
     }
     var rentInput = form.elements.rent;
     function limits(o) {
-      var cap = capGross(AMI, o.county, MODELS[o.model].beds);
+      var beds = MODELS[o.model].beds, cap = capGross(AMI, o.county, beds, o.zip), z = zipRent(AMI, o.zip, beds);
       var util = o.utilIncluded ? 0 : o.util;
-      return { cap: cap, max: cap ? cap.gross - util : 3000, fmr: FMR[o.county][MODELS[o.model].beds], util: util };
+      return { cap: cap, max: cap ? cap.gross - util : 3000, fmr: z ? z.rent : FMR[o.county][beds], fmrWhere: z ? o.zip : COUNTIES[o.county], util: util };
     }
+    // typical rent for these inputs: HUD's rent for the ZIP code when one is given, else the county's
+    function typical(o) { var L = limits(o); return Math.floor((o.utilIncluded ? L.fmr : L.fmr - o.util) / 25) * 25; }
     function paint() {
       var o = read(), L = limits(o);
       rentInput.max = Math.floor(L.max / 5) * 5;
@@ -209,7 +229,7 @@
       });
       var m = MODELS[o.model];
       el.querySelector('[data-cost-hint]').textContent = m.name + ' is ' + usd(m.price) + '. With installation, architect, permits, impact fees and contractor, Sidesuites quotes $115,000–$150,000 for most lots.';
-      el.querySelector('[data-rent-hint]').innerHTML = 'Typical in ' + COUNTIES[o.county] + ': <b>' + usd(L.fmr - L.util) + '</b>' + (L.util ? ' + utilities' : '') + '. Sidenet limit: <b>' + usd(L.max) + '</b>' + (L.util ? ' + utilities' : '') + '.';
+      el.querySelector('[data-rent-hint]').innerHTML = 'Typical in ' + L.fmrWhere + ': <b>' + usd(L.fmr - L.util) + '</b>' + (L.util ? ' + utilities' : '') + '. Sidenet limit: <b>' + usd(L.max) + '</b>' + (L.util ? ' + utilities' : '') + '.';
       state = o;
       draw(model(o), o, L);
     }
@@ -306,7 +326,7 @@
       var items = [
         ['The cost', usd(o.cost) + ' all in: ' + m.name + ' (' + usd(m.price) + '), installation, architect, permits, impact fees and the contractor. Sidesuites quotes $115,000–$150,000 depending on the lot.'],
         ['The loan', 'You pay ' + usd(Math.min(o.cash, o.cost)) + '. The loan covers the other ' + usd(Math.max(0, o.cost - o.cash)) + (o.closing ? ' plus ' + usd(R.closingCost) + ' of closing costs (' + F.pct(o.closing) + ')' : '') + ': ' + usd(R.loan) + ' at ' + F.pct(o.rate) + ' for ' + o.term + ' years, ' + usd(R.payment) + ' a month. Payments start about a month after closing, so you make about ' + o.build + ' while the Sidesuite is built and permitted. Sidesuites’ lending partner RenoFi lends on your home’s value after the Sidesuite is built; its ADU loans run about 8.5%–11% (2026). A HELOC (7.5%–9.5%) can cost less if you have equity.'],
-        ['The rent', 'Typical rent for a ' + m.kind + ' in ' + COUNTIES[o.county] + ' is ' + usd(L.fmr) + ' a month with utilities (HUD Fair Market Rent, FY' + FMR.fy + ').' + (cap ? ' Sidenet keeps rent plus utilities within ' + usd(cap.gross) + ', 30% of income at ' + cap.pct + '% of the area median (HUD FY' + cap.fy + '), so renters can afford it.' : '') + ' The renter’s $200 perk is paid by Sidesuites, not you.'],
+        ['The rent', 'Typical rent for a ' + m.kind + ' in ' + L.fmrWhere + ' is ' + usd(L.fmr) + ' a month with utilities (HUD Fair Market Rent, FY' + FMR.fy + (cap && cap.byZip ? ', by ZIP code' : '') + ').' + (cap ? ' Sidenet keeps rent plus utilities at or under ' + usd(cap.gross) + ' so renters can afford it: the lower of 30% of income at ' + cap.pct + '% of the area median (' + usd(cap.byIncome) + ', HUD FY' + cap.fy + ')' + (cap.byZip ? ' and HUD’s typical rent for ' + cap.zip + ' (' + usd(cap.byZip) + ')' : ' and, once you enter your ZIP code, HUD’s typical rent there') + '.' : '') + ' The renter’s $200 perk is paid by Sidesuites, not you.'],
         ['Empty weeks', F.pct(o.vacancy) + ' of the rent, about ' + Math.round(o.vacancy / 100 * 365) + ' days a year between renters. Sidenet members waiting near you help keep this low.'],
         ['Property tax', F.pct(o.taxPct) + ' of the cost a year: ' + usd(o.cost * o.taxPct / 100) + '. The county adds the Sidesuite to your home’s value at about 60%–80% of what it cost, and Miami-Dade and Broward rates run about 17–22 mills ($17–$22 per $1,000). Your homestead exemption still covers your house; the Sidesuite is taxed at the full rate.'],
         ['Insurance', usd(o.insurance) + ' a year to add the Sidesuite to your policy and cover it as a rental. Florida premiums vary more than anything else here, so get a quote. Homes built to the Florida hurricane code usually earn wind discounts.'],
@@ -320,10 +340,18 @@
     }
 
     form.addEventListener('input', function (e) {
+      if (e.target.name === 'zip') {
+        var z = read().zip, box = el.querySelector('[data-demand]');
+        if (z.length < 5) { box.hidden = true; return; }
+        if (!validZip(z)) { box.hidden = true; return; }
+        var oz = read(); oz.county = countyOfZip(z); oz.rent = typical(oz); sync(oz);
+        if (root.SNDemand) root.SNDemand.fill(box, z);
+      }
       if (e.target.name === 'model' || e.target.name === 'county' || e.target.name === 'utilIncluded') {
         var o = read();
         if (e.target.name === 'model') { o.cost = MODELS[o.model].cost; o.util = MODELS[o.model].util; }
-        o.rent = typicalRent(o.county, o.model, o.utilIncluded, o.util);
+        if (e.target.name === 'county' && o.zip && countyOfZip(o.zip) !== o.county) o.zip = '';   // a ZIP code in the other county no longer applies
+        o.rent = typical(o);
         sync(o);
       }
       if (e.target.name === 'preset') {

@@ -7,6 +7,7 @@ One small Google Apps Script web app, run by the **contact@sidesuites.com** Goog
 | `/book/` | Shows the open 30-minute consultation slots and books them straight into the contact@sidesuites.com Google Calendar. The customer gets a calendar invitation with a Google Meet link. |
 | Home page waitlist form, Check My Lot | Every waitlist sign-up is saved to the **Waitlist** tab of a Google Sheet. The Web3Forms email still arrives as before. |
 | Check My Lot | Every address checked is saved to the **Lookups** tab with its likelihood: Highly likely / Likely / Unlikely / Outside service area / Address not found. |
+| `/sidenet/owner/`, Check My Lot, `/sidenet/owner/returns/` | "X people want to rent a Sidesuite near you": the `sidenet_demand` action counts Sidenet renters who joined in the last 6 months within 3 miles of a ZIP code (each email once; counts only). Pages show nothing until this script is deployed, or when fewer than 3 renters are near. |
 | `/team-login/` | Team login. It shows the waitlist, the lookups grouped by likelihood, booked calls and the heat map (`/internal/adu-map/`, with its Batch check). |
 
 The site is static (GitHub Pages), so this script is where the data lives and where the password is checked.

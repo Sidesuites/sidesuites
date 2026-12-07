@@ -46,6 +46,12 @@
     return ok;
   }
   form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') fieldError(e.target, ''); });
+  // Owners: once a ZIP code is typed, show how many renters want a home near it (from the backend; hidden if none)
+  var demandBox = form.querySelector('[data-demand]');
+  if (demandBox && form.elements.zip) form.elements.zip.addEventListener('input', function () {
+    var z = form.elements.zip.value.trim();
+    if (/^\d{5}$/.test(z) && window.SNDemand) SNDemand.fill(demandBox, z); else demandBox.hidden = true;
+  });
   form.addEventListener('change', function (e) { if (e.target.type === 'radio') groupError(e.target.name, ''); });
 
   function collect() {
@@ -97,9 +103,9 @@
       var url = location.origin + '/sidenet/?ref=' + encodeURIComponent(member.ref || member.member);
       linkBox.querySelector('input').value = url;
       linkBox.hidden = false;
-      var w = done.querySelector('[data-waiting]');
-      if (w && typeof member.waiting === 'number' && member.waiting > 0) {
-        w.textContent = member.waiting + (member.waiting === 1 ? ' renter is' : ' renters are') + ' waiting near your ZIP code. We’ll email you the next steps for your Sidesuite.';
+      var w = done.querySelector('[data-waiting]'), near = member.near;
+      if (w && near && window.SNDemand && near.renters >= SNDemand.SHOW_AT) {
+        w.innerHTML = SNDemand.text(near) + ' We’ll email you the next steps for your Sidesuite.';
       }
     } else {
       no.closest('.member').hidden = true;

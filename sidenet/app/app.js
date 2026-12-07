@@ -52,10 +52,17 @@
   function starRow(n) { var h = ''; for (var i = 1; i <= 5; i++) h += '<svg viewBox="0 0 24 24" class="' + (i <= n ? 'on' : '') + '" aria-hidden="true">' + I.star + '</svg>'; return '<span class="srow" aria-label="' + n + ' out of 5 stars">' + h + '</span>'; }
   function first(name) { return String(name).split(' ')[0]; }
   function inDays(n) { var d = new Date(Date.now() + n * 864e5); return MONTHS[d.getMonth()] + ' ' + d.getDate(); }
-  // "Limit for a one bedroom in Miami-Dade: $2,555/mo with utilities, so rent up to $2,460 + $95 FPL electric"
+  // "Limit for a one bedroom in 33155: $2,043/mo with utilities, so rent up to $1,933 + $110 FPL electric"
   function capText(c) {
-    return 'Limit for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.county + ': ' + usd(c.gross) + '/mo with utilities' + (c.utilities ? ', so rent up to ' + usd(c.cap) + ' + ' + usd(c.utilities) + ' ' + esc(c.utilitiesWhat || 'utilities') : ', utilities included in rent');
+    return 'Limit for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + ': ' + usd(c.gross) + '/mo with utilities' + (c.utilities ? ', so rent up to ' + usd(c.cap) + ' + ' + usd(c.utilities) + ' ' + esc(c.utilitiesWhat || 'utilities') : ', utilities included in rent');
   }
+  // which of the two limits set the cap: the lower of 80% AMI and HUD's typical rent for the ZIP code
+  function capWhy(c) {
+    return c.limit === 'zip'
+      ? 'Set by HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + ' (FY' + c.zipFy + '), which is under 30% of income at ' + c.pct + '% of area median (' + usd(c.byIncome) + ').'
+      : 'Set by 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (HUD FY' + c.fy + ')' + (c.byZip ? ', which is under HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ').' : '.');
+  }
+  function utilText(u) { return u.utilities && !u.utilities.included ? '+ about ' + usd(u.utilities.estimate) + ' utilities' : 'Utilities included'; }
   function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function dueLabel(iso) { return LONG[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8, 10)); }
   var chev = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true">' + I.chev + '</svg>';
@@ -235,17 +242,17 @@
   var filter = 'all';
   function rHomes() {
     var list = SN.homes().filter(function (u) {
-      return filter === 'all' || (filter === 'studio' && u.kind === 'Studio') || (filter === 'one' && u.kind === 'One bedroom') || (filter === 'under' && SN.rentFor(u) - SN.PERK < 1200) || (filter === 'now' && u.available === 'Now');
+      return filter === 'all' || (filter === 'studio' && u.kind === 'Studio') || (filter === 'one' && u.kind === 'One bedroom') || (filter === 'under' && SN.rentFor(u) - SN.PERK < 1500) || (filter === 'now' && u.available === 'Now');
     });
-    var chips = [['all', 'All'], ['studio', 'Studio'], ['one', 'One bedroom'], ['under', 'Under $1,200 with perk'], ['now', 'Available now']];
-    return head('Homes', 'Sidesuites for rent in Miami-Dade and Broward.') +
+    var chips = [['all', 'All'], ['studio', 'Studio'], ['one', 'One bedroom'], ['under', 'Under $1,500 with perk'], ['now', 'Available now']];
+    return head('Homes', 'Sidesuites for rent in Miami-Dade and Broward, priced for real paychecks.') +
       '<div class="chips" role="group" aria-label="Filter homes">' + chips.map(function (c) { return '<button class="chip" type="button" data-filter="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (list.length ? '<div class="homes">' + list.map(function (u) {
         var rent = SN.rentFor(u);
         return '<button class="home" type="button" data-home="' + u.id + '"><div class="ph"><img src="' + u.photo + '" alt="" loading="lazy" width="720" height="540"><span class="pill">' + esc(u.available === 'Now' ? 'Available now' : 'From ' + u.available) + '</span></div>' +
-          '<div class="meta"><div><div class="t">' + esc(u.model) + ' · ' + esc(u.area) + '</div><div class="s">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div>' + stars(u.ownerId) + '</div><div class="price"><b class="num">' + usd(rent - SN.PERK) + '/mo</b><s class="num">' + usd(rent) + '</s></div></div></button>';
+          '<div class="meta"><div><div class="t">' + esc(u.model) + ' · ' + esc(u.area) + '</div><div class="s">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div>' + stars(u.ownerId) + '</div><div class="price"><b class="num">' + usd(rent - SN.PERK) + '/mo</b><s class="num">' + usd(rent) + '</s><small>' + utilText(u) + '</small></div></div></button>';
       }).join('') + '</div>' : '<div class="card empty">No homes match. Try another filter.</div>') +
-      '<p class="rent-sub" style="margin-top:1.5rem;font-size:.875rem">Prices show your first year with the $200 Sidenet perk. Owners set rent, and every rent on Sidenet stays within HUD\u2019s affordability limit for its county. Stars are owner ratings from past renters.</p>';
+      '<p class="rent-sub" style="margin-top:1.5rem;font-size:.875rem">Prices show your first year with the $200 Sidenet perk. Owners set rent, and every rent on Sidenet, plus utilities, stays at or under the lower of 30% of income at 80% of area median and HUD\u2019s typical rent for its ZIP code. Stars are owner ratings from past renters.</p>';
   }
   function homeSheet(id) {
     var u = SN.unit(id), done = SN.requested(id), rent = SN.rentFor(u), c = SN.cap(u), owner = SN.member(u.ownerId), revs = SN.reviewsOf(owner.id).slice(0, 2);
@@ -255,7 +262,8 @@
       '<div class="split"><span>Rent</span><b class="num">' + usd(rent) + '/mo</b></div>' +
       '<div class="split"><span>Sidenet perk, first 12 months</span><b class="num plus">−' + usd(SN.PERK) + '</b></div>' +
       '<div class="split total"><span>You pay</span><b class="num">' + usd(rent - SN.PERK) + '/mo</b></div>' +
-      (c ? '<div class="afford">' + ic('shield') + '<span><b>Within the affordability limit</b>' + capText(c) + ' (' + c.pct + '% of area median income, HUD FY' + c.fy + ').</span></div>' : '') +
+      (u.utilities && !u.utilities.included ? '<div class="split"><span>Plus ' + esc(u.utilities.what || 'utilities') + ', about</span><b class="num">' + usd(u.utilities.estimate) + '/mo</b></div>' : '<div class="split"><span>Utilities</span><b>Included</b></div>') +
+      (c ? '<div class="afford">' + ic('shield') + '<span><b>Within the affordability limit</b>' + capText(c) + '. ' + capWhy(c) + '</span></div>' : '') +
       '<button class="owner" type="button" data-reviews="' + owner.id + '"><span class="avatar" aria-hidden="true">' + esc(owner.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><b>Owner ' + esc(owner.name) + '</b>' + stars(owner.id) + '</span>' + chev + '</button>' +
       revs.map(reviewHtml).join('') +
       '<p class="rent-sub" style="margin:1.25rem 0">Furnished. Its own door, kitchen and bath. Pay at the panel by the door, by bank or with Apple Pay.</p>' +
@@ -439,7 +447,7 @@
         (r ? '<div class="split"><span>Renter’s $200 perk</span><b>Paid by Sidesuites</b></div>' : '') +
         feeRow(s) +
         '<div class="split total"><span>You get each month</span><b class="num">' + usd(s.net) + '</b></div></div>' +
-        (c ? '<div class="afford">' + ic('shield') + '<span><b>' + (u.rent > c.cap ? 'Capped at the new limit' : 'Within the affordability limit') + '</b>' + capText(c) + ' · ' + c.pct + '% of area median, HUD FY' + c.fy + '. ' + (u.rent > c.cap ? 'You set ' + usd(u.rent) + '; renters pay ' + usd(c.cap) + ' until you change it.' : usd(c.cap - u.rent) + ' of room.') + '</span></div>' : '') +
+        (c ? '<div class="afford">' + ic('shield') + '<span><b>' + (u.rent > c.cap ? 'Capped at the new limit' : 'Within the affordability limit') + '</b>' + capText(c) + '. ' + capWhy(c) + ' ' + (u.rent > c.cap ? 'You set ' + usd(u.rent) + '; renters pay ' + usd(c.cap) + ' until you change it.' : usd(c.cap - u.rent) + ' of room.') + '</span></div>' : '') +
         (r ? '<ul class="rows" style="margin-top:1rem"><li><button class="row" type="button" data-reviews="' + r.id + '"><span class="avatar" aria-hidden="true">' + esc(r.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><span class="t">' + esc(r.name) + '</span><span class="s">' + SN.streak(r.id).onTime + ' of ' + SN.streak(r.id).total + ' payments on time · due the ' + ord(SN.dueDay(u)) + (SN.paidThisMonth(u.id) ? ' · December paid' : '') + '</span></span><span class="end">' + stars(r.id) + '</span>' + chev + '</button></li>' + msgRow(r) + rateRow(r, 'Paying on time, care of the home') + '</ul>' : '') +
         '<div class="actions" style="margin-top:1rem"><button class="btn btn-quiet btn-sm" type="button" data-setrent="' + u.id + '">Change rent</button>' + (r ? '' : '<a class="btn btn-primary btn-sm" href="#/renters">See renters waiting</a>') + '</div>' +
         '</div>';
@@ -461,7 +469,7 @@
       var n = Math.round(+input.value || 0), s = SN.split(n), c = SN.cap({ zip: u.zip, kind: u.kind, utilities: util() });
       $('#rent-fee-k').textContent = s.free ? 'Sidenet fee · free through ' + monthYear(s.freeTo) : 'Sidenet fee (' + Math.round(s.rate * 100) + '%)';
       $('#rent-fee').textContent = s.free ? '$0' : '−' + usd(s.fee); $('#rent-net').textContent = usd(s.net);
-      if (c) $('#rent-help').innerHTML = '<b style="color:var(--text)">Up to ' + usd(c.cap) + (c.utilities ? ' + ' + usd(c.utilities) + ' utilities' : ', utilities included') + '.</b> Rent plus utilities stays within 30% of income at ' + c.pct + '% of area median for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.county + ': ' + usd(c.gross) + ' (HUD FY' + c.fy + '). It updates when HUD publishes new limits.';
+      if (c) $('#rent-help').innerHTML = '<b style="color:var(--text)">Up to ' + usd(c.cap) + (c.utilities ? ' + ' + usd(c.utilities) + ' utilities' : ', utilities included') + '.</b> Rent plus utilities stays at or under ' + usd(c.gross) + ', the lower of 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + ') and HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + (c.byZip ? ' (' + usd(c.byZip) + ')' : '') + '. It updates when HUD publishes new numbers.';
       var over = c && n > c.cap; input.setAttribute('aria-invalid', over ? 'true' : 'false');
       err.textContent = over ? 'Above the limit. The most is ' + usd(c.cap) + '.' : '';
     };
@@ -473,11 +481,11 @@
     });
   }
   function oRenters(me) {
-    var list = SN.waiting(me.zip);
-    return head('Renters', 'Sidenet members looking for a home near ' + esc(me.zip) + '.') +
-      '<section class="big"><div class="k">Waiting in ' + esc(me.zip) + '</div><div class="v num">' + list.length + '</div><div class="d">They see your Sidesuite first when you list it.</div></section>' +
-      '<ul class="rows">' + list.map(function (w, i) { return '<li><div class="row"><span class="ic">' + ic('person') + '</span><span class="main"><span class="t">Renter ' + (i + 1) + ' · ' + esc(w.household) + '</span><span class="s">Budget ' + esc(w.budget) + ' · ' + esc(w.when) + '</span></span></div></li>'; }).join('') + '</ul>' +
-      '<p class="rent-sub" style="font-size:.875rem;margin-top:1rem">Names and contact details stay private until a renter requests your home.</p>';
+    var list = SN.waiting(me.zip), mi = SN.WAIT_MILES;
+    return head('Renters', 'Sidenet renters looking for a home within ' + mi + ' miles of ' + esc(me.zip) + '.') +
+      '<section class="big"><div class="k">Want to rent near ' + esc(me.zip) + '</div><div class="v num">' + list.length + '</div><div class="d">They see your Sidesuite first when you list it.</div></section>' +
+      '<ul class="rows">' + list.map(function (w, i) { return '<li><div class="row"><span class="ic">' + ic('person') + '</span><span class="main"><span class="t">Renter ' + (i + 1) + ' · ' + esc(w.household) + '</span><span class="s">Budget ' + esc(w.budget) + ' · ' + esc(w.when) + '</span></span><span class="end"><span class="time">' + (w.miles ? w.miles + ' mi' : 'Your ZIP') + '</span><span class="time">' + day(w.at) + '</span></span></div></li>'; }).join('') + '</ul>' +
+      '<p class="rent-sub" style="font-size:.875rem;margin-top:1rem">Renters who joined in the last 6 months and asked for a ZIP code within ' + mi + ' miles of yours, each counted once. Names and contact details stay private until a renter requests your home.</p>';
   }
   function oReturns() {
     return head('Returns', 'What a Sidesuite costs, what it earns, and when your money comes back.') + '<div id="rc-app"></div>';
@@ -485,7 +493,7 @@
   function mountReturns() { // the calculator lives in /sidenet/owner/returns/calc.js, shared with the public page
     var el = $('#rc-app'); if (!el || !window.SNReturns) return;
     SNReturns.mount(el, { presets: SN.units().map(function (u) {
-      return { label: u.model + ' \u00b7 ' + u.label + ' (' + usd(u.rent) + ')', start: { model: /Cesar/.test(u.model) ? 'cesar' : 'marcos', county: /Broward/.test(SN.county(u.zip)) ? 'broward' : 'miami-dade', rent: u.rent, utilIncluded: !!(u.utilities && u.utilities.included) } };
+      return { label: u.model + ' \u00b7 ' + u.label + ' (' + usd(u.rent) + ')', start: { zip: u.zip, model: /Cesar/.test(u.model) ? 'cesar' : 'marcos', county: /Broward/.test(SN.county(u.zip)) ? 'broward' : 'miami-dade', rent: u.rent, utilIncluded: !!(u.utilities && u.utilities.included) } };
     }) });
   }
   function inviteCard() {

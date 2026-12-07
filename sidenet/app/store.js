@@ -9,9 +9,11 @@
    - Money flows renter -> Sidenet -> owner. Sidenet keeps its network fee from the owner's side.
    - NETWORK_FEE is a placeholder until the founder sets the fee.
 
-   Affordability rule: every rent stays within the HUD income-limit cap for its county and bedroom count
-   (ami-limits.json, kept current by the sidenet-ami-watch GitHub Action). Owners cannot set a rent above the cap,
-   and if HUD lowers a cap, renters are charged the cap until the owner sets a new rent.
+   Affordability rule (Dec 7 2026): rent plus utilities stays at or under the lower of
+   (a) 30% of income at 80% of area median for the county and bedroom count (HUD income limits), and
+   (b) HUD's Small Area Fair Market Rent for the home's ZIP code (what a typical home rents for there).
+   Both live in ami-limits.json, kept current by the sidenet-ami-watch GitHub Action. Owners cannot set a rent above
+   the cap, and if HUD lowers a cap, renters are charged the cap until the owner sets a new rent.
 
    Due date: rent is due each month on the day of the month the lease between owner and renter was signed
    (a lease signed Oct 14 is due on the 14th). Paid on or before that day = on time. Short months use their last day.
@@ -34,7 +36,9 @@
   var INVITE_REWARD = 100, POINTS_PER_DOLLAR = 1;
   var OWNER_INVITE = { cash: 1000, months: 12 };   // per invited owner whose Sidesuite is installed
   var NOW = '2026-12';                             // this month in the preview
-  var KEY = 'sidenet.preview.v5';
+  var KEY = 'sidenet.preview.v6';
+  var WAIT_MILES = 3, WAIT_DAYS = 180;             // "renters near you": within 3 miles, signed up in the last 6 months
+  var ZIPS = null;                                 // zips.json: ZIP code centers, loaded below
   var BLIND_DAYS = 14;
   var AMI = null;   // ami-limits.json, loaded below
 
@@ -42,37 +46,51 @@
     return {
       me: null,
       members: {
-        r1: { id: 'r1', role: 'renter', name: 'Ana Morales', email: 'ana@example.com', memberNo: 12, zip: '33135', unitId: 'u1', perkUsed: 2, autopay: false, creditReporting: false,
+        r1: { id: 'r1', role: 'renter', name: 'Ana Morales', email: 'ana@example.com', memberNo: 12, zip: '33155', unitId: 'u1', perkUsed: 2, autopay: false, creditReporting: false,
               invites: [{ name: 'Carla M.', status: 'leased', at: '2026-11-20', credit: 100, used: false }, { name: 'Diego R.', status: 'joined', at: '2026-12-03' }],
               methods: [{ id: 'apple', kind: 'apple', label: 'Apple Pay', sub: 'Visa •• 4242' }, { id: 'bank', kind: 'bank', label: 'Bank account', sub: 'Chase •• 6789 · No fee' }, { id: 'card', kind: 'card', label: 'Debit card', sub: 'Visa •• 4242' }] },
-        o1: { id: 'o1', role: 'owner', name: 'Luis Ortega', email: 'luis@example.com', memberNo: 7, zip: '33135', payout: 'Bank of America •• 1180', since: 2025,
+        o1: { id: 'o1', role: 'owner', name: 'Luis Ortega', email: 'luis@example.com', memberNo: 7, zip: '33155', payout: 'Bank of America •• 1180', since: 2025,
               invites: [{ name: 'Rosa D.', status: 'installed', at: '2026-06-09', installed: '2026-11-18', paid: '2026-11-25' }, { name: 'Tomás V.', status: 'building', at: '2026-10-02' }, { name: 'Kim L.', status: 'joined', at: '2026-12-01' }] },
         x1: { id: 'x1', role: 'owner', name: 'Marta Ruiz', memberNo: 3, since: 2025 },
         x2: { id: 'x2', role: 'owner', name: 'Carlos Peña', memberNo: 9, since: 2026 },
         x3: { id: 'x3', role: 'owner', name: 'Denise Brown', memberNo: 15, since: 2026 },
-        x4: { id: 'x4', role: 'owner', name: 'Joel Pierre', memberNo: 21, since: 2026 }
+        x4: { id: 'x4', role: 'owner', name: 'Joel Pierre', memberNo: 21, since: 2026 },
+        x5: { id: 'x5', role: 'owner', name: 'Patricia Gómez', memberNo: 24, since: 2026 },
+        x6: { id: 'x6', role: 'owner', name: 'Marcus Joseph', memberNo: 30, since: 2026 }
       },
+      // Sample homes in ADU-friendly ZIP codes from the heat map ranking (internal/adu-map), each a model the local code
+      // allows: unincorporated Miami-Dade and Miami Gardens need 400+ sq ft (the Marcos); Miramar and Pompano Beach
+      // allow the Cesar. Rents sit under each home's cap (80% of area median and HUD's typical rent for the ZIP).
       units: {
-        u1: { id: 'u1', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Coral Way', zip: '33135', rent: 1450, ownerId: 'o1', renterId: 'r1', photo: '/img/home/interior-marcos-living-720.webp', label: 'Unit B', lease: { signed: '2026-10-14' }, utilities: { included: true, estimate: 0 } },
-        u2: { id: 'u2', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Little Havana', zip: '33135', rent: 1295, ownerId: 'o1', renterId: null, photo: '/img/home/interior-cesar-dining-720.webp', label: 'Backyard studio', available: 'Feb 1', utilities: { included: false, estimate: 95, what: 'FPL electric' } },
-        u3: { id: 'u3', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Westchester', zip: '33155', rent: 1525, ownerId: 'x1', renterId: null, photo: '/img/home/sidesuites-door-960.webp', label: 'Yellow door', available: 'Now', utilities: { included: true, estimate: 0 } },
-        u4: { id: 'u4', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Hialeah', zip: '33012', rent: 1250, ownerId: 'x2', renterId: null, photo: '/img/home/sidesuites-angle-blue-960.webp', label: 'Blue door', available: 'Mar 1', utilities: { included: false, estimate: 85, what: 'FPL electric' } },
-        u5: { id: 'u5', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Hollywood', zip: '33020', rent: 1425, ownerId: 'x3', renterId: null, photo: '/img/home/sidesuites-angle-red-960.webp', label: 'Red door', available: 'Now', utilities: { included: false, estimate: 110, what: 'FPL electric and water' } },
-        u6: { id: 'u6', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'North Miami', zip: '33161', rent: 1275, ownerId: 'x4', renterId: null, photo: '/img/home/sidesuites-angle-yellow-960.webp', label: 'Corner lot', available: 'Feb 15', utilities: { included: true, estimate: 0 } }
+        u1: { id: 'u1', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Westchester', zip: '33155', rent: 1850, ownerId: 'o1', renterId: 'r1', photo: '/img/home/interior-marcos-living-720.webp', label: 'Unit B', lease: { signed: '2026-10-14' }, utilities: { included: true, estimate: 0 } },
+        u2: { id: 'u2', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33029', rent: 1575, ownerId: 'o1', renterId: null, photo: '/img/home/interior-cesar-dining-720.webp', label: 'Backyard studio', available: 'Feb 1', utilities: { included: false, estimate: 95, what: 'FPL electric' } },
+        u3: { id: 'u3', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Palmetto Estates', zip: '33157', rent: 1795, ownerId: 'x1', renterId: null, photo: '/img/home/sidesuites-door-960.webp', label: 'Garden door', available: 'Now', utilities: { included: true, estimate: 0 } },
+        u4: { id: 'u4', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Pompano Beach', zip: '33064', rent: 1495, ownerId: 'x2', renterId: null, photo: '/img/home/sidesuites-angle-blue-960.webp', label: 'Blue door', available: 'Mar 1', utilities: { included: true, estimate: 0 } },
+        u5: { id: 'u5', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Olympia Heights', zip: '33165', rent: 1850, ownerId: 'x3', renterId: null, photo: '/img/home/sidesuites-angle-red-960.webp', label: 'Red door', available: 'Now', utilities: { included: false, estimate: 110, what: 'FPL electric and water' } },
+        u6: { id: 'u6', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33027', rent: 1450, ownerId: 'x4', renterId: null, photo: '/img/home/sidesuites-angle-yellow-960.webp', label: 'Yellow door', available: 'Feb 15', utilities: { included: false, estimate: 85, what: 'FPL electric' } },
+        u7: { id: 'u7', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Kendall', zip: '33176', rent: 1895, ownerId: 'x5', renterId: null, photo: '/img/home/sidesuites-yard-960.webp', label: 'Pool side', available: 'Now', utilities: { included: true, estimate: 0 } },
+        u8: { id: 'u8', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Miami Gardens', zip: '33056', rent: 1690, ownerId: 'x6', renterId: null, photo: '/img/home/sidesuites-aerial-960.webp', label: 'Corner lot', available: 'Jan 15', utilities: { included: false, estimate: 105, what: 'FPL electric and water' } }
       },
       payments: [
-        { id: 'p1', unitId: 'u1', renterId: 'r1', period: '2026-11', rent: 1450, perk: 200, invite: 0, method: 'Bank account', paidAt: '2026-11-10', due: '2026-11-14', points: 1450 },
-        { id: 'p2', unitId: 'u1', renterId: 'r1', period: '2026-12', rent: 1450, perk: 200, invite: 0, method: 'Apple Pay', paidAt: '2026-12-01', due: '2026-12-14', points: 1450 }
+        { id: 'p1', unitId: 'u1', renterId: 'r1', period: '2026-11', rent: 1850, perk: 200, invite: 0, method: 'Bank account', paidAt: '2026-11-10', due: '2026-11-14', points: 1850 },
+        { id: 'p2', unitId: 'u1', renterId: 'r1', period: '2026-12', rent: 1850, perk: 200, invite: 0, method: 'Apple Pay', paidAt: '2026-12-01', due: '2026-12-14', points: 1850 }
       ],
       repairs: [
         { id: 'q1', unitId: 'u1', renterId: 'r1', area: 'Kitchen', text: 'The sink drains slowly.', status: 'scheduled', createdAt: '2026-12-02', when: 'Tue Dec 9, 9–11am' }
       ],
+      // Renters on the waitlist (preview sample). Owners see the ones within WAIT_MILES who joined in the last WAIT_DAYS.
       waiting: [
-        { zip: '33135', budget: '$1,200 to $1,500', when: 'Within 3 months', household: 'Just me' },
-        { zip: '33135', budget: 'Under $1,200', when: '3 to 6 months', household: 'Two people' },
-        { zip: '33135', budget: '$1,500 to $1,800', when: 'Within 3 months', household: 'Two people' },
-        { zip: '33145', budget: '$1,200 to $1,500', when: '6 to 12 months', household: 'Just me' },
-        { zip: '33135', budget: '$1,200 to $1,500', when: 'Just looking', household: 'Just me' }
+        { zip: '33155', budget: '$1,500 to $1,800', when: 'Within 3 months', household: 'Just me', at: '2026-11-28' },
+        { zip: '33165', budget: '$1,800 to $2,100', when: 'Within 3 months', household: 'Two people', at: '2026-11-21' },
+        { zip: '33144', budget: '$1,500 to $1,800', when: '3 to 6 months', household: 'Two people', at: '2026-11-02' },
+        { zip: '33174', budget: '$1,200 to $1,500', when: 'Within 3 months', household: 'Just me', at: '2026-10-19' },
+        { zip: '33155', budget: '$1,800 to $2,100', when: 'Just looking', household: 'Just me', at: '2026-10-05' },
+        { zip: '33143', budget: '$1,500 to $1,800', when: '6 to 12 months', household: 'Just me', at: '2026-09-14' },
+        { zip: '33173', budget: '$1,500 to $1,800', when: 'Within 3 months', household: 'Two people', at: '2026-08-30' },
+        { zip: '33175', budget: '$1,200 to $1,500', when: '3 to 6 months', household: 'Just me', at: '2026-04-11' },
+        { zip: '33029', budget: '$1,500 to $1,800', when: 'Within 3 months', household: 'Just me', at: '2026-11-30' },
+        { zip: '33027', budget: '$1,200 to $1,500', when: '3 to 6 months', household: 'Two people', at: '2026-11-12' },
+        { zip: '33025', budget: '$1,500 to $1,800', when: 'Within 3 months', household: 'Just me', at: '2026-10-27' }
       ],
       requests: [],
       threads: [
@@ -98,7 +116,16 @@
   }
   var db;
   function load() { try { db = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { db = seed(); } }
-  var ready = fetch('/sidenet/app/ami-limits.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { AMI = j; }).catch(function () { AMI = null; });
+  var ready = Promise.all([
+    fetch('/sidenet/app/ami-limits.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { AMI = j; }).catch(function () { AMI = null; }),
+    fetch('/sidenet/app/zips.json').then(function (r) { return r.json(); }).then(function (j) { ZIPS = j.zips; }).catch(function () { ZIPS = null; })
+  ]);
+  function milesBetween(a, b) {
+    var p = ZIPS && ZIPS[a], q = ZIPS && ZIPS[b]; if (a === b) return 0; if (!p || !q) return Infinity;
+    var r = Math.PI / 180, dLat = (q[0] - p[0]) * r, dLon = (q[1] - p[1]) * r;
+    var h = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.pow(Math.sin(dLon / 2), 2);
+    return 2 * 3958.8 * Math.asin(Math.sqrt(h));
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
   load();
   var LONGM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -119,14 +146,27 @@
     var lo = Math.floor(persons), hi = Math.ceil(persons);
     return lo === hi ? at(lo) : (at(lo) + at(hi)) / 2; // 1.5 persons = average of 1 and 2 (HUD method)
   }
+  // HUD Small Area Fair Market Rent for a ZIP: rent plus utilities for a typical home there. [efficiency, one bedroom]
+  function zipRent(zip, beds, key) {
+    var s = AMI && AMI.safmr; if (!s || !AMI.policy.zipLimit) return null;
+    var a = s.areas[key], row = a && a.zips[zip];
+    if (!row) Object.keys(s.areas).forEach(function (k) { if (!row && s.areas[k].zips[zip]) { row = s.areas[k].zips[zip]; a = s.areas[k]; } });
+    var v = (row || (a && a.default) || [])[Math.min(beds, 1)], pct = AMI.policy.zipPercent || 100;
+    return v ? { rent: Math.floor(v * pct / 100), hud: v, pct: pct, listed: !!row, fy: s.fiscalYear, source: a.source } : null;
+  }
+  // The cap: rent + utilities stays at or under the lower of (a) 30% of income at the policy's % of area median and
+  // (b) HUD's rent for the ZIP code. limit says which one set it: 'income' or 'zip'.
   function capFor(unit) {
     if (!AMI) return null;
     var key = countyOf(unit.zip), c = AMI.counties[key], p = AMI.policy, beds = bedroomsOf(unit);
     var persons = p.personsByBedrooms[String(beds)];
     var income = incomeAt(c, p.amiPercent, persons);
-    var gross = Math.floor(income * p.rentShareOfIncome / 12);           // rent + utilities may not exceed this
+    var byIncome = Math.floor(income * p.rentShareOfIncome / 12);
+    var z = zipRent(String(unit.zip), beds, key);
+    var gross = z ? Math.min(byIncome, z.rent) : byIncome;             // rent + utilities may not exceed this
     var util = unit.utilities && !unit.utilities.included ? (unit.utilities.estimate || 0) : 0;
-    return { cap: gross - util, gross: gross, utilities: util, utilitiesIncluded: !util, utilitiesWhat: unit.utilities && unit.utilities.what, county: c.name, fy: c.fiscalYear, pct: p.amiPercent, persons: persons, bedrooms: beds, income: Math.round(income), source: c.source };
+    return { cap: gross - util, gross: gross, byIncome: byIncome, byZip: z ? z.rent : null, limit: z && z.rent < byIncome ? 'zip' : 'income', zip: String(unit.zip), zipFy: z ? z.fy : null,
+      utilities: util, utilitiesIncluded: !util, utilitiesWhat: unit.utilities && unit.utilities.what, county: c.name, fy: c.fiscalYear, pct: p.amiPercent, persons: persons, bedrooms: beds, income: Math.round(income), source: c.source, zipSource: z ? z.source : null };
   }
   function rentFor(unit) { var c = capFor(unit); return c ? Math.min(unit.rent, c.cap) : unit.rent; }
 
@@ -333,7 +373,13 @@
       var labels = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       return labels.map(function (l, i) { return { label: l, amount: i < 4 ? base[i] : byMonth[i === 4 ? '2026-11' : '2026-12'] }; });
     },
-    waiting: function (zip) { return db.waiting.filter(function (w) { return w.zip === zip; }); },
+    // renters near a ZIP code: within WAIT_MILES, signed up in the last WAIT_DAYS (same rule as the live count)
+    waiting: function (zip) {
+      return db.waiting.filter(function (w) { return daysSince(w.at) <= WAIT_DAYS && milesBetween(zip, w.zip) <= WAIT_MILES; })
+        .map(function (w) { return Object.assign({ miles: Math.round(milesBetween(zip, w.zip) * 10) / 10 }, w); })
+        .sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    },
+    WAIT_MILES: WAIT_MILES, WAIT_DAYS: WAIT_DAYS,
     setRepair: function (id, status) { var q = db.repairs.filter(function (x) { return x.id === id; })[0]; if (q) { q.status = status; save(); } return later(q); }
   };
 })();

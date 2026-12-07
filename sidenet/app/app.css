@@ -159,6 +159,7 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
 .home .price{text-align:right}
 .home .price b{display:block;font-weight:650}
 .home .price s{color:var(--text-3);font-size:.875rem}
+.home .price small{display:block;color:var(--text-3);font-size:.75rem;margin-top:.15rem;white-space:nowrap}
 
 /* ---------------------------------------------------------- sheet (modal) */
 .scrim{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:1rem;animation:fade .2s ease both}

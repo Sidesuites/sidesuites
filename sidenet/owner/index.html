@@ -19,6 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/sidenet/sidenet.css">
 <script src="/js/team-api.js"></script>
+<script src="/sidenet/demand.js" defer></script>
 <script src="/sidenet/sidenet.js" defer></script>
 </head>
 <body>
@@ -43,10 +44,11 @@
       <div class="join-side" data-enter>
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span>For owners</p>
         <h1>Turn your backyard into income.</h1>
-        <p class="lede">Join free as a homeowner. We'll show you how many renters are waiting near you, and when your Sidesuite is ready, Sidenet rents it and pays you every month.</p>
+        <p class="lede">Join free as a homeowner. We'll show you how many renters want a home near you, and when your Sidesuite is ready, Sidenet rents it and pays you every month.</p>
         <ul class="facts">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Renters already waiting</b><span>Your Sidesuite goes to people in the network first.</span></div></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Full rent, even with the perk</b><span>Sidesuites pays the renter's $200 perk, not you.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Priced to rent fast</b><span>Rent plus utilities stays within what renters near you can afford: 80% of area median income, and no more than HUD’s typical rent for your ZIP code.</span></div></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><div><b>Rent collected for you</b><span>Tap to pay at the door or autopay. Paid to your bank.</span></div></li>
         </ul>
         <p style="margin:1.5rem 0 0"><a class="link" href="/sidenet/owner/returns/">See the math: what you keep each month and when your money comes back</a></p>
@@ -65,6 +67,7 @@
             <legend>Your home<span>Only the team sees your address.</span></legend>
             <div class="f full"><label for="address">Street address</label><input id="address" name="address" autocomplete="street-address" required data-need="Enter your street address."><span class="err" id="address-err" aria-live="polite"></span></div>
             <div class="f"><label for="zip">ZIP code</label><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33155" required data-need="Enter a ZIP code."><span class="err" id="zip-err" aria-live="polite"></span></div>
+            <p class="demand f full" data-demand hidden aria-live="polite"></p>
             <fieldset class="choices f full">
               <legend>Do you own this home?</legend>
               <label class="choice"><input type="radio" name="owns" value="Yes, I own it" required><span>Yes, I own it</span></label>

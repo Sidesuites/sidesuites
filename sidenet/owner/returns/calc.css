@@ -11,6 +11,11 @@
 /* ------------------------------------------------ inputs */
 .rc-in{background:var(--rc-card);border:1px solid var(--rc-line);border-radius:20px;padding:1.25rem;display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem;scrollbar-width:thin;min-width:0}
 .rc-pick{display:grid;gap:.4rem;font-size:.875rem;color:var(--rc-t2)}
+.rc-pick input{width:100%;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--rc-line-2);background:#000;color:inherit;padding:0 .75rem;font:inherit;font-size:1rem;font-variant-numeric:tabular-nums}
+.rc-pick small{color:var(--rc-t2);font-size:.8125rem}
+.rc-demand{margin:-.25rem 0 0;padding:.75rem .9rem;border-radius:12px;background:rgba(59,142,255,.12);font-size:.875rem;line-height:1.45}
+.rc-demand b{color:#6aa8ff}
+.rc-demand span{display:block;color:var(--rc-t2);font-size:.8125rem;margin-top:.1rem}
 .rc-pick select{width:100%;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--rc-line-2);background:#000;color:inherit;padding:0 .75rem;font:inherit;font-size:1rem}
 .rc-seg{border:0;margin:0;padding:0;min-width:0}
 .rc-seg legend{font-size:.875rem;color:var(--rc-t2);margin-bottom:.45rem;padding:0}
@@ -144,3 +149,4 @@
 .rc-pill b{font-size:1.125rem;font-weight:650;letter-spacing:-.01em}
 .rc-pill span:first-child b{color:var(--rc-s1)}
 @container (min-width:860px){.rc-pill{display:none}}
+.rc-demand[hidden]{display:none}
