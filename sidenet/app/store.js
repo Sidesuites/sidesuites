@@ -18,7 +18,7 @@
 (function () {
   var NETWORK_FEE = 0.08;           // placeholder: 8% of rent, charged to the owner
   var PERK = 200, PERK_MONTHS = 12;
-  var KEY = 'sidenet.preview.v2';
+  var KEY = 'sidenet.preview.v3';
   var BLIND_DAYS = 14;
   var AMI = null;   // ami-limits.json, loaded below
 
@@ -57,6 +57,13 @@
         { zip: '33135', budget: '$1,200 to $1,500', when: 'Just looking', household: 'Just me' }
       ],
       requests: [],
+      threads: [
+        { id: 't1', renterId: 'r1', ownerId: 'o1', unitId: 'u1', msgs: [
+          { from: 'o1', text: 'Hi Ana, the plumber can come Tuesday 9 to 11am for the sink. Does that work?', at: '2026-12-02T16:10:00', read: true },
+          { from: 'r1', text: 'Tuesday works. I\u2019ll leave the side gate open.', at: '2026-12-02T16:24:00', read: true },
+          { from: 'o1', text: 'Perfect, thank you. Heads up: the pool service comes Friday morning.', at: '2026-12-05T09:02:00', read: false }
+        ] }
+      ],
       reviews: [
         { id: 'v1', fromId: 'h1', fromName: 'Sofia L.', toId: 'o1', stars: 5, text: 'Luis fixed the AC the same day I asked. Quiet street, and paying at the door panel is easy.', at: '2026-09-03' },
         { id: 'v2', fromId: 'h2', fromName: 'Kevin T.', toId: 'o1', stars: 5, text: 'Clear about everything from day one. The studio was spotless when I moved in.', at: '2026-06-12' },
@@ -76,6 +83,7 @@
   var ready = fetch('/sidenet/app/ami-limits.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { AMI = j; }).catch(function () { AMI = null; });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
   load();
+  var LONGM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var later = function (v) { return new Promise(function (r) { setTimeout(function () { r(v); }, 250); }); };
 
   // ------------------------------------------------------------ affordability (HUD income limits)
@@ -117,6 +125,24 @@
   function sharedPaidMonth(renterId, ownerId) {
     return db.payments.some(function (p) { return p.renterId === renterId && db.units[p.unitId].ownerId === ownerId; });
   }
+
+  // ------------------------------------------------------------ on-time streak
+  // Rent counts as on time if paid by the 5th of its month (the Florida grace period most leases use).
+  function onTime(p) { return p.paidAt <= p.period + '-05'; }
+  function streak(renterId) {
+    var list = db.payments.filter(function (p) { return p.renterId === renterId; }).sort(function (a, b) { return a.period < b.period ? 1 : -1; });
+    var n = 0; for (var i = 0; i < list.length && onTime(list[i]); i++) n++;
+    return { months: n, total: list.length, onTime: list.filter(onTime).length };
+  }
+
+  // ------------------------------------------------------------ messages
+  var REPLIES = {
+    owner: ['Thanks for letting me know. I\u2019ll take care of it.', 'Sounds good!', 'Got it. I\u2019ll send someone this week.', 'Thank you, Ana.'],
+    renter: ['Thank you!', 'Works for me.', 'Great, see you then.', 'Got it, thanks Luis.']
+  };
+  function threadsFor(me) { return db.threads.filter(function (t) { return t.renterId === me.id || t.ownerId === me.id; }); }
+  function otherIn(t, me) { return db.members[t.renterId === me.id ? t.ownerId : t.renterId]; }
+  function unreadIn(t, me) { return t.msgs.filter(function (m) { return m.from !== me.id && !m.read; }).length; }
 
   // ------------------------------------------------------------ rules
   function nextPeriod(renter) {
@@ -170,6 +196,39 @@
       save(); return later({ review: v, shown: visible(v) });
     },
     member: function (id) { return db.members[id]; },
+    streak: streak,
+
+    // messages
+    threads: function () {
+      var me = window.SN.me();
+      return threadsFor(me).map(function (t) { return { id: t.id, other: otherIn(t, me), unit: db.units[t.unitId], last: t.msgs[t.msgs.length - 1], unread: unreadIn(t, me) }; })
+        .sort(function (a, b) { return a.last.at < b.last.at ? 1 : -1; });
+    },
+    thread: function (id) { var me = window.SN.me(), t = threadsFor(me).filter(function (x) { return x.id === id; })[0]; return t ? { id: t.id, other: otherIn(t, me), unit: db.units[t.unitId], msgs: t.msgs } : null; },
+    threadWith: function (otherId) { var me = window.SN.me(); var t = threadsFor(me).filter(function (x) { return x.renterId === otherId || x.ownerId === otherId; })[0]; return t ? t.id : null; },
+    unread: function () { var me = window.SN.me(); return me ? threadsFor(me).reduce(function (s, t) { return s + unreadIn(t, me); }, 0) : 0; },
+    markRead: function (id) { var me = window.SN.me(); db.threads.forEach(function (t) { if (t.id === id) t.msgs.forEach(function (m) { if (m.from !== me.id) m.read = true; }); }); save(); },
+    send: function (id, text) {
+      var me = window.SN.me(), t = db.threads.filter(function (x) { return x.id === id; })[0]; text = String(text || '').trim().slice(0, 1000);
+      if (!t || !text) return Promise.reject(new Error('Write a message.'));
+      t.msgs.push({ from: me.id, text: text, at: new Date().toISOString().slice(0, 19), read: false }); save(); return later(t);
+    },
+    // Preview only: the other person answers after a moment, so the chat can be tried end to end.
+    simulateReply: function (id) {
+      var me = window.SN.me(), t = db.threads.filter(function (x) { return x.id === id; })[0], other = otherIn(t, me);
+      var pool = REPLIES[other.role], text = pool[t.msgs.length % pool.length];
+      return new Promise(function (r) { setTimeout(function () { t.msgs.push({ from: other.id, text: text, at: new Date().toISOString().slice(0, 19), read: false }); save(); r(t); }, 1800); });
+    },
+
+    // owner activity feed (newest first)
+    activity: function () {
+      var me = window.SN.me(), mine = function (unitId) { return db.units[unitId] && db.units[unitId].ownerId === me.id; }, ev = [];
+      db.payments.forEach(function (p) { if (mine(p.unitId)) ev.push({ kind: 'pay', at: p.paidAt, title: db.members[p.renterId].name.split(' ')[0] + ' paid ' + LONGM[+p.period.slice(5, 7) - 1] + ' rent', amount: ownerSplit(p.rent).net, sub: onTime(p) ? 'On time · ' + p.method : p.method }); });
+      db.reviews.forEach(function (v) { if (v.toId === me.id && visible(v)) ev.push({ kind: 'review', at: v.at, title: v.fromName + ' rated you ' + v.stars + ' stars', sub: v.text }); });
+      db.repairs.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'repair', at: q.createdAt, title: 'Repair request: ' + q.area, sub: q.text }); });
+      db.requests.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'request', at: q.at.slice(0, 10), title: 'A renter asked about ' + db.units[q.unitId].model + ' · ' + db.units[q.unitId].label, sub: 'SideNet member · see Messages' }); });
+      return ev.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    },
     reset: function () { localStorage.removeItem(KEY); load(); },
     me: function () { return db.me ? db.members[db.me] : null; },
     signIn: function (role) { db.me = role === 'owner' ? 'o1' : 'r1'; save(); return later(window.SN.me()); },
@@ -187,7 +246,12 @@
     setAutopay: function (on) { window.SN.me().autopay = !!on; save(); },
     history: function () { var me = window.SN.me(); return db.payments.filter(function (p) { return me.role === 'renter' ? p.renterId === me.id : db.units[p.unitId].ownerId === me.id; }).sort(function (a, b) { return a.paidAt < b.paidAt ? 1 : -1; }); },
     homes: function () { return Object.keys(db.units).map(function (k) { return db.units[k]; }).filter(function (u) { return !u.renterId; }); },
-    requestHome: function (unitId) { db.requests.push({ unitId: unitId, renterId: window.SN.me().id, at: new Date().toISOString() }); save(); return later(true); },
+    requestHome: function (unitId) {
+      var me = window.SN.me(), u = db.units[unitId], at = new Date().toISOString().slice(0, 19);
+      db.requests.push({ unitId: unitId, renterId: me.id, at: at });
+      var t = { id: 't' + Date.now(), renterId: me.id, ownerId: u.ownerId, unitId: unitId, msgs: [{ from: me.id, text: 'Hi! I\u2019d like to rent your ' + u.model + ' in ' + u.area + '. When could I see it?', at: at, read: false }] };
+      db.threads.push(t); save(); return later(t.id);
+    },
     requested: function (unitId) { var me = window.SN.me(); return db.requests.some(function (r) { return r.unitId === unitId && r.renterId === me.id; }); },
     repairs: function () { var me = window.SN.me(); return db.repairs.filter(function (q) { return me.role === 'renter' ? q.renterId === me.id : db.units[q.unitId].ownerId === me.id; }).sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; }); },
     addRepair: function (area, text) { var me = window.SN.me(); var q = { id: 'q' + Date.now(), unitId: me.unitId, renterId: me.id, area: area, text: text, status: 'sent', createdAt: new Date().toISOString().slice(0, 10) }; db.repairs.push(q); save(); return later(q); },

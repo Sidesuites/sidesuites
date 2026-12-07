@@ -267,3 +267,59 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
 .money span{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);color:var(--text-2);pointer-events:none}
 .money input{padding-left:1.85rem}
 .field input[aria-invalid="true"]{border-color:var(--err)}
+
+/* ---------------------------------------------------------- badges, streak, own card */
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;font-style:normal}
+.nav a .badge{margin-left:auto}
+.tabs a{position:relative}
+.tabs a .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:.6875rem;padding:0 5px}
+.streak{display:flex;gap:3px;flex:none}
+.streak i{width:7px;height:22px;border-radius:4px;background:var(--surface-3)}
+.streak i.on{background:var(--ok)}
+.own{display:flex;align-items:center;gap:1rem;margin-top:2.25rem;background:linear-gradient(135deg,rgba(59,142,255,.16),rgba(59,142,255,.03) 60%),var(--surface);border-color:rgba(59,142,255,.3)}
+.own > div{flex:1}
+.own .k{color:#9cc6ff;font-size:.8125rem;font-weight:600;margin-bottom:.3rem}
+.own .t{font-size:1.125rem;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.own .s{color:var(--text-2);font-size:.9375rem;margin-top:.3rem}
+.own .chev{width:16px;height:16px;fill:none;stroke:var(--text-3);stroke-width:2;flex:none}
+.row .time{display:block;color:var(--text-3);font-size:.8125rem}
+.row .end .badge{margin-top:.25rem}
+.row .end .plus{color:var(--ok)}
+
+/* ---------------------------------------------------------- messages */
+.thread-row .t small{color:var(--text-3);font-weight:400;font-size:.8125rem;margin-left:.25rem}
+.thread-row.unread .t{font-weight:700}
+.thread-row.unread .s{color:var(--text)}
+.thread{display:flex;flex-direction:column;min-height:calc(100dvh - 33px - 6.5rem)}
+.thread-head{position:sticky;top:33px;z-index:5;display:flex;align-items:center;gap:.6rem;padding:.6rem 0 .9rem;margin-top:-.5rem;background:var(--bg);border-bottom:1px solid var(--line)}
+.back{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;margin-left:-.6rem}
+.back svg{width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.thread-head .who{display:flex;align-items:center;gap:.7rem;background:none;border:0;padding:0;text-align:left}
+.thread-head .who b{display:block;font-weight:600}
+.thread-head .who .stars{margin:0}
+.unit-tag{margin-left:auto;color:var(--text-3);font-size:.8125rem;text-align:right}
+.bubbles{flex:1;display:flex;flex-direction:column;gap:.35rem;padding:1rem 0}
+.day{align-self:center;color:var(--text-3);font-size:.75rem;font-weight:600;margin:.75rem 0 .35rem}
+.bub{max-width:min(78%,460px);padding:.6rem .9rem .45rem;border-radius:20px;animation:pop .22s var(--ease) both}
+.bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub time{display:block;font-size:.6875rem;opacity:.6;margin-top:.15rem;text-align:right}
+.bub.them{align-self:flex-start;background:var(--surface-2);border-bottom-left-radius:6px}
+.bub.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:6px}
+.typing{display:flex;gap:4px;padding:.85rem 1rem}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--text-2);animation:blink 1.2s infinite both}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.composer{position:sticky;bottom:0;background:var(--bg);padding:.5rem 0 1rem;border-top:1px solid var(--line)}
+.composer .quick{margin-bottom:.5rem}
+.compose{display:flex;gap:.5rem;align-items:center}
+.compose input{flex:1;min-height:46px;padding:.65rem 1.1rem;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);font-size:1.0625rem}
+.compose input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,142,255,.25)}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);display:grid;place-items:center;flex:none}
+.send svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:899px){
+  .thread-head{position:static}
+  .composer{bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
+  .unit-tag{display:none}
+}
+.chev{width:16px;height:16px;fill:none;stroke:var(--text-3);stroke-width:2;flex:none}

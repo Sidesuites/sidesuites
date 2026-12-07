@@ -31,6 +31,9 @@
     gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>',
     star: '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
     shield: '<path d="M12 3 5 6v5.5c0 4.3 2.9 8 7 9.5 4.1-1.5 7-5.2 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+    chat: '<path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     pin: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>'
   };
   var ic = function (n, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + I[n] + '</svg>'; };
@@ -48,15 +51,20 @@
   var LOGO = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="2" width="15" height="16" rx="4" fill="none" stroke="#f5f5f7" stroke-width="2"/><path d="M16 12h5" stroke="#3b8eff" stroke-width="2"/><rect x="21" y="8" width="8" height="10" rx="2.5" fill="#3b8eff"/></svg>';
 
   var TABS = {
-    renter: [['#/', 'Home', 'home'], ['#/homes', 'Homes', 'search'], ['#/payments', 'Payments', 'card'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']],
-    owner: [['#/', 'Earnings', 'chart'], ['#/units', 'Units', 'units'], ['#/renters', 'Renters', 'people'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']]
+    // a 4th value of 'side' = sidebar only; the phone tab bar keeps five (Apple's limit)
+    renter: [['#/', 'Home', 'home'], ['#/homes', 'Homes', 'search'], ['#/messages', 'Messages', 'chat'], ['#/payments', 'Payments', 'card', 'side'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']],
+    owner: [['#/', 'Earnings', 'chart'], ['#/units', 'Units', 'units'], ['#/messages', 'Messages', 'chat'], ['#/renters', 'Renters', 'people', 'side'], ['#/repairs', 'Repairs', 'wrench'], ['#/account', 'Account', 'person']]
   };
 
   // ------------------------------------------------------------ shell
   var root = document.getElementById('app');
   function shell(me, route, body) {
-    var tabs = TABS[me.role];
-    var link = function (t, cls) { return '<li><a href="' + t[0] + '"' + (t[0] === route ? ' aria-current="page"' : '') + '>' + ic(t[2]) + '<span>' + t[1] + '</span></a></li>'; };
+    var tabs = TABS[me.role], unread = SN.unread(), base = route.indexOf('#/messages') === 0 ? '#/messages' : route;
+    var link = function (t) {
+      var badge = t[0] === '#/messages' && unread ? '<b class="badge" aria-label="' + unread + ' unread">' + unread + '</b>' : '';
+      return '<li><a href="' + t[0] + '"' + (t[0] === base ? ' aria-current="page"' : '') + '>' + ic(t[2]) + '<span>' + t[1] + '</span>' + badge + '</a></li>';
+    };
+    var mobile = tabs.filter(function (t) { return t[3] !== 'side'; });
     var initials = me.name.split(' ').map(function (w) { return w[0]; }).join('');
     root.innerHTML =
       '<div class="preview" role="note"><span><b>Preview</b> · sample homes and people, no real payments.</span><button type="button" data-act="reset">Start over</button></div>' +
@@ -65,7 +73,7 @@
           '<div class="side-foot"><span class="avatar" aria-hidden="true">' + esc(initials) + '</span><div>' + esc(me.name) + '<small>Member #' + String(me.memberNo).padStart(4, '0') + ' · ' + (me.role === 'owner' ? 'Owner' : 'Renter') + '</small></div></div></nav>' +
         '<main id="main" tabindex="-1">' + body + '</main>' +
       '</div>' +
-      '<ul class="tabs" style="--n:' + tabs.length + '" aria-label="Main">' + tabs.map(link).join('') + '</ul>';
+      '<ul class="tabs" style="--n:' + mobile.length + '" aria-label="Main">' + mobile.map(link).join('') + '</ul>';
   }
   function head(title, sub, extra) { return '<div class="head"><div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (extra || '') + '</div>'; }
 
@@ -123,7 +131,7 @@
         '<div class="d">' + (b.perk ? '<b>' + usd(b.perk) + ' off</b> with your SideNet perk · rent is ' + usd(b.rent) : 'Rent ' + usd(b.rent)) + '</div>' +
       '</section>' +
       '<div class="actions" style="margin-bottom:1rem"><button class="btn btn-primary" type="button" data-act="pay" style="flex:1;max-width:320px">Pay ' + usd(b.total) + '</button></div>' +
-      '<ul class="rows"><li><label class="row" for="autopay"><span class="ic blue">' + ic('bolt') + '</span><span class="main"><span class="t">Autopay</span><span class="s">' + (me.autopay ? 'On · paid from Chase •• 6789 on the 1st' : 'Pay on the 1st without thinking about it') + '</span></span><span class="switch"><input id="autopay" type="checkbox" data-act="autopay"' + (me.autopay ? ' checked' : '') + '><span></span></span></label></li></ul>' +
+      '<ul class="rows"><li><label class="row" for="autopay"><span class="ic blue">' + ic('bolt') + '</span><span class="main"><span class="t">Autopay</span><span class="s">' + (me.autopay ? 'On · paid from Chase •• 6789 on the 1st' : 'Pay on the 1st without thinking about it') + '</span></span><span class="switch"><input id="autopay" type="checkbox" data-act="autopay"' + (me.autopay ? ' checked' : '') + '><span></span></span></label></li>' + streakRow(me) + '</ul>' +
 
       '<h2 class="sec">Your SideNet perk</h2>' +
       '<div class="card"><div class="rent-top"><div><div class="t" style="font-weight:600">' + (b.perkLeft ? 'Month ' + (me.perkUsed + 1) + ' of 12' : 'All 12 months used') + '</div><div class="rent-sub">' + usd(saved) + ' saved so far · ' + usd(b.perkLeft * SN.PERK) + ' to go</div></div><span class="pill info">' + usd(SN.PERK) + ' a month</span></div>' +
@@ -131,10 +139,24 @@
 
       '<h2 class="sec">Your home</h2>' +
       '<ul class="rows"><li><button class="row" type="button" data-reviews="' + owner.id + '">' + '<span class="ic">' + ic('home') + '</span><span class="main"><span class="t">' + esc(u.model) + ' · ' + esc(u.label) + '</span><span class="s">' + esc(u.area) + ' · Owner ' + esc(owner.name) + '</span></span><span class="end">' + stars(owner.id) + '</span>' + chev + '</button></li>' +
-        rateRow(owner, 'How is ' + esc(first(owner.name)) + ' as an owner?') + '</ul>' +
+        msgRow(owner) + rateRow(owner, 'How is ' + esc(first(owner.name)) + ' as an owner?') + '</ul>' +
 
       '<h2 class="sec">Recent <a href="#/payments">See all</a></h2>' +
-      payRows(hist);
+      payRows(hist) + ownCard(u);
+  }
+  function streakRow(me) {
+    var st = SN.streak(me.id), b = SN.bill(), next = st.months + 1;
+    var dots = ''; for (var i = 0; i < 6; i++) dots += '<i class="' + (i < Math.min(st.months, 6) ? 'on' : '') + '"></i>';
+    return '<li><div class="row"><span class="ic ok">' + ic('bolt') + '</span><span class="main"><span class="t">' + (st.months ? st.months + ' month' + (st.months > 1 ? 's' : '') + ' on time' : 'Start your on-time streak') + '</span><span class="s">Pay by ' + month(b.period).slice(0, 3) + ' 5 to make it ' + next + '</span></span><span class="streak" aria-hidden="true">' + dots + '</span></div></li>';
+  }
+  function msgRow(other) {
+    var t = SN.threadWith(other.id); if (!t) return '';
+    var th = SN.threads().filter(function (x) { return x.id === t; })[0];
+    return '<li><a class="row" href="#/messages/' + t + '"><span class="ic blue">' + ic('chat') + '</span><span class="main"><span class="t">Message ' + esc(first(other.name)) + '</span><span class="s">' + esc(th.last.text) + '</span></span>' + (th.unread ? '<span class="end"><b class="badge" aria-label="' + th.unread + ' unread">' + th.unread + '</b></span>' : '') + chev + '</a></li>';
+  }
+  function ownCard(u) {
+    var s = SN.split(u);
+    return '<a class="card own" href="/" target="_blank" rel="noopener"><div><div class="k">Own one next</div><div class="t">A Sidesuite like yours earns its owner about <b class="num">' + usd(s.net) + '</b> a month.</div><div class="s">Have a backyard, or family with one? See how Sidesuites are built.</div></div>' + chev + '</a>';
   }
   function rateRow(other, ask) {
     if (!SN.canReview(other.id)) return '';
@@ -202,7 +224,7 @@
       '<button class="btn btn-primary btn-wide" type="button" data-act="request" data-id="' + id + '"' + (done ? ' disabled' : '') + '>' + (done ? 'Request sent' : 'Request to rent') + '</button>');
     el.querySelector('[data-act="request"]').addEventListener('click', function (e) {
       var b = e.currentTarget; b.disabled = true; b.textContent = 'Sending…';
-      SN.requestHome(id).then(function () { b.textContent = 'Request sent'; toast('Request sent. The owner will reply in SideNet.'); });
+      SN.requestHome(id).then(function (tid) { b.textContent = 'Request sent'; closeSheet(); location.hash = '#/messages/' + tid; toast('Request sent. Keep talking here.'); });
     });
   }
   // ------------------------------------------------------------ ratings
@@ -238,6 +260,46 @@
       }, function (err) { b.disabled = false; $('#rv-err').textContent = err.message; });
     });
   }
+
+  // ------------------------------------------------------------ messages
+  function when(iso) {
+    var d = new Date(iso.length > 10 ? iso + (iso.endsWith('Z') ? '' : 'Z') : iso + 'T12:00:00Z'), now = new Date();
+    if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return MONTHS[d.getMonth()] + ' ' + d.getDate();
+  }
+  function initials(n) { return esc(n.split(' ').map(function (w) { return w[0]; }).join('')); }
+  function messages(me) {
+    var list = SN.threads();
+    return head('Messages', me.role === 'owner' ? 'Your renters and people asking about your homes.' : 'Talk to your owner, or owners of homes you asked about.') +
+      (list.length ? '<ul class="rows">' + list.map(function (t) {
+        return '<li><a class="row thread-row' + (t.unread ? ' unread' : '') + '" href="#/messages/' + t.id + '"><span class="avatar" aria-hidden="true">' + initials(t.other.name) + '</span><span class="main"><span class="t">' + esc(t.other.name) + ' <small>' + esc(t.unit.model) + ' · ' + esc(t.unit.area) + '</small></span><span class="s">' + (t.last.from === me.id ? 'You: ' : '') + esc(t.last.text) + '</span></span><span class="end"><span class="time">' + when(t.last.at) + '</span>' + (t.unread ? '<b class="badge" aria-label="' + t.unread + ' unread">' + t.unread + '</b>' : '') + '</span></a></li>';
+      }).join('') + '</ul>' : '<div class="card empty">No messages yet. Ask about a home and the owner answers here.</div>');
+  }
+  var typing = {};
+  function threadView(me, id) {
+    var t = SN.thread(id); if (!t) { location.hash = '#/messages'; return ''; }
+    SN.markRead(id);
+    var quick = me.role === 'owner' ? ['On it', 'Thanks for letting me know', 'I\u2019ll send someone today'] : ['Thank you!', 'That works', 'Can we do another time?'];
+    var lastDay = '';
+    var bubbles = t.msgs.map(function (m) {
+      var dt = new Date(m.at + 'Z'), d = dt.toDateString() === new Date().toDateString() ? 'Today' : LONG[dt.getMonth()] + ' ' + dt.getDate(), sep = d !== lastDay ? '<div class="day">' + d + '</div>' : ''; lastDay = d;
+      return sep + '<div class="bub ' + (m.from === me.id ? 'me' : 'them') + '"><p>' + esc(m.text) + '</p><time>' + when(m.at) + '</time></div>';
+    }).join('');
+    return '<div class="thread">' +
+      '<div class="thread-head"><a class="back" href="#/messages" aria-label="Back to messages">' + ic('back') + '</a><button type="button" class="who" data-reviews="' + t.other.id + '"><span class="avatar" aria-hidden="true">' + initials(t.other.name) + '</span><span><b>' + esc(t.other.name) + '</b>' + stars(t.other.id) + '</span></button><span class="unit-tag">' + esc(t.unit.model) + ' · ' + esc(t.unit.area) + '</span></div>' +
+      '<div class="bubbles" id="bubbles" role="log" aria-live="polite" aria-label="Conversation with ' + esc(t.other.name) + '">' + bubbles + (typing[id] ? '<div class="bub them typing" aria-label="' + esc(first(t.other.name)) + ' is typing"><i></i><i></i><i></i></div>' : '') + '</div>' +
+      '<form class="composer" data-thread="' + id + '"><div class="chips quick" aria-label="Quick replies">' + quick.map(function (q) { return '<button class="chip" type="button" data-quick="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+        '<div class="compose"><label for="msg" class="sr">Message ' + esc(t.other.name) + '</label><input id="msg" autocomplete="off" maxlength="1000" placeholder="Message ' + esc(first(t.other.name)) + '"><button class="send" type="submit" aria-label="Send">' + ic('send') + '</button></div></form>' +
+      '</div>';
+  }
+  function sendMsg(id, text) {
+    if (!String(text).trim()) return;
+    SN.send(id, text).then(function () {
+      typing[id] = true; render(); focusComposer();
+      SN.simulateReply(id).then(function () { typing[id] = false; if (location.hash === '#/messages/' + id) { render(); focusComposer(); } else render(); });
+    });
+  }
+  function focusComposer() { var b = $('#bubbles'); if (b) { b.scrollTop = b.scrollHeight; window.scrollTo(0, document.body.scrollHeight); } var m = $('#msg'); if (m) m.focus({ preventScroll: true }); }
 
   function rPayments(me) {
     var all = SN.history(), total = all.reduce(function (s, p) { return s + p.perk; }, 0);
@@ -313,8 +375,17 @@
         var r = u.renterId && SN.renter(u.renterId), paid = SN.paidThisMonth(u.id);
         return '<li><a class="row" href="#/units"><span class="ic">' + ic('home') + '</span><span class="main"><span class="t">' + esc(u.model) + ' · ' + esc(u.label) + '</span><span class="s">' + (r ? esc(r.name) + ' · ' + usd(SN.rentFor(u)) + '/mo' : 'Vacant · ' + waiting + ' renters waiting nearby') + '</span></span><span class="end">' + (r ? (paid ? '<span class="pill ok">Dec paid</span>' : '<span class="pill due">Dec due</span>') : '<span class="pill mute">Vacant</span>') + '</span>' + chev + '</a></li>';
       }).join('') + '</ul>' +
+      '<h2 class="sec">Activity</h2>' + activityRows(SN.activity().slice(0, 5)) +
       '<h2 class="sec">Renters near you</h2>' +
       '<a class="card" href="#/renters" style="display:flex;align-items:center;gap:1rem"><span class="rent-amt num">' + waiting + '</span><span class="rent-sub" style="margin:0;flex:1">renters joined SideNet looking for a home in ' + esc(me.zip) + '.</span>' + chev + '</a>';
+  }
+  function activityRows(list) {
+    var icons = { pay: ['card', 'ok'], review: ['star', ''], repair: ['wrench', ''], request: ['chat', 'blue'] };
+    if (!list.length) return '<div class="card empty">Nothing yet.</div>';
+    return '<ul class="rows">' + list.map(function (e) {
+      var k = icons[e.kind];
+      return '<li><div class="row"><span class="ic ' + k[1] + '">' + ic(k[0]) + '</span><span class="main"><span class="t">' + esc(e.title) + '</span><span class="s">' + esc(e.sub || '') + '</span></span><span class="end">' + (e.amount ? '<span class="t num plus">+' + usd(e.amount) + '</span>' : '') + '<span class="time">' + day(e.at) + '</span></span></div></li>';
+    }).join('') + '</ul>';
   }
   function oUnits() {
     return head('Units', 'What each Sidesuite earns, after the SideNet fee.') + SN.units().map(function (u) {
@@ -325,7 +396,7 @@
         '<div class="split"><span>SideNet fee (' + Math.round(s.rate * 100) + '%)</span><b class="num">−' + usd(s.fee) + '</b></div>' +
         '<div class="split total"><span>You get each month</span><b class="num">' + usd(s.net) + '</b></div></div>' +
         (c ? '<div class="afford">' + ic('shield') + '<span><b>' + (u.rent > c.cap ? 'Capped at the new HUD limit' : 'Within HUD\u2019s affordability limit') + '</b>' + capText(c) + ' · FY' + c.fy + '. ' + (u.rent > c.cap ? 'You set ' + usd(u.rent) + '; renters pay ' + usd(c.cap) + ' until you change it.' : usd(c.cap - u.rent) + ' of room.') + '</span></div>' : '') +
-        (r ? '<ul class="rows" style="margin-top:1rem"><li><button class="row" type="button" data-reviews="' + r.id + '"><span class="avatar" aria-hidden="true">' + esc(r.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><span class="t">' + esc(r.name) + '</span><span class="s">Member #' + String(r.memberNo).padStart(4, '0') + (SN.paidThisMonth(u.id) ? ' · December paid' : '') + '</span></span><span class="end">' + stars(r.id) + '</span>' + chev + '</button></li>' + rateRow(r, 'Paying on time, care of the home') + '</ul>' : '') +
+        (r ? '<ul class="rows" style="margin-top:1rem"><li><button class="row" type="button" data-reviews="' + r.id + '"><span class="avatar" aria-hidden="true">' + esc(r.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><span class="main"><span class="t">' + esc(r.name) + '</span><span class="s">' + SN.streak(r.id).onTime + ' of ' + SN.streak(r.id).total + ' payments on time' + (SN.paidThisMonth(u.id) ? ' · December paid' : '') + '</span></span><span class="end">' + stars(r.id) + '</span>' + chev + '</button></li>' + msgRow(r) + rateRow(r, 'Paying on time, care of the home') + '</ul>' : '') +
         '<div class="actions" style="margin-top:1rem"><button class="btn btn-quiet btn-sm" type="button" data-setrent="' + u.id + '">Change rent</button>' + (r ? '' : '<a class="btn btn-primary btn-sm" href="#/renters">See renters waiting</a>') + '</div>' +
         '</div>';
     }).join('');
@@ -361,26 +432,29 @@
 
   // ------------------------------------------------------------ router
   var ROUTES = {
-    renter: { '#/': rHome, '#/homes': rHomes, '#/payments': rPayments, '#/repairs': rRepairs, '#/account': account },
-    owner: { '#/': oHome, '#/units': oUnits, '#/renters': oRenters, '#/repairs': oRepairs, '#/account': account }
+    renter: { '#/': rHome, '#/homes': rHomes, '#/messages': messages, '#/payments': rPayments, '#/repairs': rRepairs, '#/account': account },
+    owner: { '#/': oHome, '#/units': oUnits, '#/messages': messages, '#/renters': oRenters, '#/repairs': oRepairs, '#/account': account }
   };
-  var TITLES = { '#/': 'Home', '#/homes': 'Homes', '#/payments': 'Payments', '#/repairs': 'Repairs', '#/account': 'Account', '#/units': 'Units', '#/renters': 'Renters' };
+  var TITLES = { '#/messages': 'Messages', '#/': 'Home', '#/homes': 'Homes', '#/payments': 'Payments', '#/repairs': 'Repairs', '#/account': 'Account', '#/units': 'Units', '#/renters': 'Renters' };
   var prevRoute = null;
   function render() {
     var me = SN.me();
     if (!me) { document.title = 'Sign in | SideNet'; return signin(); }
     var route = location.hash || '#/';
-    var view = ROUTES[me.role][route]; if (!view) { route = '#/'; view = ROUTES[me.role][route]; }
+    var tm = route.match(/^#\/messages\/(\w+)$/);
+    var view = tm ? function (m) { return threadView(m, tm[1]); } : ROUTES[me.role][route]; if (!view) { route = '#/'; view = ROUTES[me.role][route]; }
     shell(me, route, view(me));
-    document.title = (me.role === 'owner' && route === '#/' ? 'Earnings' : TITLES[route]) + ' | SideNet';
-    if (prevRoute && prevRoute !== route) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
+    document.title = (tm ? 'Messages' : me.role === 'owner' && route === '#/' ? 'Earnings' : TITLES[route]) + ' | SideNet';
+    if (tm) { var bb = $('#bubbles'); if (bb) bb.scrollTop = bb.scrollHeight; window.scrollTo(0, document.body.scrollHeight); }
+    if (prevRoute && prevRoute !== route && !tm) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
     prevRoute = route;
   }
   window.addEventListener('hashchange', render);
 
   // ------------------------------------------------------------ events
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-act],[data-signin],[data-home],[data-filter],[data-repair],[data-rate],[data-reviews],[data-setrent]'); if (!t) return;
+    var t = e.target.closest('[data-act],[data-signin],[data-home],[data-filter],[data-repair],[data-rate],[data-reviews],[data-setrent],[data-quick]'); if (!t) return;
+    if (t.hasAttribute('data-quick')) return sendMsg(t.closest('form').getAttribute('data-thread'), t.getAttribute('data-quick'));
     if (t.hasAttribute('data-rate')) return rateSheet(t.getAttribute('data-rate'));
     if (t.hasAttribute('data-reviews')) return reviewsSheet(t.getAttribute('data-reviews'));
     if (t.hasAttribute('data-setrent')) return rentSheet(t.getAttribute('data-setrent'));
@@ -396,6 +470,10 @@
       case 'reset': SN.reset(); closeSheet(); location.hash = ''; render(); return toast('Preview reset.');
       case 'soon': return toast('Coming in the next build.');
     }
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('.composer'); if (!f) return; e.preventDefault();
+    var m = $('#msg'); sendMsg(f.getAttribute('data-thread'), m.value);
   });
   document.addEventListener('change', function (e) {
     if (e.target.matches('[data-act="autopay"]')) { SN.setAutopay(e.target.checked); render(); toast(e.target.checked ? 'Autopay is on.' : 'Autopay is off.'); var a = $('#autopay'); if (a) a.focus(); }
