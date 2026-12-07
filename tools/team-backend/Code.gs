@@ -35,10 +35,17 @@ const SHEETS = {
   SideNet: ['Received', 'Member', 'Role', 'Name', 'Email', 'Phone', 'ZIP', 'Area', 'Address', 'Budget', 'When', 'Household', 'Pets', 'Owns', 'Stage', 'Model', 'Invited by', 'Updates', 'Page',
     'Areas', 'Area ZIPs', 'Income', 'Pay entered', 'AMI %', 'AMI band', 'Car', 'Updated'],
 };
-function ss_() {
-  const props = PropertiesService.getScriptProperties();
+// The Sheet is opened once per request. The tab and header check runs on setup and then at most every 6 hours,
+// so a busy sign-up day doesn't spend its time re-reading headers.
+const SCHEMA = 'schema-3';
+let BOOK_ = null;
+function ss_(force) {
+  if (BOOK_ && !force) return BOOK_;
+  const props = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
   let id = props.getProperty('SHEET_ID'), book = id ? SpreadsheetApp.openById(id) : null;
-  if (!book) { book = SpreadsheetApp.create('Sidesuites team data'); props.setProperty('SHEET_ID', book.getId()); }
+  if (!book) { book = SpreadsheetApp.create('Sidesuites team data'); props.setProperty('SHEET_ID', book.getId()); force = true; }
+  BOOK_ = book;
+  if (!force && cache.get(SCHEMA)) return book;
   Object.keys(SHEETS).forEach(name => {
     let sh = book.getSheetByName(name);
     if (!sh) { sh = book.insertSheet(name); sh.appendRow(SHEETS[name]); sh.setFrozenRows(1); sh.getRange(1, 1, 1, SHEETS[name].length).setFontWeight('bold'); return; }
@@ -47,6 +54,7 @@ function ss_() {
     if (missing.length) sh.getRange(1, head.length + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
   });
   const blank = book.getSheetByName('Sheet1'); if (blank && book.getSheets().length > 1) book.deleteSheet(blank);
+  cache.put(SCHEMA, '1', 21600);
   return book;
 }
 function head_(sh) { return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]; }
@@ -56,6 +64,35 @@ function append_(name, obj) {
   sh.appendRow(head_(sh).map(c => c === 'Received' ? new Date() : clean_(obj[c])));
 }
 function clean_(v) { v = v == null ? '' : String(v).slice(0, 2000); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+// Just these columns of a tab, as objects: much less to read than every column once the tab is large.
+function cols_(name, want) {
+  const sh = ss_().getSheetByName(name), head = head_(sh), n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  const got = want.map(h => { const c = head.indexOf(h); return c < 0 ? null : sh.getRange(2, c + 1, n, 1).getValues(); }), out = [];
+  for (let i = 0; i < n; i++) { const o = {}; want.forEach((h, k) => { const x = got[k] ? got[k][i][0] : ''; o[h] = x instanceof Date ? x.toISOString() : x; }); out.push(o); }
+  return out;
+}
+// One email address's rows, found with the Sheet's own search (fast at any size), oldest first: [{ row, v, r }]
+function emailRows_(sh, head, email) {
+  const col = head.indexOf('Email') + 1, last = sh.getLastRow();
+  if (col < 1 || last < 2 || !email) return [];
+  return sh.getRange(2, col, last - 1, 1).createTextFinder(email).matchCase(false).matchEntireCell(true).findAll()
+    .map(c => c.getRow()).sort((a, b) => a - b)
+    .map(row => { const v = sh.getRange(row, 1, 1, head.length).getValues()[0], r = {};
+      head.forEach((h, j) => { r[h] = v[j] instanceof Date ? v[j].toISOString() : v[j]; }); return { row: row, v: v, r: r }; });
+}
+// Member numbers count up across renters and owners. The last one is kept in Script properties (LAST_MEMBER),
+// so a sign-up never has to read the whole tab. Don't edit it by hand.
+function nextMember_(sh, head) {
+  const props = PropertiesService.getScriptProperties(), saved = props.getProperty('LAST_MEMBER');
+  let n = saved !== null && saved !== '' ? Number(saved) : NaN;
+  if (!(n >= 0)) {   // first time: the highest number already in the tab
+    const col = head.indexOf('Member') + 1, last = sh.getLastRow();
+    n = col < 1 || last < 2 ? 0 : sh.getRange(2, col, last - 1, 1).getValues().reduce((m, r) => Math.max(m, Number(r[0]) || 0), 0);
+  }
+  n++; props.setProperty('LAST_MEMBER', String(n));
+  return n;
+}
 function rows_(name) {
   const sh = ss_().getSheetByName(name), vals = sh.getDataRange().getValues(), head = vals.shift();
   return vals.map(r => { const o = {}; head.forEach((h, i) => { o[h] = r[i] instanceof Date ? r[i].toISOString() : r[i]; }); return o; });
@@ -203,9 +240,9 @@ function sidenetJoin_(d) {
   const role = d.role === 'owner' ? 'owner' : 'renter';
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    const rows = rows_('SideNet');
-    const seen = rows.find(r => String(r.Email).toLowerCase() === email && r.Role === role);
-    let member = seen ? Number(seen.Member) : rows.reduce((m, r) => Math.max(m, Number(r.Member) || 0), 0) + 1;
+    const sh = ss_().getSheetByName('SideNet'), head = head_(sh);
+    const seen = emailRows_(sh, head, email).map(x => x.r).find(r => r.Role === role);
+    const member = seen ? Number(seen.Member) : nextMember_(sh, head);
     // renters: a second row keeps answers sent from another device (owners: first row only, as before)
     if (!seen || role === 'renter') append_('SideNet', Object.assign(sidenetRow_(d), { Member: member, Role: role, Email: email, Stage: seen ? 'Joined again: ' + (d.stage || '') : d.stage, Updated: new Date() }));
     const out = { ok: true, member: member, ref: String(member), again: !!seen };
@@ -222,10 +259,8 @@ function renterOf_(token) {
 }
 // The renter's rows, newest last: [{ row, r }]
 function renterRows_(email) {
-  const sh = ss_().getSheetByName('SideNet'), vals = sh.getDataRange().getValues(), head = vals.shift(), out = [];
-  vals.forEach((v, i) => { const r = {}; head.forEach((h, j) => { r[h] = v[j] instanceof Date ? v[j].toISOString() : v[j]; });
-    if (r.Role === 'renter' && String(r.Email).trim().toLowerCase() === email) out.push({ row: i + 2, r: r }); });
-  return { sh: sh, head: head, rows: out };
+  const sh = ss_().getSheetByName('SideNet'), head = head_(sh);
+  return { sh: sh, head: head, rows: emailRows_(sh, head, email).filter(x => x.r.Role === 'renter') };
 }
 function sidenetUpdate_(token, d) {
   const email = renterOf_(token); if (!email) return { ok: false, auth: false, error: 'Please log in again.' };
@@ -234,7 +269,10 @@ function sidenetUpdate_(token, d) {
     const f = renterRows_(email), last = f.rows[f.rows.length - 1];
     if (!last) return { ok: false, error: 'unknown' };
     const o = Object.assign(sidenetRow_(d), { Updated: new Date() });
-    Object.keys(o).forEach(k => { const c = f.head.indexOf(k); if (c >= 0) f.sh.getRange(last.row, c + 1).setValue(k === 'Updated' || k === 'Income' ? o[k] : clean_(o[k])); });
+    // one write for the whole row; text read back is escaped again, so a cell that was "'=..." never becomes a formula
+    const v = last.v.map(x => typeof x === 'string' ? clean_(x) : x);
+    Object.keys(o).forEach(k => { const c = f.head.indexOf(k); if (c >= 0) v[c] = k === 'Updated' || k === 'Income' ? o[k] : clean_(o[k]); });
+    f.sh.getRange(last.row, 1, 1, v.length).setValues([v]);
     return { ok: true, member: Number(last.r.Member), ref: String(last.r.Member) };
   } finally { lock.releaseLock(); }
 }
@@ -294,7 +332,7 @@ function sidenetDemand_(zip, miles) {
   const key = 'demand2:' + zip + ':' + miles, cache = CacheService.getScriptCache(), hit = cache.get(key);
   if (hit) return JSON.parse(hit);
   const here = ZIP_CENTERS[zip], since = Date.now() - DEMAND_DAYS * 864e5, latest = {}, first = {};
-  rows_('SideNet').forEach(r => {
+  cols_('SideNet', ['Received', 'Role', 'Email', 'Stage', 'Area ZIPs', 'ZIP', 'Income']).forEach(r => {
     if (r.Role !== 'renter' || /delete/i.test(String(r.Stage))) return;
     const email = String(r.Email || '').trim().toLowerCase(); if (!email) return;
     if (!first[email]) first[email] = Date.parse(r.Received);
@@ -313,15 +351,15 @@ function sidenetDemand_(zip, miles) {
   const mid = budgets.length ? (budgets.length % 2 ? budgets[(budgets.length - 1) / 2] : (budgets[budgets.length / 2 - 1] + budgets[budgets.length / 2]) / 2) : 0;
   const out = { ok: true, zip: zip, miles: miles, days: DEMAND_DAYS, renters: near, inZip: inZip, topPick: top, located: !!here,
     canPay: budgets.length >= SHOW_AT ? Math.round(mid / 25) * 25 : null, gavePay: budgets.length };
-  cache.put(key, JSON.stringify(out), 600);   // 10 minutes
+  cache.put(key, JSON.stringify(out), 1800);   // 30 minutes
   return out;
 }
 // Older call kept for pages already live: renters who asked for exactly this ZIP code.
 function sidenetWaiting_(zip) {
   zip = String(zip || '').trim(); if (!/^\d{5}$/.test(zip)) return 0;
-  return rows_('SideNet').filter(r => r.Role === 'renter' && (String(r.ZIP) === zip || String(r['Area ZIPs'] || '').split(',').indexOf(zip) >= 0)).length;
+  return cols_('SideNet', ['Role', 'ZIP', 'Area ZIPs']).filter(r => r.Role === 'renter' && (String(r.ZIP) === zip || String(r['Area ZIPs'] || '').split(',').indexOf(zip) >= 0)).length;
 }
 
 // ---------------------------------------------------------------- one-time setup helper
 // Run this once from the editor (Run > setup) to create the Sheet and grant the permissions.
-function setup() { const b = ss_(); Logger.log('Sheet: ' + b.getUrl()); Logger.log('Open slots now: ' + slots_().slots.length); }
+function setup() { const b = ss_(true); Logger.log('Sheet: ' + b.getUrl()); Logger.log('Open slots now: ' + slots_().slots.length); }

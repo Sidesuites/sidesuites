@@ -27,6 +27,8 @@ To change the hours later, edit `HOURS` in the Apps Script editor and deploy a n
 
 ## One-time setup (about 10 minutes)
 
+With Claude in Chrome: paste the prompt in [SETUP-CLAUDE-IN-CHROME.md](SETUP-CLAUDE-IN-CHROME.md). By hand:
+
 1. Sign in to Google as **contact@sidesuites.com** and open <https://script.google.com> → **New project**. Name it `Sidesuites team backend`.
 2. Replace the contents of `Code.gs` with this folder's `Code.gs`.
 3. **Project Settings** (gear icon) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, replace `appsscript.json` with this folder's `appsscript.json`. This turns on the Calendar service, which creates the Meet links.
@@ -50,6 +52,7 @@ When `Code.gs` changes (for example the Sidenet renter actions added in December
 
 ## Notes
 
+* **Size.** One Google Sheet holds 10 million cells: about 300,000 renter rows at the SideNet tab's 27 columns. Sign-ups stay quick at any size: they find an email with the Sheet's own search, and the last member number is kept in the `LAST_MEMBER` script property (written by the first sign-up; don't edit it). The header check runs on `setup` and then at most every 6 hours. The team login page still loads every row, so past roughly 20,000 renters open the Sheet directly.
 * Sidenet renter tokens don't expire: they are signed with the same `TOKEN_SECRET`, so deleting that property also signs every renter out (they log back in with an emailed code).
 * Log-in codes: 6 digits, good for 10 minutes and 5 tries, at most one email a minute and 5 an hour per address.
 * Logins last 12 hours per browser tab. A token is signed with a random secret the script creates (`TOKEN_SECRET`). To log everyone out, delete that property.
