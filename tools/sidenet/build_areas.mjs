@@ -61,18 +61,39 @@ const r1 = n => Math.round(n * 10) / 10;
 const plainCity = c => c === 'Miami (City)' ? 'Miami' : c.replace(/^Unincorporated (.+)$/, '$1 County');
 // Not a place to live: a post-office-box ZIP code and a private island
 const SKIP = new Set(['33101']), NOT_HOMES = new Set(['33109']);
+// Where a ZIP code's label goes: a point well inside its shape and inside the view, near where people live (the
+// ZIP code's center) when there's room there. r = how far that point is from the shape's edge, so the page knows when
+// the name fits.
+const VB = [340, 20, 660, 1230];
+function labelPoint(rs, c) {
+  const X0 = VB[0] + 6, Y0 = VB[1] + 6, X1 = VB[0] + VB[2] - 6, Y1 = VB[1] + VB[3] - 6;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  rs.forEach(r => r.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }));
+  x0 = Math.max(x0, X0); y0 = Math.max(y0, Y0); x1 = Math.min(x1, X1); y1 = Math.min(y1, Y1);
+  const inside = (x, y) => { let k = false; rs.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } }); return k; };
+  const seg = (px, py, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0; return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+  const room = (x, y) => { if (x < X0 || x > X1 || y < Y0 || y > Y1 || !inside(x, y)) return -1; let m = Math.min(x - X0, X1 - x, y - Y0, Y1 - y); rs.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) m = Math.min(m, seg(x, y, r[j], r[i])); }); return m; };
+  const score = (x, y, d) => d < 0 ? -1e9 : Math.min(d, 16) - (c ? 0.03 * Math.hypot(x - c[0], y - c[1]) : 0);
+  let best = null; if (x0 > x1 || y0 > y1) return null;
+  let step = Math.max(x1 - x0, y1 - y0) / 48, bx0 = x0, by0 = y0, bx1 = x1, by1 = y1;
+  for (let pass = 0; pass < 4; pass++) {
+    for (let x = bx0; x <= bx1 + 1e-9; x += step) for (let y = by0; y <= by1 + 1e-9; y += step) { const d = room(x, y), sc = score(x, y, d); if (d >= 0 && (!best || sc > best.sc)) best = { x, y, d, sc }; }
+    if (!best) return null;
+    bx0 = best.x - step; bx1 = best.x + step; by0 = best.y - step; by1 = best.y + step; step /= 6;
+  }
+  return best;
+}
 const out = feats.filter(f => !SKIP.has(f.properties.zip)).map(f => {
   const pr = f.properties, z = pr.zip, s = NOT_HOMES.has(z) ? 'no' : STATUS[verdict[pr.dominant_slug]] || 'no';
-  let path = '';
-  rings(f).forEach(poly => poly.forEach(ring => { const pts = dp(ring.map(P), 0.7); if (pts.length < 4 || area(pts) < 2) return; path += 'M' + pts.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L') + 'Z'; }));
-  const c = centers[z] ? P([centers[z][1], centers[z][0]]) : null;
+  let path = ''; const kept = [];
+  rings(f).forEach(poly => poly.forEach(ring => { const pts = dp(ring.map(P), 0.7); if (pts.length < 4 || area(pts) < 2) return; kept.push(pts); path += 'M' + pts.map(p => r1(p[0]) + ' ' + r1(p[1])).join('L') + 'Z'; }));
+  const center = centers[z] ? P([centers[z][1], centers[z][0]]) : null, lp = labelPoint(kept, center), c = lp ? [lp.x, lp.y] : center;
   if (!NAMES[z]) throw new Error('no name for ' + z);
-  return { z, n: NAMES[z], c: pr.county === 'Broward' ? 'B' : 'M', city: plainCity(cityOf[pr.dominant_slug] || ''), s, x: c && r1(c[0]), y: c && r1(c[1]), p: path };
+  return { z, n: NAMES[z], c: pr.county === 'Broward' ? 'B' : 'M', city: plainCity(cityOf[pr.dominant_slug] || ''), s, x: c && r1(c[0]), y: c && r1(c[1]), r: lp ? r1(lp.d) : 0, p: path };
 }).sort((a, b) => a.z.localeCompare(b.z));
 const byZ = Object.fromEntries(out.map(a => [a.z, a]));
 const labels = LABELS.map(([t, z]) => ({ t, x: byZ[z].x, y: byZ[z].y }));
-// The view: where people live (the Everglades parts of the western and southern ZIP codes are cut off)
-const VB = [340, 20, 660, 1230];
+// The view (VB, above): where people live (the Everglades parts of the western and southern ZIP codes are cut off)
 const json = { vb: VB, about: 'Renter area map for /sidenet/. Built by tools/sidenet/build_areas.mjs from the ADU heat map (Census ZCTA shapes; each ZIP code rated by its main city\'s ADU rules). s: go = Sidesuites allowed, maybe = allowed with stricter rules, no = too hard today. Coordinates are map units (' + W + ' wide); vb is the view to show (x, y, width, height).', built: new Date().toISOString().slice(0, 10), w: W, h: H, labels, areas: out };
 fs.writeFileSync(ROOT + 'sidenet/rent/areas.json', JSON.stringify(json));
 console.log('areas', out.length, 'go', out.filter(a => a.s === 'go').length, 'maybe', out.filter(a => a.s === 'maybe').length, 'no', out.filter(a => a.s === 'no').length, 'size', JSON.stringify(json).length, 'w x h', W, H);

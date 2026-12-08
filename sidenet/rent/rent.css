@@ -231,6 +231,12 @@ footer .fine { flex-basis: 100%; line-height: 1.5; margin-top: 6px; }
 .map .a.flash { animation: flash .9s ease 2; }
 @keyframes flash { 50% { fill: #ffd54a; } }
 .map .lbl { font: 600 15px var(--font); fill: #3a3a3c; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 3.5px; pointer-events: none; letter-spacing: -.01em; }
+/* ZIP code labels on the big map: the number, and the place name under it when zoomed in */
+.map .zl { pointer-events: none; }
+.map .zl text { text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(255,255,255,.92); stroke-width: 3px; stroke-linejoin: round; }
+.map .zl-z { font: 700 11.5px var(--font); fill: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.map .zl-n { font: 500 10.5px var(--font); fill: #3a3a3c; }
+.map .zl-no .zl-z, .map .zl-no .zl-n { fill: #86868b; }
 .map .pin circle { fill: var(--ink); stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .map .pin:first-of-type circle { fill: var(--ink); }
 .map .pin text { fill: #fff; font: 700 15px var(--font); text-anchor: middle; dominant-baseline: central; }

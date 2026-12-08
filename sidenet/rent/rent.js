@@ -38,7 +38,7 @@
     D.open = D.areas.filter(function (a) { return a.s !== 'no'; });
     $$('[data-count="go"]').forEach(function (e) { e.textContent = D.open.length; });
     if (S.acct && S.acct.areas) { var kept = S.acct.areas.filter(function (z) { return D.byZ[z] && D.byZ[z].s !== 'no'; }); if (kept.length !== S.acct.areas.length) { S.acct.areas = kept; save(); } }
-  }, function () { toast('The map didn’t load. Check your connection and refresh the page.'); throw new Error('data'); });
+  }, function () { D.failed = true; toast('The map didn’t load. Check your connection and refresh the page.'); throw new Error('data'); });
   function area(z) { return D.byZ[z]; }
   function sub(a) { return (a.city && a.city !== a.n ? a.city + ' · ' : '') + a.z; }
 
@@ -105,6 +105,7 @@
     S.outbox.push({ kind: kind, at: Date.now(), who: { name: a.name, email: a.email, token: a.token } });
     save(); flush();
   }
+  function again() { flush.wait = false; flush(); }
   function payload(kind, a) {
     var areas = (a.areas || []).map(function (z, i) { var x = area(z); return (i + 1) + '. ' + (x ? x.n + ' (' + z + (x.city ? ', ' + x.city : '') + ')' : z); });
     var ann = a.annual || 0, top = (a.areas || [])[0], m = top ? amiOf(ann, a.hh || 1, top) : null, cap = top ? capFor(top, a.hh || 1) : null, ex = a.extras || {};
@@ -132,6 +133,7 @@
     var tok = (S.acct && S.acct.token) || who.token;
     if (kind === 'delete' && !tok) return Promise.reject(new Error('no-token'));   // the team gets the email instead
     if (kind === 'extras') kind = 'update';
+    if (kind === 'sync') tok = '';   // a member from before the backend: joins with everything they gave
     var call = kind === 'signup' || !tok ? SSTeam.post('sidenet_join', { data: d }) : SSTeam.post(kind === 'delete' ? 'sidenet_delete' : 'sidenet_update', { token: tok, data: d });
     return call.then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || 'save');
@@ -142,10 +144,12 @@
   var flushing = false;
   function flush(keep) {
     if (flushing || !S.outbox || !S.outbox.length) return;
+    // neighborhood names and the AMI figures come from the map data: wait for it (sends without it if it fails)
+    if (!D.areas && !D.failed) { if (!flush.wait) { flush.wait = true; ready.then(again, again); } return; }
     flushing = true;
     var item = S.outbox[0], a = item.kind === 'delete' ? item.who : (S.acct && S.acct.email === item.who.email ? S.acct : item.who);
     var d = payload(item.kind, a);
-    backend(item.kind, d, item.who).catch(function () { if (item.kind === 'extras') return true; return mail(item.kind, d, keep); }).then(function () { return true; }, function () { return false; }).then(function (ok) {
+    backend(item.kind, d, item.who).catch(function () { if (item.kind === 'extras' || item.kind === 'sync') return true; return mail(item.kind, d, keep); }).then(function () { return true; }, function () { return false; }).then(function (ok) {
       flushing = false;
       if (ok) { S.outbox.shift(); save(); flush(keep); }
     });
@@ -169,10 +173,17 @@
     var svg = sv('svg', { viewBox: vb.join(' '), preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true', focusable: 'false' });
     var clip = 'snclip' + (++MapView.n);   // nothing outside the view (the Everglades ends of the western ZIP codes)
     sv('rect', { x: full[0], y: full[1], width: full[2], height: full[3] }, sv('clipPath', { id: clip }, sv('defs', {}, svg)));
-    var gA = sv('g', { 'clip-path': 'url(#' + clip + ')' }, svg), gL = sv('g', {}, svg), gR = sv('g', {}, svg), gP = sv('g', {}, svg);
+    var gA = sv('g', { 'clip-path': 'url(#' + clip + ')' }, svg), gZ = sv('g', {}, svg), gL = sv('g', {}, svg), gR = sv('g', {}, svg), gP = sv('g', {}, svg);
     var paths = {};
     D.areas.forEach(function (a) { paths[a.z] = sv('path', { d: a.p, 'class': 'a a-' + a.s, 'data-z': a.z }, gA); });
-    var labels = (opts.labels === false ? [] : D.map.labels).map(function (l) { var t = sv('text', { 'class': 'lbl', 'text-anchor': 'middle' }, gL); t.textContent = l.t; return { el: t, x: l.x, y: l.y }; });
+    var labels = (opts.labels === false ? [] : D.map.labels).map(function (l) { var t = sv('text', { 'class': 'lbl', 'text-anchor': 'middle' }, gL); t.textContent = l.t; return { el: t, x: l.x, y: l.y, w: l.t.length * 8.4 }; });
+    // The big map: every ZIP code's number on its own shape, and its name under it once there's room (sizes in screen px)
+    var zips = opts.zips ? D.areas.slice().sort(function (a, b) { return (b.r || 0) - (a.r || 0); }).map(function (a) {
+      var g = sv('g', { 'class': 'zl zl-' + a.s }, gZ), t = sv('text', { 'class': 'zl-z' }, g), n = sv('text', { 'class': 'zl-n' }, g);
+      t.textContent = a.z; n.textContent = a.n;
+      g.style.display = 'none';
+      return { a: a, g: g, t: t, n: n, zw: 42, nw: Math.max(42, a.n.length * 6 + 8), mode: '' };
+    }) : [];
     box.insertBefore(svg, box.firstChild);
     var picks = [];
     function unit() { var r = svg.getBoundingClientRect(); return r.width ? Math.max(vb[2] / r.width, vb[3] / r.height) : vb[2] / 600; }
@@ -180,6 +191,41 @@
       var u = svg.getBoundingClientRect().width ? unit() * (opts.fixed ? 0.9 : 1) : vb[2] / 560;
       labels.forEach(function (l) { l.el.setAttribute('transform', 'translate(' + l.x + ' ' + l.y + ') scale(' + u + ')'); });
       $$('.pos', svg).forEach(function (p) { p.setAttribute('transform', 'translate(' + p.getAttribute('data-x') + ' ' + p.getAttribute('data-y') + ') scale(' + u + ')'); });
+      placeZips(u);
+    }
+    // Labels that would overlap wait for more zoom: picked areas first, then the bigger shapes. City names show only
+    // zoomed out, where the ZIP code names don't fit yet.
+    function placeZips(u) {
+      if (!zips.length) return;
+      // what's on screen: the box shows more than the viewBox on its long side
+      var r = svg.getBoundingClientRect(); if (!r.width) return;
+      var zoom = full[2] / vb[2], city = zoom < 1.6, taken = [], cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+      var X0 = cx - r.width * u / 2, X1 = cx + r.width * u / 2, Y0 = cy - r.height * u / 2, Y1 = cy + r.height * u / 2;
+      function inView(b) { return b[0] >= X0 + 4 * u && b[2] <= X1 - 4 * u && b[1] >= Y0 + 4 * u && b[3] <= Y1 - 4 * u; }
+      // nothing under the buttons that float on the map
+      [].forEach.call(box.children, function (el) {
+        if (el === svg) return; var e = el.getBoundingClientRect(); if (!e.width) return;
+        taken.push([X0 + (e.left - r.left - 4) * u, Y0 + (e.top - r.top - 4) * u, X0 + (e.right - r.left + 4) * u, Y0 + (e.bottom - r.top + 4) * u]);
+      });
+      function free(b) { for (var i = 0; i < taken.length; i++) { var o = taken[i]; if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return false; } return true; }
+      function bx(x, y, l, t, r, b) { return [x + l * u, y + t * u, x + r * u, y + b * u]; }
+      picks.forEach(function (z) { var a = area(z); if (a) taken.push(bx(a.x, a.y, -15, -15, 15, 15)); });
+      labels.forEach(function (l) { var b = bx(l.x, l.y, -l.w / 2, -11, l.w / 2, 6), on = city && inView(b) && free(b); l.el.style.display = on ? '' : 'none'; if (on) taken.push(b); });
+      var order = zips.filter(function (L) { return picks.indexOf(L.a.z) >= 0; }).concat(zips.filter(function (L) { return picks.indexOf(L.a.z) < 0; }));
+      order.forEach(function (L) {
+        var a = L.a, pin = picks.indexOf(a.z) >= 0, mode = '';
+        if (a.x >= X0 && a.x <= X1 && a.y >= Y0 && a.y <= Y1) {
+          var top = pin ? 18 : -8, roomy = (a.r || 0) / u >= 15 || zoom >= 4, wn = Math.max(L.zw, L.nw) / 2, wz = L.zw / 2;
+          var bn = bx(a.x, a.y, -wn, pin ? top : -15, wn, (pin ? top : -15) + 30), bz = bx(a.x, a.y, -wz, top, wz, top + 16);
+          if (roomy && inView(bn) && free(bn)) { mode = 'n'; taken.push(bn); } else if (inView(bz) && free(bz)) { mode = 'z'; taken.push(bz); }
+        }
+        if (mode !== L.mode) {
+          L.mode = mode; L.g.style.display = mode ? '' : 'none';
+          var zy = pin ? 26 : mode === 'n' ? -7 : 0;
+          L.t.setAttribute('y', zy); L.n.setAttribute('y', zy + 14); L.n.style.display = mode === 'n' ? '' : 'none';
+        }
+        if (mode) L.g.setAttribute('transform', 'translate(' + a.x + ' ' + a.y + ') scale(' + u + ')');
+      });
     }
     function setView(v) { vb = v.slice(); svg.setAttribute('viewBox', vb.join(' ')); place(); }
     var anim;
@@ -458,7 +504,7 @@
     editing = !!a.finished;
     var box = $('[data-map]');
     if (!maps.pick) {
-      maps.pick = new MapView(box, { interactive: true, onTap: tapArea });
+      maps.pick = new MapView(box, { interactive: true, zips: true, onTap: tapArea });
       $$('[data-zoom]').forEach(function (b) { b.addEventListener('click', function () {
         $$('[data-zoom]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
         maps.pick.county(b.getAttribute('data-zoom'), 500);
@@ -650,7 +696,7 @@
   window.addEventListener('pagehide', function () { if (extrasT) { clearTimeout(extrasT); extrasT = null; S.outbox = S.outbox || []; if (!S.outbox.some(function (i) { return i.kind === 'update' || i.kind === 'extras'; }) && S.acct) S.outbox.push({ kind: 'extras', at: Date.now(), who: { name: S.acct.name, email: S.acct.email, token: S.acct.token } }); save(); flush(true); } });
   function shareUrl() { var a = S.acct; return SITE + (a && a.ref ? '?ref=' + encodeURIComponent(a.ref) : ''); }
   function share() {
-    var url = shareUrl(), text = 'I signed up for Sidenet: small backyard homes in Miami-Dade and Broward, priced for real paychecks. You get $200 off rent a month for your first year.';
+    var url = shareUrl(), text = 'I signed up for Sidenet: small backyard homes in Miami-Dade and Broward, priced for real paychecks. Sign up with my link and get $200 off rent per month for a year.';
     function copy() {
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied. Paste it in a text to a friend.'); }, function () {
         var i = $('#share-url'); if (i && i.offsetParent) { i.value = url; i.select(); try { doc.execCommand('copy'); toast('Link copied.'); return; } catch (e) {} }
@@ -682,6 +728,11 @@
   // ------------------------------------------------------------------ start
   var ref = new URLSearchParams(location.search).get('ref');
   if (ref) { S.ref = ref.replace(/[^A-Za-z0-9-]/g, '').slice(0, 16); save(); }
+  // A member who joined before the backend was connected (their sign-up was emailed): added to the Sheet once, with
+  // everything they gave. If it fails it's tried again next visit; it never sends another email.
+  S.outbox = S.outbox || [];
+  if (S.acct && S.acct.email && !S.acct.token && window.SSTeam && SSTeam.configured() && !S.outbox.some(function (i) { return i.kind === 'signup' || i.kind === 'sync'; }))
+    S.outbox.push({ kind: 'sync', at: Date.now(), who: { name: S.acct.name, email: S.acct.email } });
   route();
   flush();
 })();
