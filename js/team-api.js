@@ -2,7 +2,7 @@
    After deploying it, paste its "Web app URL" (ends in /exec) below. Until then, logging is skipped silently
    (the Web3Forms emails still arrive as before), and the booking and team-login pages say they are not connected. */
 (function () {
-  var URL = ''; // e.g. 'https://script.google.com/macros/s/AKfycb.../exec'
+  var URL = 'https://script.google.com/macros/s/AKfycbwfoI4szdKcfluHg_zXDuQNqZHfJM1e8tUkpSI1Y0KC_nxstsu9r9ljqTbCX_CYYtiEug/exec'; // Sidesuites team backend (contact@sidesuites.com), deployed Dec 8, 2026
   function post(action, body, opts) {
     if (!URL) return Promise.reject(new Error('not-configured'));
     body = body || {}; body.action = action;
