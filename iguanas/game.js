@@ -118,7 +118,7 @@
         if (e.kind === 'gold') sfx.gold(); else sfx.catch();
         if (Math.random() < 0.22) fx.push({ kind: 'say', x: e.x, y: e.y - 40, text: LINES[Math.floor(Math.random() * LINES.length)], at: now, dur: 900 }); }
       else if (e.t === 'neighbor') { fx.push(swing); fx.push({ kind: 'text', x: e.x, y: e.y - 18, text: '−3', color: '#FF8A70', at: now, dur: 900 });
-        fx.push({ kind: 'say', x: e.x, y: e.y - 44, text: e.kind === 'abuela' ? '¡Oye! ¿Qué te pasa?' : e.kind === 'dog' ? '¡Guau!' : '¡Miau!', at: now, dur: 1000 }); sfx.bad(); }
+        fx.push({ kind: 'say', x: e.x, y: e.y - 44, text: e.kind === 'abuela' ? '¡Oye! ¿Qué te pasa?' : e.kind === 'dog' ? '¡Guau!' : e.kind === 'squirrel' ? '¡Chii!' : '¡Miau!', at: now, dur: 1000 }); sfx.bad(); }
       else if (e.t === 'tail') { fx.push(swing); fx.push({ kind: 'say', x: e.x, y: e.y - 30, text: '¡Este patio es nuestro!', at: now, dur: 1100 }); sfx.swing(); }
       else if (e.t === 'mango') { fx.push(swing); fx.push({ kind: 'text', x: e.x, y: e.y - 18, text: 'Bonk! Net frozen', color: '#CFE6F5', at: now, dur: 1000 }); sfx.bonk(); }
       else { fx.push(swing); sfx.swing(); }

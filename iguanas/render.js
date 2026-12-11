@@ -120,6 +120,10 @@ var IguanaArt = (function () {
       circle(ctx, 18, -10 - bob, 10, '#9A6B43'); ctx.fillStyle = '#6E4A2C'; ctx.beginPath(); ctx.ellipse(13, -12 - bob, 4, 9, 0.3, 0, TAU); ctx.fill();
       circle(ctx, 27, -8 - bob, 3, '#222'); circle(ctx, 21, -12 - bob, 1.8, '#222');
       ctx.strokeStyle = '#9A6B43'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-20, -4); ctx.lineTo(-28, -16 + bob); ctx.stroke();
+    } else if (n.kind === 'squirrel') {
+      ctx.fillStyle = '#8C6A4F'; ctx.beginPath(); ctx.ellipse(0, -bob, 10, 6, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-8, -2 - bob); ctx.quadraticCurveTo(-24, -6, -16, -22 - bob); ctx.quadraticCurveTo(-8, -16, -6, -4 - bob); ctx.fillStyle = '#A9886A'; ctx.fill();   // bushy tail
+      circle(ctx, 10, -5 - bob, 5.5, '#8C6A4F'); circle(ctx, 9, -11 - bob, 2, '#8C6A4F'); circle(ctx, 12.5, -6 - bob, 1.3, '#222');
     } else {   // Abuela, with her cafecito
       ctx.fillStyle = '#C94F7C'; ctx.beginPath(); ctx.moveTo(-14, 14); ctx.lineTo(14, 14); ctx.lineTo(9, -12 - bob); ctx.lineTo(-9, -12 - bob); ctx.fill();
       circle(ctx, 0, -20 - bob, 9, '#E2B08C'); circle(ctx, 0, -27 - bob, 8, '#E9E9E9'); circle(ctx, -6, -30 - bob, 5, '#E9E9E9');

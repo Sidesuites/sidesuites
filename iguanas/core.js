@@ -16,7 +16,8 @@ var IguanaCore = (function () {
   var COOLDOWN = 15;                                          // a swing takes 0.25 s before the next one
   var FREEZE = FPS;                                           // a mango hit freezes the net for 1 s
   var POINTS = { iguana: 1, gold: 5, neighbor: -3 };
-  var NEIGHBORS = { cat: { r: 18, v: 1.6 }, dog: { r: 22, v: 1.25 }, abuela: { r: 26, v: 0.55 } };
+  var NEIGHBORS = { cat: { r: 16, v: 1.7 }, dog: { r: 20, v: 1.35 }, abuela: { r: 24, v: 0.6 }, squirrel: { r: 12, v: 2.2 } };
+  var NEIGHBOR_KINDS = ['cat', 'dog', 'squirrel', 'squirrel', 'cat', 'dog', 'abuela'];
   // Where iguanas hide. While hidden they can't be netted.
   var SPOTS = [
     { name: 'pot', x: 70, y: 330 },
@@ -45,7 +46,7 @@ var IguanaCore = (function () {
     return {
       seed: seed, tick: 0, over: false,
       spawnR: rng(seed ^ 0x9E3779B9), moveR: rng(seed ^ 0x85EBCA6B),
-      nextId: 1, nextSpawn: 20, nextNeighbor: 240, nextMango: 150, swarmLeft: SWARM_SIZE,
+      nextId: 1, nextSpawn: 20, nextNeighbor: 120, nextMango: 60, swarmLeft: SWARM_SIZE,
       iguanas: [], neighbors: [], mangoes: [], tails: [], events: [],
       nextSwing: 0, frozenUntil: 0,
       res: { score: 0, catches: 0, golds: 0, neighbors: 0, tails: 0, swings: 0, misses: 0, mangoHits: 0, react: [], offs: [] }
@@ -66,21 +67,23 @@ var IguanaCore = (function () {
     var r = s.spawnR, p = edgePoint(r), gold = r() < 0.1;
     var g = {
       id: s.nextId++, kind: gold ? 'gold' : 'iguana', x: p.x, y: p.y, hx: 1, hy: 0,
-      v: (gold ? 1.55 : 0.9) * between(r, 0.85, 1.15) * (swarm ? 1.15 : 1),
-      legs: swarm ? int(r, 1, 2) : int(r, 2, 5), hides: !gold && !swarm, size: gold ? 0.9 : between(r, 0.85, 1.25),
+      v: (gold ? 1.75 : 1.05) * between(r, 0.85, 1.15) * (swarm ? 1.15 : 1), turn: 0,
+      legs: swarm ? int(r, 2, 3) : int(r, 4, 8), hides: !gold && !swarm, size: gold ? 0.6 : between(r, 0.6, 0.85),
       state: 'move', tx: 0, ty: 0, spot: -1, until: 0, seen: -1, born: s.tick
     };
     var t = lawnPoint(r); g.tx = t.x; g.ty = t.y;
     s.iguanas.push(g);
   }
   function spawnNeighbor(s) {
-    var r = s.spawnR, kinds = ['cat', 'dog', 'abuela'], k = kinds[int(r, 0, 2)], left = r() < 0.5, y = between(r, 240, H - 50);
+    var r = s.spawnR, k = NEIGHBOR_KINDS[int(r, 0, NEIGHBOR_KINDS.length - 1)], left = r() < 0.5, y = between(r, 240, H - 50);
     s.neighbors.push({ id: s.nextId++, kind: k, x: left ? -40 : W + 40, y: y, tx: left ? W + 60 : -60, ty: y + between(r, -60, 60),
-      hx: left ? 1 : -1, hy: 0, v: NEIGHBORS[k].v, r: NEIGHBORS[k].r, state: 'move' });
+      hx: left ? 1 : -1, hy: 0, v: NEIGHBORS[k].v, r: NEIGHBORS[k].r, state: 'move', zig: k === 'squirrel' || k === 'cat' ? 1 : 0, left: left, turn: 0 });
   }
   function spawnMango(s) {
     var r = s.spawnR;
-    s.mangoes.push({ id: s.nextId++, x: TREE.x + between(r, -48, 48), y: TREE.y + between(r, -20, 20), vy: 0, ground: between(r, 230, 300), landed: -1 });
+    var fromTree = r() < 0.35;
+    s.mangoes.push({ id: s.nextId++, x: fromTree ? TREE.x + between(r, -48, 48) : between(r, 20, W - 20), y: fromTree ? TREE.y + between(r, -20, 20) : -20,
+      vy: between(r, 0.5, 1.5), ground: between(r, 300, H - 20), landed: -1 });
   }
 
   // Move toward (tx, ty); true on arrival.
@@ -167,13 +170,21 @@ var IguanaCore = (function () {
       return true;
     }
     var v = g.v * mul * (g.state === 'flee' ? 2.4 : 1);
+    if (g.state === 'move' && g.spot < 0 && s.tick >= g.turn) {   // darts: a new direction every 0.3 to 0.8 s
+      g.turn = s.tick + int(r, 18, 48); var j = jink(r, g); g.tx = j.x; g.ty = j.y;
+    }
     if (!walk(g, v)) return true;
     if (g.state === 'leave' || g.state === 'flee') return false;   // gone over the fence
     if (g.spot >= 0) { g.state = 'hide'; g.until = s.tick + int(r, 45, 120); return true; }
     if (--g.legs <= 0) { g.state = 'leave'; var e = exitPoint(g); g.tx = e.x; g.ty = e.y; return true; }
     if (g.hides && r() < 0.5) { g.spot = int(r, 0, SPOTS.length - 1); g.tx = SPOTS[g.spot].x + between(r, -6, 6); g.ty = SPOTS[g.spot].y + between(r, -6, 6); }
-    else { var q = lawnPoint(r); g.tx = q.x; g.ty = q.y; }
+    else { var q = jink(r, g); g.tx = q.x; g.ty = q.y; g.turn = s.tick + int(r, 18, 48); }
     return true;
+  }
+  function jink(r, g) {   // a point 50 to 130 units away, on the lawn
+    var dx = between(r, -1, 1), dy = between(r, -1, 1), d = Math.sqrt(dx * dx + dy * dy) || 1, k = between(r, 50, 130);
+    var x = g.x + dx / d * k, y = g.y + dy / d * k;
+    return { x: x < LAWN.x0 ? LAWN.x0 : x > LAWN.x1 ? LAWN.x1 : x, y: y < LAWN.y0 ? LAWN.y0 : y > LAWN.y1 ? LAWN.y1 : y };
   }
 
   // One tick. taps = [[x, y], ...] made while the previous tick was on screen.
@@ -189,13 +200,16 @@ var IguanaCore = (function () {
         s.nextSpawn = s.tick + Math.floor(between(r, 34, 60) * (1 - 0.5 * frac));
       } else if (s.swarmLeft > 0) { s.swarmLeft--; spawnIguana(s, true); s.nextSpawn = s.tick + 13; }
     }
-    if (s.tick >= s.nextNeighbor && s.tick < TICKS - 60) { spawnNeighbor(s); s.nextNeighbor = s.tick + int(r, 260, 460); }
-    if (s.tick >= s.nextMango && s.tick < TICKS - 30) { spawnMango(s); s.nextMango = s.tick + int(r, 180, 330); }
+    if (s.tick >= s.nextNeighbor && s.tick < TICKS - 60) { spawnNeighbor(s); s.nextNeighbor = s.tick + int(r, 70, 150); }
+    if (s.tick >= s.nextMango && s.tick < TICKS - 30) { spawnMango(s); s.nextMango = s.tick + Math.floor(int(r, 50, 110) * (1 - 0.4 * frac)); }
     s.iguanas = s.iguanas.filter(function (g) { return moveIguana(s, g); });
-    s.neighbors = s.neighbors.filter(function (n) { return !walk(n, n.v * (1 + 0.3 * frac)); });
+    s.neighbors = s.neighbors.filter(function (n) {
+      if (n.zig && s.tick >= n.turn && visible(n)) { n.turn = s.tick + int(s.moveR, 20, 45); n.ty = n.y + between(s.moveR, -90, 90); if (n.ty < LAWN.y0) n.ty = LAWN.y0; if (n.ty > LAWN.y1) n.ty = LAWN.y1; }
+      return !walk(n, n.v * (1 + 0.3 * frac));
+    });
     s.mangoes = s.mangoes.filter(function (m) {
       if (m.landed >= 0) return s.tick - m.landed < 90;
-      m.vy += 0.09; m.y += m.vy;
+      m.vy += 0.06; m.y += m.vy;
       if (m.y >= m.ground) { m.y = m.ground; m.landed = s.tick; }
       return true;
     });
