@@ -111,8 +111,9 @@
    home), the concrete band (what's it for), white (in your backyard, how it works), the navy band under the roof-line
    slope (walkthrough + plan), white (price, lending with its brand-blue circle panel), concrete (FAQ), white (waitlist,
    the walnut closing card), the navy footer.
-   Walnut is the offer: the hero's title box and the closing card open on the same two actions (Check my lot, Join the
-   waitlist); the hero adds "Walk through" to the walkthrough, the card "Book a free call".
+   Walnut is the offer: the hero's title box holds one action for each audience (homeowners: Check my lot; renters:
+   Join the Sidenet; on phones the renters' comes first, the top bar carrying Check my lot), the closing card Check my
+   lot and Join the waitlist, with "Book a free call".
    Pictures: the owner's colorway renders of the one-bedroom (Sidesuite renders, so each frame carries a small
    "Sidesuite render" tag): colorway 3 from its front corner in the hero, colorway 5 from above in "in your
    backyard". "The home" holds Design one itself, the 3D color picker (/design/?embed=1) for the whole house. Nothing on
@@ -151,13 +152,16 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .hero-frame{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r-lg);background:var(--walnut);
   display:flex;flex-direction:column;min-height:calc(100svh - var(--nav-h) - 2 * var(--hero-mat))}
 .hero-media{position:relative;margin:0;flex:1 1 auto;min-height:240px;overflow:hidden;background:#6F8A63}
-/* phones: the photograph may give 40px more (to 200), so the box's three stacked actions fit the first screen at 390 x 844
-   (English: the whole frame, as before the third action; Spanish, with its note: all three actions) */
+/* phones: the photograph gives 40px (to 200), so the box's first action clears the fold on short screens (below) */
 @media (max-width:639.98px){.hero-media{min-height:200px}}
-/* 8px less than 150: the slogan's top room (below) keeps the first two actions above the fold at 375 x 667 (the third starts
-   under it) and all three at 360 x 740. Spanish's longer lines take 22px more off the photo for the same result */
+/* 8px less than 150 on screens up to 740px tall (a phone's Safari window with its bars: 390 x 664, 430 x 739), so the
+   first action, the renters' (above), clears the fold with room to spare. Spanish's longer lines take 22px more off the photo */
 @media (max-width:639.98px) and (max-height:740px){.hero-media{min-height:142px}html[lang="es"] .hero-media{min-height:120px}}
-@media (max-width:639.98px) and (max-height:600px){.hero-media{min-height:128px}html[lang="es"] .hero-media{min-height:108px}}   /* a 320 x 568: the primary action clears the fold (Spanish's longer lines take 20px off the photo) */
+/* the shortest phone windows (an iPhone SE's Safari window is 375 x 553 with its bars): a shorter photo and tighter rooms
+   in the box, so the first action still clears the fold (Spanish's longer lines take 10px more off the photo) */
+@media (max-width:639.98px) and (max-height:600px){
+  .hero-media{min-height:100px}html[lang="es"] .hero-media{min-height:90px}
+}
 .hero-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%}
 /* the title box: .on-walnut paints it and remaps the text roles; never a scrim. Its width is set (a size container),
    so the slogan and the price scale with it. --disp: "Side" + the widest word ("neighbor") in its pill measures 6.16em
@@ -247,17 +251,28 @@ html:not(.js) .bubble-sizer>span+span{display:none}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:clamp(1.4rem,2.6vw,2rem)}
 .hero-ctas .btn{flex:1 1 auto}
 /* two audiences, one main action each: homeowners "Check my lot" (the door yellow), renters, below a hairline, "Join
-   the Sidenet" (the plaster fill). "Walk through" and "Join the waitlist" live in the top bar (the menu on a phone). */
+   the Sidenet" (the plaster fill). "Walk through" and "Join the waitlist" live in the top bar (the menu on a phone).
+   Phones (under 640px) swap them: the top bar's own yellow "Check my lot" is always on screen there, and the box is too
+   tall for both actions to clear the fold (on a 390 x 664 Safari screen the second ended 80px under it), so the
+   renters' action comes first and the homeowners' follows below the hairline. The script moves the block itself
+   (not CSS order), so reading and focus order match the screen; without the script the box keeps homeowners first. */
 .hero-note{margin-top:.85rem;font-size:.9375rem;color:var(--muted)}
 /* who each action is for: homeowners (above), renters (Sidenet, below a hairline) */
 /* the top bar has room for "Walk through" beside the waitlist from 1200px; under 900px it sits in the menu */
 @media (min-width:900px) and (max-width:1199.98px){.nav-walk{display:none}}
 .hero-q{margin:clamp(1.2rem,2.2vw,1.6rem) 0 0;font-size:.9375rem;font-weight:600;color:var(--text-2)}
 .hero-q + .hero-ctas{margin-top:.6rem}
-.hero-rent{margin-top:clamp(1.2rem,2.2vw,1.6rem);border-top:1px solid var(--line);display:grid;gap:.6rem}
-.hero-rent .hero-q{margin-top:clamp(1.2rem,2.2vw,1.6rem)}
+.hero-rent{display:grid;gap:.6rem}
+/* the hairline sits on whichever audience comes second: homeowners first from 640px, renters first on phones (below) */
+.hero-aud + .hero-aud{margin-top:clamp(1.2rem,2.2vw,1.6rem);border-top:1px solid var(--line)}
 .hero-rent .btn{width:100%}
 .hero-note:empty{display:none}
+/* the shortest phone windows (with the shorter photo above): tighter rooms in the box */
+@media (max-width:639.98px) and (max-height:600px){
+  .hero-copy{padding-top:1.1rem}
+  .hero-price{margin-top:.9rem;padding-top:.8rem}
+  .hero-q{margin-top:.75rem}
+}
 @media (max-width:379.98px){.hero-ctas{display:grid;grid-template-columns:minmax(0,1fr)}.hero-ctas .btn{width:100%}}
 /* the entrance, once on load: the photograph settles from 1.04, the box rises 12px; under Reduce Motion it simply stands */
 @media (prefers-reduced-motion:no-preference){
@@ -749,11 +764,13 @@ html:not(.js) .furn-btn{display:none}
           <h1 class="slogan" id="heroTitle" lang="en"><span class="sr-only">Side home. Side neighbor. Side income. Side hustle. Sidesuites.</span><span class="slogan-vis" id="sloganVis" data-frame="home" aria-hidden="true"><span class="slogan-words" id="sloganWords"><span class="slogan-side">Side</span><span class="bubble" id="bubble" data-w="home"><span class="bubble-sizer"><span>home</span><span>neighbor</span><span>income</span><span>hustle</span></span><span class="bubble-pill" id="bubblePill"><span class="bw is-on" data-w="home">home</span><span class="bw" data-w="neighbor">neighbor</span><span class="bw" data-w="income">income</span><span class="bw" data-w="hustle">hustle</span></span></span></span><span class="slogan-logo" id="sloganLogo"><svg class="sl-mark" viewBox="0 0 205.4 168.5" focusable="false"><use href="#ss-mark"/></svg><svg class="sl-word" viewBox="0 0 639.6 100" focusable="false"><use href="#ss-wordmark"/></svg></span></span></h1>
           <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
           <p class="hero-price"><span class="price-line"><span class="price-from" data-i18n="price_from">Starting at</span> <span class="price-big">$89,999</span></span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
-          <p class="hero-q" data-i18n="q_owner">Are you a homeowner? See if your property qualifies.</p>
-          <div class="hero-ctas">
-            <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
+          <div class="hero-aud hero-own" id="heroOwn">
+            <p class="hero-q" data-i18n="q_owner">Are you a homeowner? See if your property qualifies.</p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
+            </div>
           </div>
-          <div class="hero-rent">
+          <div class="hero-aud hero-rent" id="heroRent">
             <p class="hero-q" data-i18n="q_renter">Are you a renter? Find a home in your budget.</p>
             <a class="btn btn-dark btn-lg" href="/sidenet/"><span data-i18n="cta_sidenet">Join the Sidenet</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
           </div>
@@ -1400,6 +1417,22 @@ nav.addEventListener('focusout', e => { if(e.relatedTarget && !nav.contains(e.re
 const wide = window.matchMedia('(min-width: 900px)');
 const onWide = () => { if(wide.matches) setMenu(false); };
 if(wide.addEventListener) wide.addEventListener('change', onWide); else if(wide.addListener) wide.addListener(onWide);
+
+/* the hero's two audiences: renters first on phones (the top bar's "Check my lot" is always on screen there), homeowners
+   first from 640px. The block itself moves, so reading and focus order follow the screen; focus inside it is kept. */
+(() => {
+  const own = $('#heroOwn'), rent = $('#heroRent'), phone = window.matchMedia('(max-width: 639.98px)');
+  if(!own || !rent) return;
+  const order = () => {
+    const first = phone.matches ? rent : own, second = first === rent ? own : rent;
+    if(first.nextElementSibling === second) return;
+    const f = document.activeElement, had = f && (own.contains(f) || rent.contains(f));
+    second.before(first);
+    if(had && document.activeElement !== f) f.focus({ preventScroll: true });
+  };
+  order();
+  if(phone.addEventListener) phone.addEventListener('change', order); else if(phone.addListener) phone.addListener(order);
+})();
 
 /* ---------------- the slogan: "Side" + a bubble that changes every 2 seconds, then the logo ----------------
    home → neighbor → income → hustle (2 s each) → the Sidesuites ADU lockup (2.6 s) → home… The h1's accessible
