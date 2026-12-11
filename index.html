@@ -157,6 +157,9 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 /* 8px less than 150 on screens up to 740px tall (a phone's Safari window with its bars: 390 x 664, 430 x 739), so the
    first action, the renters' (above), clears the fold with room to spare. Spanish's longer lines take 22px more off the photo */
 @media (max-width:639.98px) and (max-height:740px){.hero-media{min-height:142px}html[lang="es"] .hero-media{min-height:120px}}
+/* the same short phones: the photo's strip puts the pale grill slab under the credit's lower-left spot, so it reads at the
+   top right instead, over the trees */
+@media (max-width:639.98px) and (max-height:740px){.hero-media .render-tag{top:8px;bottom:auto;left:auto;right:14px}}
 /* the shortest phone windows (an iPhone SE's Safari window is 375 x 553 with its bars): a shorter photo and tighter rooms
    in the box, so the first action still clears the fold (Spanish's longer lines take 10px more off the photo) */
 @media (max-width:639.98px) and (max-height:600px){
