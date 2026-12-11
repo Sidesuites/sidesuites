@@ -6,7 +6,8 @@
  *     invitation to the customer), offering only the open slots in the booking window below;
  *   - keeps every waitlist sign-up (home page form and Check My Lot) in a Google Sheet;
  *   - keeps every address looked up on Check My Lot, with its likelihood rating, in the same Sheet;
- *   - checks the team login and serves those lists to /team-login/.
+ *   - checks the team login and serves those lists to /team-login/;
+ *   - runs the iguana game's accounts, score checks and leaderboard (Game.gs, with the game's rules in GameCore.gs).
  *
  * The team password is NOT in this file. It lives in Project Settings > Script properties (TEAM_EMAIL, TEAM_PASSWORD),
  * which only the account owner can see. This repository may be public, so never paste the password here.
@@ -34,10 +35,16 @@ const SHEETS = {
   // AMI % = yearly household pay as a % of HUD's area median for the household size (team only, never shown to renters).
   SideNet: ['Received', 'Member', 'Role', 'Name', 'Email', 'Phone', 'ZIP', 'Area', 'Address', 'Budget', 'When', 'Household', 'Pets', 'Owns', 'Stage', 'Model', 'Invited by', 'Updates', 'Page',
     'Areas', 'Area ZIPs', 'Income', 'Pay entered', 'AMI %', 'AMI band', 'Car', 'Updated'],
+  // The iguana game (Game.gs). Players: one row each, with their best counted round. Rounds: personal bests and rounds
+  // held for review, with the seed and tap log so the team can replay them.
+  'Iguana players': ['Joined', 'Player', 'Email', 'Name', 'Handle', 'Phone', 'ZIP', 'Homeowner', 'Updates', 'Agreed', 'Status',
+    'Rounds', 'Best', 'Best swings', 'Best at', 'Best round', 'Updated'],
+  'Iguana rounds': ['Received', 'Round', 'Player', 'Email', 'Score', 'Catches', 'Golds', 'Neighbors', 'Tails', 'Swings', 'Misses',
+    'Status', 'Flags', 'Seed', 'Started', 'Seconds', 'Browser score', 'Taps'],
 };
 // The Sheet is opened once per request. The tab and header check runs on setup and then at most every 6 hours,
 // so a busy sign-up day doesn't spend its time re-reading headers.
-const SCHEMA = 'schema-3';
+const SCHEMA = 'schema-4';   // bump when SHEETS changes (Game.gs adds the iguana game tabs)
 let BOOK_ = null;
 function ss_(force) {
   if (BOOK_ && !force) return BOOK_;
@@ -108,6 +115,7 @@ function doPost(e) {
   let b = {};
   try { b = JSON.parse((e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ ok: false, error: 'bad json' }); }
   try {
+    if (String(b.action || '').indexOf('game_') === 0) { const g = gameAction_(b); if (g) return json_(g); }   // the iguana game: Game.gs
     switch (b.action) {
       case 'waitlist': if (b.botcheck) return json_({ ok: true }); append_('Waitlist', b.data || {}); return json_({ ok: true });
       case 'sidenet_join': if (b.botcheck) return json_({ ok: true }); return json_(sidenetJoin_(b.data || {}));

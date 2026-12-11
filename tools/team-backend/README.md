@@ -9,6 +9,7 @@ One small Google Apps Script web app, run by the **contact@sidesuites.com** Goog
 | Check My Lot | Every address checked is saved to the **Lookups** tab with its likelihood: Highly likely / Likely / Unlikely / Outside service area / Address not found. |
 | `/sidenet/` (renters) | Sign-up (`sidenet_join`, which returns a member number and a signed token), the renter's answers: neighborhoods in order, yearly pay, household, move timing, pets, car (`sidenet_update`), "Delete my account" (`sidenet_delete`), and logging in on another device with a 6-digit code sent by email (`sidenet_code`, `sidenet_login`). Everything lands in the **SideNet** tab. Until this script is deployed, the page emails each sign-up and each set of answers to the team through Web3Forms instead, and log-in works only on the device the renter signed up with. |
 | `/sidenet/owner/`, Check My Lot, `/sidenet/owner/returns/` | "X people want to rent a Sidesuite near you": the `sidenet_demand` action counts Sidenet renters who joined in the last 6 months and picked that ZIP code or one within 3 miles (each email once; counts only), and from 3 renters who gave their pay, their typical budget (30% of the middle renter's pay, rounded to $25). Pages show nothing until this script is deployed, or when fewer than 3 renters are near. |
+| `/iguanas/` (the iguana game) | Player sign-up with an emailed 6-digit code (`game_code`, `game_login`, `game_join`), starting a round (`game_start`), checking and saving a finished round (`game_submit`), the public leaderboard (`game_board`), and for the team: the review queue, replays, approve/reject and disqualify (`game_admin`, `game_review`, `game_player`) at `/iguanas/admin/`. Lives in `Game.gs` and `GameCore.gs`; data in the **Iguana players** and **Iguana rounds** tabs. |
 | `/team-login/` | Team login. It shows the waitlist, the lookups grouped by likelihood, booked calls, **Sidenet renters** (renters per neighborhood, top picks, typical budget and the AMI mix, plus each renter's answers) and the heat map (`/internal/adu-map/`, with its Batch check). |
 
 The site is static (GitHub Pages), so this script is where the data lives and where the password is checked.
@@ -49,6 +50,31 @@ When `Code.gs` changes (for example the Sidenet renter actions added in December
 1. Paste the new `Code.gs` into the Apps Script editor and save.
 2. Run `setup` once and approve the new permission: **Send email as you** (for the log-in codes). It also adds the new columns to the end of the **SideNet** tab's header row; existing rows are kept.
 3. **Deploy → Manage deployments → Edit → Version: New version → Deploy.** The URL stays the same.
+
+## The iguana game (`Game.gs`, `GameCore.gs`)
+
+Adding it to the deployed script, once:
+
+1. In the Apps Script editor, paste the new `Code.gs` over the old one.
+2. **+ (Add a file) → Script**, name it `GameCore`, and paste `GameCore.gs`. Do the same for `Game`, with `Game.gs`.
+3. Run `setup` once. It adds the **Iguana players** and **Iguana rounds** tabs.
+4. **Deploy → Manage deployments → Edit → Version: New version → Deploy.** The URL stays the same.
+
+`GameCore.gs` must always be an exact copy of `iguanas/core.js`: the server replays each round with it, so if the two
+differ, honest rounds get flagged. After changing the game's rules, copy the file over and paste it again.
+`node tools/iguanas/test.js` checks the copy and plays honest rounds and cheating attempts against this script.
+
+Contest settings are at the top of `Game.gs` (`GAME`): when rounds start and stop counting (`opens`, `closes`), rounds
+per hour, and the automated-play checks. **Before launch:** set `opens` to the launch date once the official rules are
+filed (until then every round counts), and set `reviewAbove` just above the best scores from playtesting, so any
+score higher than real people reach is watched by the team before it goes on the board.
+
+How a score is protected: the browser never sends a score the server believes. It sends the round's taps; the server
+replays the round from the seed it handed out and keeps its own score. Each round id counts once, only a player's
+newest round can be sent, and it must arrive 45–60 seconds after it started by the server's clock. Rounds that look
+automated go to the review list at `/iguanas/admin/`, where the team watches the replay and approves or rejects it.
+The board breaks ties by fewer swings, then by who got there first, so it never shows two players tied. The top 5
+then play a supervised final round on one device, all on the same yard.
 
 ## Notes
 
