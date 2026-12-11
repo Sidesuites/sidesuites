@@ -33,8 +33,12 @@ function buf(b64) { const bin = atob(b64), n = bin.length, u = new Uint8Array(n)
 const wrapPi = a => ((a % TAU) + TAU + Math.PI) % TAU - Math.PI;   // to -π..π
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-export function createViewer(canvas, D, hooks) {
-  hooks = hooks || {};
+// opts.coop: the viewer sits inside another page (the home's embed), so it shares the page's gestures. The scroll wheel
+// zooms only once the model has been pressed (or with Ctrl or Cmd, or a trackpad pinch), else it scrolls the page; a
+// one-finger drag turns the model around but never tilts it, so a vertical swipe stays the page's (touch-action: pan-y).
+export function createViewer(canvas, D, hooks, opts) {
+  hooks = hooks || {}; opts = opts || {};
+  const coop = !!opts.coop; let engaged = false;
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = SRGBColorSpace;
@@ -391,6 +395,7 @@ export function createViewer(canvas, D, hooks) {
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== undefined && e.button > 0 && e.pointerType === 'mouse') return;
     try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* the browser refused: drags still work inside the canvas */ }
+    engaged = true;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 1) { down = { x: e.clientX, y: e.clientY, t: performance.now(), type: e.pointerType, moved: false }; samples = []; }
     else { down && (down.moved = true); pinchD = 0; }
@@ -406,10 +411,11 @@ export function createViewer(canvas, D, hooks) {
       if (down && !down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) return;
       if (down && !down.moved) { down.moved = true; dragging = true; canvas.classList.add('is-dragging'); }
       userMoved();
-      goal.az += dx * ROT; goal.el += dy * ROT * 0.8;
+      const tilt = coop && down && down.type === 'touch' ? 0 : dy * ROT * 0.8;
+      goal.az += dx * ROT; goal.el += tilt;
       // turning recentres a zoomed-in view on the unit, so the camera circles the unit and not a far corner of it
       const off = tgtGoal.distanceTo(CENTER); if (off > 0.01) tgtGoal.lerp(CENTER, Math.min(1, (Math.abs(dx) + Math.abs(dy)) * 0.0035));
-      const now = performance.now(); samples.push({ t: now, az: dx * ROT, el: dy * ROT * 0.8 }); while (samples.length && now - samples[0].t > 90) samples.shift();
+      const now = performance.now(); samples.push({ t: now, az: dx * ROT, el: tilt }); while (samples.length && now - samples[0].t > 90) samples.shift();
       clampGoal(); dirty = true;
     } else if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()], dist = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -443,9 +449,10 @@ export function createViewer(canvas, D, hooks) {
   }
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ptrs.size) { hoverAt = null; if (hooks.onHover) hooks.onHover(null); } });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ptrs.size) { engaged = false; hoverAt = null; if (hooks.onHover) hooks.onHover(null); } });
   canvas.addEventListener('dblclick', e => { e.preventDefault(); flyTo(e.clientX, e.clientY); });
   canvas.addEventListener('wheel', e => {
+    if (coop && !engaged && !e.ctrlKey && !e.metaKey) { if (hooks.onWheelIgnored) hooks.onWheelIgnored(); return; }   // the page scrolls
     e.preventDefault();
     let dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
     dy = Math.max(-240, Math.min(240, dy));

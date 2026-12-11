@@ -114,9 +114,9 @@
    Walnut is the offer: the hero's title box and the closing card open on the same two actions (Check my lot, Join the
    waitlist); the hero adds "Walk through" to the walkthrough, the card "Book a free call".
    Pictures: the owner's colorway renders of the one-bedroom (Sidesuite renders, so each frame carries a small
-   "Sidesuite render" tag): colorway 3 from its front corner in the hero; all five colorways from three
-   angles in "the home", swapped by the colorway chips, with "Design one" to the 3D color picker (/design/); colorway 5
-   from above in "in your backyard". Nothing on a scrim.
+   "Sidesuite render" tag): colorway 3 from its front corner in the hero, colorway 5 from above in "in your
+   backyard". "The home" holds Design one itself, the 3D color picker (/design/?embed=1) for the whole house. Nothing on
+   a scrim.
    ===================================================================== */
 :root{
   --tag-bg:var(--paper-2); --tag-ink:var(--ink);
@@ -303,75 +303,19 @@ html:not(.js) .bubble-sizer>span+span{display:none}
 .stmt h2{max-width:none}
 .stmt-body .lead{font-size:var(--t-lead)}
 @media (max-width:899.98px){.stmt>div:first-child,.stmt-body{grid-column:1/-1}.stmt:has(>div:first-child>.eyebrow) .stmt-body{padding-top:0}}
-/* the colorways: the one-bedroom in its five colorways, in one wide frame (each from three angles: the pills over its
-   top left), and a concrete card under it, like a paint-sample card: the five colorways as small drawings of the house
-   (roof, walls, door and awning in their colours) over their numbers, the caption naming the four colours, and
-   "Design one", which opens the 3D picker on the colorway shown. The chips are native radios in a fieldset (one tab
-   stop, arrow keys); a choice swaps the photograph with a short cross-fade (instant under Reduce Motion). From 1024px
-   the card is one row; then the chips take a row and the caption and the button share the next; on phones all stack.
-   Without JS colorway 1's front corner stands alone with its caption. */
-.cw-pick{margin:0;display:grid;gap:12px}
-.cw-frame{position:relative;aspect-ratio:2000/1116;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2)}
-/* only the incoming view fades in; the one before stays fully shown underneath, and a released view hides at once */
-.cw-shot{position:absolute;inset:0;opacity:0;visibility:hidden}
-.cw-shot.is-on{z-index:2;opacity:1;visibility:visible;transition:opacity .45s var(--ease-apple)}
-.cw-shot.is-under{z-index:1;opacity:1;visibility:visible}
-.cw-shot img{display:block;width:100%;height:100%;object-fit:cover}
-/* the angle pills sit on the photograph's sky: white, as over the 3D picker's view */
-.cw-angles{position:absolute;z-index:3;left:clamp(12px,1.6vw,20px);top:clamp(12px,1.6vw,20px);right:clamp(12px,1.6vw,20px);display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
-.cw-angles button{pointer-events:auto;min-height:40px;padding:0 15px;border-radius:var(--pill);border:1px solid rgba(20,40,62,.16);background:rgba(255,255,255,.9);color:#14283E;font:600 .875rem/1 var(--font);letter-spacing:0;white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background-color .15s var(--ease-apple),color .15s var(--ease-apple),transform .12s var(--ease-apple)}
-@media (hover:hover){.cw-angles button:hover{background:#fff;border-color:rgba(20,40,62,.4)}}
-.cw-angles button:active{transform:scale(.97)}
-.cw-angles button[aria-pressed="true"]{background:#14283E;border-color:#14283E;color:#fff}
-.cw-angles button:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #14283E}
-.cw-card{border-radius:var(--r-lg);background:var(--paper-2);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.25rem clamp(1.5rem,3vw,2.5rem);padding:clamp(1.25rem,2.2vw,1.75rem) clamp(1.25rem,2.6vw,2.25rem)}
-.cw-opts{margin:0;padding:0;border:0;min-width:0}
-.cw-opts legend{float:left;width:100%;margin:0;padding:0}
-.cw-opts legend .eyebrow{margin:0 0 .7rem}
-.cw-list{clear:both;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.cw-opt{position:relative;display:grid;justify-items:center;gap:.4rem;min-width:0;padding:.55rem .5rem .45rem;border-radius:var(--r-sm);cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
-/* the radio covers its whole drawing and number (one target, over 44px), but only the drawing shows */
-.cw-in{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-@media (hover:hover){.cw-opt:hover{background:var(--tint)}.cw-opt:hover .cw-num{color:var(--ink)}}
-.cw-opt:active{background:var(--tint-2);transform:scale(.97);transition-duration:.09s}
-.cw-opt:has(.cw-in:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
-.cw-mini{display:block;width:clamp(56px,4.6vw,70px);height:auto;border-radius:3px;outline:2px solid transparent;outline-offset:5px;transition:outline-color .15s var(--ease-apple)}
-.cw-in:checked + .cw-mini{outline-color:var(--ink)}
-.cw-num{font:400 1.125rem/1 var(--font-display);color:var(--muted);transition:color .15s var(--ease-apple)}
-.cw-in:checked ~ .cw-num{color:var(--ink);font-weight:500}
-.cw-caps{display:grid;margin:0;align-self:stretch;align-content:center;padding-left:clamp(1.25rem,2.4vw,2rem);border-left:1px solid var(--line);font-size:var(--t-small);line-height:1.5;color:var(--text-2);text-wrap:pretty}
-/* the five captions in one cell: the longest sets the height (any language, any width), only the shown one is visible */
-.cw-cap{grid-area:1/1;visibility:hidden}
-.cw-cap.is-on{visibility:visible}
-.cw-design{white-space:nowrap}
-html:not(.js) .cw-opts,html:not(.js) .cw-angles{display:none}
-@media (min-width:640px){html:not(.js) .cw-card{grid-template-columns:minmax(0,1fr) auto}}
-html:not(.js) .cw-caps{padding-left:0;border-left:0}
-@media (forced-colors:active){
-  .cw-mini{forced-color-adjust:none}
-  .cw-in:checked + .cw-mini{outline:3px solid Highlight}
-  .cw-angles button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}
-}
-@media (max-width:1023.98px){
-  .cw-card{grid-template-columns:minmax(0,1fr) auto}
-  .cw-opts{grid-column:1/-1}
-  .cw-list{max-width:520px}
-  .cw-caps{padding-left:0;border-left:0}
-}
-/* phones: a 4:3 crop holds the house, the card stacks and the button spans it */
-@media (max-width:639.98px){
-  .cw-frame{aspect-ratio:4/3}
-  .cw-shot img{object-position:58% 55%}
-  .cw-angles{left:10px;top:10px;right:10px;gap:5px}
-  .cw-angles button{min-height:36px;padding:0 11px;font-size:.8125rem}
-  .cw-card{grid-template-columns:minmax(0,1fr);padding:1.25rem 1rem 1.35rem}
-  .cw-list{gap:0}
-  .cw-opt{padding-inline:.2rem}
-  .cw-mini{width:100%;max-width:64px}
-  .cw-caps{padding-inline:.25rem}
-  .cw-design{width:100%}
-}
+/* Design one: the 3D color picker itself (/design/?embed=1, the same tool as /design/) in a frame across the content,
+   on the concrete of the card it replaced: the walls, the front door, the roof and the grill awning, six colors each,
+   on a model to spin around. The frame is made once the section nears the screen (the model is about 1.4 MB), so the
+   page above never waits for it; until it paints, the frame is plain concrete. Without JS it holds colorway 1's render,
+   which links to /design/. Its height: the screen under the bar less a margin, 560 to 760px (540 to 700px on a phone); the tool lays
+   itself out to what it gets (from 720px wide the model beside its panel, narrower the model over tabs). */
+.design-embed{position:relative;height:clamp(560px,calc(100svh - var(--nav-h) - 4rem),760px);border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);isolation:isolate}
+.design-embed iframe{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;border:0;background:var(--paper-2);color-scheme:normal}
+.design-poster{position:absolute;inset:0;display:block;color:inherit}
+.design-poster picture,.design-poster img{display:block;width:100%;height:100%}
+.design-poster img{object-fit:cover;object-position:60% 55%}
+.design-poster .btn{position:absolute;top:clamp(12px,1.6vw,20px);right:clamp(12px,1.6vw,20px)}
+@media (max-width:719.98px){.design-embed{height:clamp(540px,calc(100svh - var(--nav-h) - 2rem),700px)}}
 .facts{list-style:none;margin:clamp(2.5rem,5vw,3.75rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .facts li{border-top:1px solid var(--line-2);padding-top:1.25rem;display:grid;gap:.5rem;align-content:start;min-width:0;overflow-wrap:break-word}
 .facts b{font-family:var(--font-display);font-weight:400;font-size:clamp(2rem,1.5rem + 1.6vw,2.75rem);letter-spacing:var(--track-display);line-height:1.02;color:var(--ink)}
@@ -752,8 +696,7 @@ html:not(.js) .furn-btn{display:none}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .use:active,.unit:active .btn,.faq-item summary:active,.cw-opt:active,.cw-angles button:active{transform:none}
-  .cw-shot.is-on{transition:none}
+  .use:active,.unit:active .btn,.faq-item summary:active{transform:none}
   .use .ck{transform:none}
   .faq-ic{transition:none}
   .hv{transition:opacity .2s linear}
@@ -834,7 +777,7 @@ html:not(.js) .furn-btn{display:none}
     </div>
   </section>
 
-  <!-- THE HOME: statement split, the colorways, facts -->
+  <!-- THE HOME: statement split, Design one (the 3D color picker), facts -->
   <section class="sec home" id="home" aria-labelledby="homeTitle">
     <div class="wrap">
       <div class="stmt reveal">
@@ -845,41 +788,18 @@ html:not(.js) .furn-btn{display:none}
           <p class="lead" data-i18n="stmt_p">A finished mid-century modern home for your backyard. The kitchen, the bath and the appliances come included; you bring the furniture.</p>
         </div>
       </div>
-      <!-- the colorways: the one-bedroom in its five colorways (Sidesuite renders), each from three
-           angles. The chips are native radios in a fieldset (one tab stop, arrow keys); a choice cross-fades the photograph
-           (instant under Reduce Motion) and the caption follows it. "Design one" opens the 3D color picker (/design/) on
-           the colorway shown. Only colorway 1's front corner is in the markup; the other fronts load when the frame comes
-           into view, the other angles when asked for. Without JS colorway 1 stands alone with its caption. -->
-      <figure class="cw-pick" id="cwPick">
-        <div class="cw-frame">
-          <picture class="cw-shot is-on" data-key="1-front">
-            <source type="image/webp" srcset="/img/colorways/colorway-1-front-640.webp 640w, /img/colorways/colorway-1-front-960.webp 960w, /img/colorways/colorway-1-front-1440.webp 1440w, /img/colorways/colorway-1-front-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 640px) 89vw, calc((100vw - 48px) * 1.34)">
-            <img src="/img/colorways/colorway-1-front-960.jpg" srcset="/img/colorways/colorway-1-front-640.jpg 640w, /img/colorways/colorway-1-front-960.jpg 960w, /img/colorways/colorway-1-front-1440.jpg 1440w, /img/colorways/colorway-1-front-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 640px) 89vw, calc((100vw - 48px) * 1.34)" width="2000" height="1116" loading="lazy" decoding="async" alt="A Sidesuites one-bedroom seen from its front corner, in a fenced backyard with palms: light blue walls, a terracotta front door, a white standing seam roof and a yellow grill awning, with wood-look panels around the door. A Sidesuite render.">
+      <!-- Design one: the 3D color picker for the whole house, in a frame (/design/?embed=1, made by the script once the
+           section nears the screen). Without JS the frame holds colorway 1's render, which links to /design/. -->
+      <div class="design-embed" id="designEmbed">
+        <noscript><a class="design-poster" href="/design/">
+          <picture>
+            <source type="image/webp" srcset="/img/colorways/colorway-1-front-640.webp 640w, /img/colorways/colorway-1-front-960.webp 960w, /img/colorways/colorway-1-front-1440.webp 1440w, /img/colorways/colorway-1-front-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 720px) 89vw, 1260px">
+            <img src="/img/colorways/colorway-1-front-960.jpg" srcset="/img/colorways/colorway-1-front-640.jpg 640w, /img/colorways/colorway-1-front-960.jpg 960w, /img/colorways/colorway-1-front-1440.jpg 1440w, /img/colorways/colorway-1-front-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 720px) 89vw, 1260px" width="2000" height="1116" loading="lazy" decoding="async" alt="A Sidesuites one-bedroom seen from its front corner, in a fenced backyard with palms: light blue walls, a terracotta front door, a white standing seam roof and a yellow grill awning, with wood-look panels around the door. A Sidesuite render.">
           </picture>
-          <div class="cw-angles" role="group" aria-label="View" data-i18n-aria="cw_angle_aria">
-            <button type="button" data-angle="front" aria-pressed="true" data-i18n="cw_front">Front</button>
-            <button type="button" data-angle="aerial" aria-pressed="false" data-i18n="cw_aerial">Above</button>
-            <button type="button" data-angle="back" aria-pressed="false" data-i18n="cw_back">Back</button>
-          </div>
-          <p class="render-tag" data-i18n="render_tag">Sidesuite render</p>
-        </div>
-        <div class="cw-card">
-          <fieldset class="cw-opts">
-            <legend><span class="eyebrow" data-i18n="cw_label">Colorways</span></legend>
-            <div class="cw-list">
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="1" checked aria-describedby="cwCap1" aria-label="Colorway 1" data-i18n-aria="cw_n1"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#E4E6E2" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#CDDFEB"/><path d="M44 14 66 13V38.5L44 40Z" fill="#CDDFEB"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#A6491A"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#DCBA43" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">1</span></label>
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="2" aria-describedby="cwCap2" aria-label="Colorway 2" data-i18n-aria="cw_n2"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#A42A36" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#F1EDE2"/><path d="M44 14 66 13V38.5L44 40Z" fill="#F1EDE2"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#B5332A"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#B42730" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">2</span></label>
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="3" aria-describedby="cwCap3" aria-label="Colorway 3" data-i18n-aria="cw_n3"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#7C9C70" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#CBE0CB"/><path d="M44 14 66 13V38.5L44 40Z" fill="#CBE0CB"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#C08A17"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#E3E3E3" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">3</span></label>
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="4" aria-describedby="cwCap4" aria-label="Colorway 4" data-i18n-aria="cw_n4"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#5A8090" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#A6491A"/><path d="M44 14 66 13V38.5L44 40Z" fill="#A6491A"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#CDDFEB"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#60B9C4" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">4</span></label>
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="5" aria-describedby="cwCap5" aria-label="Colorway 5" data-i18n-aria="cw_n5"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#A38F78" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#C08A17"/><path d="M44 14 66 13V38.5L44 40Z" fill="#C08A17"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#F1EDE2"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#869B8C" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">5</span></label>
-            </div>
-          </fieldset>
-          <!-- the five captions share one cell, so the longest sets its height and a choice never moves the card; each
-               describes its radio (aria-describedby), so a screen reader hears the colors with the number -->
-          <p class="cw-caps" id="cwCap"><span id="cwCap1" class="cw-cap is-on" data-cw="1" data-i18n="cw_cap_1">Light blue walls, a terracotta door, a Bone White roof and a yellow awning.</span><span id="cwCap2" class="cw-cap" data-cw="2" data-i18n="cw_cap_2">White walls, a red door, a Deep Red roof and a red awning.</span><span id="cwCap3" class="cw-cap" data-cw="3" data-i18n="cw_cap_3">Light green walls, a mustard door, a Patina Green roof and a white awning.</span><span id="cwCap4" class="cw-cap" data-cw="4" data-i18n="cw_cap_4">Terracotta walls, a light blue door, a Slate Blue roof and an aqua awning.</span><span id="cwCap5" class="cw-cap" data-cw="5" data-i18n="cw_cap_5">Mustard walls, a white door, a Sierra Tan roof and a sage awning.</span></p>
-          <a class="btn btn-primary btn-lg cw-design" id="cwDesign" href="/design/#blue-terracotta-white-mustard"><span data-i18n="cta_design">Design one</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
-        </div>
-      </figure>
+          <span class="btn btn-primary"><span>Design one</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span>
+          <span class="render-tag">Sidesuite render</span>
+        </a></noscript>
+      </div>
       <ul class="facts">
         <li class="c-orange"><b data-i18n="fact1_b">407 sq ft</b><span data-i18n="fact1_s">The Marcos: 1 bed, 1 bath, full kitchen.</span></li>
         <li class="c-blue"><b data-i18n="fact2_b">Mid-century Modern</b><span data-i18n="fact2_s">Minimal drywall. Warm, colorful finishes.</span></li>
@@ -1354,25 +1274,7 @@ const I18N = { en:{}, es:{
   alt_aerial:'Una Sidesuites de un dormitorio vista desde arriba, a un lado del césped de un patio cercado con setos y palmas: paredes mostaza, una puerta principal blanca, un techo de junta alzada color tostado y un toldo verde salvia sobre la cocina exterior. Render de Sidesuite.',
   home_h2:'Casas modernas, terminadas y asequibles.',
   stmt_p:'Una casa mid-century modern terminada para tu patio. La cocina, el baño y los electrodomésticos vienen incluidos; tú traes los muebles.',
-  cw_label:'Combinaciones de color', cw_angle_aria:'Vista', cw_front:'Frente', cw_aerial:'Arriba', cw_back:'Atrás',
-  cw_n1:'Combinación 1', cw_n2:'Combinación 2', cw_n3:'Combinación 3', cw_n4:'Combinación 4', cw_n5:'Combinación 5',
-  cw_cap_1:'Paredes azul claro, puerta terracota, techo Bone White y toldo amarillo.',
-  cw_cap_2:'Paredes blancas, puerta roja, techo Deep Red y toldo rojo.',
-  cw_cap_3:'Paredes verde claro, puerta mostaza, techo Patina Green y toldo blanco.',
-  cw_cap_4:'Paredes terracota, puerta azul claro, techo Slate Blue y toldo aguamarina.',
-  cw_cap_5:'Paredes mostaza, puerta blanca, techo Sierra Tan y toldo salvia.',
-  cta_design:'Diseña una',
-  cw_alt_front:'Una Sidesuites de un dormitorio vista desde la esquina del frente, en un patio cercado con palmas: {d}, con paneles con aspecto de madera alrededor de la puerta. Render de Sidesuite.',
-  cw_alt_aerial:'Una Sidesuites de un dormitorio vista desde arriba, en un patio cercado: {d}. Render de Sidesuite.',
-  cw_alt_back:'La esquina trasera de una Sidesuites de un dormitorio, con la unidad exterior del aire acondicionado en su lado largo y una ventana atrás: {d}. Render de Sidesuite.',
-  cw_desc_1:'paredes azul claro, una puerta principal terracota, un techo de junta alzada blanco y un toldo de parrilla amarillo',
-  cw_desc_2:'paredes blancas, una puerta principal roja, un techo de junta alzada rojo oscuro y un toldo de parrilla rojo',
-  cw_desc_3:'paredes verde claro, una puerta principal mostaza, un techo de junta alzada verde y un toldo de parrilla blanco',
-  cw_desc_4:'paredes terracota, una puerta principal azul claro, un techo de junta alzada azul pizarra y un toldo de parrilla aguamarina',
-  cw_desc_5:'paredes mostaza, una puerta principal blanca, un techo de junta alzada color tostado y un toldo de parrilla verde salvia',
-  cw_walls_1:'paredes azul claro y listones con aspecto de madera', cw_walls_2:'paredes blancas y listones con aspecto de madera',
-  cw_walls_3:'paredes verde claro y listones con aspecto de madera', cw_walls_4:'paredes terracota y listones con aspecto de madera',
-  cw_walls_5:'paredes mostaza y listones con aspecto de madera',
+  design_frame:'Diseña una: el selector de colores en 3D de la Sidesuites de un dormitorio',
   fact1_b:'407 pies²', fact1_s:'The Marcos: 1 habitación, 1 baño, cocina completa.', fact2_b:'Mid-century Modern', fact2_s:'Poco drywall. Acabados cálidos y coloridos.',
   fact3_b:'Lista para vivir', fact4_b:'15 semanas',
   fact6_b:'También 352 pies²', fact6_s:'The Cesar, un estudio: 11′ × 32′, para ciudades que limitan las casas de patio a 400 pies cuadrados o menos.',
@@ -1446,17 +1348,7 @@ const I18N = { en:{}, es:{
 // English for JS-only strings (the static ones are read from the page itself)
 Object.assign(I18N.en, {
   doc_title:'Sidesuites · Neighbors with benefits',
-  cw_alt_front:'A Sidesuites one-bedroom seen from its front corner, in a fenced backyard with palms: {d}, with wood-look panels around the door. A Sidesuite render.',
-  cw_alt_aerial:'A Sidesuites one-bedroom from above, in a fenced backyard: {d}. A Sidesuite render.',
-  cw_alt_back:'The back corner of a Sidesuites one-bedroom, with the outdoor A/C unit on its long side and a window in the back end: {d}. A Sidesuite render.',
-  cw_desc_1:'light blue walls, a terracotta front door, a white standing seam roof and a yellow grill awning',
-  cw_desc_2:'white walls, a red front door, a deep red standing seam roof and a red grill awning',
-  cw_desc_3:'light green walls, a mustard front door, a green standing seam roof and a white grill awning',
-  cw_desc_4:'terracotta walls, a light blue front door, a slate blue standing seam roof and an aqua grill awning',
-  cw_desc_5:'mustard walls, a white front door, a tan standing seam roof and a sage grill awning',
-  cw_walls_1:'light blue walls with wood-look joint boards', cw_walls_2:'white walls with wood-look joint boards',
-  cw_walls_3:'light green walls with wood-look joint boards', cw_walls_4:'terracotta walls with wood-look joint boards',
-  cw_walls_5:'mustard walls with wood-look joint boards',
+  design_frame:'Design one: the 3D color picker for the Sidesuites one-bedroom',
   use_default:"Whatever it's for, your lot is worth more with a Sidesuites ADU on it. "+CML+" tells you if one fits on yours. Free and instant.",
   sheet_aria:'3D walkthrough',
   furn_on:'Furnished view on.', furn_off:'Furnished view off.', furn_fail:'The pictures without furniture did not load. Try again.',
@@ -1703,69 +1595,33 @@ if('IntersectionObserver' in window){
   else { const rev = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); rev.unobserve(e.target); } }), {threshold:.12}); $$('.reveal').forEach(el => rev.observe(el)); }
 } else { $$('.reveal').forEach(el => el.classList.add('in')); }
 
-/* ---------------- the colorways: five colorways from three angles, cross-faded; "Design one" opens /design/ on the one shown ----------------
-   The chips are native radios, so the arrow keys and the one tab stop come from the browser; the angle pills are
-   buttons. The view on top fades in over the one before, which stays fully shown underneath until the fade ends; a view
-   that has not loaded yet is fetched first, so the frame never shows a gap. Under Reduce Motion the swap is instant.
-   Only colorway 1's front corner is in the markup; the other fronts load once the frame is near the screen, the other
-   angles when asked for. "Design one" links to /design/#walls-door-roof-awning (the design tool's link format). */
-const cwPick=$('#cwPick');
-if(cwPick){
-  const frame=$('.cw-frame',cwPick), caps=$$('.cw-cap',cwPick), design=$('#cwDesign'), pills=$$('.cw-angles button',cwPick), pillBox=$('.cw-angles',cwPick);
-  const CODE={1:'blue-terracotta-white-mustard',2:'white-red-red-red',3:'green-mustard-green-white',4:'terracotta-blue-blue-blue',5:'mustard-white-mustard-green'};
-  const SIZES=$('.cw-shot img',frame).getAttribute('sizes'), WS=[640,960,1440,2000];
-  const shots={}; $$('.cw-shot',frame).forEach(v=>{ shots[v.dataset.key]=v; });
-  let top=$('.cw-shot.is-on',frame), base=top, want=null, cwT=0, n=1, angle='front';
-  const altFor=k=>{ const [cn,ca]=k.split('-'); return t('cw_alt_'+ca).replace('{d}', t((ca==='back'?'cw_walls_':'cw_desc_')+cn)); };
-  const make=k=>{
-    if(shots[k]) return shots[k];
-    const [cn,ca]=k.split('-'), b='/img/colorways/colorway-'+cn+'-'+ca+'-';
-    const v=document.createElement('picture'); v.className='cw-shot'; v.dataset.key=k;
-    const so=document.createElement('source'); so.type='image/webp'; so.sizes=SIZES; so.srcset=WS.map(w=>b+w+'.webp '+w+'w').join(', ');
-    const im=document.createElement('img'); im.sizes=SIZES; im.srcset=WS.map(w=>b+w+'.jpg '+w+'w').join(', '); im.src=b+'960.jpg';
-    im.width=2000; im.height=1116; im.decoding='async'; im.alt=altFor(k);
-    v.appendChild(so); v.appendChild(im); frame.insertBefore(v,pillBox); shots[k]=v; return v;
+/* ---------------- Design one: the 3D color picker in its frame ----------------
+   The frame (/design/?embed=1) is made once the section nears the screen. The two pages talk by postMessage, on this
+   origin only: the tool says "hello" when it starts, and this page answers with its language and whether the frame
+   has been on screen (the tool's intro glide waits for that), and says them again when they change. */
+const dEmbed=$('#designEmbed');
+if(dEmbed){
+  let dFrame=null, dSeen=false;
+  const post=m=>{ if(dFrame && dFrame.contentWindow){ try{ dFrame.contentWindow.postMessage(Object.assign({source:'sidesuites-home'},m), location.origin); }catch(e){} } };
+  const mount=()=>{
+    if(dFrame) return;
+    dFrame=document.createElement('iframe');
+    dFrame.title=t('design_frame');
+    dFrame.setAttribute('allow','clipboard-write');
+    dFrame.src='/design/?embed=1&lang='+LANG;
+    dEmbed.appendChild(dFrame);
   };
-  // a failed view that was still underneath when it was made again goes once the fade is over
-  const settle=()=>{ cwT=0; Object.keys(shots).forEach(k=>{ if(shots[k]!==top) shots[k].classList.remove('is-under'); }); $$('.cw-shot.is-stale',frame).forEach(v=>{ if(v!==top) v.remove(); }); base=top; };
-  // the caption names the colorway in the photograph, so it changes when the photograph does
-  const reveal=(next,instant)=>{
-    if(want!==next || next===top) return;
-    clearTimeout(cwT);
-    if(top!==base) top.classList.remove('is-on');                                   // mid-fade: drop the half-shown view
-    else { base.classList.remove('is-on'); base.classList.add('is-under'); }        // the shown view waits underneath
-    if(instant) next.style.transition='none';
-    next.classList.remove('is-under'); next.classList.add('is-on'); top=next;
-    if(instant){ void getComputedStyle(next).opacity; next.style.transition=''; }
-    const cn=next.dataset.key.split('-')[0];
-    caps.forEach(c=>c.classList.toggle('is-on', c.dataset.cw===cn));
-    cwT=setTimeout(settle, reduceMotion||instant ? 0 : 500);
-  };
-  const show=instant=>{
-    const key=n+'-'+angle;
-    let next=make(key);
-    // a picture that failed (a dropped connection) is made again, so choosing it again fetches it again; if it is still
-    // underneath a fade, it stays there until the fade ends (its img fires no load or error again, so it is never reused)
-    const was=$('img',next); if(was.complete && !was.naturalWidth && next!==top){ delete shots[key]; if(next===base) next.classList.add('is-stale'); else next.remove(); next=make(key); }
-    want=next;
-    pills.forEach(b=>b.setAttribute('aria-pressed', b.dataset.angle===angle ? 'true' : 'false'));
-    design.href='/design/#'+CODE[n];
-    const im=$('img',next), go=()=>reveal(next,instant);
-    if(im.complete && im.naturalWidth) go();
-    else { im.addEventListener('load',go,{once:true}); im.addEventListener('error',go,{once:true}); }
-  };
-  cwPick.addEventListener('change', e=>{ if(e.target.name==='cw'){ n=+e.target.value; show(false); } });
-  pills.forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.angle!==angle){ angle=b.dataset.angle; show(false); } }));
-  // the other four front corners load once the frame is near the screen (or the chips are pointed at or focused)
-  let primed=false; const prime=()=>{ if(primed) return; primed=true; [2,3,4,5].forEach(i=>make(i+'-front')); };
-  if('IntersectionObserver' in window){ const pio=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ pio.disconnect(); prime(); } },{rootMargin:'300px 0px'}); pio.observe(frame); }
-  else prime();
-  cwPick.addEventListener('pointerenter',prime,{once:true}); cwPick.addEventListener('focusin',prime,{once:true});
-  langHooks.push(()=>{ Object.keys(shots).forEach(k=>{ $('img',shots[k]).alt=altFor(k); }); });
-  // a browser that restores form state (Back, or a reload in Firefox) can bring back another colorway than the markup's
-  // first: show that one at once, so the ringed chip, the photograph, the caption and the link always agree
-  const sync=()=>{ const r=$('.cw-in:checked',cwPick); if(r && +r.value!==n){ n=+r.value; show(true); } };
-  sync(); window.addEventListener('pageshow',sync);
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin || !dFrame || e.source!==dFrame.contentWindow || !e.data || e.data.source!=='sidesuites-design') return;
+    if(e.data.type==='hello'){ post({type:'lang',lang:LANG}); post({type:'visible',visible:dSeen}); }
+  });
+  langHooks.push(()=>{ if(dFrame){ dFrame.title=t('design_frame'); post({type:'lang',lang:LANG}); } });
+  if('IntersectionObserver' in window){
+    const near=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ near.disconnect(); mount(); } },{rootMargin:'700px 0px'});
+    near.observe(dEmbed);
+    const seen=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ seen.disconnect(); dSeen=true; post({type:'visible',visible:true}); } },{threshold:.35});
+    seen.observe(dEmbed);
+  } else { dSeen=true; mount(); }
 }
 
 /* ---------------- how it works: the step at the middle of the screen lights its visual ----------------

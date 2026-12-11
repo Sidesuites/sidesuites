@@ -1,6 +1,9 @@
 // /design/: pick the four colors of the unit on a 3D model.
 // State is the link: /design/#walls-door-roof-awning (color ids, e.g. #blue-terracotta-white-mustard), or #cw1 … #cw5
 // for a colorway of the photographs. With no link, the last design made in this browser, else Colorway 1.
+// /design/?embed=1 is the same tool inside the home page (html.is-embed, set before the page paints): no bar, a compact
+// panel (on a narrow frame one part at a time, under tabs), gestures shared with the page (see the viewer's opts.coop),
+// a "Full screen" link to /design/ on the design, and the home's language and visibility by postMessage.
 import { COLORS, BY_ID, PARTS, PART_IDS, PRESETS, DEFAULT, STR, shown, fixedKey, miniHouse } from './data.js';
 import { createViewer } from './viewer.js';
 
@@ -10,6 +13,8 @@ const STORE = 'sidesuites-design', LANG_KEY = 'sidesuite-lang';
 const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const PART_VIEW = { walls: 'corner', door: 'front', roof: 'above', awning: 'grill' };
+const EMBED = document.documentElement.classList.contains('is-embed');
+const narrow = EMBED && window.matchMedia ? window.matchMedia('(max-width: 719.98px)') : null;
 
 let LANG = 'en';
 const t = (k, ...a) => { const v = (STR[LANG] && STR[LANG][k] != null) ? STR[LANG][k] : STR.en[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); };
@@ -39,8 +44,10 @@ let preview = null;          // { part, color } while a swatch is hovered
 let previewTimer = 0;
 let viewer = null;
 
+const fullA = $('#full');
 function save() {
   const c = codeOf(state);
+  if (fullA) fullA.href = '/design/#' + c;
   try { localStorage.setItem(STORE, c); } catch (e) { /* private mode: the link still holds it */ }
   try { history.replaceState(null, '', location.pathname + location.search + '#' + c); } catch (e) { /* file: or a sandbox */ }
 }
@@ -96,6 +103,51 @@ function buildGroups() {
   });
 }
 
+// the embed on a narrow frame: the four parts under tabs, one swatch row at a time (wider, all four show and the tabs hide)
+const tabsEl = $('#tabs'), tabBtns = {};
+let tab = PARTS[0].id;
+function buildTabs() {
+  if (!EMBED || !tabsEl) return;
+  tabsEl.hidden = false;
+  PARTS.forEach((p, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.id = 't-' + p.id; b.dataset.part = p.id;
+    b.innerHTML = '<span class="tab-dot" aria-hidden="true"></span><span class="tab-l"></span>';
+    b.addEventListener('click', () => setTab(p.id, true));
+    b.addEventListener('keydown', e => {
+      const n = PARTS.length; let j = -1;
+      if (e.key === 'ArrowRight') j = (i + 1) % n; else if (e.key === 'ArrowLeft') j = (i + n - 1) % n;
+      else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = n - 1;
+      if (j < 0) return;
+      e.preventDefault(); setTab(PARTS[j].id, true); tabBtns[PARTS[j].id].focus();
+    });
+    tabsEl.appendChild(b); tabBtns[p.id] = b;
+  });
+  syncTabs();
+  if (narrow) { if (narrow.addEventListener) narrow.addEventListener('change', syncTabs); else if (narrow.addListener) narrow.addListener(syncTabs); }
+}
+// tab semantics only while the tabs show; otherwise each group is the plain section it is on /design/
+function syncTabs() {
+  if (!EMBED || !tabsEl) return;
+  const on = !!(narrow && narrow.matches);
+  if (on) tabsEl.setAttribute('role', 'tablist'); else tabsEl.removeAttribute('role');
+  PARTS.forEach(p => {
+    const b = tabBtns[p.id], g = groupEls[p.id], sel = p.id === tab;
+    g.classList.toggle('is-tab', sel);
+    if (on) {
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', sel ? 'true' : 'false'); b.setAttribute('aria-controls', g.id); b.tabIndex = sel ? 0 : -1;
+      g.setAttribute('role', 'tabpanel'); g.setAttribute('aria-labelledby', b.id);
+    } else {
+      b.removeAttribute('role'); b.removeAttribute('aria-selected'); b.removeAttribute('aria-controls'); b.removeAttribute('tabindex');
+      g.removeAttribute('role'); g.setAttribute('aria-labelledby', 'h-' + p.id);
+    }
+  });
+}
+function setTab(id, fromUser) {
+  if (tab === id) return;
+  tab = id; syncTabs();
+  if (fromUser && viewer) viewer.reveal([id]);     // a part out of sight comes into view, unless the visitor is steering
+}
+
 // relative luminance of an sRGB hex (WCAG), to pick a dark or a white tick on a swatch
 function luminance(hex) {
   const n = parseInt(hex.slice(1), 16), ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -144,6 +196,15 @@ function paint() {
     dd.appendChild(dot); dd.appendChild(document.createTextNode(summaryFor(part.id, state[part.id])));
     els.summary.appendChild(dt); els.summary.appendChild(dd);
   });
+  if (EMBED && tabsEl) {
+    tabsEl.setAttribute('aria-label', t('tabs_aria'));
+    PARTS.forEach(part => {
+      const b = tabBtns[part.id]; if (!b) return;
+      const pv = preview && preview.part === part.id ? preview.color : null;
+      $('.tab-l', b).textContent = t('tab_' + part.id);
+      $('.tab-dot', b).style.background = shown(part.id, pv || state[part.id]).hex;
+    });
+  }
   const walk = $('#ctaWalk'); if (walk) walk.href = '/walkthrough/one-bedroom/';
   paintFallback();
 }
@@ -230,11 +291,22 @@ function showTip(h, x, y, linger) {
 }
 function focusGroup(partId) {
   const g = groupEls[partId]; if (!g) return;
+  if (EMBED) setTab(partId, false);
   g.classList.remove('is-flash'); void g.offsetWidth; g.classList.add('is-flash');
-  g.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  if (!EMBED) { g.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+  // inside the home page scrollIntoView would scroll the home page too: move the panel's own scroll only
+  const pnl = $('#panel'), r = g.getBoundingClientRect(), pr = pnl.getBoundingClientRect();
+  const d = r.top < pr.top ? r.top - pr.top - 8 : r.bottom > pr.bottom ? r.bottom - pr.bottom + 8 : 0;
+  if (d) pnl.scrollBy({ top: d, behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 let hinted = false;
 function dropHint() { if (!hinted) { hinted = true; hint.classList.add('is-gone'); } }
+const coopEl = $('#coop'); let coopTimer = 0;
+function coopHint() {
+  if (!coopEl) return;
+  coopEl.textContent = t('coop'); coopEl.classList.add('is-on');
+  clearTimeout(coopTimer); coopTimer = setTimeout(() => coopEl.classList.remove('is-on'), 1500);
+}
 
 $$('.views button').forEach(b => b.addEventListener('click', () => { if (viewer) { viewer.goView(b.dataset.view); dropHint(); } }));
 $('#zoomIn').addEventListener('click', () => { if (viewer) viewer.zoom(0.72); });
@@ -245,7 +317,7 @@ $('#zoomReset').addEventListener('click', () => { if (viewer) viewer.goView('fro
 const shareBtn = $('#share'), saveBtn = $('#save');
 shareBtn.addEventListener('click', () => {
   save();
-  const url = location.href;
+  const url = EMBED ? location.origin + '/design/#' + codeOf(state) : location.href;
   const label = $('span', shareBtn);
   const done = msg => { label.textContent = msg; announce(msg); setTimeout(() => { label.textContent = t('share'); }, 2200); };
   if (coarse && navigator.share) { navigator.share({ title: t('doc_title'), url }).catch(() => {}); return; }
@@ -289,8 +361,10 @@ function setLang(l, remember) {
   $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
   $$('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
   $$('.lang').forEach(b => { b.textContent = t('lang_btn'); b.setAttribute('aria-label', t('lang_aria')); b.setAttribute('lang', LANG === 'en' ? 'es' : 'en'); });
-  hint.textContent = t(coarse ? 'hint_touch' : 'hint_mouse');
-  $('.panel .lede').textContent = t(no3d ? 'lede_no3d' : coarse ? 'lede_touch' : 'lede');
+  hint.textContent = t(EMBED ? (coarse ? 'hint_embed_touch' : 'hint_embed_mouse') : coarse ? 'hint_touch' : 'hint_mouse');
+  $('.panel .lede').textContent = t(no3d ? 'lede_no3d' : EMBED ? 'lede_embed' : coarse ? 'lede_touch' : 'lede');
+  if (fullA) { $('span', fullA).textContent = t('full'); fullA.setAttribute('aria-label', t('full_aria')); }
+  if (coopEl && coopEl.classList.contains('is-on')) coopEl.textContent = t('coop');
   if (remember) { try { localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* not stored */ } }
   paint();
 }
@@ -311,13 +385,30 @@ $('.skip').addEventListener('click', e => { e.preventDefault(); $('#panel').focu
 })();
 
 // ---------------------------------------------------------------- boot
-buildPresets(); buildGroups();
+buildPresets(); buildGroups(); buildTabs();
+if (EMBED && fullA) fullA.hidden = false;
 {
   const q = new URLSearchParams(location.search).get('lang'); let saved = null;
   try { saved = localStorage.getItem(LANG_KEY); } catch (e) { saved = null; }
-  setLang(q === 'es' || q === 'en' ? q : (saved === 'es' ? 'es' : 'en'), q === 'es' || q === 'en');
+  // the embed follows the home page's language and never stores one of its own
+  setLang(q === 'es' || q === 'en' ? q : (saved === 'es' ? 'es' : 'en'), !EMBED && (q === 'es' || q === 'en'));
 }
 save();
+
+// the embed: the home page answers "hello" with its language and whether the frame is on screen, and tells both again
+// when they change. The intro glide waits until the frame is seen (or plays at once when nothing answers).
+let seen = !EMBED || window.parent === window, heard = false, whenSeen = null;
+function onSeen() { if (seen) return; seen = true; if (whenSeen) { const f = whenSeen; whenSeen = null; f(); } }
+if (EMBED && window.parent !== window) {
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.source !== 'sidesuites-home') return;
+    heard = true;
+    if (e.data.type === 'lang' && (e.data.lang === 'en' || e.data.lang === 'es') && e.data.lang !== LANG) setLang(e.data.lang, false);
+    if (e.data.type === 'visible' && e.data.visible) onSeen();
+  });
+  try { window.parent.postMessage({ source: 'sidesuites-design', type: 'hello' }, location.origin); } catch (e) { seen = true; }
+  setTimeout(() => { if (!heard) onSeen(); }, 2500);
+}
 
 function webglOK() {
   try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; }
@@ -353,11 +444,12 @@ else {
           if (h.part) { viewer.pulse(h.part); focusGroup(h.part); }
         },
         onView(name) { $$('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false')); },
-        onInteract: dropHint
-      });
+        onInteract: dropHint,
+        onWheelIgnored: coopHint
+      }, { coop: EMBED });
     } catch (e) { showNo3d(); return; }
     PART_IDS.forEach(id => toModel(id, state[id], 0));
-    viewer.start(true);
+    if (seen) viewer.start(true); else whenSeen = () => viewer.start(true);
     window.__design = { viewer, state: () => codeOf(state) };
   }).catch(() => {
     $('#load').classList.add('is-error'); $('#loadText').textContent = t('load_fail');

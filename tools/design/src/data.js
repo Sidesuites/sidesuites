@@ -97,7 +97,14 @@ export const STR = {
     nav_home: 'The home', nav_price: 'Price', nav_lending: 'Lending', nav_team: 'Team', nav_guides: 'Guides',
     nav_walk: 'Walk through', nav_wait: 'Join the waitlist', nav_cta: 'Check my lot',
     skip: 'Skip to the colors',
-    photo_alt: n => 'Colorway ' + n + ' of the Sidesuites one-bedroom, a Sidesuite render'
+    photo_alt: n => 'Colorway ' + n + ' of the Sidesuites one-bedroom, a Sidesuite render',
+    // inside the home page (/design/?embed=1)
+    lede_embed: 'Pick a color for the walls, the front door, the roof and the grill awning.',
+    hint_embed_mouse: 'Drag to spin around · Click the model, then scroll to zoom', hint_embed_touch: 'Swipe sideways to spin · Pinch to zoom',
+    coop: 'Click the model, then scroll to zoom',
+    full: 'Full screen', full_aria: 'Open Design one full screen',
+    tabs_aria: 'Parts to color',
+    tab_walls: 'Walls', tab_door: 'Door', tab_roof: 'Roof', tab_awning: 'Awning'
   },
   es: {
     doc_title: 'Diseña una: elige los colores de tu Sidesuite | Sidesuites',
@@ -146,7 +153,13 @@ export const STR = {
     nav_home: 'La casa', nav_price: 'Precio', nav_lending: 'Financiamiento', nav_team: 'Equipo', nav_guides: 'Guías',
     nav_walk: 'Recórrela', nav_wait: 'Lista de espera', nav_cta: 'Revisa mi lote',
     skip: 'Saltar a los colores',
-    photo_alt: n => 'Combinación ' + n + ' de la Sidesuites de un dormitorio, un render de Sidesuite'
+    photo_alt: n => 'Combinación ' + n + ' de la Sidesuites de un dormitorio, un render de Sidesuite',
+    lede_embed: 'Elige un color para las paredes, la puerta principal, el techo y el toldo de la parrilla.',
+    hint_embed_mouse: 'Arrastra para girar · Haz clic en el modelo y usa la rueda para acercar', hint_embed_touch: 'Desliza de lado para girar · Pellizca para acercar',
+    coop: 'Haz clic en el modelo y usa la rueda para acercar',
+    full: 'Pantalla completa', full_aria: 'Abrir Diseña una en pantalla completa',
+    tabs_aria: 'Partes para colorear',
+    tab_walls: 'Paredes', tab_door: 'Puerta', tab_roof: 'Techo', tab_awning: 'Toldo'
   }
 };
 

@@ -14,13 +14,13 @@
 #view:focus-visible{outline:3px solid #F2D479;outline-offset:-3px}
 .stage:has(#view:focus-visible)::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 3px #F2D479,inset 0 0 0 5px #14283E}
 
-/* the side-by-side room */
+/* the side-by-side room (the page's own layouts; the embed in the home page has its own, at the end) */
 @media (min-width:900px),(min-width:600px) and (orientation:landscape) and (max-height:620px){
-  html:has(body.design-page){height:100%}
-  body.design-page{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-  .design-page .nav{flex:none}
-  .studio{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--panel-w)}
-  .panel{overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--line)}
+  html:not(.is-embed):has(body.design-page){height:100%}
+  html:not(.is-embed) body.design-page{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  html:not(.is-embed) .design-page .nav{flex:none}
+  html:not(.is-embed) .studio{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--panel-w)}
+  html:not(.is-embed) .panel{overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--line)}
 }
 @media (min-width:600px) and (max-width:899.98px) and (orientation:landscape) and (max-height:620px){
   .design-page{--panel-w:clamp(290px,40vw,380px)}
@@ -28,9 +28,9 @@
 /* the phone: the stage sticks under the bar */
 @media not all and (min-width:900px){
   @media not all and (min-width:600px) and (orientation:landscape) and (max-height:620px){
-    .stage{position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top,0px));z-index:5;height:clamp(280px,50svh,560px);box-shadow:0 1px 0 rgba(20,40,62,.12)}
-    .panel{position:relative;z-index:1}
-    .group,.presets-box{scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + clamp(280px,50svh,560px) + 12px)}
+    html:not(.is-embed) .stage{position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top,0px));z-index:5;height:clamp(280px,50svh,560px);box-shadow:0 1px 0 rgba(20,40,62,.12)}
+    html:not(.is-embed) .panel{position:relative;z-index:1}
+    html:not(.is-embed) .group,html:not(.is-embed) .presets-box{scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + clamp(280px,50svh,560px) + 12px)}
   }
 }
 
@@ -157,3 +157,65 @@
 /* the part under the pointer on the model lights its group in the panel */
 .group.is-hot .group-head h2{color:var(--link)}
 .group.is-hot::before{opacity:.12;transition:opacity .2s var(--ease)}
+
+/* ---------------- inside the home page (/design/?embed=1)
+   No bar and no page scroll: the frame the home page gives is the whole room, on the concrete of the card it replaced.
+   From 720px wide the stage sits beside a compact panel (the title, the colorways, the four parts at once; the panel
+   scrolls on its own if the frame is short). Narrower, the stage takes what the panel leaves, and the panel shows the
+   colorways, four tabs and the chosen part's swatches. The model shares the page's gestures (main.js, viewer.js). */
+.is-embed .skip,.is-embed .nav{display:none}
+html.is-embed{height:100%;background:var(--paper-2)}
+.is-embed body{height:100%;margin:0;overflow:hidden;background:var(--paper-2)}
+.is-embed .studio{height:100%;display:flex;flex-direction:column}
+.is-embed .stage{flex:1 1 auto;min-height:180px}
+.is-embed #view{touch-action:pan-y}
+.is-embed .panel{flex:none;background:var(--paper-2);padding:12px 14px 14px;gap:10px}
+.is-embed .panel-head,.is-embed .summary,.is-embed .ctas,.is-embed .fine,.is-embed .note{display:none}
+.is-embed .presets-box .group-head{min-height:0;margin-bottom:.45rem}
+.is-embed .presets{gap:6px}
+.is-embed .preset{padding:5px 3px 4px}
+.is-embed .group{padding:0;border-top:0}
+.is-embed .group::before{inset:-4px -8px}
+.is-embed .group-head{min-height:28px;margin-bottom:.3rem}
+.is-embed .swatches{gap:6px;padding:4px 2px}
+.is-embed .sw{max-width:40px}
+.is-embed .group:not(.is-tab){display:none}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;border-radius:var(--pill);background:var(--tint)}
+.tab{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:38px;padding:0 6px;border:0;border-radius:var(--pill);background:transparent;color:var(--muted);font:600 .8125rem/1 var(--font);letter-spacing:0;white-space:nowrap;cursor:pointer;transition:background-color .15s var(--ease-apple),color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(20,40,62,.18)}
+@media (hover:hover){.tab:hover{color:var(--ink)}}
+.tab:active{transform:scale(.97)}
+.tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tab-dot{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(20,40,62,.25)}
+.tab-l{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* "Full screen": /design/ on the same design, at the stage's top right */
+.full{position:absolute;top:14px;right:14px;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:var(--pill);border:1px solid rgba(20,40,62,.16);background:rgba(255,255,255,.9);color:#14283E;font:600 .875rem/1 var(--font);letter-spacing:0;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.full svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.full:hover{background:#fff;border-color:rgba(20,40,62,.4);color:#14283E}}
+.full:active{transform:scale(.97)}
+.full:focus-visible{outline:2px solid #14283E;outline-offset:2px}
+.is-embed .views{right:150px}
+/* the page scrolled over the model: how to zoom instead */
+.coop{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);margin:0;max-width:calc(100% - 40px);padding:10px 18px;border-radius:var(--pill);background:rgba(20,40,62,.84);color:#fff;font-size:.9375rem;font-weight:500;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s var(--ease)}
+.coop.is-on{opacity:1}
+.coop:empty{display:none}
+@media (min-width:720px){
+  .is-embed .studio{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,33vw,370px)}
+  .is-embed .stage{min-height:0}
+  .is-embed .panel{overflow-y:auto;border-left:1px solid var(--line);padding:20px 20px 22px;gap:14px}
+  .is-embed .panel-head{display:block}
+  .is-embed .panel-head .eyebrow{display:none}
+  .is-embed .panel h1{font-size:clamp(1.625rem,1.2rem + 1.1vw,2rem)}
+  .is-embed .panel .lede{margin-top:.4rem;font-size:.9375rem;line-height:1.5}
+  .is-embed .tabs{display:none}
+  .is-embed .group:not(.is-tab){display:block}
+  .is-embed .group{padding:10px 0 12px;border-top:1px solid var(--line)}
+}
+/* a phone: the view pills scroll in the room the round full-screen button leaves */
+@media (max-width:599.98px){
+  .is-embed .views{right:52px}
+  .full{top:10px;right:10px;width:38px;padding:0;justify-content:center}
+  .full span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.coop,.tab,.full{transition:none}.tab:active,.full:active{transform:none}}
+@media (forced-colors:active){.tab[aria-selected="true"]{outline:2px solid CanvasText}.full,.coop{border:1px solid CanvasText}}
