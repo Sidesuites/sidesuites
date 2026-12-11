@@ -60,7 +60,7 @@
   function capWhy(c) {
     return c.limit === 'zip'
       ? 'Set by HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + ' (FY' + c.zipFy + '), which is under 30% of income at ' + c.pct + '% of area median (' + usd(c.byIncome) + ').'
-      : 'Set by 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (HUD FY' + c.fy + ')' + (c.floored ? '. HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ') is too low to cover a new Sidesuite, so the income limit applies there.' : c.byZip ? ', which is under HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ').' : '.');
+      : 'Set by 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (HUD FY' + c.fy + ')' + (c.floored ? '. HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ') is too low to cover a new Sidesuites home, so the income limit applies there.' : c.byZip ? ', which is under HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ').' : '.');
   }
   function utilText(u) { return u.utilities && !u.utilities.included ? '+ about ' + usd(u.utilities.estimate) + ' utilities' : 'Utilities included'; }
   function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
@@ -128,8 +128,8 @@
         '<div class="brand" style="padding:0">' + LOGO + 'Sidenet</div>' +
         '<h1>Sign in to Sidenet.</h1><p>This preview signs you in as a sample member. Pick a side to look around.</p>' +
         '<div class="roles">' +
-          '<button class="role" type="button" data-signin="renter">' + ic('home') + '<span><b>I rent a Sidesuite</b><small>Pay rent, track your $200 perk, ask for repairs.</small></span></button>' +
-          '<button class="role" type="button" data-signin="owner">' + ic('chart') + '<span><b>I own a Sidesuite</b><small>See payouts, your units and renters waiting nearby.</small></span></button>' +
+          '<button class="role" type="button" data-signin="renter">' + ic('home') + '<span><b>I rent a Sidesuites home</b><small>Pay rent, track your $200 perk, ask for repairs.</small></span></button>' +
+          '<button class="role" type="button" data-signin="owner">' + ic('chart') + '<span><b>I own a Sidesuites ADU</b><small>See payouts, your units and renters waiting nearby.</small></span></button>' +
         '</div>' +
         '<p style="font-size:.9375rem">New to Sidenet? <a href="/sidenet/renter/" style="color:var(--accent)">Join as a renter</a> or <a href="/sidenet/owner/" style="color:var(--accent)">join as an owner</a>.</p>' +
       '</div></main>';
@@ -153,7 +153,7 @@
 
       '<h2 class="sec">Your Sidenet perk</h2>' +
       '<div class="card"><div class="rent-top"><div><div class="t" style="font-weight:600">' + (b.perkLeft ? 'Month ' + (me.perkUsed + 1) + ' of 12' : 'All 12 months used') + '</div><div class="rent-sub">' + usd(saved) + ' saved so far · ' + usd(b.perkLeft * SN.PERK) + ' to go</div></div><span class="pill info">' + usd(SN.PERK) + ' a month</span></div>' +
-        '<div class="ticks" aria-hidden="true">' + ticks + '</div><div class="rent-sub" style="margin:0">Sidesuites pays the $200, so your owner still gets full rent. If you move to another Sidesuite, you keep the months left.</div></div>' +
+        '<div class="ticks" aria-hidden="true">' + ticks + '</div><div class="rent-sub" style="margin:0">Sidesuites pays the $200, so your owner still gets full rent. If you move to another Sidesuites home, you keep the months left.</div></div>' +
       rewardsCard(me) +
 
       '<h2 class="sec">Your home</h2>' +
@@ -175,7 +175,7 @@
   }
   function ownCard(u) {
     var s = SN.split(u);
-    return '<a class="card own" href="/" target="_blank" rel="noopener"><div><div class="k">Own one next</div><div class="t">A Sidesuite like yours earns its owner about <b class="num">' + usd(s.net) + '</b> a month.</div><div class="s">Have a backyard, or family with one? See how Sidesuites are built.</div></div>' + chev + '</a>';
+    return '<a class="card own" href="/" target="_blank" rel="noopener"><div><div class="k">Own one next</div><div class="t">A Sidesuites home like yours earns its owner about <b class="num">' + usd(s.net) + '</b> a month.</div><div class="s">Have a backyard, or family with one? See how Sidesuites are built.</div></div>' + chev + '</a>';
   }
   function rewardsCard(me) {
     var pts = SN.points(), inv = SN.invites(), earned = inv.filter(function (i) { return i.credit; }).length;
@@ -401,7 +401,7 @@
   function account(me) {
     var rows = me.role === 'renter'
       ? [['card', 'Payment methods', 'Apple Pay, Chase •• 6789, Visa •• 4242'], ['gift', 'Rewards', 'Points, invites, credit reporting'], ['doc', 'Lease', 'The Marcos · Unit B · signed Oct 14 · due the 14th'], ['bell', 'Notifications', 'Rent reminders, repairs, Sidenet updates'], ['help', 'Help', 'Chat with the Sidenet team']]
-      : [['bank', 'Payout account', me.payout], ['gift', 'Invite owners', usd(SN.OWNER_INVITE.cash) + ' and a year with no Sidenet fee for each Sidesuite installed', '#/invite'], ['doc', 'Leases and tax forms', '1099 ready in January'], ['bell', 'Notifications', 'Payments, repairs, new renters nearby'], ['help', 'Help', 'Chat with the Sidenet team']];
+      : [['bank', 'Payout account', me.payout], ['gift', 'Invite owners', usd(SN.OWNER_INVITE.cash) + ' and a year with no Sidenet fee for each Sidesuites ADU installed', '#/invite'], ['doc', 'Leases and tax forms', '1099 ready in January'], ['bell', 'Notifications', 'Payments, repairs, new renters nearby'], ['help', 'Help', 'Chat with the Sidenet team']];
     return head('Account') +
       '<div class="card" style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem"><span class="avatar" style="width:56px;height:56px;font-size:1.125rem" aria-hidden="true">' + esc(me.name.split(' ').map(function (w) { return w[0]; }).join('')) + '</span><div><div style="font-weight:600;font-size:1.125rem">' + esc(me.name) + '</div><div class="rent-sub" style="margin:0">' + esc(me.email) + '</div></div><span class="pill info" style="margin-left:auto">Member #' + String(me.memberNo).padStart(4, '0') + '</span></div>' +
       '<ul class="rows" style="margin-bottom:1rem"><li><button class="row" type="button" data-reviews="' + me.id + '"><span class="ic">' + ic('star') + '</span><span class="main"><span class="t">Your rating</span><span class="s">' + (me.role === 'owner' ? 'What renters say about you' : 'What owners say about you') + (SN.hiddenFor(me.id).length ? ' · ' + SN.hiddenFor(me.id).length + ' new' : '') + '</span></span><span class="end">' + stars(me.id) + '</span>' + chev + '</button></li></ul>' +
@@ -443,7 +443,7 @@
     }).join('') + '</ul>';
   }
   function oUnits() {
-    return head('Units', 'What each Sidesuite earns, after the Sidenet fee.') + SN.units().map(function (u) {
+    return head('Units', 'What each Sidesuites ADU earns, after the Sidenet fee.') + SN.units().map(function (u) {
       var r = u.renterId && SN.renter(u.renterId), s = SN.split(u), c = SN.cap(u);
       return '<div class="card"><div class="rent-top"><div><div style="font-weight:600;font-size:1.125rem">' + esc(u.model) + ' · ' + esc(u.label) + '</div><div class="rent-sub">' + esc(u.area) + ' · ' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div></div>' + (r ? '<span class="pill ok">Rented</span>' : '<span class="pill mute">Vacant</span>') + '</div>' +
         '<div style="margin-top:1rem"><div class="split"><span>Rent</span><b class="num">' + usd(s.rent) + '</b></div>' +
@@ -472,7 +472,7 @@
       var n = Math.round(+input.value || 0), s = SN.split(n), c = SN.cap({ zip: u.zip, kind: u.kind, utilities: util() });
       $('#rent-fee-k').textContent = s.free ? 'Sidenet fee · free through ' + monthYear(s.freeTo) : 'Sidenet fee (' + Math.round(s.rate * 100) + '%)';
       $('#rent-fee').textContent = s.free ? '$0' : '−' + usd(s.fee); $('#rent-net').textContent = usd(s.net);
-      if (c) $('#rent-help').innerHTML = '<b style="color:var(--text)">Up to ' + usd(c.cap) + (c.utilities ? ' + ' + usd(c.utilities) + ' utilities' : ', utilities included') + '.</b> Rent plus utilities stays at or under ' + usd(c.gross) + ', ' + (c.floored ? '30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + '). HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ') is too low to cover a new Sidesuite, so it isn\u2019t used' : 'the lower of 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + ') and HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + (c.byZip ? ' (' + usd(c.byZip) + ')' : '')) + '. It updates when HUD publishes new numbers.';
+      if (c) $('#rent-help').innerHTML = '<b style="color:var(--text)">Up to ' + usd(c.cap) + (c.utilities ? ' + ' + usd(c.utilities) + ' utilities' : ', utilities included') + '.</b> Rent plus utilities stays at or under ' + usd(c.gross) + ', ' + (c.floored ? '30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + '). HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ') is too low to cover a new Sidesuites home, so it isn\u2019t used' : 'the lower of 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + ') and HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + (c.byZip ? ' (' + usd(c.byZip) + ')' : '')) + '. It updates when HUD publishes new numbers.';
       var over = c && n > c.cap; input.setAttribute('aria-invalid', over ? 'true' : 'false');
       err.textContent = over ? 'Above the limit. The most is ' + usd(c.cap) + '.' : '';
     };
@@ -486,12 +486,12 @@
   function oRenters(me) {
     var list = SN.waiting(me.zip), mi = SN.WAIT_MILES;
     return head('Renters', 'Sidenet renters looking for a home within ' + mi + ' miles of ' + esc(me.zip) + '.') +
-      '<section class="big"><div class="k">Want to rent near ' + esc(me.zip) + '</div><div class="v num">' + list.length + '</div><div class="d">They see your Sidesuite first when you list it.</div></section>' +
+      '<section class="big"><div class="k">Want to rent near ' + esc(me.zip) + '</div><div class="v num">' + list.length + '</div><div class="d">They see your Sidesuites ADU first when you list it.</div></section>' +
       '<ul class="rows">' + list.map(function (w, i) { return '<li><div class="row"><span class="ic">' + ic('person') + '</span><span class="main"><span class="t">Renter ' + (i + 1) + ' · ' + esc(w.household) + '</span><span class="s">Budget ' + esc(w.budget) + ' · ' + esc(w.when) + '</span></span><span class="end"><span class="time">' + (w.miles ? w.miles + ' mi' : 'Your ZIP') + '</span><span class="time">' + day(w.at) + '</span></span></div></li>'; }).join('') + '</ul>' +
       '<p class="rent-sub" style="font-size:.875rem;margin-top:1rem">Renters who joined in the last 6 months and asked for a ZIP code within ' + mi + ' miles of yours, each counted once. Names and contact details stay private until a renter requests your home.</p>';
   }
   function oReturns() {
-    return head('Returns', 'What a Sidesuite costs, what it earns, and when your money comes back.') + '<div id="rc-app"></div>';
+    return head('Returns', 'What a Sidesuites ADU costs, what it earns, and when your money comes back.') + '<div id="rc-app"></div>';
   }
   function mountReturns() { // the calculator lives in /sidenet/owner/returns/calc.js, shared with the public page
     var el = $('#rc-app'); if (!el || !window.SNReturns) return;
@@ -501,18 +501,18 @@
   }
   function inviteCard() {
     var v = SN.ownerInvites(), R = SN.OWNER_INVITE;
-    return '<a class="card own" href="#/invite" style="margin-top:.75rem"><div><div class="k">Invite owners</div><div class="t">Get <b class="num">' + usd(R.cash) + '</b> and a year with no Sidenet fee for each friend who gets a Sidesuite.</div>' +
-      '<div class="s">' + (v.window ? v.installed + ' installed · no Sidenet fee through ' + monthYear(v.window.to) : 'Paid when their Sidesuite is installed.') + '</div></div>' + chev + '</a>';
+    return '<a class="card own" href="#/invite" style="margin-top:.75rem"><div><div class="k">Invite owners</div><div class="t">Get <b class="num">' + usd(R.cash) + '</b> and a year with no Sidenet fee for each friend who gets a Sidesuites ADU.</div>' +
+      '<div class="s">' + (v.window ? v.installed + ' installed · no Sidenet fee through ' + monthYear(v.window.to) : 'Paid when their Sidesuites ADU is installed.') + '</div></div>' + chev + '</a>';
   }
   function oInvite(me) {
     var v = SN.ownerInvites(), R = SN.OWNER_INVITE, code = String(me.memberNo).padStart(4, '0'), link = location.origin + '/?ref=' + code;
     var rented = SN.units().filter(function (u) { return u.renterId; }), saved = rented.reduce(function (s, u) { return s + SN.split(u).saved; }, 0);
     var status = { joined: ['Signed up', 'mute', 'Not ordered yet'], building: ['Ordered', 'info', 'Being built'], installed: ['Installed', 'ok', usd(R.cash) + ' paid'] };
-    var text = 'I own a Sidesuite and it pays me every month. If you get one through my link, Sidesuites pays me ' + usd(R.cash) + ' and a year with no Sidenet fee when it’s installed.';
-    return head('Invite owners', 'For each friend who gets a Sidesuite.') +
+    var text = 'I own a Sidesuites ADU and it pays me every month. If you get one through my link, Sidesuites pays me ' + usd(R.cash) + ' and a year with no Sidenet fee when it’s installed.';
+    return head('Invite owners', 'For each friend who gets a Sidesuites ADU.') +
       '<section class="big"><div class="k">Invite rewards paid to you</div><div class="v num">' + usd(v.cash) + '</div><div class="d">' +
-        (v.window ? '<b>No Sidenet fee</b> from ' + monthYear(v.window.from) + ' through ' + monthYear(v.window.to) + (saved ? ' · you keep ' + usd(saved) + ' more a month' : '') : 'Invite someone with a backyard. You’re paid when their Sidesuite is installed.') + '</div></section>' +
-      '<div class="card"><div class="split"><span>When their Sidesuite is installed</span><b class="num plus">' + usd(R.cash) + '</b></div>' +
+        (v.window ? '<b>No Sidenet fee</b> from ' + monthYear(v.window.from) + ' through ' + monthYear(v.window.to) + (saved ? ' · you keep ' + usd(saved) + ' more a month' : '') : 'Invite someone with a backyard. You’re paid when their Sidesuites ADU is installed.') + '</div></section>' +
+      '<div class="card"><div class="split"><span>When their Sidesuites ADU is installed</span><b class="num plus">' + usd(R.cash) + '</b></div>' +
         '<div class="split"><span>Then, on your own rent</span><b>' + R.months + ' months with no Sidenet fee</b></div>' +
         '<p class="rent-sub" style="margin:1rem 0">“Installed” means it passed final inspection. They don’t have to rent it out on Sidenet or use any lender. Sidesuites pays the reward, and more than one free year adds up back to back.</p>' +
         '<div class="invite"><span class="code">' + esc(link.replace(/^https?:\/\//, '')) + '</span><button class="btn btn-primary btn-sm" type="button" data-act="share" data-link="' + esc(link) + '" data-text="' + esc(text) + '">Share link</button></div></div>' +
@@ -569,7 +569,7 @@
       case 'reset': SN.reset(); closeSheet(); location.hash = ''; render(); return toast('Preview reset.');
       case 'soon': return toast('Coming in the next build.');
       case 'share': {
-        var link = t.getAttribute('data-link'), text = t.getAttribute('data-text') || 'Join me on Sidenet: affordable Sidesuite homes, and $200 off rent each month for your first year.';
+        var link = t.getAttribute('data-link'), text = t.getAttribute('data-text') || 'Join me on Sidenet: affordable Sidesuites homes, and $200 off rent each month for your first year.';
         if (navigator.share) return navigator.share({ title: 'Sidenet', text: text, url: link }).catch(function () {});
         if (navigator.clipboard) return navigator.clipboard.writeText(link).then(function () { toast('Link copied.'); }, function () { toast(link); });
         return toast(link);

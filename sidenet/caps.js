@@ -14,14 +14,14 @@
     return Math.floor(income * p.rentShareOfIncome / 12);
   }
   // { gross, byIncome, byZip, limit: 'income' | 'zip', floored, county, known } for a ZIP code; known = HUD lists the ZIP code.
-  // floored: HUD's ZIP rent is under policy.zipFloor (too low to cover a new Sidesuite), so only the income limit applies.
+  // floored: HUD's ZIP rent is under policy.zipFloor (too low to cover a new Sidesuites home), so only the income limit applies.
   function cap(ami, zip, beds) {
     zip = String(zip); beds = Math.min(+beds || 0, 1);
     var county = countyOf(zip), s = ami.safmr, a = s && s.areas[county], row = a && a.zips[zip];
     if (s && !row) Object.keys(s.areas).forEach(function (k) { if (!row && s.areas[k].zips[zip]) row = s.areas[k].zips[zip]; });
     var inc = byIncome(ami, county, beds), z = null;
     if (ami.policy.zipLimit && s) { var v = (row || a.default)[beds]; z = Math.floor(v * (ami.policy.zipPercent || 100) / 100); }
-    var floored = !!(z && ami.policy.zipFloor && z < ami.policy.zipFloor);   // too low to cover a Sidesuite: not used
+    var floored = !!(z && ami.policy.zipFloor && z < ami.policy.zipFloor);   // too low to cover a Sidesuites home: not used
     return { gross: z && !floored ? Math.min(inc, z) : inc, byIncome: inc, byZip: z, limit: z && !floored && z < inc ? 'zip' : 'income', floored: floored, county: ami.counties[county].name, known: !!row, pct: ami.policy.amiPercent };
   }
   var api = { cap: cap, byIncome: byIncome, countyOf: countyOf };
@@ -45,7 +45,7 @@
         var c = cap(ami, zip, beds), kind = beds ? 'one bedroom' : 'studio';
         if (!c.known || !/^3[23]/.test(zip)) { out.textContent = 'Sidenet is in Miami-Dade and Broward for now. Try a ZIP code there.'; return; }
         out.innerHTML = 'In <b>' + esc(zip) + '</b>, a ' + kind + ' on Sidenet rents for at most <b class="num">' + usd(c.gross) + '</b> a month, utilities included. ' +
-          (c.limit === 'zip' ? 'That’s HUD’s typical rent for a ' + kind + ' there, which is under the ' + c.county + ' limit of ' + usd(c.byIncome) + '.' : 'That’s 30% of income at ' + c.pct + '% of the ' + c.county + ' median' + (c.floored ? '. HUD’s typical rent there (' + usd(c.byZip) + ') is too low to cover a new Sidesuite, so the income limit applies.' : '; HUD’s typical rent there is ' + usd(c.byZip) + '.')) +
+          (c.limit === 'zip' ? 'That’s HUD’s typical rent for a ' + kind + ' there, which is under the ' + c.county + ' limit of ' + usd(c.byIncome) + '.' : 'That’s 30% of income at ' + c.pct + '% of the ' + c.county + ' median' + (c.floored ? '. HUD’s typical rent there (' + usd(c.byZip) + ') is too low to cover a new Sidesuites home, so the income limit applies.' : '; HUD’s typical rent there is ' + usd(c.byZip) + '.')) +
           ' Your first year: at most <b class="num">' + usd(c.gross - 200) + '</b> with the $200 perk.';
       };
       form.addEventListener('input', paint); paint();

@@ -17,7 +17,7 @@
     return cache[zip];
   }
   function text(d) {
-    return '<b>' + d.renters.toLocaleString('en-US') + ' people</b> want to rent a Sidesuite within ' + d.miles + ' miles of ' + d.zip + '. ' +
+    return '<b>' + d.renters.toLocaleString('en-US') + ' people</b> want to rent a Sidesuites home within ' + d.miles + ' miles of ' + d.zip + '. ' +
       (d.canPay ? 'Their typical budget is <b>$' + d.canPay.toLocaleString('en-US') + ' a month</b> for rent and utilities. ' : '') +
       '<span>Sidenet renters who signed up in the last 6 months' + (d.canPay ? '; the budget is 30% of the middle renter’s pay' : '') + '.</span>';
   }

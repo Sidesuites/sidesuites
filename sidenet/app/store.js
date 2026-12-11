@@ -4,7 +4,7 @@
    bodies of these functions with calls to the real backend (database + Stripe Connect); the screens stay the same.
 
    Money rules (from the Sidenet Plan, Dec 6 2026):
-   - The Sidenet perk: $200 off rent each month for a renter's first 12 months in a Sidesuite, one perk per home,
+   - The Sidenet perk: $200 off rent each month for a renter's first 12 months in a Sidesuites home, one perk per home,
      paid by Sidesuites, so the owner still receives full rent.
    - Money flows renter -> Sidenet -> owner. Sidenet keeps its network fee from the owner's side.
    - NETWORK_FEE is a placeholder until the founder sets the fee.
@@ -21,9 +21,9 @@
    Rewards (Dec 7 2026): 1 Sidenet point per $1 of rent paid on time (value of a point: to be set by the founder).
    Invites: $100 off the inviter's next rent when someone they invited signs a Sidenet lease. Paid by Sidesuites,
    like the perk, so the owner still gets full rent.
-   Owner invites (Dec 7 2026): when an owner invites someone who then has a Sidesuite installed (final inspection
+   Owner invites (Dec 7 2026): when an owner invites someone who then has a Sidesuites ADU installed (final inspection
    passed), the inviter gets $1,000 cash and 12 months with no Sidenet fee, paid by Sidesuites. The reward is for the
-   Sidesuite sale only: it does not depend on the new owner listing, renting or financing through Sidenet (Florida
+   Sidesuites sale only: it does not depend on the new owner listing, renting or financing through Sidenet (Florida
    ch. 475 bars paying unlicensed people for finding renters; RESPA bars paying for loan referrals). Free years from
    more than one install run back to back. A W-9 is collected before the first payout; 1099-MISC at $2,000 a year.
    Credit: renters can opt in to have on-time rent reported to the credit bureaus (through a reporting partner).
@@ -34,7 +34,7 @@
   var NETWORK_FEE = 0.03;           // placeholder: 3% of rent, charged to the owner
   var PERK = 200, PERK_MONTHS = 12;
   var INVITE_REWARD = 100, POINTS_PER_DOLLAR = 1;
-  var OWNER_INVITE = { cash: 1000, months: 12 };   // per invited owner whose Sidesuite is installed
+  var OWNER_INVITE = { cash: 1000, months: 12 };   // per invited owner whose Sidesuites ADU is installed
   var NOW = '2026-12';                             // this month in the preview
   var KEY = 'sidenet.preview.v6';
   var WAIT_MILES = 3, WAIT_DAYS = 180;             // "renters near you": within 3 miles, signed up in the last 6 months
@@ -170,7 +170,7 @@
     var income = incomeAt(c, p.amiPercent, persons);
     var byIncome = Math.floor(income * p.rentShareOfIncome / 12);
     var z = zipRent(String(unit.zip), beds, key);
-    var floored = !!(z && p.zipFloor && z.rent < p.zipFloor);           // HUD's ZIP rent too low to cover a Sidesuite: not used
+    var floored = !!(z && p.zipFloor && z.rent < p.zipFloor);           // HUD's ZIP rent too low to cover a Sidesuites home: not used
     var gross = z && !floored ? Math.min(byIncome, z.rent) : byIncome;  // rent + utilities may not exceed this
     var util = unit.utilities && !unit.utilities.included ? (unit.utilities.estimate || 0) : 0;
     return { cap: gross - util, gross: gross, byIncome: byIncome, byZip: z ? z.rent : null, limit: z && !floored && z.rent < byIncome ? 'zip' : 'income', floored: floored, floor: p.zipFloor || null, zip: String(unit.zip), zipFy: z ? z.fy : null,
@@ -234,7 +234,7 @@
     return { unit: unit, period: period, due: dueDate(unit, period), rent: rent, perk: perk, invite: invite, inviteCount: credits.length, total: rent - perk - invite, perkMonth: perk ? renter.perkUsed + 1 : null, perkLeft: perkLeft, capped: rent < unit.rent };
   }
   function addMonths(period, n) { var y = +period.slice(0, 4), m = +period.slice(5, 7) - 1 + n; return (y + Math.floor(m / 12)) + '-' + String(m % 12 + 1).padStart(2, '0'); }
-  // fee-free months an owner has earned from invites: 12 per installed Sidesuite, starting the month after it was
+  // fee-free months an owner has earned from invites: 12 per installed Sidesuites ADU, starting the month after it was
   // installed, run back to back when they overlap
   function freeWindow(owner) {
     var done = ((owner && owner.invites) || []).filter(function (i) { return i.status === 'installed'; }).sort(function (a, b) { return a.installed < b.installed ? -1 : 1; });
@@ -324,7 +324,7 @@
     activity: function () {
       var me = window.SN.me(), mine = function (unitId) { return db.units[unitId] && db.units[unitId].ownerId === me.id; }, ev = [];
       db.payments.forEach(function (p) { if (mine(p.unitId)) ev.push({ kind: 'pay', at: p.paidAt, title: db.members[p.renterId].name.split(' ')[0] + ' paid ' + LONGM[+p.period.slice(5, 7) - 1] + ' rent', amount: ownerSplit(p.rent, me, p.period).net, sub: onTime(p) ? 'On time · ' + p.method : p.method }); });
-      (me.invites || []).forEach(function (i) { if (i.paid) ev.push({ kind: 'reward', at: i.paid, title: 'Invite reward: ' + i.name.split(' ')[0] + '\u2019s Sidesuite is installed', amount: OWNER_INVITE.cash, sub: OWNER_INVITE.months + ' months with no Sidenet fee' }); });
+      (me.invites || []).forEach(function (i) { if (i.paid) ev.push({ kind: 'reward', at: i.paid, title: 'Invite reward: ' + i.name.split(' ')[0] + '\u2019s Sidesuites ADU is installed', amount: OWNER_INVITE.cash, sub: OWNER_INVITE.months + ' months with no Sidenet fee' }); });
       db.reviews.forEach(function (v) { if (v.toId === me.id && visible(v)) ev.push({ kind: 'review', at: v.at, title: v.fromName + ' rated you ' + v.stars + ' stars', sub: v.text }); });
       db.repairs.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'repair', at: q.createdAt, title: 'Repair request: ' + q.area, sub: q.text }); });
       db.requests.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'request', at: q.at.slice(0, 10), title: 'A renter asked about ' + db.units[q.unitId].model + ' · ' + db.units[q.unitId].label, sub: 'Sidenet member · see Messages' }); });

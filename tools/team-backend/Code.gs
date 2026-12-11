@@ -312,7 +312,7 @@ function sidenetLogin_(email, code) {
     areas: String(r['Area ZIPs'] || r.ZIP || '').split(',').map(z => z.trim()).filter(z => /^\d{5}$/.test(z)), hh: Number(r.Household) || 1, income: Number(r.Income) || 0,
     extras: { move: r.When || '', pets: r.Pets || '', car: r.Car || '' } } };
 }
-// Renters near a ZIP code: the number owners and buyers see ("X people want to rent a Sidesuite near you").
+// Renters near a ZIP code: the number owners and buyers see ("X people want to rent a Sidesuites home near you").
 // Honest by design: only renters who signed up in the last DEMAND_DAYS, each email counted once (its latest answers),
 // who picked this ZIP code or one whose center is within `miles` (default DEMAND_MILES) of it. A renter's picks are
 // "Area ZIPs" (in order; the first is their top pick), or the single ZIP of the older sign-up form.

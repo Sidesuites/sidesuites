@@ -105,7 +105,7 @@
       linkBox.hidden = false;
       var w = done.querySelector('[data-waiting]'), near = member.near;
       if (w && near && window.SNDemand && near.renters >= SNDemand.SHOW_AT) {
-        w.innerHTML = SNDemand.text(near) + ' We’ll email you the next steps for your Sidesuite.';
+        w.innerHTML = SNDemand.text(near) + ' We’ll email you the next steps for your Sidesuites ADU.';
       }
     } else {
       no.closest('.member').hidden = true;

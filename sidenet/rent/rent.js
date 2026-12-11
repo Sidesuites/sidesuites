@@ -67,10 +67,10 @@
   var MARK = '<svg viewBox="-1 -1 42 42" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M14.3 13.6L8.58 7.66M24.36 13.29L29.05 7.78M12.54 21.79L7.1 23.96M24.97 24.13L33.31 31.95" stroke="#bcd8ff"/><g stroke="#fff"><circle cx="19.5" cy="19" r="7.5"/><circle cx="6.5" cy="5.5" r="3"/><circle cx="31" cy="5.5" r="3"/><circle cx="4.5" cy="25" r="2.8"/><circle cx="35.5" cy="34" r="3"/></g></g></svg>';
   function passHTML(a, cls) {
     var j = new Date((a && a.joined) || today()), since = MONTHS[j.getUTCMonth()] + ' ' + j.getUTCFullYear();
-    return '<div class="pass ' + (cls || '') + '" role="img" aria-label="Sidenet pass: $200 off rent a month for your first 12 months in a Sidesuite.">' +
+    return '<div class="pass ' + (cls || '') + '" role="img" aria-label="Sidenet pass: $200 off rent a month for your first 12 months in a Sidesuites home.">' +
       '<div class="pass-top"><span>Sidenet Pass</span>' + MARK + '</div>' +
       '<div class="pass-amt num">$' + PASS.amount + '<small> off rent a month</small></div>' +
-      '<div class="pass-sub">Your first ' + PASS.months + ' months in a Sidesuite</div>' +
+      '<div class="pass-sub">Your first ' + PASS.months + ' months in a Sidesuites home</div>' +
       '<div class="pass-foot"><span>' + esc(a ? a.name : '') + '</span><span>' + (a && a.member ? 'No. ' + String(a.member).padStart(4, '0') : 'Since ' + since) + '</span></div></div>';
   }
 
@@ -640,7 +640,7 @@
       h += '<hr><div class="row"><span>Most a ' + cap.kind + ' in ' + esc(a.n) + ' can rent for</span><b class="num">' + usd(cap.gross) + '</b></div>' +
            '<div class="row pass-row"><span>With your $200 pass</span><b class="num">' + usd(withPass) + '</b></div>';
       if (ann) h += monthly >= withPass
-        ? '<div class="fit yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>A Sidesuite in ' + esc(a.n) + ' fits your budget.</span></div>'
+        ? '<div class="fit yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>A Sidesuites home in ' + esc(a.n) + ' fits your budget.</span></div>'
         : '<div class="fit close"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>Owners can charge less than the most, and many will. We’ll show you the homes that fit.</span></div>';
     }
     box.innerHTML = h;
