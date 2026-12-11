@@ -128,8 +128,8 @@
         '<div class="brand" style="padding:0">' + LOGO + 'Sidenet</div>' +
         '<h1>Sign in to Sidenet.</h1><p>This preview signs you in as a sample member. Pick a side to look around.</p>' +
         '<div class="roles">' +
-          '<button class="role" type="button" data-signin="renter">' + ic('home') + '<span><b>I rent a Sidesuites home</b><small>Pay rent, track your $200 perk, ask for repairs.</small></span></button>' +
-          '<button class="role" type="button" data-signin="owner">' + ic('chart') + '<span><b>I own a Sidesuites ADU</b><small>See payouts, your units and renters waiting nearby.</small></span></button>' +
+          '<button class="role" type="button" data-signin="renter">' + ic('home') + '<span><b>I rent a Sidesuites\u00a0home</b><small>Pay rent, track your $200 perk, ask for repairs.</small></span></button>' +
+          '<button class="role" type="button" data-signin="owner">' + ic('chart') + '<span><b>I own a Sidesuites\u00a0ADU</b><small>See payouts, your units and renters waiting nearby.</small></span></button>' +
         '</div>' +
         '<p style="font-size:.9375rem">New to Sidenet? <a href="/sidenet/renter/" style="color:var(--accent)">Join as a renter</a> or <a href="/sidenet/owner/" style="color:var(--accent)">join as an owner</a>.</p>' +
       '</div></main>';

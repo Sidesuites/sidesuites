@@ -75,7 +75,7 @@
 .rc-tile .v.neg{color:var(--rc-t2)}
 .rc-tile p{margin:0;color:var(--rc-t2);font-size:.875rem;line-height:1.45}
 .rc-tile b{color:var(--text,#f5f5f7);font-weight:600;white-space:nowrap}
-.rc-card{background:var(--rc-card);border:1px solid var(--rc-line);border-radius:18px;padding:1.25rem}
+.rc-card{min-width:0;background:var(--rc-card);border:1px solid var(--rc-line);border-radius:18px;padding:1.25rem}
 .rc-card h3{margin:0 0 1rem;font-size:1.0625rem;font-weight:600;letter-spacing:-.01em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem}
 .rc-card h3 small{font-weight:400;font-size:.875rem;color:var(--rc-t2)}
 .rc-foot{margin:.9rem 0 0;font-size:.8125rem;line-height:1.45;color:var(--rc-t2)}

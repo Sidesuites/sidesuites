@@ -70,7 +70,7 @@
     return '<div class="pass ' + (cls || '') + '" role="img" aria-label="Sidenet pass: $200 off rent a month for your first 12 months in a Sidesuites home.">' +
       '<div class="pass-top"><span>Sidenet Pass</span>' + MARK + '</div>' +
       '<div class="pass-amt num">$' + PASS.amount + '<small> off rent a month</small></div>' +
-      '<div class="pass-sub">Your first ' + PASS.months + ' months in a Sidesuites home</div>' +
+      '<div class="pass-sub">Your first ' + PASS.months + ' months</div>' +
       '<div class="pass-foot"><span>' + esc(a ? a.name : '') + '</span><span>' + (a && a.member ? 'No. ' + String(a.member).padStart(4, '0') : 'Since ' + since) + '</span></div></div>';
   }
 

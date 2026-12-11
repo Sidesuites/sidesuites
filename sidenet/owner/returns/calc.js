@@ -273,7 +273,7 @@
     function nice(v) { var p = Math.pow(10, Math.floor(Math.log10(Math.max(1, Math.abs(v))))), d = v / p; return (d <= 1 ? 1 : d <= 2 ? 2 : d <= 2.5 ? 2.5 : d <= 5 ? 5 : 10) * p; }
     var span = '10';
     function chart(box, R) {
-      var W = Math.max(280, box.clientWidth || 600), H = Math.round(Math.min(300, Math.max(210, W * 0.42)));
+      var W = Math.max(220, box.clientWidth || 600), H = Math.round(Math.min(300, Math.max(210, W * 0.42)));
       var yrs = span === 'all' ? R.horizon : 10;
       var pad = { l: 52, r: 14, t: 14, b: 28 }, pts = R.series.filter(function (p) { return p.year <= yrs; });
       var lo = Math.min(0, Math.min.apply(null, pts.map(function (p) { return p.cash; }))), hi = Math.max(0, Math.max.apply(null, pts.map(function (p) { return p.equity; })));
@@ -281,7 +281,7 @@
       var X = function (y) { return pad.l + y / yrs * (W - pad.l - pad.r); }, Y = function (v) { return pad.t + (y1 - v) / (y1 - y0 || 1) * (H - pad.t - pad.b); };
       var grid = '', k = function (v) { return v === 0 ? '$0' : (v < 0 ? '−' : '') + '$' + Math.abs(v / 1000).toLocaleString('en-US') + 'k'; };
       for (var v = y0; v <= y1 + 1; v += step) grid += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="' + (Math.abs(v) < 1 ? 'zero' : 'g') + '"/><text x="' + (pad.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + k(v) + '</text>';
-      var xt = '', every = yrs <= 10 ? (W < 420 ? 2 : 1) : (W < 420 ? 10 : 5);
+      var xt = '', every = yrs <= 10 ? (W < 300 ? 5 : W < 420 ? 2 : 1) : (W < 420 ? 10 : 5);
       for (var yr = 0; yr <= yrs; yr += every) xt += '<text x="' + X(yr) + '" y="' + (H - 8) + '" text-anchor="middle">' + (yr ? 'Yr ' + yr : 'Move-in') + '</text>';
       var path = function (key) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p.year).toFixed(1) + ' ' + Y(p[key]).toFixed(1); }).join(''); };
       var marks = '';
