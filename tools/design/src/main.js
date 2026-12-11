@@ -14,7 +14,8 @@ const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced
 const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const PART_VIEW = { walls: 'corner', door: 'front', roof: 'above', awning: 'grill' };
 const EMBED = document.documentElement.classList.contains('is-embed');
-const narrow = EMBED && window.matchMedia ? window.matchMedia('(max-width: 719.98px)') : null;
+// the embed sets its panel beside the model from 720px and on a phone on its side (design.css: the same query); else tabs
+const wideMq = EMBED && window.matchMedia ? window.matchMedia('(min-width: 720px), (min-width: 600px) and (orientation: landscape) and (max-height: 620px)') : null;
 
 let LANG = 'en';
 const t = (k, ...a) => { const v = (STR[LANG] && STR[LANG][k] != null) ? STR[LANG][k] : STR.en[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); };
@@ -45,9 +46,11 @@ let previewTimer = 0;
 let viewer = null;
 
 const fullA = $('#full');
+// "Full screen" opens /design/ on the same design, in the language the embed shows
+function setFull(c) { if (fullA) fullA.href = '/design/?lang=' + LANG + '#' + (c || codeOf(state)); }
 function save() {
   const c = codeOf(state);
-  if (fullA) fullA.href = '/design/#' + c;
+  setFull(c);
   try { localStorage.setItem(STORE, c); } catch (e) { /* private mode: the link still holds it */ }
   try { history.replaceState(null, '', location.pathname + location.search + '#' + c); } catch (e) { /* file: or a sandbox */ }
 }
@@ -105,7 +108,7 @@ function buildGroups() {
 
 // the embed on a narrow frame: the four parts under tabs, one swatch row at a time (wider, all four show and the tabs hide)
 const tabsEl = $('#tabs'), tabBtns = {};
-let tab = PARTS[0].id;
+let tab = PARTS[0].id, tabsFocused = false;
 function buildTabs() {
   if (!EMBED || !tabsEl) return;
   tabsEl.hidden = false;
@@ -123,12 +126,15 @@ function buildTabs() {
     tabsEl.appendChild(b); tabBtns[p.id] = b;
   });
   syncTabs();
-  if (narrow) { if (narrow.addEventListener) narrow.addEventListener('change', syncTabs); else if (narrow.addListener) narrow.addListener(syncTabs); }
+  if (wideMq) { if (wideMq.addEventListener) wideMq.addEventListener('change', syncTabs); else if (wideMq.addListener) wideMq.addListener(syncTabs); }
+  // where keyboard focus was last: on a tab, it moves to that part's chosen swatch when the tabs hide (below)
+  document.addEventListener('focusin', e => { tabsFocused = tabsEl.contains(e.target); });
 }
 // tab semantics only while the tabs show; otherwise each group is the plain section it is on /design/
 function syncTabs() {
   if (!EMBED || !tabsEl) return;
-  const on = !!(narrow && narrow.matches);
+  const on = !!(wideMq && !wideMq.matches);
+  const refocus = !on && tabsFocused && (document.activeElement === document.body || tabsEl.contains(document.activeElement));
   if (on) tabsEl.setAttribute('role', 'tablist'); else tabsEl.removeAttribute('role');
   PARTS.forEach(p => {
     const b = tabBtns[p.id], g = groupEls[p.id], sel = p.id === tab;
@@ -141,6 +147,7 @@ function syncTabs() {
       g.removeAttribute('role'); g.setAttribute('aria-labelledby', 'h-' + p.id);
     }
   });
+  if (refocus) { const g = groupEls[tab], s = g && (g.querySelector('.sw[aria-checked="true"]') || g.querySelector('.sw')); if (s) s.focus({ preventScroll: true }); }
 }
 function setTab(id, fromUser) {
   if (tab === id) return;
@@ -363,7 +370,7 @@ function setLang(l, remember) {
   $$('.lang').forEach(b => { b.textContent = t('lang_btn'); b.setAttribute('aria-label', t('lang_aria')); b.setAttribute('lang', LANG === 'en' ? 'es' : 'en'); });
   hint.textContent = t(EMBED ? (coarse ? 'hint_embed_touch' : 'hint_embed_mouse') : coarse ? 'hint_touch' : 'hint_mouse');
   $('.panel .lede').textContent = t(no3d ? 'lede_no3d' : EMBED ? 'lede_embed' : coarse ? 'lede_touch' : 'lede');
-  if (fullA) { $('span', fullA).textContent = t('full'); fullA.setAttribute('aria-label', t('full_aria')); }
+  if (fullA) { $('span', fullA).textContent = t('full'); fullA.setAttribute('aria-label', t('full_aria')); setFull(); }
   if (coopEl && coopEl.classList.contains('is-on')) coopEl.textContent = t('coop');
   if (remember) { try { localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* not stored */ } }
   paint();
@@ -387,6 +394,7 @@ $('.skip').addEventListener('click', e => { e.preventDefault(); $('#panel').focu
 // ---------------------------------------------------------------- boot
 buildPresets(); buildGroups(); buildTabs();
 if (EMBED && fullA) fullA.hidden = false;
+if (EMBED) canvas.dataset.i18nAria = 'canvas_aria_embed';   // in the frame the wheel scrolls the page until the model is clicked
 {
   const q = new URLSearchParams(location.search).get('lang'); let saved = null;
   try { saved = localStorage.getItem(LANG_KEY); } catch (e) { saved = null; }

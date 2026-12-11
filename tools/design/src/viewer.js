@@ -395,7 +395,7 @@ export function createViewer(canvas, D, hooks, opts) {
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== undefined && e.button > 0 && e.pointerType === 'mouse') return;
     try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* the browser refused: drags still work inside the canvas */ }
-    engaged = true;
+    if (e.pointerType === 'mouse') engaged = true;   // a finger's tap must not make a later trackpad scroll zoom
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 1) { down = { x: e.clientX, y: e.clientY, t: performance.now(), type: e.pointerType, moved: false }; samples = []; }
     else { down && (down.moved = true); pinchD = 0; }
