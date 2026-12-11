@@ -135,7 +135,7 @@
     }
     if (!round) {
       var lb = Number(store.get('iguana-practice-best') || 0); if (res.score > lb) store.set('iguana-practice-best', String(res.score));
-      return over(mine, { text: practiceNote || (player ? 'Practice round.' : 'Practice round. Sign up so your rounds go on the leaderboard.'), cls: '' });
+      return over(mine, { text: practiceNote || (player || !api ? 'Practice round.' : 'Practice round. Sign up so your rounds go on the leaderboard.'), cls: '' });
     }
     setBusy(true);
     api.post('game_submit', { token: token, round: round, taps: taps, score: res.score, trusted: untrusted === 0 }).then(function (r) {
@@ -248,7 +248,7 @@
   $$('[data-signin]').forEach(function (b) { b.addEventListener('click', openSign); });
   function signOut() { token = null; player = null; store.set('iguana-token', null); paintAccount(); loadBoard(); }
   function paintAccount() {
-    var who = player ? 'Playing as ' + (player.handle ? '@' + player.handle : player.name) + (player.best ? ' · best ' + player.best : '') : FINAL ? 'Final round for ' + FINAL : 'Not signed up: rounds are practice.';
+    var who = player ? 'Playing as ' + (player.handle ? '@' + player.handle : player.name) + (player.best ? ' · best ' + player.best : '') : FINAL ? 'Final round for ' + FINAL : api ? 'Not signed up: rounds are practice.' : 'Practice mode.';
     $('[data-who]').textContent = who;
     $$('[data-signin]').forEach(function (b) { b.hidden = !!player || !api || !!FINAL; });
     var a = $('[data-acct]');
