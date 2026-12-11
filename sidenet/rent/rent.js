@@ -483,7 +483,7 @@
     ready.then(function () { (RENDER[v] || function () {})(a); });
     var h1 = $('h1', el); if (h1 && v !== 'landing') { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
     if (a && !a.phone && !askedPhone && v !== 'profile' && v !== 'welcome') { askedPhone = true; setTimeout(function () { if (!$('.scrim')) openSheet('phone'); }, 700); }
-    doc.title = (TITLE[v] ? TITLE[v] + ' | ' : '') + 'Sidenet | Rent a home in your budget, finally.';
+    doc.title = (TITLE[v] ? TITLE[v] + ' | ' : '') + 'Sidenet | Rent homes in your budget, finally.';
   }
   var TITLE = { welcome: 'Your pass', areas: 'Pick your neighborhoods', income: 'Your budget', done: 'Thank you', home: 'My Sidenet', profile: 'Profile' };
   window.addEventListener('hashchange', route);
