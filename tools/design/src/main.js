@@ -1,0 +1,350 @@
+// /design/: pick the four colors of the unit on a 3D model.
+// State is the link: /design/#walls-door-roof-awning (color ids, e.g. #blue-terracotta-white-mustard), or #cw1 … #cw5
+// for a colorway of the photographs. With no link, the last design made in this browser, else Colorway 1.
+import { COLORS, BY_ID, PARTS, PART_IDS, PRESETS, DEFAULT, STR, shown, fixedKey, miniHouse } from './data.js';
+import { createViewer } from './viewer.js';
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const STORE = 'sidesuites-design', LANG_KEY = 'sidesuite-lang';
+const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+const PART_VIEW = { walls: 'corner', door: 'front', roof: 'above', awning: 'grill' };
+
+let LANG = 'en';
+const t = (k, ...a) => { const v = (STR[LANG] && STR[LANG][k] != null) ? STR[LANG][k] : STR.en[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); };
+
+// ---------------------------------------------------------------- state
+function parse(s) {
+  let v = String(s || '').replace(/^#/, '').trim().toLowerCase();
+  try { v = decodeURIComponent(v); } catch (e) { /* keep it as it is */ }
+  const m = /^(?:cw|colorway-?)([1-5])$/.exec(v);
+  if (m) { const p = PRESETS[+m[1] - 1]; return { walls: p.walls, door: p.door, roof: p.roof, awning: p.awning }; }
+  const ids = v.split('-');
+  if (ids.length !== 4 || !ids.every(id => BY_ID[id])) return null;
+  return { walls: ids[0], door: ids[1], roof: ids[2], awning: ids[3] };
+}
+const codeOf = s => PART_IDS.map(id => s[id]).join('-');
+const presetOf = s => PRESETS.find(p => PART_IDS.every(id => p[id] === s[id])) || null;
+const nearestPreset = s => PRESETS.reduce((best, p) => {
+  const n = PART_IDS.filter(id => p[id] === s[id]).length; return n > best.n ? { p, n } : best;
+}, { p: PRESETS[0], n: -1 }).p;
+
+let state = (() => {
+  let s = parse(location.hash);
+  if (!s) { try { s = parse(localStorage.getItem(STORE)); } catch (e) { s = null; } }
+  return s || { walls: DEFAULT.walls, door: DEFAULT.door, roof: DEFAULT.roof, awning: DEFAULT.awning };
+})();
+let preview = null;          // { part, color } while a swatch is hovered
+let viewer = null;
+
+function save() {
+  const c = codeOf(state);
+  try { localStorage.setItem(STORE, c); } catch (e) { /* private mode: the link still holds it */ }
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + c); } catch (e) { /* file: or a sandbox */ }
+}
+
+// ---------------------------------------------------------------- the panel
+const els = { groups: $('#groups'), presets: $('#presets'), summary: $('#summary'), mix: $('#mixNote'), live: $('#live') };
+const swatches = {}, chosen = {}, groupEls = {};
+
+function buildPresets() {
+  els.presets.textContent = '';
+  PRESETS.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'preset'; b.dataset.n = p.n;
+    b.innerHTML = miniHouse(p) + '<span class="preset-n">' + p.n + '</span>';
+    b.addEventListener('click', () => applyPreset(p));
+    els.presets.appendChild(b);
+  });
+}
+function buildGroups() {
+  els.groups.textContent = '';
+  PARTS.forEach(p => {
+    const g = document.createElement('section'); g.className = 'group'; g.id = 'g-' + p.id; groupEls[p.id] = g;
+    g.setAttribute('aria-labelledby', 'h-' + p.id);
+    const head = document.createElement('div'); head.className = 'group-head';
+    const h = document.createElement('h2'); h.id = 'h-' + p.id;
+    const ch = document.createElement('span'); ch.className = 'chosen'; ch.id = 'c-' + p.id; chosen[p.id] = ch;
+    const eye = document.createElement('button'); eye.type = 'button'; eye.className = 'show-part'; eye.dataset.part = p.id;
+    eye.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1.8 10s3-5.6 8.2-5.6S18.2 10 18.2 10s-3 5.6-8.2 5.6S1.8 10 1.8 10Z"/><circle cx="10" cy="10" r="2.6"/></svg>';
+    eye.addEventListener('click', () => { if (viewer) { viewer.goView(PART_VIEW[p.id]); viewer.pulse(p.id); } });
+    head.appendChild(h); head.appendChild(ch); head.appendChild(eye); g.appendChild(head);
+    const row = document.createElement('div'); row.className = 'swatches'; row.setAttribute('role', 'radiogroup');
+    row.setAttribute('aria-labelledby', 'h-' + p.id); row.setAttribute('aria-describedby', 'c-' + p.id);
+    swatches[p.id] = {};
+    COLORS.forEach((c, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.setAttribute('role', 'radio');
+      const hex = shown(p.id, c.id).hex;
+      b.dataset.part = p.id; b.dataset.color = c.id; b.style.setProperty('--c', hex); b.style.setProperty('--k', luminance(hex) > 0.36 ? '#14283E' : '#FFFFFF');
+      b.addEventListener('click', () => pick(p.id, c.id));
+      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') startPreview(p.id, c.id); });
+      b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') endPreview(p.id); });
+      b.addEventListener('keydown', e => {
+        const k = e.key, n = COLORS.length; let j = -1;
+        if (k === 'ArrowRight' || k === 'ArrowDown') j = (i + 1) % n; else if (k === 'ArrowLeft' || k === 'ArrowUp') j = (i + n - 1) % n;
+        else if (k === 'Home') j = 0; else if (k === 'End') j = n - 1;
+        if (j < 0) return;
+        e.preventDefault(); pick(p.id, COLORS[j].id); swatches[p.id][COLORS[j].id].focus();
+      });
+      row.appendChild(b); swatches[p.id][c.id] = b;
+    });
+    g.appendChild(row);
+    const note = document.createElement('p'); note.className = 'note'; note.id = 'n-' + p.id; g.appendChild(note);
+    els.groups.appendChild(g);
+  });
+}
+
+// relative luminance of an sRGB hex (WCAG), to pick a dark or a white tick on a swatch
+function luminance(hex) {
+  const n = parseInt(hex.slice(1), 16), ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * ch(n >> 16) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+}
+function nameFor(partId, colorId) {
+  const s = shown(partId, colorId, LANG);
+  if (partId === 'awning') return s.name + ' ' + s.no;
+  return s.name;
+}
+function summaryFor(partId, colorId) {
+  const s = shown(partId, colorId, LANG);
+  if (partId === 'roof') return t('sum_roof', s.name) + (s.standIn ? ' (' + t('standin') + ')' : '');
+  if (partId === 'awning') return t('sum_awn', s.name, s.no);
+  return t('sum_paint', s.name);
+}
+
+function paint() {
+  const p = presetOf(state);
+  $$('.preset', els.presets).forEach(b => {
+    const n = +b.dataset.n, on = !!(p && p.n === n);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', t('preset_aria', n)); b.title = t('preset', n);
+  });
+  els.mix.textContent = p ? t('preset', p.n) : t('mix');
+  PARTS.forEach(part => {
+    const label = t('part_' + part.id);
+    $('#h-' + part.id).textContent = label;
+    $('#n-' + part.id).textContent = t('note_' + part.id);
+    const eye = $('.show-part', groupEls[part.id]); eye.setAttribute('aria-label', t('show_part', label)); eye.title = t('show_part', label);
+    const pv = preview && preview.part === part.id ? preview.color : null;
+    chosen[part.id].textContent = nameFor(part.id, pv || state[part.id]);
+    chosen[part.id].classList.toggle('is-preview', !!pv && pv !== state[part.id]);
+    COLORS.forEach(c => {
+      const b = swatches[part.id][c.id], on = c.id === state[part.id];
+      b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+      b.setAttribute('aria-label', nameFor(part.id, c.id)); b.title = nameFor(part.id, c.id);
+    });
+  });
+  els.summary.textContent = '';
+  PARTS.forEach(part => {
+    const dt = document.createElement('dt'); dt.textContent = t('part_' + part.id);
+    const dd = document.createElement('dd'), dot = document.createElement('span');
+    dot.className = 'dot'; dot.style.background = shown(part.id, state[part.id]).hex;
+    dd.appendChild(dot); dd.appendChild(document.createTextNode(summaryFor(part.id, state[part.id])));
+    els.summary.appendChild(dt); els.summary.appendChild(dd);
+  });
+  const walk = $('#ctaWalk'); if (walk) walk.href = '/walkthrough/one-bedroom/';
+  paintFallback();
+}
+
+// ---------------------------------------------------------------- changes
+function toModel(partId, colorId, dur) { if (viewer) viewer.setColor(partId, shown(partId, colorId).hex, dur); }
+function pick(partId, colorId) {
+  preview = null;
+  const was = state[partId];
+  state = Object.assign({}, state, { [partId]: colorId });
+  toModel(partId, colorId, 0.45);
+  paint(); save();
+  if (viewer) { viewer.reveal([partId]); if (was !== colorId) viewer.pulse(partId); }
+  announce(t('part_' + partId) + ': ' + nameFor(partId, colorId));
+}
+function applyPreset(p) {
+  preview = null;
+  const next = { walls: p.walls, door: p.door, roof: p.roof, awning: p.awning };
+  const changed = PART_IDS.filter(id => next[id] !== state[id]);
+  state = next;
+  PART_IDS.forEach((id, i) => {
+    if (reduceMotion || !viewer) toModel(id, state[id], 0);
+    else setTimeout(() => { if (state[id] === next[id]) toModel(id, next[id], 0.5); }, i * 90);
+  });
+  paint(); save();
+  if (viewer && changed.length) viewer.reveal(PART_IDS);
+  announce(t('preset', p.n));
+}
+let previewTimer = 0;
+function startPreview(partId, colorId) {
+  clearTimeout(previewTimer);
+  preview = { part: partId, color: colorId };
+  if (colorId !== state[partId]) toModel(partId, colorId, 0.2);
+  paint();
+}
+function endPreview(partId) {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    if (!preview || preview.part !== partId) return;
+    const back = preview.color !== state[partId]; preview = null;
+    if (back) toModel(partId, state[partId], 0.24);
+    paint();
+  }, 60);
+}
+function announce(s) { if (els.live) { els.live.textContent = ''; setTimeout(() => { els.live.textContent = s; }, 30); } }
+window.addEventListener('hashchange', () => {
+  const s = parse(location.hash); if (!s || codeOf(s) === codeOf(state)) return;
+  state = s; PART_IDS.forEach(id => toModel(id, state[id], 0.45)); paint(); save();
+});
+
+// ---------------------------------------------------------------- the canvas: hover labels, clicks, views
+const stage = $('#stage'), canvas = $('#view'), tip = $('#tip'), hint = $('#hint');
+let tipTimer = 0;
+function showTip(h, x, y, linger) {
+  clearTimeout(tipTimer);
+  if (!h) { tip.classList.remove('is-on'); return; }
+  const b = $('b', tip), s = $('span', tip);
+  if (h.part) {
+    b.textContent = t('part_' + h.part) + ' · ' + nameFor(h.part, preview && preview.part === h.part ? preview.color : state[h.part]);
+    s.textContent = t(coarse ? 'tip_change_touch' : 'tip_change_mouse');
+    tip.classList.add('is-part');
+  } else {
+    b.textContent = t(fixedKey(h.mat)); s.textContent = t('tip_fixed');
+    tip.classList.remove('is-part');
+  }
+  const r = stage.getBoundingClientRect();
+  let lx = x - r.left + 16, ly = y - r.top + 18;
+  tip.classList.add('is-on');
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  if (lx + tw > r.width - 8) lx = x - r.left - tw - 12;
+  if (ly + th > r.height - 8) ly = y - r.top - th - 14;
+  tip.style.transform = 'translate(' + Math.max(8, lx) + 'px,' + Math.max(8, ly) + 'px)';
+  if (linger) tipTimer = setTimeout(() => tip.classList.remove('is-on'), linger);
+}
+function focusGroup(partId) {
+  const g = groupEls[partId]; if (!g) return;
+  g.classList.remove('is-flash'); void g.offsetWidth; g.classList.add('is-flash');
+  g.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+let hinted = false;
+function dropHint() { if (!hinted) { hinted = true; hint.classList.add('is-gone'); } }
+
+$$('.views button').forEach(b => b.addEventListener('click', () => { if (viewer) { viewer.goView(b.dataset.view); dropHint(); } }));
+$('#zoomIn').addEventListener('click', () => { if (viewer) viewer.zoom(0.72); });
+$('#zoomOut').addEventListener('click', () => { if (viewer) viewer.zoom(1 / 0.72); });
+$('#zoomReset').addEventListener('click', () => { if (viewer) viewer.goView('front'); });
+
+// ---------------------------------------------------------------- share and save
+const shareBtn = $('#share'), saveBtn = $('#save');
+shareBtn.addEventListener('click', () => {
+  save();
+  const url = location.href;
+  const label = $('span', shareBtn);
+  const done = msg => { label.textContent = msg; announce(msg); setTimeout(() => { label.textContent = t('share'); }, 2200); };
+  if (coarse && navigator.share) { navigator.share({ title: t('doc_title'), url }).catch(() => {}); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done(t('copied')), () => done(t('copy_fail')));
+  else done(t('copy_fail'));
+});
+saveBtn.addEventListener('click', () => {
+  if (!viewer) return;
+  viewer.snapshot().then(blob => {
+    if (!blob) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sidesuites-' + codeOf(state) + '.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+});
+
+// ---------------------------------------------------------------- no 3D: the photograph of the closest colorway
+let no3d = false;
+function paintFallback() {
+  if (!no3d) return;
+  const p = presetOf(state) || nearestPreset(state), fb = $('#fallback');
+  const src = '/img/colorways/colorway-' + p.n + '-front-';
+  $('source', fb).srcset = src + '960.webp 960w, ' + src + '1440.webp 1440w, ' + src + '2000.webp 2000w';
+  const img = $('img', fb);
+  img.srcset = src + '960.jpg 960w, ' + src + '1440.jpg 1440w, ' + src + '2000.jpg 2000w'; img.src = src + '960.jpg';
+  img.alt = t('photo_alt', p.n);
+  $('p', fb).textContent = t('no3d') + ' ' + t('preset', p.n) + '.';
+}
+function showNo3d(msg) {
+  no3d = true;
+  stage.classList.add('is-no3d'); $('#load').hidden = true; $('#fallback').hidden = false; canvas.hidden = true;
+  $$('.views, .zoom, .hint').forEach(e => { e.hidden = true; }); saveBtn.hidden = true;
+  paintFallback();
+  if (msg) $('p', $('#fallback')).textContent = msg;
+}
+
+// ---------------------------------------------------------------- language and the bar
+function setLang(l, remember) {
+  LANG = l === 'es' ? 'es' : 'en';
+  document.documentElement.lang = LANG; document.title = t('doc_title');
+  $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  $$('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
+  $$('.lang').forEach(b => { b.textContent = t('lang_btn'); b.setAttribute('aria-label', t('lang_aria')); b.setAttribute('lang', LANG === 'en' ? 'es' : 'en'); });
+  hint.textContent = t(coarse ? 'hint_touch' : 'hint_mouse');
+  $('.panel .lede').textContent = t(coarse ? 'lede_touch' : 'lede');
+  if (remember) { try { localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* not stored */ } }
+  paint();
+}
+$$('.lang').forEach(b => b.addEventListener('click', () => setLang(LANG === 'en' ? 'es' : 'en', true)));
+(() => {
+  const btn = $('#menuBtn'), menu = $('#site-menu'), nav = $('#nav'); if (!btn || !menu) return;
+  const open = () => btn.getAttribute('aria-expanded') === 'true';
+  const set = (o, f) => { btn.setAttribute('aria-expanded', o ? 'true' : 'false'); menu.classList.toggle('open', o); if (o && f) { const a = menu.querySelector('a'); if (a) a.focus(); } };
+  btn.addEventListener('click', () => set(!open(), true));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && open()) { set(false); btn.focus(); } });
+  document.addEventListener('click', e => { if (open() && (!e.target.closest('.nav') || e.target.matches('.nav'))) set(false); });
+  nav.addEventListener('focusout', e => { if (e.relatedTarget && !nav.contains(e.relatedTarget) && open()) set(false); });
+  const wide = window.matchMedia('(min-width: 900px)'); const onWide = () => { if (wide.matches) set(false); };
+  if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
+})();
+
+// ---------------------------------------------------------------- boot
+buildPresets(); buildGroups();
+{
+  const q = new URLSearchParams(location.search).get('lang'); let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch (e) { saved = null; }
+  setLang(q === 'es' || q === 'en' ? q : (saved === 'es' ? 'es' : 'en'), q === 'es' || q === 'en');
+}
+save();
+
+function webglOK() {
+  try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; }
+}
+if (!webglOK()) showNo3d();
+else {
+  const bar = $('#bar'), RAW = 801000;
+  const show = f => { bar.style.transform = 'scaleX(' + Math.max(0.04, Math.min(1, f)).toFixed(3) + ')'; };
+  show(0.04);
+  const read = () => fetch('unit.json?v=' + (document.documentElement.dataset.v || '1')).then(res => {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.body || !res.body.getReader) return res.json();
+    const rd = res.body.getReader(), chunks = []; let got = 0;
+    const pump = () => rd.read().then(({ done, value }) => {
+      if (done) { const all = new Uint8Array(got); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; }); return JSON.parse(new TextDecoder().decode(all)); }
+      chunks.push(value); got += value.length; show(0.04 + 0.86 * got / RAW); return pump();
+    });
+    return pump();
+  });
+  read().then(D => {
+    show(0.95);
+    try {
+      viewer = createViewer(canvas, D, {
+        onFirstFrame() { show(1); stage.classList.add('is-ready'); setTimeout(() => { $('#load').hidden = true; }, 700); },
+        onHover(h, x, y) {
+          if (h) showTip(h, x, y); else showTip(null);
+          PART_IDS.forEach(id => groupEls[id].classList.toggle('is-hot', !!(h && h.part === id)));
+        },
+        onClick(h, x, y, touch) {
+          dropHint();
+          if (!h) { showTip(null); return; }
+          if (touch) showTip(h, x, y, 1800);
+          if (h.part) { viewer.pulse(h.part); focusGroup(h.part); }
+        },
+        onView(name) { $$('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false')); },
+        onInteract: dropHint
+      });
+    } catch (e) { showNo3d(); return; }
+    PART_IDS.forEach(id => toModel(id, state[id], 0));
+    viewer.start(true);
+    window.__design = { viewer, state: () => codeOf(state) };
+  }).catch(() => {
+    $('#load').classList.add('is-error'); $('#loadText').textContent = t('load_fail');
+  });
+}

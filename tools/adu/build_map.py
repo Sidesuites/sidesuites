@@ -174,15 +174,15 @@ CUSTOMER_HEAD = f"""<meta name="robots" content="index, follow">
 <meta property="og:url" content="{CANONICAL}">
 <meta property="og:title" content="{_TITLE}">
 <meta property="og:description" content="{_DESC}">
-<meta property="og:image" content="{SITE}/img/sidesuites-og.jpg">
+<meta property="og:image" content="{SITE}/img/sidesuites-og-cw.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: wood siding, a terracotta roof and a butter-yellow door, with stepping stones across the lawn and palms all around.">
+<meta property="og:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: light green walls with wood-look panels, a mustard front door with wood steps, and a white awning over the grill. An AI rendering made from our 3D model.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{_TITLE}">
 <meta name="twitter:description" content="{_DESC}">
-<meta name="twitter:image" content="{SITE}/img/sidesuites-og.jpg">
-<meta name="twitter:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: wood siding, a terracotta roof and a butter-yellow door, with stepping stones across the lawn and palms all around.">
+<meta name="twitter:image" content="{SITE}/img/sidesuites-og-cw.jpg">
+<meta name="twitter:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: light green walls with wood-look panels, a mustard front door with wood steps, and a white awning over the grill. An AI rendering made from our 3D model.">
 <script type="application/ld+json">{_LD}</script>"""
 
 # The old customer URL (/internal/adu-check/) forwards to /check-my-lot/, keeping ?address=... and #hash.

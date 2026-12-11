@@ -1,0 +1,154 @@
+/* /design/: the 3D color picker.
+   A wide screen: the site bar, then the 3D stage beside a panel of swatches (the page itself does not scroll; the panel does).
+   A phone: the stage sticks under the bar and the panel scrolls beneath it, so the model stays in view while picking.
+   The stage is a daylight scene in either appearance, so its overlays use fixed light colours; the panel follows the
+   site's tokens (light and dark). Rules of site.css hold: no underlines, buttons never lift, presses scale to .97. */
+
+.design-page{--panel-w:clamp(360px,30vw,430px)}
+.stage{position:relative;overflow:hidden;background:linear-gradient(180deg,#5d8fd0 0%,#9dbfe4 34%,#dfe9f2 58%,#a7bf8c 58.4%,#6f9443 100%);color:#14283E;isolation:isolate}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;opacity:0;transition:opacity .7s var(--ease-enter)}
+.stage.is-ready #view{opacity:1}
+#view.is-part{cursor:pointer}
+#view.is-dragging{cursor:grabbing}
+#view:focus-visible{box-shadow:inset 0 0 0 3px #F2D479,inset 0 0 0 5px #14283E}
+
+/* the side-by-side room */
+@media (min-width:900px),(min-width:600px) and (orientation:landscape) and (max-height:620px){
+  html:has(body.design-page){height:100%}
+  body.design-page{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .design-page .nav{flex:none}
+  .studio{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--panel-w)}
+  .panel{overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--line)}
+}
+@media (min-width:600px) and (max-width:899.98px) and (orientation:landscape) and (max-height:620px){
+  .design-page{--panel-w:clamp(290px,40vw,380px)}
+}
+/* the phone: the stage sticks under the bar */
+@media not all and (min-width:900px){
+  @media not all and (min-width:600px) and (orientation:landscape) and (max-height:620px){
+    .stage{position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top,0px));z-index:5;height:clamp(280px,50svh,560px);box-shadow:0 1px 0 rgba(20,40,62,.12)}
+    .panel{position:relative;z-index:1}
+    .group,.presets-box{scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + clamp(280px,50svh,560px) + 12px)}
+  }
+}
+
+/* ---------------- the stage's overlays */
+.load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;font-weight:500;font-size:1rem;transition:opacity .6s var(--ease);z-index:2}
+.load p{margin:0;background:rgba(255,255,255,.82);padding:6px 14px;border-radius:var(--pill)}
+.stage.is-ready .load{opacity:0;pointer-events:none}
+.load-bar{width:220px;max-width:60vw;height:4px;border-radius:4px;background:rgba(20,40,62,.16);overflow:hidden}
+.load-bar i{display:block;height:100%;background:#14283E;transform-origin:left center;transform:scaleX(.04);transition:transform .35s var(--ease)}
+.load.is-error .load-bar{display:none}
+
+.views{position:absolute;left:14px;top:14px;right:72px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:3}
+.views button{pointer-events:auto;min-height:38px;padding:0 14px;border-radius:var(--pill);border:1px solid rgba(20,40,62,.16);background:rgba(255,255,255,.9);color:#14283E;font:600 .875rem/1 var(--font);letter-spacing:0;white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background-color .15s var(--ease-apple),color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+@media (hover:hover){.views button:hover{background:#fff;border-color:rgba(20,40,62,.4)}}
+.views button:active{transform:scale(.97)}
+.views button[aria-pressed="true"]{background:#14283E;border-color:#14283E;color:#fff}
+.views button:focus-visible,.zoom button:focus-visible{outline:2px solid #14283E;outline-offset:2px}
+
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;border-radius:14px;background:rgba(255,255,255,.92);border:1px solid rgba(20,40,62,.14);box-shadow:0 6px 18px -8px rgba(20,40,62,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:3}
+.zoom button{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:#14283E;cursor:pointer;padding:0;border-radius:13px;transition:background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.zoom button+button{border-top:1px solid rgba(20,40,62,.12);border-radius:0}
+.zoom button:last-child{border-radius:0 0 13px 13px}
+.zoom button:first-child{border-radius:13px 13px 0 0}
+@media (hover:hover){.zoom button:hover{background:rgba(20,40,62,.06)}}
+.zoom button:active{background:rgba(20,40,62,.1);transform:scale(.97)}
+.zoom svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;max-width:calc(100% - 140px);padding:8px 15px;border-radius:var(--pill);background:rgba(20,40,62,.74);color:#fff;font-size:.875rem;font-weight:500;line-height:1.3;text-align:center;pointer-events:none;transition:opacity .6s var(--ease);z-index:3}
+.hint.is-gone{opacity:0}
+.stage:not(.is-ready) .hint,.stage:not(.is-ready) .views,.stage:not(.is-ready) .zoom{opacity:0;pointer-events:none}
+.views,.zoom{transition:opacity .5s var(--ease)}
+
+.tip{position:absolute;left:0;top:0;z-index:4;display:flex;flex-direction:column;gap:1px;max-width:260px;padding:8px 12px 9px;border-radius:10px;background:#fff;color:#14283E;box-shadow:0 10px 26px -10px rgba(20,40,62,.45),0 0 0 1px rgba(20,40,62,.08);font-size:.875rem;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .12s var(--ease-apple)}
+.tip.is-on{opacity:1}
+.tip b{font-weight:600}
+.tip span{color:#5D6D7E;font-size:.8125rem}
+.tip.is-part span{color:#245A88;font-weight:600}
+
+.fallback{position:absolute;inset:0;margin:0;z-index:2}
+.fallback picture,.fallback img{display:block;width:100%;height:100%}
+.fallback img{object-fit:cover;object-position:70% 55%}
+.fallback p{position:absolute;left:14px;right:14px;bottom:14px;margin:0;padding:10px 13px;border-radius:10px;background:rgba(255,255,255,.93);color:#14283E;font-size:.9375rem;line-height:1.45}
+
+/* ---------------- the panel */
+.panel{background:var(--paper);color:var(--ink);padding:clamp(22px,2.4vw,32px) clamp(20px,2.2vw,30px) 30px;display:flex;flex-direction:column;gap:24px;outline:none}
+.panel-head .eyebrow{margin-bottom:.7rem;font-size:1rem}
+.panel h1{margin:0;font-size:clamp(2.25rem,1.7rem + 1.5vw,3rem)}
+.panel .lede{margin:.7rem 0 0;color:var(--text-2,var(--ink));font-size:1rem;line-height:1.55}
+.panel h2{margin:0;font:600 1.0625rem/1.3 var(--font);letter-spacing:0}
+.group-head{display:flex;align-items:center;gap:.5rem;min-height:32px;margin-bottom:.75rem}
+.chosen{margin-left:auto;color:var(--muted);font-size:.9375rem;line-height:1.3;text-align:right}
+.chosen.is-preview{color:var(--ink);font-style:italic}
+.show-part{flex:none;width:34px;height:34px;margin-right:-6px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;padding:0;transition:background-color .15s var(--ease-apple),color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.show-part svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+@media (hover:hover){.show-part:hover{background:var(--tint);color:var(--ink)}}
+.show-part:active{background:var(--tint-2);transform:scale(.97)}
+
+.presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.preset{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:7px 4px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;transition:border-color .15s var(--ease-apple),background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.preset .mini{display:block;width:100%;max-width:64px;height:auto}
+.preset-n{font:600 .8125rem/1.2 var(--font)}
+@media (hover:hover){.preset:hover{border-color:var(--field-line)}}
+.preset:active{transform:scale(.97)}
+.preset[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+
+.groups{display:flex;flex-direction:column}
+.group{position:relative;isolation:isolate;padding:16px 0 18px;border-top:1px solid var(--line)}
+.group:last-child{padding-bottom:0}
+.group::before{content:"";position:absolute;inset:4px -12px 0;border-radius:14px;background:var(--accent);opacity:0;z-index:-1;pointer-events:none}
+.group.is-flash::before{animation:flash 1.2s var(--ease)}
+@keyframes flash{12%{opacity:.34}to{opacity:0}}
+.swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:4px}
+.sw{--ring:transparent;position:relative;width:100%;max-width:46px;aspect-ratio:1;justify-self:center;border:0;padding:0;border-radius:50%;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(20,40,62,.2),0 0 0 3px var(--paper),0 0 0 5px var(--ring);transition:box-shadow .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.sw::after{content:"";position:absolute;inset:28%;background:var(--k,#14283E);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5 8.2 14.5 16 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5 8.2 14.5 16 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;opacity:0;transform:scale(.6);transition:opacity .15s var(--ease-apple),transform .2s var(--ease)}
+@media (hover:hover){.sw:hover{--ring:var(--field-line)}}
+.sw:active{transform:scale(.94)}
+.sw[aria-checked="true"]{--ring:var(--ink)}
+.sw[aria-checked="true"]::after{opacity:1;transform:none}
+.sw:focus-visible{outline:2px solid var(--focus);outline-offset:6px;border-radius:50%}
+.note{margin:.8rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
+
+.summary{border-top:1px solid var(--line);padding-top:18px}
+.summary h2{margin-bottom:.7rem}
+.summary dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:.9375rem;line-height:1.4}
+.summary dt{color:var(--muted)}
+.summary dd{margin:0;display:flex;align-items:center;gap:8px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(20,40,62,.25)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tools .btn{gap:.5rem;padding:0 1rem}
+.tools svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.ctas .btn{flex:1 1 auto}
+.fine{border-top:1px solid var(--line);padding-top:18px;font-size:.875rem;line-height:1.55;color:var(--muted)}
+.fine h2{font-size:.9375rem;color:var(--ink);margin-bottom:.35rem}
+.fine p{margin:0 0 .6rem}
+.fine p:last-child{margin-bottom:0}
+.noscript{margin:0;padding:20px var(--gut-l);background:var(--paper-2,#F4F1EA)}
+
+/* small phones: the view pills scroll sideways in one line */
+@media (max-width:599.98px){
+  .views{flex-wrap:nowrap;overflow-x:auto;right:0;left:0;top:10px;padding:0 10px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent)}
+  .views::-webkit-scrollbar{display:none}
+  .views button{min-height:36px;padding:0 12px;font-size:.8125rem}
+  .zoom{right:10px;bottom:10px}
+  .zoom button{width:42px;height:42px}
+  .hint{bottom:12px;max-width:calc(100% - 80px);font-size:.8125rem;left:calc(50% - 22px)}
+  .presets{gap:6px}
+  .swatches{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  #view,.load,.hint,.views,.zoom,.tip{transition:none}
+  .group.is-flash::before{animation:none}
+  .sw,.preset,.views button,.zoom button,.show-part{transition:none}
+  .sw:active,.preset:active,.views button:active,.zoom button:active,.show-part:active{transform:none}
+}
+@media (forced-colors:active){
+  .sw{forced-color-adjust:none}
+  .sw[aria-checked="true"]{outline:3px solid CanvasText;outline-offset:3px}
+  .preset[aria-pressed="true"]{outline:3px solid CanvasText}
+}
+/* the part under the pointer on the model lights its group in the panel */
+.group.is-hot .group-head h2{color:var(--link)}
+.group.is-hot::before{opacity:.12;transition:opacity .2s var(--ease)}
