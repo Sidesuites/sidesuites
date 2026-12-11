@@ -45,6 +45,9 @@ button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
       <h2>Leaderboard (top 100)</h2>
       <p class="sub">Highlighted rows are the finalists. "Same phone" means another account uses the same phone number: one person, one account.</p>
       <div id="top"></div>
+      <h2>Weekly prizes</h2>
+      <p class="sub">The top scores each week (Monday to Sunday, Eastern Time), from counted rounds only. Today's-yard rounds don't count here.</p>
+      <div id="weekly"></div>
       <h2>Live final round</h2>
       <p class="sub">Each finalist plays one supervised round on this device, on the same yard (same seed). Highest score wins; a tie goes to fewer swings, then a replay. Results stay on this device.</p>
       <p><button id="newSeed" class="ghost">New finals yard</button> <span id="seed"></span></p>
@@ -71,16 +74,20 @@ button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
       data = r; rounds = {}; r.review.concat(r.replays).forEach(function (x) { rounds[x.round] = x; });
       $('state').innerHTML = 'Contest game: <b>' + esc(game().name) + '</b>. Contest is <b>' + esc(r.contest) + '</b> (closes ' + when(r.closes) + ' ET). <a href="' + esc(r.sheet) + '" target="_blank">Open the Sheet</a>.';
       $('review').innerHTML = r.review.length ? '<table><tr><th>Player</th><th>Score</th><th>Swings</th><th>Why</th><th>Played</th><th></th></tr>' + r.review.map(function (x) {
-        return '<tr><td>' + esc(x.email) + '</td><td>' + x.score + '</td><td>' + esc(x.swings) + ' (' + esc(x.misses) + ' missed)</td><td class="flag">' + esc(x.flags) + '</td><td>' + when(x.received) +
+        return '<tr><td>' + esc(x.email) + (x.mode === 'daily' ? '<br><span class="flag">today\'s yard</span>' : '') + '</td><td>' + x.score + '</td><td>' + esc(x.swings) + ' (' + esc(x.misses) + ' missed)</td><td class="flag">' + esc(x.flags) + '</td><td>' + when(x.received) +
           '</td><td><button class="ghost" data-watch="' + esc(x.round) + '">Watch</button><button data-ok="' + esc(x.round) + '">Approve</button><button class="ghost" data-no="' + esc(x.round) + '">Reject</button></td></tr>';
       }).join('') + '</table>' : '<p class="empty">Nothing to review.</p>';
       var byEmail = {}; r.replays.forEach(function (x) { byEmail[String(x.email).toLowerCase()] = x; });
-      $('top').innerHTML = r.top.length ? '<table><tr><th>#</th><th>Name</th><th>Contact</th><th>ZIP</th><th>Owns</th><th>Score</th><th>Swings</th><th>Reached</th><th>Rounds</th><th></th></tr>' + r.top.map(function (x) {
+      $('top').innerHTML = r.top.length ? '<table><tr><th>#</th><th>Name</th><th>Contact</th><th>ZIP</th><th>Yard</th><th>Score</th><th>Swings</th><th>Reached</th><th>Rounds</th><th></th></tr>' + r.top.map(function (x) {
         var rp = byEmail[x.email];
         return '<tr class="' + (x.rank <= r.finalists ? 'fin' : '') + '"><td>' + x.rank + '</td><td>' + esc(x.name) + (x.handle ? '<br>@' + esc(x.handle) : '') + '</td><td>' + esc(x.email) + '<br>' + esc(x.phone) + (x.samePhone ? ' <span class="flag">same phone</span>' : '') +
-          '</td><td>' + esc(x.zip) + '</td><td>' + esc(x.homeowner) + '</td><td><b>' + x.score + '</b></td><td>' + x.swings + '</td><td>' + when(x.at) + '</td><td>' + esc(x.rounds) +
+          '</td><td>' + esc(x.zip) + '</td><td>' + (x.homeowner === 'Yes' ? 'Owns' : 'Doesn\'t own') + (x.address ? '<br>' + esc(x.address) : '') + (x.lot ? '<br><b>' + esc(x.lot) + '</b>' : '') + '</td><td><b>' + x.score + '</b></td><td>' + x.swings + '</td><td>' + when(x.at) + '</td><td>' + esc(x.rounds) +
           '</td><td>' + (rp ? '<button class="ghost" data-watch="' + esc(rp.round) + '">Watch</button>' : '') + '<button class="ghost" data-dq="' + x.player + '">Disqualify</button></td></tr>';
       }).join('') + '</table>' : '<p class="empty">No scores yet.</p>';
+      $('weekly').innerHTML = (r.weekly || []).length ? '<table><tr><th>Week</th><th>Place</th><th>Player</th><th>Contact</th><th>Score</th><th></th></tr>' + r.weekly.map(function (w) {
+        return w.top.map(function (x, i) { return '<tr' + (i === 0 ? ' class="fin"' : '') + '><td>' + (i === 0 ? esc(w.week) : '') + '</td><td>' + (i + 1) + '</td><td>' + esc(x.name) + (x.handle ? ' @' + esc(x.handle) : '') +
+          '</td><td>' + esc(x.email) + '<br>' + esc(x.phone) + '</td><td><b>' + x.score + '</b></td><td>' + (rounds[x.round] ? '<button class="ghost" data-watch="' + esc(x.round) + '">Watch</button>' : '') + '</td></tr>'; }).join('');
+      }).join('') + '</table>' : '<p class="empty">No counted rounds yet.</p>';
       finals();
     }, function () { $('state').textContent = 'Could not reach the server.'; });
   }

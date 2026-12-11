@@ -99,3 +99,7 @@ button{font:inherit;cursor:pointer}
 .msg{margin:0;color:#8A2A18;font-size:14px;min-height:1em}
 .hp{position:absolute;left:-9999px;width:1px;height:1px}
 .sheet .fine{color:#7A6A55}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:999px;padding:7px 12px;min-height:36px;background:rgba(239,210,120,.12);color:var(--cream);font-weight:600;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
+.lot{font-size:17px;font-weight:600;margin:4px 0}

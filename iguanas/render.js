@@ -6,6 +6,7 @@ var IguanaArt = (function () {
   var C = IguanaCore, W = C.W, H = C.H, TAU = Math.PI * 2;
   var SKIN = [['#6E9A3A', '#4E7428', '#A9C76A'], ['#A87A4E', '#7C5634', '#D2B08A'], ['#7E8F74', '#5A6A50', '#B7C3A9']];
   var GOLD = ['#E8B730', '#B98A12', '#FFE58A'];
+  var BOSS = ['#B4703F', '#6E6A66', '#D9B48C'];   // the big orange-gray one from the videos
 
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   function circle(ctx, x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill(); }
@@ -77,7 +78,7 @@ var IguanaArt = (function () {
 
   // ---------------------------------------------------------------- characters
   function iguana(ctx, g, tick, peek) {
-    var pal = g.kind === 'gold' ? GOLD : SKIN[g.id % 3], s = g.size, a = Math.atan2(g.hy, g.hx), step = Math.sin((tick + g.id * 7) * 0.45) * 5;
+    var pal = g.kind === 'gold' ? GOLD : g.kind === 'boss' ? BOSS : SKIN[g.id % 3], s = g.size, a = Math.atan2(g.hy, g.hx), step = Math.sin((tick + g.id * 7) * 0.45) * 5;
     ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(a); ctx.scale(s, s);
     ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(-8, 5, 34, 10, 0, 0, TAU); ctx.fill();
     if (!g.tailless) {   // tail, banded
@@ -93,6 +94,10 @@ var IguanaArt = (function () {
     ctx.fillStyle = pal[0]; ctx.beginPath(); ctx.ellipse(22, 0, 9, 7, 0, 0, TAU); ctx.fill();   // head
     ctx.fillStyle = pal[2]; ctx.beginPath(); ctx.ellipse(20, 6, 5, 4, 0, 0, TAU); ctx.fill();   // dewlap
     circle(ctx, 25, -4, 2.2, '#1B1B1B'); circle(ctx, 25, 4, 2.2, '#1B1B1B'); circle(ctx, 25.6, -4.6, 0.8, '#fff'); circle(ctx, 25.6, 3.4, 0.8, '#fff');
+    if (g.kind === 'boss') {   // a crest and a scar, so it reads as the big one
+      ctx.fillStyle = '#6E6A66'; for (var c = -10; c <= 16; c += 4) { ctx.beginPath(); ctx.moveTo(c - 2, -2); ctx.lineTo(c, -9); ctx.lineTo(c + 2, -2); ctx.fill(); }
+      ctx.strokeStyle = '#4A3A2E'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(19, -6); ctx.lineTo(24, 0); ctx.stroke();
+    }
     if (g.kind === 'gold') { ctx.strokeStyle = 'rgba(255,255,255,' + (0.4 + 0.4 * Math.sin(tick * 0.3)) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, 24, 13, 0, 0, TAU); ctx.stroke(); }
     ctx.restore();
   }
@@ -145,13 +150,23 @@ var IguanaArt = (function () {
     ctx.strokeStyle = '#6E9A3A'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(0, w, -22, -w); ctx.stroke(); ctx.restore();
   }
   // the net: a hoop with mesh on a handle. swing 0..1 animates a swoop; frozen draws it iced over
-  function net(ctx, x, y, swing, frozen) {
+  function goldCoconut(ctx, m, tick) {
+    ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.landed < 0 ? tick * 0.08 : (tick - m.landed) * 0.3);
+    var g = ctx.createRadialGradient(-4, -5, 2, 0, 0, 15); g.addColorStop(0, '#FFF3B0'); g.addColorStop(0.5, '#F2C232'); g.addColorStop(1, '#A87A10');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#7A5508'; [[-3, -4], [2, -5], [-0.5, 0]].forEach(function (h) { ctx.beginPath(); ctx.arc(h[0], h[1], 1.8, 0, TAU); ctx.fill(); });
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,240,160,' + (0.5 + 0.5 * Math.sin(tick * 0.4)) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, 18, 0, TAU); ctx.stroke();
+  }
+  function net(ctx, x, y, swing, frozen, r) {
+    r = r || C.NET_R;
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5 + (swing > 0 ? Math.sin(swing * Math.PI) * 0.9 : 0));
     ctx.strokeStyle = frozen ? '#9FB8C8' : '#6B4A2B'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(10, 10); ctx.lineTo(40, 44); ctx.stroke();
-    ctx.strokeStyle = frozen ? '#CFE6F5' : '#3A3A3A'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, C.NET_R + 4, 0, TAU); ctx.stroke();
+    var big = r > C.NET_R, k = r + 3;
+    ctx.strokeStyle = frozen ? '#CFE6F5' : big ? '#D9A520' : '#3A3A3A'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, TAU); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 0.8;
-    for (var i = -12; i <= 12; i += 6) { ctx.beginPath(); ctx.moveTo(i, -13); ctx.lineTo(i, 13); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-13, i); ctx.lineTo(13, i); ctx.stroke(); }
+    for (var i = -k + 1; i <= k - 1; i += 6) { ctx.beginPath(); ctx.moveTo(i, -k); ctx.lineTo(i, k); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k, i); ctx.lineTo(k, i); ctx.stroke(); }
     ctx.restore();
   }
 
@@ -178,6 +193,11 @@ var IguanaArt = (function () {
     all.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { if (o.f) o.f(); });
     canopy(ctx, tick);
     s.mangoes.forEach(function (m) { mango(ctx, m, tick); });
+    (s.coconuts || []).forEach(function (m) { goldCoconut(ctx, m, tick); });
+    s.iguanas.forEach(function (g) {   // the boss's hits left
+      if (g.kind !== 'boss' || g.state === 'hide') return;
+      for (var h = 0; h < C.BOSS_HP; h++) circle(ctx, g.x - 10 + h * 10, g.y - 30, 3.5, h < g.hp ? '#E2573B' : 'rgba(41,30,23,.4)');
+    });
   }
   return { frame: frame, net: net, iguana: iguana, rr: rr, background: background, canopy: canopy, mango: mango };
 })();

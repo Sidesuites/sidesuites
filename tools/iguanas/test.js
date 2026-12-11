@@ -15,9 +15,9 @@ function bot(seed, react, jitter, rnd) {
   const s = Core.create(seed), taps = [];
   while (!s.over) {
     let now = [];
-    if (s.tick >= s.nextSwing && s.tick >= s.frozenUntil && rnd() < (react > 20 ? 0.06 : 1)) {
-      const g = s.iguanas.filter(g => Core.catchable(g) && g.x > 0 && g.x < 360 && g.y > 0 && g.y < 640 && g.seen >= 0 && s.tick - g.seen >= react)[0];
-      if (g) { const a = rnd() * 6.283, d = jitter * rnd() + (jitter && rnd() < 0.12 ? 45 : 0); now = [[Math.max(0, Math.min(360, Math.round(g.x + Math.cos(a) * d))), Math.max(0, Math.min(640, Math.round(g.y + Math.sin(a) * d)))]]; taps.push([s.tick].concat(now[0])); }
+    if (s.tick >= s.nextSwing && s.tick >= s.frozenUntil && rnd() < (react > 20 ? 0.03 : 1)) {
+      const g = (s.coconuts || []).filter(c => c.landed < 0 && c.y > 200)[0] || s.iguanas.filter(g => Core.catchable(g) && g.x > 0 && g.x < 360 && g.y > 0 && g.y < 640 && g.seen >= 0 && s.tick - g.seen >= react)[0];
+      if (g) { const a = rnd() * 6.283, d = jitter * rnd() + (jitter && rnd() < 0.2 ? 45 : 0); now = [[Math.max(0, Math.min(360, Math.round(g.x + Math.cos(a) * d))), Math.max(0, Math.min(640, Math.round(g.y + Math.sin(a) * d)))]]; taps.push([s.tick].concat(now[0])); }
       else if (rnd() < 0.02) { now = [[Math.round(rnd() * 360), Math.round(200 + rnd() * 400)]]; taps.push([s.tick].concat(now[0])); }   // a person also misses
     }
     Core.step(s, now);
@@ -65,7 +65,9 @@ const ctx = {
     base64DecodeWebSafe: s => [...Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64')],
     newBlob: b => ({ getDataAsString: () => Buffer.from(b).toString('utf8') }),
     computeHmacSha256Signature: (v, k) => [...crypto.createHmac('sha256', k).update(v).digest()].map(x => x > 127 ? x - 256 : x),
-    getUuid: () => crypto.randomUUID(), sleep() {}
+    getUuid: () => crypto.randomUUID(), sleep() {},
+    formatDate: (d, tz, f) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(d).map(x => [x.type, x.value]));
+      return f === 'u' ? String(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) + 1) : p.year + '-' + p.month + '-' + p.day; }
   }
 };
 vm.createContext(ctx);
@@ -158,6 +160,32 @@ const cnt = vm.runInContext('ranked_().length', ctx);
 ok(vm.runInContext("check_ = () => true; true", ctx) && call({ action: 'game_review', team: 't', round: big._st.round, status: 'approved' }).ok, 'the team can approve a held round');
 ok(call({ action: 'game_board' }).board.some(r => r.name === 'Ana P.' && r.score >= big.score), 'an approved round goes on the board');
 ok(call({ action: 'game_player', team: 't', player: 2, status: 'disqualified' }).ok && call({ action: 'game_start', token: bo }).error === 'disqualified', 'a disqualified player can\'t start contest rounds');
+
+// ---- combos, the boss and the gold coconut are part of the replayed rules
+const full = bot(5, 2, 0, rnd);
+ok(full.res.boss === 1 && full.res.coconut === 1 && full.res.maxStreak >= 15, 'a perfect round beats the boss, nets the gold coconut and builds a combo');
+ok(Core.run(5, full.taps).score === full.res.score, 'combo points replay exactly');
+ok(Core.mult({ streak: 4 }) === 1 && Core.mult({ streak: 5 }) === 2 && Core.mult({ streak: 15 }) === 4 && Core.mult({ streak: 40 }) === 4, 'combo: x2 after 5 in a row, up to x4');
+
+// ---- weekly board and today's yard
+NOW = Date.parse('2026-12-21T10:00:00-05:00');   // a Monday
+const wk = round(ana, human);
+let bd = call({ action: 'game_board', token: ana });
+ok(wk.status === 'ok' && bd.week.some(r => r.name === 'Ana P.' && r.score === wk.score) && bd.youWeek === 1, 'a counted round goes on this week\'s board (' + wk.score + ')');
+NOW += 7 * 864e5;
+bd = call({ action: 'game_board', token: ana });
+ok(!bd.week.some(r => r.name === 'Ana P.') && bd.board.some(r => r.name === 'Ana P.'), 'a new week starts an empty weekly board; the contest board keeps the best');
+let bo2; const d1 = call({ action: 'game_start', token: ana, mode: 'daily' }), d1b = call({ action: 'game_start', token: bo2 = signUp('cy@example.com', 'Cy Lopez', '305-555-0103'), mode: 'daily' });
+ok(d1.ok && d1b.ok && d1.seed === d1b.seed, 'today\'s yard is the same yard for everyone');
+ok(call({ action: 'game_start', token: ana, mode: 'daily' }).error === 'daily-done', 'one try a day: starting today\'s yard again is refused, even before the first try ends');
+const dp = human(d1.seed); NOW += 46000;
+const dr = call({ action: 'game_submit', token: ana, round: d1.round, taps: dp.taps, score: dp.res.score, trusted: true });
+bd = call({ action: 'game_board', token: ana });
+ok(dr.ok && dr.mode === 'daily' && bd.day.some(r => r.name === 'Ana P.' && r.score === dr.score) && bd.youDay === 1, 'the daily try goes on today\'s board');
+ok(!bd.week.some(r => r.name === 'Ana P.'), 'and does not count toward the weekly or contest boards');
+NOW += 864e5;
+ok(call({ action: 'game_start', token: ana, mode: 'daily' }).ok && call({ action: 'game_board' }).day.length === 0, 'the next day has a new yard and an empty daily board');
+ok(call({ action: 'game_lot', token: ana, likelihood: 'Highly likely', address: '1 Main St' }).ok && !call({ action: 'game_lot', token: ana, likelihood: '<b>x</b>' }).ok, 'the yard check result is saved, and only known ratings are accepted');
 
 // ---- Lluvia de Iguanas (catch and dodge), with the contest switched to it
 // a person-like player: heads for the lowest iguana, a little late and a little off, and sidesteps close coconuts sometimes

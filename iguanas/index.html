@@ -34,12 +34,15 @@
     <table class="points">
       <tr><td>Iguana</td><td>+1</td></tr>
       <tr><td>Gold iguana <span>rare, fast</span></td><td>+5</td></tr>
+      <tr><td>The boss <span>3 hits</span></td><td>+10</td></tr>
       <tr><td>Cat, dog, squirrel or Abuela</td><td class="neg">−3</td></tr>
     </table>
     <ul class="tips">
       <li><b>Aim for the body.</b> They're small and dart around. Net a tail and it drops it and runs.</li>
       <li><b>They hide</b> behind the pot, up the mango tree and in the pool.</li>
+      <li><b>Combos.</b> Catch 5 in a row for ×2 points, 10 for ×3, 15 for ×4. A miss resets it.</li>
       <li><b>Mangoes keep falling.</b> Net one and your net freezes for a second.</li>
+      <li><b>One gold coconut</b> falls each round. Net it for a bigger net.</li>
       <li><b>The last 10 seconds,</b> the whole army shows up.</li>
     </ul>
     <p class="fine">Click or tap to swing. Space or Enter to play. Rounds are 45 seconds; only your best one counts. Contest closes January 31, 2027 at 11:59 pm ET. <a href="/iguanas/rules/">Official rules</a>.</p>
@@ -56,6 +59,7 @@
         <button class="btn btn-big" type="button" data-play>Play</button>
         <p class="who" data-who></p>
         <div class="row-btns">
+          <button class="btn btn-ghost" type="button" data-daily hidden>Today's yard</button>
           <button class="btn btn-ghost" type="button" data-signin hidden>Sign up to compete</button>
           <button class="btn btn-ghost only-sm" type="button" data-open-board>Leaderboard</button>
           <button class="btn btn-ghost only-sm" type="button" data-open-help>How to play</button>
@@ -90,9 +94,11 @@
       <h2>Leaderboard</h2>
       <button class="x only-sm" type="button" data-close aria-label="Close">×</button>
     </div>
+    <div class="tabs" role="group" aria-label="Which board"><button type="button" data-tab="all" aria-pressed="true">Contest</button><button type="button" data-tab="week" aria-pressed="false">This week</button><button type="button" data-tab="day" aria-pressed="false">Today's yard</button></div>
     <p class="board-you" data-you></p>
     <ol class="board" id="board"><li class="empty">Loading…</li></ol>
-    <p class="fine">Best round per player. Ties go to fewer swings, then to whoever got there first. Every score is checked by replaying the round on our server. The top 5 play a live final round for the Sidesuite.</p>
+    <p class="fine" data-tabnote>Best single round per player. The top 5 play a live final round for the Sidesuite.</p>
+    <p class="fine">Ties go to fewer swings, then to whoever got there first. Every score is checked by replaying the round on our server.</p>
     <div class="acct" data-acct></div>
   </aside>
 </div>
@@ -124,6 +130,7 @@
   <form id="joinForm" class="f" hidden>
     <label>Full name <input name="name" autocomplete="name" required maxlength="80"></label>
     <label>Phone <input name="phone" type="tel" autocomplete="tel" required maxlength="20"></label>
+    <label>Home address <span>(we'll check if your yard fits a Sidesuite)</span> <input name="address" autocomplete="street-address" maxlength="160" placeholder="123 SW 8th St, Miami"></label>
     <label>ZIP code <input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required></label>
     <label>Instagram or TikTok handle <span>(optional, shown on the board)</span> <input name="handle" maxlength="30" autocomplete="off"></label>
     <label class="check"><input type="checkbox" name="homeowner"> I own a home with a backyard</label>
@@ -132,8 +139,14 @@
     <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn" type="submit">Join the contest</button>
     <p class="msg" data-msg></p>
-    <p class="fine">The leaderboard shows your handle, or your first name and last initial. Never your full name, email or phone.</p>
+    <p class="fine">The leaderboard shows your handle, or your first name and last initial. Never your full name, address, email or phone.</p>
   </form>
+
+  <div id="lotStep" class="f" hidden>
+    <p class="lot" data-lot aria-live="polite"></p>
+    <button class="btn" type="button" data-lot-done>Start playing</button>
+    <a class="fine" data-lot-link href="/check-my-lot/" target="_blank">See the full yard check</a>
+  </div>
 </dialog>
 </body>
 </html>

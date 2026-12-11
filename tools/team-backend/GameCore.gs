@@ -15,7 +15,9 @@ var IguanaCore = (function () {
   var NET_R = 10, BODY_R = 18, TAIL_LEN = 40, TAIL_R = 6;    // hit sizes, in field units (the field is 360 x 640)
   var COOLDOWN = 15;                                          // a swing takes 0.25 s before the next one
   var FREEZE = FPS;                                           // a mango hit freezes the net for 1 s
-  var POINTS = { iguana: 1, gold: 5, neighbor: -3 };
+  var POINTS = { iguana: 1, gold: 5, boss: 10, neighbor: -3 };
+  var BIG_NET_R = 14;                                         // the net after catching the gold coconut
+  var BOSS_HP = 3, COMBO_EVERY = 5, COMBO_MAX = 4;            // x2 after 5 in a row, x3 after 10, x4 after 15
   var NEIGHBORS = { cat: { r: 16, v: 1.7 }, dog: { r: 20, v: 1.35 }, abuela: { r: 24, v: 0.6 }, squirrel: { r: 12, v: 2.2 } };
   var NEIGHBOR_KINDS = ['cat', 'dog', 'squirrel', 'squirrel', 'cat', 'dog', 'abuela'];
   // Where iguanas hide. While hidden they can't be netted.
@@ -47,11 +49,25 @@ var IguanaCore = (function () {
       seed: seed, tick: 0, over: false,
       spawnR: rng(seed ^ 0x9E3779B9), moveR: rng(seed ^ 0x85EBCA6B),
       nextId: 1, nextSpawn: 20, nextNeighbor: 120, nextMango: 60, swarmLeft: SWARM_SIZE,
+      netR: NET_R, streak: 0, coconutAt: 0, bossAt: 0, coconuts: [],
       iguanas: [], neighbors: [], mangoes: [], tails: [], events: [],
       nextSwing: 0, frozenUntil: 0,
-      res: { score: 0, catches: 0, golds: 0, neighbors: 0, tails: 0, swings: 0, misses: 0, mangoHits: 0, react: [], offs: [] }
+      res: { score: 0, catches: 0, golds: 0, neighbors: 0, tails: 0, swings: 0, misses: 0, mangoHits: 0, boss: 0, bossHits: 0, coconut: 0, maxStreak: 0, react: [], offs: [] }
     };
   }
+  function mult(s) { var m = 1 + Math.floor(s.streak / COMBO_EVERY); return m > COMBO_MAX ? COMBO_MAX : m; }
+  function breakStreak(s) { s.streak = 0; }
+  function plan(s) {   // once a round: the boss (15-30 s in) and the gold coconut (10-35 s in)
+    s.bossAt = int(s.spawnR, 15 * FPS, 30 * FPS); s.coconutAt = int(s.spawnR, 10 * FPS, 35 * FPS);
+  }
+  function spawnBoss(s) {
+    var r = s.spawnR, p = edgePoint(r);
+    var t = lawnPoint(r);
+    s.iguanas.push({ id: s.nextId++, kind: 'boss', x: p.x, y: p.y, hx: 1, hy: 0, v: 0.85, legs: 10, hides: false, size: 1.35, hp: BOSS_HP, noTail: true,
+      state: 'move', tx: t.x, ty: t.y, spot: -1, until: 0, seen: -1, born: s.tick, turn: 0, rush: 0 });
+    s.events.push({ t: 'boss' });
+  }
+  function r0(s) { return s.spawnR; }
   function speedMul(s) { return 1 + 0.9 * s.tick / TICKS; }
   function visible(o) { return o.x > 0 && o.x < W && o.y > 0 && o.y < H; }
 
@@ -113,53 +129,66 @@ var IguanaCore = (function () {
     if (s.tick < s.frozenUntil || s.tick < s.nextSwing) return;   // net frozen or still mid-swing: the tap does nothing
     s.nextSwing = s.tick + COOLDOWN; R.swings++;
     var i, m, best = null, bd = 0, d;
+    for (i = 0; i < s.coconuts.length; i++) {
+      m = s.coconuts[i];
+      if (m.landed < 0 && dist2(x, y, m.x, m.y) <= (16 + s.netR) * (16 + s.netR)) {
+        s.coconuts.splice(i, 1); s.netR = BIG_NET_R; R.coconut = 1;
+        ev.push({ t: 'coconut', x: x, y: y }); return;
+      }
+    }
     for (i = 0; i < s.mangoes.length; i++) {
       m = s.mangoes[i];
       if (m.landed < 0 && dist2(x, y, m.x, m.y) <= (14 + NET_R) * (14 + NET_R)) {
-        s.mangoes.splice(i, 1); s.frozenUntil = s.tick + FREEZE; R.mangoHits++;
+        s.mangoes.splice(i, 1); s.frozenUntil = s.tick + FREEZE; R.mangoHits++; breakStreak(s);
         ev.push({ t: 'mango', x: x, y: y }); return;
       }
     }
     for (i = 0; i < s.iguanas.length; i++) {
       var g = s.iguanas[i]; if (!catchable(g) || !visible(g)) continue;
-      var br = BODY_R * g.size + NET_R; d = dist2(x, y, g.x, g.y);
+      var br = BODY_R * g.size + s.netR; d = dist2(x, y, g.x, g.y);
       if (d <= br * br && (!best || d < bd)) { best = g; bd = d; }
     }
     for (i = 0; i < s.neighbors.length; i++) {
       var n = s.neighbors[i]; if (!visible(n)) continue;
       d = dist2(x, y, n.x, n.y);
-      if (d <= (n.r + NET_R) * (n.r + NET_R) && (!best || d < bd)) { best = n; bd = d; }
+      if (d <= (n.r + s.netR) * (n.r + s.netR) && (!best || d < bd)) { best = n; bd = d; }
     }
     if (best && NEIGHBORS[best.kind]) {
       s.neighbors.splice(s.neighbors.indexOf(best), 1);
-      R.neighbors++; R.score = Math.max(0, R.score + POINTS.neighbor);
+      R.neighbors++; R.score = Math.max(0, R.score + POINTS.neighbor); breakStreak(s);
       ev.push({ t: 'neighbor', kind: best.kind, x: best.x, y: best.y });
+      return;
+    }
+    if (best && best.kind === 'boss' && best.hp > 1) {   // the boss takes 3 hits; each one makes it bolt
+      best.hp--; R.bossHits++; s.streak++; if (s.streak > R.maxStreak) R.maxStreak = s.streak;
+      best.rush = s.tick + 45; best.turn = 0;
+      ev.push({ t: 'bossHit', x: best.x, y: best.y, hp: best.hp, mult: mult(s) });
       return;
     }
     if (best) {
       s.iguanas.splice(s.iguanas.indexOf(best), 1);
-      var gold = best.kind === 'gold';
-      R.catches++; if (gold) R.golds++;
-      R.score += gold ? POINTS.gold : POINTS.iguana;
+      var gold = best.kind === 'gold', boss = best.kind === 'boss', k = mult(s), pts = (boss ? POINTS.boss : gold ? POINTS.gold : POINTS.iguana) * k;
+      if (boss) { R.boss = 1; R.bossHits++; } else { R.catches++; if (gold) R.golds++; }
+      R.score += pts; s.streak++; if (s.streak > R.maxStreak) R.maxStreak = s.streak;
       R.react.push(best.seen >= 0 ? s.tick - best.seen : -1);
       R.offs.push(Math.round(Math.sqrt(bd)));
-      ev.push({ t: 'catch', kind: best.kind, x: best.x, y: best.y, size: best.size });
+      ev.push({ t: 'catch', kind: best.kind, x: best.x, y: best.y, size: best.size, pts: pts, mult: k, streak: s.streak });
       return;
     }
     // no body: a tail? It drops the tail and escapes, fast.
     for (i = 0; i < s.iguanas.length; i++) {
-      var q = s.iguanas[i]; if (!catchable(q) || !visible(q) || q.tailless) continue;
+      var q = s.iguanas[i]; if (!catchable(q) || !visible(q) || q.tailless || q.noTail) continue;
       var sz = q.size, ax = q.x - q.hx * BODY_R * sz, ay = q.y - q.hy * BODY_R * sz;
       d = segDist2(x, y, ax, ay, ax - q.hx * TAIL_LEN * sz, ay - q.hy * TAIL_LEN * sz);
-      if (d <= (TAIL_R + NET_R) * (TAIL_R + NET_R) && (!best || d < bd)) { best = q; bd = d; }
+      if (d <= (TAIL_R + s.netR) * (TAIL_R + s.netR) && (!best || d < bd)) { best = q; bd = d; }
     }
     if (best) {
       best.tailless = true; best.state = 'flee'; var e = exitPoint(best); best.tx = e.x; best.ty = e.y;
-      R.tails++; s.tails.push({ x: best.x - best.hx * (BODY_R + TAIL_LEN / 2) * best.size, y: best.y - best.hy * (BODY_R + TAIL_LEN / 2) * best.size, hx: best.hx, hy: best.hy, size: best.size, at: s.tick });
+      R.tails++; breakStreak(s); s.tails.push({ x: best.x - best.hx * (BODY_R + TAIL_LEN / 2) * best.size, y: best.y - best.hy * (BODY_R + TAIL_LEN / 2) * best.size, hx: best.hx, hy: best.hy, size: best.size, at: s.tick });
       ev.push({ t: 'tail', x: x, y: y });
       return;
     }
-    R.misses++; ev.push({ t: 'miss', x: x, y: y });
+    R.misses++; breakStreak(s); ev.push({ t: 'miss', x: x, y: y });
   }
 
   function moveIguana(s, g) {
@@ -169,7 +198,7 @@ var IguanaCore = (function () {
       if (s.tick >= g.until) { g.state = 'move'; g.seen = s.tick; var p = lawnPoint(r); g.tx = p.x; g.ty = p.y; g.spot = -1; }
       return true;
     }
-    var v = g.v * mul * (g.state === 'flee' ? 2.4 : 1);
+    var v = g.v * mul * (g.state === 'flee' ? 2.4 : 1) * (s.tick < g.rush ? 2.6 : 1);
     if (g.state === 'move' && g.spot < 0 && s.tick >= g.turn) {   // darts: a new direction every 0.3 to 0.8 s
       g.turn = s.tick + int(r, 18, 48); var j = jink(r, g); g.tx = j.x; g.ty = j.y;
     }
@@ -191,7 +220,10 @@ var IguanaCore = (function () {
   function step(s, taps) {
     if (s.over) return s;
     s.events = [];
+    if (s.tick === 0) plan(s);
     for (var i = 0; taps && i < taps.length; i++) swing(s, taps[i][0], taps[i][1]);
+    if (s.tick === s.bossAt) spawnBoss(s);
+    if (s.tick === s.coconutAt) s.coconuts.push({ id: s.nextId++, x: TREE.x + between(r0(s), -40, 40), y: TREE.y, vy: 0.4, ground: between(r0(s), 360, H - 30), landed: -1 });
     var r = s.spawnR, frac = s.tick / TICKS;
     if (s.tick >= s.nextSpawn) {
       if (s.tick < SWARM_AT) {
@@ -214,6 +246,12 @@ var IguanaCore = (function () {
       return true;
     });
     s.tails = s.tails.filter(function (t) { return s.tick - t.at < 120; });
+    s.coconuts = s.coconuts.filter(function (m) {   // the gold coconut falls slowly; once it lands it rolls away
+      if (m.landed >= 0) return s.tick - m.landed < 40;
+      m.vy += 0.035; m.y += m.vy;
+      if (m.y >= m.ground) { m.y = m.ground; m.landed = s.tick; }
+      return true;
+    });
     s.tick++;
     if (s.tick >= TICKS) s.over = true;
     return s;
@@ -246,7 +284,7 @@ var IguanaCore = (function () {
 
   return {
     W: W, H: H, FPS: FPS, SECONDS: SECONDS, TICKS: TICKS, SWARM_AT: SWARM_AT, NET_R: NET_R, BODY_R: BODY_R, TAIL_LEN: TAIL_LEN,
-    COOLDOWN: COOLDOWN, POINTS: POINTS, SPOTS: SPOTS, TREE: TREE, NEIGHBORS: NEIGHBORS,
+    COOLDOWN: COOLDOWN, POINTS: POINTS, BIG_NET_R: BIG_NET_R, BOSS_HP: BOSS_HP, mult: mult, SPOTS: SPOTS, TREE: TREE, NEIGHBORS: NEIGHBORS,
     create: create, step: step, run: run, validTaps: validTaps, catchable: catchable
   };
 })();

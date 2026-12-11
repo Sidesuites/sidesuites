@@ -27,12 +27,14 @@ const GAME = {
   startsPerHour: 40,                           // rounds one player can start in an hour
   board: 50,                                   // rows on the public leaderboard
   finalists: 5,
+  weeklyWinners: 3,                            // top scores each week (Monday-Sunday, ET) shown to the team for weekly prizes
+  dailyBoard: 20, weekBoard: 20,
   // automated-play checks (a round over any of these goes to review, not the board)
   minMedianReact: 12,                          // ticks (1/60 s): median time from an iguana showing to being netted
   minFastShare: 0.35, fastReact: 9,            // share of catches faster than 9 ticks (0.15 s)
   minMeanOffset: 4,                            // field units: average distance from the tap to the iguana's center
   perfectSwings: 45,                           // this many swings with no miss at all
-  reviewAbove: { net: 150, catch: 60 },        // any score above this gets a look from the team first. Set it from playtests:
+  reviewAbove: { net: 250, catch: 60 },        // any score above this gets a look from the team first. Set it from playtests:
                                                // just above the best scores real people get.
 };
 // The two Sheet tabs, 'Iguana players' and 'Iguana rounds', are listed in SHEETS in Code.gs.
@@ -46,7 +48,8 @@ function gameAction_(b) {
     case 'game_login': return gameLogin_(b.email, b.code);
     case 'game_join': if (b.botcheck) return { ok: false, error: 'bot' }; return gameJoin_(b.token, b.data || {});
     case 'game_me': return gameMe_(b.token);
-    case 'game_start': return gameStart_(b.token, b.game);
+    case 'game_start': return gameStart_(b.token, b.game, b.mode);
+    case 'game_lot': return gameLot_(b.token, b.address, b.likelihood, b.folio);
     case 'game_submit': return gameSubmit_(b.token, b.round, b.taps, b.score, b.trusted);
     case 'game_board': return gameBoard_(b.token);
     case 'game_admin': return gameAdmin_(b.team);
@@ -97,6 +100,7 @@ function publicPlayer_(r) {
 function gameJoin_(token, d) {
   const email = playerOf_(token); if (!email) return { ok: false, auth: false, error: 'Please log in again.' };
   const name = String(d.name || '').trim().slice(0, 80), zip = String(d.zip || '').replace(/\D/g, '').slice(0, 5);
+  const address = String(d.address || '').trim().slice(0, 160);
   const phone = String(d.phone || '').replace(/[^\d+]/g, '').slice(0, 20), handle = String(d.handle || '').replace(/[^\w.@-]/g, '').slice(0, 30);
   if (!name || zip.length !== 5 || phone.replace(/\D/g, '').length < 10) return { ok: false, error: 'Name, phone and ZIP code are needed.' };
   if (!d.agree) return { ok: false, error: 'Please agree to the official rules.' };
@@ -107,9 +111,37 @@ function gameJoin_(token, d) {
     const n = Number(PropertiesService.getScriptProperties().getProperty('LAST_IGUANA') || 0) + 1;
     PropertiesService.getScriptProperties().setProperty('LAST_IGUANA', String(n));
     append_('Iguana players', { Joined: new Date().toISOString(), Player: n, Email: email, Name: name, Handle: handle, Phone: phone, ZIP: zip, Homeowner: d.homeowner ? 'Yes' : 'No',
-      Updates: d.updates ? 'Yes' : 'No', Agreed: new Date().toISOString(), Status: 'ok', Rounds: 0, Best: '', Updated: new Date() });
+      Updates: d.updates ? 'Yes' : 'No', Agreed: new Date().toISOString(), Status: 'ok', Rounds: 0, Best: '', Updated: new Date(), Address: address });
     return { ok: true, player: { name: name, handle: handle, best: 0, rounds: 0, status: 'ok', player: n } };
   } finally { lock.releaseLock(); }
+}
+// The yard check's rating from Check My Lot (run in the player's browser at sign-up). It's the player's own report:
+// the team checks the winner's yard again before awarding the prize.
+const LOT_RATINGS = ['Highly likely', 'Likely', 'Unlikely', 'Outside service area', 'Address not found', 'Not checked'];
+function gameLot_(token, address, likelihood, folio) {
+  const email = playerOf_(token); if (!email) return { ok: false, auth: false };
+  if (LOT_RATINGS.indexOf(likelihood) < 0) return { ok: false, error: 'rating' };
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const p = playerRow_(email); if (!p.r) return { ok: false, error: 'join' };
+    writePlayer_(p, { Address: clean_(String(address || '').slice(0, 160)), 'Lot check': likelihood, Folio: clean_(String(folio || '').slice(0, 30)), Updated: new Date() });
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+// Dates in Eastern Time, kept as labels ('Day 2026-12-20', 'Week of 2026-12-14', the week named by its Monday) so the
+// Sheet keeps them as text and never turns them into dates in its own time zone.
+function boardKey_() { return 'gboard:' + ymdET_(Date.now()); }   // the cached boards, per day so midnight resets them
+function ymdET_(ms) { return Utilities.formatDate(new Date(ms), 'America/New_York', 'yyyy-MM-dd'); }
+function dayET_(ms) { return 'Day ' + ymdET_(ms); }
+function weekET_(ms) {
+  const d = ymdET_(ms), dow = Number(Utilities.formatDate(new Date(ms), 'America/New_York', 'u'));   // 1 = Monday
+  const t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - (dow - 1) * 864e5;
+  return 'Week of ' + new Date(t).toISOString().slice(0, 10);
+}
+// Today's yard: the same seed for everyone today, made from the script's secret so nobody can work it out ahead.
+function dailySeed_(day) {
+  const b = Utilities.computeHmacSha256Signature('daily|' + day, secret_());
+  return (((b[0] & 255) << 24) | ((b[1] & 255) << 16) | ((b[2] & 255) << 8) | (b[3] & 255)) >>> 0;
 }
 function gameMe_(token) {
   const email = playerOf_(token); if (!email) return { ok: false, auth: false };
@@ -123,7 +155,7 @@ function contestState_(at) {
   if (GAME.opens && at < Date.parse(GAME.opens)) return 'soon';
   return at <= Date.parse(GAME.closes) ? 'open' : 'closed';
 }
-function gameStart_(token, game) {
+function gameStart_(token, game, mode) {
   const email = playerOf_(token); if (!email) return { ok: false, auth: false, error: 'Please log in again.' };
   if ((game || 'net') !== GAME.game) return { ok: false, error: 'game' };
   const p = playerRow_(email); if (!p.r) return { ok: false, error: 'join' };
@@ -131,8 +163,14 @@ function gameStart_(token, game) {
   const cache = CacheService.getScriptCache(), hk = 'gstarts:' + email + ':' + Math.floor(Date.now() / 3600e3), n = Number(cache.get(hk) || 0);
   if (n >= GAME.startsPerHour) return { ok: false, error: 'limit' };
   cache.put(hk, String(n + 1), 3700);
-  const seed = Math.floor(Math.random() * 4294967296) >>> 0, round = Utilities.getUuid(), now = Date.now();
-  cache.put('ground:' + round, JSON.stringify({ email: email, seed: seed, at: now, game: GAME.game }), 1800);
+  const now = Date.now(), round = Utilities.getUuid(), day = dayET_(now), isDaily = mode === 'daily';
+  if (isDaily) {   // one try a day: the try is used up when it starts, so quitting a bad start doesn't give another
+    if (String(p.r.Day || '') === day) return { ok: false, error: 'daily-done', score: p.r['Day score'] };
+    const lock = LockService.getScriptLock(); lock.waitLock(10000);
+    try { const q = playerRow_(email); writePlayer_(q, { Day: day, 'Day score': '', 'Day swings': '', 'Day at': '' }); } finally { lock.releaseLock(); }
+  }
+  const seed = isDaily ? dailySeed_(day) : Math.floor(Math.random() * 4294967296) >>> 0;
+  cache.put('ground:' + round, JSON.stringify({ email: email, seed: seed, at: now, game: GAME.game, mode: isDaily ? 'daily' : '', day: day }), 1800);
   cache.put('gcur:' + email, round, 1800);   // only the newest round can be submitted
   return { ok: true, round: round, seed: seed, contest: contestState_(now) };
 }
@@ -169,21 +207,26 @@ function gameSubmit_(token, round, taps, browserScore, trusted) {
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     const p = playerRow_(email); if (!p.r) return { ok: false, error: 'join' };
+    const isDaily = r.mode === 'daily', week = weekET_(r.at);
+    if (isDaily) return dailySubmit_(p, r, round, res, flags, taps, browserScore, secs, game);
     const best = Number(p.r.Best) || 0, swingsBest = Number(p.r['Best swings']) || 0;
     const better = p.r.Best === '' || res.score > best || (res.score === best && res.swings < swingsBest);
+    const sameWeek = String(p.r.Week || '') === week, wBest = Number(p.r['Week best']) || 0;
+    const weekBetter = !sameWeek || p.r['Week best'] === '' || res.score > wBest || (res.score === wBest && res.swings < Number(p.r['Week swings']));
     const counts = state === 'open' && p.r.Status !== 'disqualified';
     const status = !counts ? 'practice' : flags.length ? 'review' : 'ok';
     // keep the rounds that matter: new personal bests and anything for review (with taps, so the team can watch them)
-    if (counts && (flags.length || better) && res.score > 0) {
-      append_('Iguana rounds', { Game: game, Round: round, Player: p.r.Player, Email: email, Score: res.score, Catches: res.catches, Golds: res.golds,
+    if (counts && (flags.length || better || weekBetter) && res.score > 0) {
+      append_('Iguana rounds', { Game: game, Mode: 'contest', Week: week, Round: round, Player: p.r.Player, Email: email, Score: res.score, Catches: res.catches, Golds: res.golds,
         Neighbors: res.neighbors, Tails: res.tails, Swings: res.swings, Misses: res.misses, Status: status, Flags: flags.join('; '),
         Seed: String(r.seed), Started: new Date(r.at).toISOString(), Seconds: Math.round(secs * 10) / 10, 'Browser score': browserScore,
         Taps: JSON.stringify(taps) });
     }
     const set = { Rounds: (Number(p.r.Rounds) || 0) + 1, Updated: new Date() };
     if (status === 'ok' && better) Object.assign(set, { Best: res.score, 'Best swings': res.swings, 'Best at': new Date(now).toISOString(), 'Best round': round });
+    if (status === 'ok' && weekBetter && res.score > 0) Object.assign(set, { Week: week, 'Week best': res.score, 'Week swings': res.swings, 'Week at': new Date(now).toISOString() });
     writePlayer_(p, set);
-    if (status === 'ok' && better) cache.remove('gboard');
+    if (status === 'ok' && (better || weekBetter)) cache.remove(boardKey_());
     const out = { ok: true, score: res.score, result: { catches: res.catches, golds: res.golds, neighbors: res.neighbors, tails: res.tails, swings: res.swings, escaped: res.escaped, hits: res.hits },
       status: status, best: set.Best != null ? set.Best : best, newBest: status === 'ok' && better };
     out.rank = rankOf_(email);
@@ -196,11 +239,32 @@ function writePlayer_(p, set) {
   p.sh.getRange(p.row, 1, 1, v.length).setValues([v]);
 }
 
+// Today's yard: the one try is scored and goes on the daily board (unless it needs review). It never touches the
+// contest or weekly boards: everyone sees the same yard today, so a second account could scout it.
+function dailySubmit_(p, r, round, res, flags, taps, browserScore, secs, game) {
+  const status = p.r.Status === 'disqualified' ? 'practice' : flags.length ? 'review' : 'ok';
+  if (res.score > 0) append_('Iguana rounds', { Game: game, Mode: 'daily', Week: r.day, Round: round, Player: p.r.Player, Email: p.r.Email, Score: res.score, Catches: res.catches,
+    Golds: res.golds, Neighbors: res.neighbors, Tails: res.tails, Swings: res.swings, Misses: res.misses, Status: status, Flags: flags.join('; '), Seed: String(r.seed),
+    Started: new Date(r.at).toISOString(), Seconds: Math.round(secs * 10) / 10, 'Browser score': browserScore, Taps: JSON.stringify(taps) });
+  const set = { Rounds: (Number(p.r.Rounds) || 0) + 1, Updated: new Date() };
+  if (status === 'ok') Object.assign(set, { Day: r.day, 'Day score': res.score, 'Day swings': res.swings, 'Day at': new Date().toISOString() });
+  writePlayer_(p, set); CacheService.getScriptCache().remove(boardKey_());
+  const out = { ok: true, mode: 'daily', score: res.score, status: status, result: { catches: res.catches, golds: res.golds, swings: res.swings } };
+  if (status === 'ok') { const i = rankedBy_('day').findIndex(x => String(x.Email).toLowerCase() === String(p.r.Email).toLowerCase()); out.dayRank = i < 0 ? null : i + 1; }
+  return out;
+}
+
 // ---------------------------------------------------------------- leaderboard
 // Score (high first), then fewer swings, then who got there first: two players are never tied.
-function ranked_() {
-  return cols_('Iguana players', ['Player', 'Email', 'Name', 'Handle', 'Status', 'Best', 'Best swings', 'Best at', 'Rounds'])
-    .filter(r => r.Status !== 'disqualified' && r.Best !== '' && Number(r.Best) > 0)
+function ranked_() { return rankedBy_('all'); }
+// 'all' = contest (best ever), 'week' = this week's best, 'day' = today's yard. Each sorted the same way.
+function rankedBy_(which) {
+  const now = Date.now(), week = weekET_(now), day = dayET_(now);
+  const k = which === 'week' ? ['Week best', 'Week swings', 'Week at'] : which === 'day' ? ['Day score', 'Day swings', 'Day at'] : ['Best', 'Best swings', 'Best at'];
+  return cols_('Iguana players', ['Player', 'Email', 'Name', 'Handle', 'Status', 'Best', 'Best swings', 'Best at', 'Rounds', 'Week', 'Week best', 'Week swings', 'Week at', 'Day', 'Day score', 'Day swings', 'Day at'])
+    .filter(r => r.Status !== 'disqualified' && r[k[0]] !== '' && Number(r[k[0]]) > 0 &&
+      (which === 'week' ? String(r.Week) === week : which === 'day' ? String(r.Day) === day : true))
+    .map(r => Object.assign(r, { Best: r[k[0]], 'Best swings': r[k[1]], 'Best at': r[k[2]] }))
     .sort((a, b) => (Number(b.Best) - Number(a.Best)) || (Number(a['Best swings']) - Number(b['Best swings'])) || String(a['Best at']).localeCompare(String(b['Best at'])));
 }
 function shown_(r) {   // never a full name or contact details
@@ -211,13 +275,18 @@ function shown_(r) {   // never a full name or contact details
 function rankOf_(email) { const i = ranked_().findIndex(r => String(r.Email).toLowerCase() === email); return i < 0 ? null : i + 1; }
 function gameBoard_(token) {
   const cache = CacheService.getScriptCache();
-  let rows = cache.get('gboard');
+  let rows = cache.get(boardKey_());
+  const pub = (list, n) => list.slice(0, n).map((r, i) => ({ rank: i + 1, name: shown_(r), score: Number(r.Best), swings: Number(r['Best swings']) }));
   if (!rows) {
-    rows = JSON.stringify(ranked_().slice(0, GAME.board).map((r, i) => ({ rank: i + 1, name: shown_(r), score: Number(r.Best), swings: Number(r['Best swings']), at: r['Best at'] })));
-    cache.put('gboard', rows, 30);
+    rows = JSON.stringify({ board: pub(ranked_(), GAME.board), week: pub(rankedBy_('week'), GAME.weekBoard), day: pub(rankedBy_('day'), GAME.dailyBoard) });
+    cache.put(boardKey_(), rows, 30);
   }
-  const out = { ok: true, board: JSON.parse(rows), contest: contestState_(), closes: GAME.closes };
-  const email = playerOf_(token); if (email) out.you = rankOf_(email);
+  const out = Object.assign({ ok: true, contest: contestState_(), closes: GAME.closes }, JSON.parse(rows));
+  const email = playerOf_(token);
+  if (email) {
+    const at = which => { const i = rankedBy_(which).findIndex(r => String(r.Email).toLowerCase() === email); return i < 0 ? null : i + 1; };
+    out.you = at('all'); out.youWeek = at('week'); out.youDay = at('day');
+  }
   return out;
 }
 
@@ -225,19 +294,29 @@ function gameBoard_(token) {
 function gameAdmin_(team) {
   if (!check_(team)) return { ok: false, auth: false, error: 'Please log in again.' };
   const players = ranked_(), byEmail = {};
-  cols_('Iguana players', ['Player', 'Email', 'Name', 'Handle', 'Phone', 'ZIP', 'Homeowner', 'Status', 'Rounds', 'Best']).forEach(r => { byEmail[String(r.Email).toLowerCase()] = r; });
+  cols_('Iguana players', ['Player', 'Email', 'Name', 'Handle', 'Phone', 'ZIP', 'Homeowner', 'Status', 'Rounds', 'Best', 'Address', 'Lot check']).forEach(r => { byEmail[String(r.Email).toLowerCase()] = r; });
   const phones = {}; Object.keys(byEmail).forEach(e => { const ph = String(byEmail[e].Phone).replace(/\D/g, '').slice(-10); if (ph) (phones[ph] = phones[ph] || []).push(e); });
   const rounds = rows_('Iguana rounds').filter(r => r.Status === 'review' || r.Status === 'ok' || r.Status === 'approved');
-  const bestRound = {}; rounds.forEach(r => { const k = String(r.Email).toLowerCase(); if (!bestRound[k] || Number(r.Score) > Number(bestRound[k].Score)) bestRound[k] = r; });
+  const contestRounds = rounds.filter(r => r.Mode !== 'daily');
+  const bestRound = {}; contestRounds.forEach(r => { const k = String(r.Email).toLowerCase(); if (!bestRound[k] || Number(r.Score) > Number(bestRound[k].Score)) bestRound[k] = r; });
+  // weekly prize winners: each player's best counted round in each week, top few per week, newest week first
+  const weeks = {};
+  contestRounds.filter(r => r.Status !== 'review').forEach(r => {
+    const w = String(r.Week || '') || weekET_(Date.parse(r.Received)), k = String(r.Email).toLowerCase(), W_ = weeks[w] = weeks[w] || {};
+    if (!W_[k] || Number(r.Score) > Number(W_[k].Score) || (Number(r.Score) === Number(W_[k].Score) && Number(r.Swings) < Number(W_[k].Swings))) W_[k] = r;
+  });
+  const weekly = Object.keys(weeks).sort().reverse().slice(0, 12).map(w => ({ week: w, top: Object.keys(weeks[w]).map(k => weeks[w][k])
+    .sort((a, b) => (Number(b.Score) - Number(a.Score)) || (Number(a.Swings) - Number(b.Swings)) || String(a.Received).localeCompare(String(b.Received)))
+    .slice(0, GAME.weeklyWinners).map(r => { const x = byEmail[String(r.Email).toLowerCase()] || {}; return { name: x.Name, handle: x.Handle, email: r.Email, phone: x.Phone, score: Number(r.Score), round: r.Round }; }) }));
   return { ok: true, sheet: ss_().getUrl(), game: GAME.game, finalists: GAME.finalists, contest: contestState_(), closes: GAME.closes,
     top: players.slice(0, 100).map((r, i) => { const e = String(r.Email).toLowerCase(), x = byEmail[e] || {}, ph = String(x.Phone || '').replace(/\D/g, '').slice(-10);
-      return { rank: i + 1, player: r.Player, name: r.Name, handle: r.Handle, email: e, phone: x.Phone, zip: x.ZIP, homeowner: x.Homeowner, rounds: r.Rounds,
+      return { rank: i + 1, player: r.Player, name: r.Name, handle: r.Handle, email: e, phone: x.Phone, zip: x.ZIP, homeowner: x.Homeowner, rounds: r.Rounds, address: x.Address, lot: x['Lot check'],
         score: Number(r.Best), swings: Number(r['Best swings']), at: r['Best at'], samePhone: (phones[ph] || []).length > 1 }; }),
-    review: rounds.filter(r => r.Status === 'review').map(roundOut_),
+    review: rounds.filter(r => r.Status === 'review').map(roundOut_), weekly: weekly,
     replays: Object.keys(bestRound).map(k => roundOut_(bestRound[k])) };
 }
 function roundOut_(r) {
-  return { game: r.Game || 'net', round: r.Round, player: r.Player, email: r.Email, score: Number(r.Score), catches: r.Catches, golds: r.Golds, swings: r.Swings, misses: r.Misses,
+  return { game: r.Game || 'net', mode: r.Mode || 'contest', round: r.Round, player: r.Player, email: r.Email, score: Number(r.Score), catches: r.Catches, golds: r.Golds, swings: r.Swings, misses: r.Misses,
     status: r.Status, flags: r.Flags, seed: Number(r.Seed), started: r.Started, received: r.Received, taps: r.Taps };
 }
 function gameReview_(team, round, status) {
@@ -254,11 +333,18 @@ function gameReview_(team, round, status) {
       // re-check the score from the taps, then it counts like any other round (received time = when it was played)
       const game = r.Game || 'net', res = cores_()[game].run(Number(r.Seed), JSON.parse(r.Taps)), p = playerRow_(String(r.Email).toLowerCase());
       if (game !== 'net') res.swings = res.escaped;
-      const best = Number(p.r.Best) || 0;
-      if (p.r.Best === '' || res.score > best || (res.score === best && res.swings < Number(p.r['Best swings'])))
-        writePlayer_(p, { Best: res.score, 'Best swings': res.swings, 'Best at': new Date(r.Received).toISOString(), 'Best round': r.Round, Updated: new Date() });
+      const at = new Date(r.Received).toISOString(), set = { Updated: new Date() };
+      if (r.Mode === 'daily') { if (String(p.r.Day) === String(r.Week)) Object.assign(set, { 'Day score': res.score, 'Day swings': res.swings, 'Day at': at }); }
+      else {
+        const best = Number(p.r.Best) || 0;
+        if (p.r.Best === '' || res.score > best || (res.score === best && res.swings < Number(p.r['Best swings']))) Object.assign(set, { Best: res.score, 'Best swings': res.swings, 'Best at': at, 'Best round': r.Round });
+        const w = String(r.Week || '') || weekET_(Date.parse(r.Received));
+        if (String(p.r.Week) !== w ? w > String(p.r.Week) : (p.r['Week best'] === '' || res.score > Number(p.r['Week best'])))
+          Object.assign(set, { Week: w, 'Week best': res.score, 'Week swings': res.swings, 'Week at': at });
+      }
+      writePlayer_(p, set);
     }
-    CacheService.getScriptCache().remove('gboard');
+    CacheService.getScriptCache().remove(boardKey_());
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
@@ -269,6 +355,6 @@ function gamePlayerStatus_(team, player, status) {   // 'disqualified' takes a p
   const cell = sh.getRange(2, col, Math.max(1, sh.getLastRow() - 1), 1).createTextFinder(String(player)).matchEntireCell(true).findNext();
   if (!cell) return { ok: false, error: 'not found' };
   sh.getRange(cell.getRow(), head.indexOf('Status') + 1).setValue(status);
-  CacheService.getScriptCache().remove('gboard');
+  CacheService.getScriptCache().remove(boardKey_());
   return { ok: true };
 }

@@ -31,7 +31,7 @@
 
   // ---------------------------------------------------------------- sound (made on the fly, no files)
   var AC = null, muted = store.get('iguana-mute') === '1';
-  function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); }
+  function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); loadVoices(); }
   function tone(f, dur, type, vol, delay, f2) {
     if (muted || !AC) return;
     var t = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
@@ -49,6 +49,21 @@
     swarm: function () { [220, 196, 175].forEach(function (f, i) { tone(f, 0.3, 'sawtooth', 0.05, i * 0.18); }); },
     end: function () { [784, 659, 523].forEach(function (f, i) { tone(f, 0.3, 'sine', 0.15, i * 0.12); }); }
   };
+  // Voice lines from the videos: drop MP3s into /iguanas/audio/ with these names and they play; until then the
+  // speech bubbles carry the lines and the synth sounds play. Vibration (phones that support it) follows the sound button.
+  var VOICE_FILES = ['nooo', 'este-patio', 'somos-40', 'gentrify', 'oye'], voiceBuf = {}, voicesAsked = false;
+  function loadVoices() {
+    if (voicesAsked || !AC || !window.fetch) return; voicesAsked = true;
+    VOICE_FILES.forEach(function (n) {
+      fetch((G.audio || '/iguanas/audio/') + n + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(function (b) { return new Promise(function (ok, no) { AC.decodeAudioData(b, ok, no); }); }).then(function (buf) { voiceBuf[n] = buf; }).catch(function () {});
+    });
+  }
+  function voice(n) {
+    if (muted || !AC || !voiceBuf[n]) return false;
+    var src = AC.createBufferSource(); src.buffer = voiceBuf[n]; src.connect(AC.destination); src.start(); return true;
+  }
+  function buzz(p) { if (!muted && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
   var muteBtn = $('#mute');
   function paintMute() { muteBtn.classList.toggle('off', muted); muteBtn.setAttribute('aria-label', muted ? 'Sound on' : 'Sound off'); }
   muteBtn.addEventListener('click', function () { muted = !muted; store.set('iguana-mute', muted ? '1' : null); paintMute(); audio(); });
@@ -92,21 +107,24 @@
   canvas.addEventListener('pointerleave', function () { pointer = null; });
   ['contextmenu', 'dblclick', 'gesturestart'].forEach(function (t) { stage.addEventListener(t, function (e) { e.preventDefault(); }); });
   document.addEventListener('keydown', function (e) {
-    if ((e.key === ' ' || e.key === 'Enter') && (mode === 'idle' || mode === 'over') && !document.querySelector('dialog[open]') && !/INPUT|BUTTON|A|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); play(); }
+    if ((e.key === ' ' || e.key === 'Enter') && (mode === 'idle' || mode === 'over') && !document.querySelector('dialog[open]') && !/INPUT|BUTTON|A|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); play(null, false); }
   });
 
   // ---------------------------------------------------------------- a round
   function show(id) { ['startScreen', 'overScreen'].forEach(function (s) { $('#' + s).hidden = s !== id; }); }
   function setBusy(b) { busy = b; $('#busy').hidden = !b; }
-  function play() {
+  var daily = false;
+  function play(e, isDaily) {
     if (busy || mode === 'title' || mode === 'play') return;
+    daily = !!isDaily;
     audio(); show(null);
     if (FINAL) return begin(FINAL_SEED, null);
     if (api && token && player) {
       setBusy(true);
-      api.post('game_start', { token: token, game: G.kind }).then(function (r) {
+      api.post('game_start', { token: token, game: G.kind, mode: daily ? 'daily' : '' }).then(function (r) {
         setBusy(false);
         if (r.ok) { contest = r.contest; return begin(r.seed, r.round); }
+        if (r.error === 'daily-done') { show('startScreen'); $('[data-who]').textContent = 'You\'ve played today\'s yard' + (r.score != null && r.score !== '' ? ' (' + r.score + ')' : '') + '. A new one comes at midnight ET.'; return; }
         if (r.auth === false) { signOut(); return begin(rand(), null, 'You were signed out, so this is a practice round.'); }
         var why = { limit: 'That\'s the most rounds for this hour. This one is practice; try again later.', disqualified: 'This account can\'t enter the contest. This one is practice.', join: 'Finish signing up so your rounds count. This one is practice.', game: 'The contest is on the other iguana game. This one is practice.' }[r.error];
         begin(rand(), null, why || 'We couldn\'t start a contest round. This one is practice.');
@@ -116,7 +134,7 @@
   var practiceNote = '';
   function begin(seed, rid, note) {
     sim = C.create(seed); round = rid; taps = []; pending = []; untrusted = 0; fx = []; banner = null; practiceNote = note || ''; sent = -1; drag = null; held = 0;
-    mode = 'title'; titleUntil = performance.now() + 1100; sfx.marimba();
+    mode = 'title'; titleUntil = performance.now() + 1100; if (!voice('gentrify')) sfx.marimba();
   }
   function frameStep(now) {
     if (mode === 'title' && now >= titleUntil) { mode = 'play'; t0 = now; }
@@ -127,7 +145,7 @@
         var t = sim.tick, now_ = pending; pending = [];
         for (var i = 0; i < now_.length; i++) taps.push([t].concat(now_[i]));
         C.step(sim, now_); events(sim.events);
-        if (sim.tick === C.SWARM_AT) { banner = { text: 'Y somos cuarenta.', until: now + 2200 }; sfx.swarm(); }
+        if (sim.tick === C.SWARM_AT) { banner = { text: 'Y somos cuarenta.', until: now + 2200 }; if (!voice('somos-40')) sfx.swarm(); buzz([30, 60, 30]); }
       }
       if (sim.over) finish();
     } else if (mode === 'idle' || mode === 'over' || mode === 'submit') {   // the yard keeps living behind the menus
@@ -140,12 +158,18 @@
     list.forEach(function (e) {
       if (!NET) return rain(e, now);
       var swing = { kind: 'net', x: e.x, y: e.y, at: now, dur: 260 };
-      if (e.t === 'catch') { fx.push(swing); fx.push({ kind: 'text', x: e.x, y: e.y - 18, text: e.kind === 'gold' ? '+5' : '+1', color: e.kind === 'gold' ? '#FFE58A' : '#fff', at: now, dur: 800 });
-        if (e.kind === 'gold') sfx.gold(); else sfx.catch();
-        if (Math.random() < 0.22) fx.push({ kind: 'say', x: e.x, y: e.y - 40, text: LINES[Math.floor(Math.random() * LINES.length)], at: now, dur: 900 }); }
+      if (e.t === 'catch') { fx.push(swing); fx.push({ kind: 'text', x: e.x, y: e.y - 18, text: '+' + e.pts, color: e.kind === 'boss' ? '#FF9F5A' : e.kind === 'gold' ? '#FFE58A' : e.mult > 1 ? '#C9F28A' : '#fff', at: now, dur: 800 });
+        if (e.kind === 'boss') { banner = { text: '¡Tumbaste al jefe! +' + e.pts, until: now + 1800 }; sfx.gold(); buzz([20, 40, 20, 40, 60]); }
+        else if (e.kind === 'gold') { sfx.gold(); buzz(30); } else { sfx.catch(); buzz(12); }
+        if (e.streak && e.streak % 5 === 0 && e.streak <= 15) banner = { text: 'Combo ×' + Math.min(4, 1 + e.streak / 5) + '!', until: now + 1200, small: true };
+        if (Math.random() < 0.22) { voice('nooo'); fx.push({ kind: 'say', x: e.x, y: e.y - 40, text: LINES[Math.floor(Math.random() * LINES.length)], at: now, dur: 900 }); } }
+      else if (e.t === 'bossHit') { fx.push(swing); fx.push({ kind: 'text', x: e.x, y: e.y - 24, text: e.hp + (e.hp === 1 ? ' more hit!' : ' more hits!'), color: '#FF9F5A', at: now, dur: 900 }); sfx.bonk(); buzz(25); }
+      else if (e.t === 'boss') { banner = { text: '¡Llegó el jefe!', until: now + 1800 }; sfx.swarm(); buzz([30, 50, 30]); }
+      else if (e.t === 'coconut') { fx.push(swing); banner = { text: 'Gold coconut: bigger net!', until: now + 1800, small: true }; sfx.gold(); buzz([20, 30, 20]); }
       else if (e.t === 'neighbor') { fx.push(swing); fx.push({ kind: 'text', x: e.x, y: e.y - 18, text: '−3', color: '#FF8A70', at: now, dur: 900 });
+        buzz(60); if (e.kind === 'abuela') voice('oye');
         fx.push({ kind: 'say', x: e.x, y: e.y - 44, text: e.kind === 'abuela' ? '¡Oye! ¿Qué te pasa?' : e.kind === 'dog' ? '¡Guau!' : e.kind === 'squirrel' ? '¡Chii!' : '¡Miau!', at: now, dur: 1000 }); sfx.bad(); }
-      else if (e.t === 'tail') { fx.push(swing); fx.push({ kind: 'say', x: e.x, y: e.y - 30, text: '¡Este patio es nuestro!', at: now, dur: 1100 }); sfx.swing(); }
+      else if (e.t === 'tail') { fx.push(swing); fx.push({ kind: 'say', x: e.x, y: e.y - 30, text: '¡Este patio es nuestro!', at: now, dur: 1100 }); if (!voice('este-patio')) sfx.swing(); }
       else if (e.t === 'mango') { fx.push(swing); fx.push({ kind: 'text', x: e.x, y: e.y - 18, text: 'Bonk! Net frozen', color: '#CFE6F5', at: now, dur: 1000 }); sfx.bonk(); }
       else { fx.push(swing); sfx.swing(); }
     });
@@ -176,7 +200,8 @@
       if (!r.ok) return over(mine, { text: r.error || 'This round didn\'t count.', cls: 'warn' });
       if (player) { player.best = r.best; }
       var rank = r.rank ? ' You\'re #' + r.rank + ' on the board.' : '';
-      var st = r.status === 'review' ? { text: 'Counted, and held for a quick check by the team before it goes on the board.', cls: 'warn' }
+      var st = r.mode === 'daily' ? (r.status === 'ok' ? { text: 'Today\'s yard: ' + r.score + (r.dayRank ? '. You\'re #' + r.dayRank + ' today.' : '.') + ' A new yard comes at midnight ET.', cls: 'good' } : { text: 'Today\'s yard: held for a quick check by the team.', cls: 'warn' })
+        : r.status === 'review' ? { text: 'Counted, and held for a quick check by the team before it goes on the board.', cls: 'warn' }
         : r.status === 'practice' ? { text: contest === 'soon' ? 'Practice round: the contest hasn\'t started yet.' : 'Practice round: the contest has closed.', cls: '' }
         : r.newBest ? { text: 'New personal best!' + rank, cls: 'good' }
         : { text: 'Counted. Your best is ' + r.best + '.' + rank, cls: '' };
@@ -190,6 +215,7 @@
     if (x.golds) bits.push(x.golds + ' gold'); if (x.neighbors) bits.push(x.neighbors + ' neighbor' + (x.neighbors === 1 ? '' : 's') + ' netted');
     if (x.tails) bits.push(x.tails + ' tail' + (x.tails === 1 ? '' : 's') + ' dropped');
     if (x.escaped) bits.push(x.escaped + ' got away');
+    if (x.boss) bits.push('beat the boss'); if (x.coconut) bits.push('gold coconut'); if (x.maxStreak >= 5) bits.push('best combo ' + x.maxStreak);
     if (!NET) bits.push(x.hits >= C.HEARTS ? 'out of hearts at 0:' + ('0' + Math.floor(x.ticks / C.FPS)).slice(-2) : 'made it to the end');
     $('[data-score]').textContent = r.score; $('[data-detail]').textContent = bits.join(' · ');
     var s = $('[data-status]'); s.textContent = status.text; s.className = 'status ' + (status.cls || '');
@@ -205,14 +231,18 @@
     fx = fx.filter(function (f) { return now - f.at < f.dur; });
     fx.forEach(function (f) {
       var p = (now - f.at) / f.dur;
-      if (f.kind === 'net') A.net(ctx, f.x, f.y, p, sim.tick < sim.frozenUntil);
+      if (f.kind === 'net') A.net(ctx, f.x, f.y, p, sim.tick < sim.frozenUntil, sim.netR);
       else if (f.kind === 'text') { ctx.globalAlpha = 1 - p; ctx.font = '800 20px Hanken Grotesk, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(41,30,23,.8)'; ctx.strokeText(f.text, f.x, f.y - p * 26); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - p * 26); ctx.globalAlpha = 1; }
       else if (f.kind === 'say') bubble(f.text, f.x, f.y, 1 - Math.max(0, p - 0.7) / 0.3);
     });
     if (mode === 'play' || mode === 'title') hud(now);
     if (mode === 'title') titleCard();
-    if (banner && now < banner.until) { ctx.fillStyle = 'rgba(41,30,23,.85)'; A.rr(ctx, 30, 270, 300, 66, 14); ctx.fill(); ctx.fillStyle = '#EFD278'; ctx.font = 'italic 500 30px Newsreader, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText(banner.text, W / 2, 312); }
-    if (NET && mode === 'play' && pointer) A.net(ctx, pointer[0], pointer[1], 0, sim.tick < sim.frozenUntil);
+    if (banner && now < banner.until) {
+      var by = banner.small ? 120 : 270, bh = banner.small ? 44 : 66;
+      ctx.fillStyle = 'rgba(41,30,23,.85)'; A.rr(ctx, 30, by, 300, bh, 14); ctx.fill(); ctx.fillStyle = '#EFD278';
+      ctx.font = 'italic 500 ' + (banner.small ? 22 : 30) + 'px Newsreader, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText(banner.text, W / 2, by + (banner.small ? 29 : 42));
+    }
+    if (NET && mode === 'play' && pointer) A.net(ctx, pointer[0], pointer[1], 0, sim.tick < sim.frozenUntil, sim.netR);
   }
   function bubble(text, x, y, alpha) {
     ctx.font = '700 14px Hanken Grotesk, sans-serif'; var w = ctx.measureText(text).width + 18; x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x)); y = Math.max(110, y);
@@ -229,6 +259,12 @@
     ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(W - 112, 41, 94, 3); ctx.fillStyle = '#EFD278'; ctx.fillRect(W - 112, 41, 94 * left / C.SECONDS, 3);
     if (sim.tick < sim.frozenUntil) { ctx.fillStyle = 'rgba(180,220,245,.18)'; ctx.fillRect(0, 0, W, H); }
     if (ART.hud) ART.hud(ctx, sim);
+    if (NET && sim.streak >= 2) {   // the combo, under the score
+      var m = C.mult(sim); ctx.fillStyle = m > 1 ? 'rgba(201,242,138,.95)' : 'rgba(41,30,23,.7)'; A.rr(ctx, 10, 54, m > 1 ? 120 : 92, 24, 12); ctx.fill();
+      ctx.fillStyle = m > 1 ? '#291E17' : '#EFD278'; ctx.font = '700 13px Hanken Grotesk, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText((m > 1 ? '×' + m + ' · ' : '') + sim.streak + ' in a row', 20, 70);
+    }
+    if (NET && sim.netR > C.NET_R) { ctx.fillStyle = '#D9A520'; ctx.font = '700 12px Hanken Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('Big net', W - 24, 66); }
   }
   function titleCard() {
     ctx.fillStyle = '#291E17'; ctx.fillRect(0, 0, W, H);
@@ -264,22 +300,57 @@
   var boardPanel = $('#boardPanel');
   $$('[data-open-board]').forEach(function (b) { b.addEventListener('click', function () { boardPanel.classList.add('open'); loadBoard(); }); });
   $('[data-close]', boardPanel).addEventListener('click', function () { boardPanel.classList.remove('open'); });
+  // Three boards: the contest (best single round, all time), this week (weekly prizes), today's yard (one try a day).
+  var boards = null, tab = 'all';
+  $$('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab = b.dataset.tab; paintBoard(); }); });
+  function paintBoard() {
+    var ol = $('#board'), r = boards; if (!r) return;
+    $$('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tab === tab)); });
+    var list = tab === 'week' ? r.week || [] : tab === 'day' ? r.day || [] : r.board, you = tab === 'week' ? r.youWeek : tab === 'day' ? r.youDay : r.you;
+    ol.innerHTML = list.length ? list.map(function (x) {
+      return '<li class="' + (you === x.rank ? 'me ' : '') + (tab === 'all' && x.rank <= 5 || tab === 'week' && x.rank <= 3 ? 'top' : '') + '"><span class="r">' + x.rank + '</span><span>' + esc(x.name) + '</span><span class="s">' + x.score + '</span></li>';
+    }).join('') : '<li class="empty">' + (tab === 'day' ? 'Nobody has played today\'s yard yet.' : tab === 'week' ? 'No scores this week yet.' : 'No scores yet. Be the first.') + '</li>';
+    $('[data-you]').textContent = you ? 'You\'re #' + you + (tab === 'day' ? ' today.' : tab === 'week' ? ' this week.' + (you <= 3 ? ' That\'s a prize spot.' : '') : '.' + (you <= 5 ? ' That\'s a finalist spot.' : '')) : '';
+    $('[data-tabnote]').textContent = tab === 'day' ? 'Everyone plays the same yard today, one try each. It resets at midnight ET and doesn\'t count toward the Sidesuite.'
+      : tab === 'week' ? 'Best round this week (Monday to Sunday, ET). The top 3 each week win Sidesuites merch.' : 'Best single round per player. The top 5 play a live final round for the Sidesuite.';
+  }
   function loadBoard() {
     var ol = $('#board');
     if (!api) { ol.innerHTML = '<li class="empty">The leaderboard isn\'t connected yet.</li>'; return; }
     api.post('game_board', { token: token || '' }).then(function (r) {
       if (!r.ok) throw 0;
-      ol.innerHTML = r.board.length ? r.board.map(function (x) {
-        return '<li class="' + (r.you === x.rank ? 'me ' : '') + (x.rank <= 5 ? 'top' : '') + '"><span class="r">' + x.rank + '</span><span>' + esc(x.name) + '</span><span class="s">' + x.score + '</span></li>';
-      }).join('') : '<li class="empty">No scores yet. Be the first.</li>';
-      $('[data-you]').textContent = r.you ? 'You\'re #' + r.you + '.' + (r.you <= 5 ? ' That\'s a finalist spot.' : '') : '';
+      boards = r; paintBoard();
     }).catch(function () { ol.innerHTML = '<li class="empty">The leaderboard is unavailable right now.</li>'; });
   }
   loadBoard(); setInterval(function () { if (mode !== 'play') loadBoard(); }, 60000);
 
   // ---------------------------------------------------------------- account
   var sheet = $('#signSheet'), emailForm = $('#emailForm'), codeForm = $('#codeForm'), joinForm = $('#joinForm');
-  function step(which) { [emailForm, codeForm, joinForm].forEach(function (f) { f.hidden = f !== which; $('[data-msg]', f).textContent = ''; }); var i = $('input:not([type=checkbox])', which); if (i) setTimeout(function () { i.focus(); }, 30); }
+  // The yard check: Check My Lot runs on the player's address in a hidden frame and tells this page its rating.
+  // It decides nothing in the game; it tells the player (and the team) whether their yard could take a Sidesuite.
+  var lotStep = $('#lotStep');
+  function checkYard(address) {
+    [emailForm, codeForm, joinForm].forEach(function (x) { x.hidden = true; }); lotStep.hidden = false;
+    var out = $('[data-lot]', lotStep), done = false, frame = document.createElement('iframe');
+    out.textContent = 'Checking whether your yard fits a Sidesuite…'; $('[data-lot-link]', lotStep).href = '/check-my-lot/?address=' + encodeURIComponent(address);
+    frame.src = '/check-my-lot/?address=' + encodeURIComponent(address); frame.title = 'Check My Lot'; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
+    frame.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;border:0';
+    function finish(row) {
+      if (done) return; done = true; window.removeEventListener('message', onMsg); setTimeout(function () { frame.remove(); }, 1000);
+      var L = row && row.Likelihood;
+      out.textContent = L === 'Highly likely' ? 'Good news: your yard looks like a strong fit for a Sidesuite. You could win one.'
+        : L === 'Likely' ? 'Your yard could take a Sidesuite, with a few things to confirm. If you win, we\'ll check it with you.'
+        : L === 'Unlikely' ? 'Your yard doesn\'t look like it can take a Sidesuite today, so it may not qualify for the prize. You can still play and climb the board.'
+        : L === 'Outside service area' ? 'That address is outside the area we serve, so it may not qualify for the prize. You can still play.'
+        : 'We couldn\'t check that address automatically. You can still play; if you win, we\'ll check your yard with you.';
+      api.post('game_lot', { token: token, address: address, likelihood: L || 'Not checked', folio: row && row.Folio || '' }).catch(function () {});
+    }
+    function onMsg(e) { if (e.origin === location.origin && e.data && e.data.type === 'sidesuites-lot') finish(e.data.row); }
+    window.addEventListener('message', onMsg); document.body.appendChild(frame);
+    setTimeout(function () { finish(null); }, 45000);
+  }
+  $('[data-lot-done]', lotStep).addEventListener('click', function () { sheet.close(); });
+  function step(which) { lotStep.hidden = true; [emailForm, codeForm, joinForm].forEach(function (f) { f.hidden = f !== which; $('[data-msg]', f).textContent = ''; }); var i = $('input:not([type=checkbox])', which); if (i) setTimeout(function () { i.focus(); }, 30); }
   function openSign() { if (!api) return; step(token && !player ? joinForm : emailForm); if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', ''); }
   $$('[data-signin]').forEach(function (b) { b.addEventListener('click', openSign); });
   function signOut() { token = null; player = null; store.set('iguana-token', null); paintAccount(); loadBoard(); }
@@ -287,6 +358,7 @@
     var who = player ? 'Playing as ' + (player.handle ? '@' + player.handle : player.name) + (player.best ? ' · best ' + player.best : '') : FINAL ? 'Final round for ' + FINAL : api ? 'Not signed up: rounds are practice.' : 'Practice mode.';
     $('[data-who]').textContent = who;
     $$('[data-signin]').forEach(function (b) { b.hidden = !!player || !api || !!FINAL; });
+    $$('[data-daily]').forEach(function (b) { b.hidden = !player || !api || !!FINAL || !NET; });
     var a = $('[data-acct]');
     a.innerHTML = player ? esc(who) + ' · <button type="button" data-out>Log out</button>' : api && !FINAL ? '<button type="button" data-in>Sign up or log in</button> to put your rounds on the board.' : '';
     var o = $('[data-out]', a); if (o) o.addEventListener('click', signOut);
@@ -315,12 +387,14 @@
   });
   joinForm.addEventListener('submit', function (e) {
     e.preventDefault(); var f = joinForm; busyForm(f, true);
+    var addr = f.address.value.trim();
     api.post('game_join', { token: token, botcheck: f.botcheck.value, data: { name: f.name.value, phone: f.phone.value, zip: f.zip.value, handle: f.handle.value.replace(/^@/, ''),
-      homeowner: f.homeowner.checked, updates: f.updates.checked, agree: f.agree.checked } }).then(function (r) {
+      address: addr, homeowner: f.homeowner.checked, updates: f.updates.checked, agree: f.agree.checked } }).then(function (r) {
       busyForm(f, false);
       if (r.auth === false) { signOut(); return step(emailForm); }
       if (!r.ok) return msg(f, r.error || 'Something went wrong. Try again.');
-      player = r.player; sheet.close(); paintAccount(); loadBoard();
+      player = r.player; paintAccount(); loadBoard();
+      if (addr) checkYard(addr + (f.zip.value ? ' ' + f.zip.value : '')); else sheet.close();
     }, function () { busyForm(f, false); msg(f, 'No connection. Try again.'); });
   });
   if (api && token && !FINAL) api.post('game_me', { token: token }).then(function (r) {
@@ -330,7 +404,8 @@
   paintAccount();
 
   // ---------------------------------------------------------------- the rest
-  $$('[data-play]').forEach(function (b) { b.addEventListener('click', play); });
+  $$('[data-play]').forEach(function (b) { b.addEventListener('click', function () { play(null, false); }); });
+  $$('[data-daily]').forEach(function (b) { b.addEventListener('click', function () { play(null, true); }); });
   var help = $('#helpSheet');
   $('[data-help]', help).innerHTML = ['h1', '.lede', '.points', '.tips', '.side-l .fine'].map(function (q) { var n = $('.side-l ' + q) || $(q); return n ? n.outerHTML : ''; }).join('');
   $$('[data-open-help]').forEach(function (b) { b.addEventListener('click', function () { help.showModal(); }); });

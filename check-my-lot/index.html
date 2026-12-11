@@ -2700,6 +2700,8 @@ function wireCta(lead) {
 // Each customer lookup goes to the team list (tools/team-backend), once per address and result, never blocking the page.
 const loggedLookups = new Set();
 function logLookup(row) {
+  // a page that opened Check My Lot in a frame (the iguana game's sign-up) gets the rating too, same site only
+  try { if (window.parent !== window) parent.postMessage({ type: 'sidesuites-lot', row: row }, location.origin); } catch (e) {}
   if (!CUSTOMER || !window.SSTeam) return; const k = row.Address + '|' + row.Likelihood; if (loggedLookups.has(k)) return; loggedLookups.add(k);
   SSTeam.log('lookup', Object.assign({ Source: 'Check My Lot' }, row));
 }
