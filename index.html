@@ -20,12 +20,12 @@
 <meta property="og:image" content="https://sidesuites.com/img/sidesuites-og-cw.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: light green walls with wood-look panels, a mustard front door with wood steps, and a white awning over the grill. An AI rendering made from our 3D model.">
+<meta property="og:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a backyard: light green walls with wood-look panels, a mustard front door with wood steps, and a white awning over the grill. An AI rendering made from our 3D model, in a sample yard.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sidesuites · Neighbors with benefits">
 <meta name="twitter:description" content="Mid-century modern backyard homes from $89,999, finished. Building in Miami-Dade & Broward.">
 <meta name="twitter:image" content="https://sidesuites.com/img/sidesuites-og-cw.jpg">
-<meta name="twitter:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: light green walls with wood-look panels, a mustard front door with wood steps, and a white awning over the grill. An AI rendering made from our 3D model.">
+<meta name="twitter:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a backyard: light green walls with wood-look panels, a mustard front door with wood steps, and a white awning over the grill. An AI rendering made from our 3D model, in a sample yard.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -345,11 +345,12 @@ html:not(.js) .bubble-sizer>span+span{display:none}
 .cw-cap.is-on{visibility:visible}
 .cw-design{white-space:nowrap}
 html:not(.js) .cw-opts,html:not(.js) .cw-angles{display:none}
-html:not(.js) .cw-card{grid-template-columns:minmax(0,1fr) auto}
+@media (min-width:640px){html:not(.js) .cw-card{grid-template-columns:minmax(0,1fr) auto}}
 html:not(.js) .cw-caps{padding-left:0;border-left:0}
 @media (forced-colors:active){
   .cw-mini{forced-color-adjust:none}
   .cw-in:checked + .cw-mini{outline:3px solid Highlight}
+  .cw-angles button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}
 }
 @media (max-width:1023.98px){
   .cw-card{grid-template-columns:minmax(0,1fr) auto}
@@ -409,14 +410,14 @@ html:not(.js) .cw-caps{padding-left:0;border-left:0}
 /* the narrowest phones: a step smaller, so one-word titles ("Downsize") stay whole */
 @media (max-width:359.98px){.use b{font-size:1.4rem}}
 
-/* ---------- IN YOUR BACKYARD: the aerial render, across the content in the hero frame's radius ----------
-   The words in the home's statement split above the photograph (the eyebrow and the heading on columns 1-7, the line
-   and the action on 8-12), nothing under it: the section ends on the photograph and "how it works" (white too) brings
-   the space after it. Portrait tablets and phones take a taller crop that keeps the main house's lit patio (about x 33-55%
-   of the render) and the Suite (x 64-83%, y 64-84%) in frame. From 1024px the frame keeps the content width (so the sizes
-   attribute stands) and the render's own shape where the screen allows (1280 x 714 at most); on a laptop screen it gives
-   up the dusk sky instead, so the heading and the whole photograph share one screen: its height is capped at the screen
-   under the bar less the heading block (18rem), never under 400px, and the crop holds the lit house and the Suite. */
+/* ---------- IN YOUR BACKYARD: colorway 5 from above, across the content in the hero frame's radius ----------
+   The words in the home's statement split above the picture (the eyebrow and the heading on columns 1-7, the line and
+   the action on 8-12), nothing under it: the section ends on the picture and "how it works" (white too) brings the
+   space after it. The unit runs from about x 23% to 80% and y 17% to 98% of the render (the far roof corner to the
+   wood steps). Phones and tablets crop 4:3, which keeps all of it. From 1024px the frame keeps the content width (so
+   the sizes attribute stands) and the render's own shape where the screen allows (1280 x 714 at most); on a laptop
+   screen its height is capped at the screen under the bar less the heading block (13rem), never under 440px, and the
+   crop is held low (84%) so the steps stay above the foot and the far roof corner under the top edge. */
 .backyard{padding-bottom:0}
 .yard-cta{margin-top:clamp(1.5rem,2.4vw,2rem)}
 .yard-photo{position:relative;margin:0;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);aspect-ratio:2000/1116}
@@ -427,8 +428,7 @@ html:not(.js) .cw-caps{padding-left:0;border-left:0}
   .yard-photo picture{height:min(55.8cqi,max(440px,calc(100svh - var(--nav-h) - 13rem)))}   /* 55.8cqi: the render's 2000:1116 */
   .yard-photo img{object-position:50% 84%}   /* the far roof corner under the top edge, the wood steps above the foot */
 }
-@media (max-width:1023.98px){.yard-photo{aspect-ratio:4/3}.yard-photo img{object-position:56% 50%}}
-@media (max-width:639.98px){.yard-photo{aspect-ratio:1/1}.yard-photo img{object-position:60% 55%}}
+@media (max-width:1023.98px){.yard-photo{aspect-ratio:4/3}.yard-photo img{object-position:54% 50%}}
 @media (max-width:519.98px){.yard-cta{width:100%}}
 
 /* ---------- HOW IT WORKS: four steps beside one navy frame that changes ---------- */
@@ -795,9 +795,9 @@ html:not(.js) .furn-btn{display:none}
         <figure class="hero-media">
           <picture>
             <source type="image/webp" srcset="/img/colorways/colorway-3-front-640.webp 640w, /img/colorways/colorway-3-front-960.webp 960w, /img/colorways/colorway-3-front-1440.webp 1440w, /img/colorways/colorway-3-front-2000.webp 2000w" sizes="(min-width: 1024px) and (min-aspect-ratio: 4/3) max(min(1280px, 100vw), min(1800px, calc((100vh - 100px) * 1.8))), (min-width: 1024px) min(1440px, 112vw), (min-width: 640px) 100vw, 130vw">
-            <img src="/img/colorways/colorway-3-front-960.jpg" srcset="/img/colorways/colorway-3-front-640.jpg 640w, /img/colorways/colorway-3-front-960.jpg 960w, /img/colorways/colorway-3-front-1440.jpg 1440w, /img/colorways/colorway-3-front-2000.jpg 2000w" sizes="(min-width: 1024px) and (min-aspect-ratio: 4/3) max(min(1280px, 100vw), min(1800px, calc((100vh - 100px) * 1.8))), (min-width: 1024px) min(1440px, 112vw), (min-width: 640px) 100vw, 130vw" width="2000" height="1116" fetchpriority="high" decoding="async" alt="A Sidesuites one-bedroom in a fenced Florida backyard with palms: light green walls, a mustard front door in wood-look panels, a green standing seam roof and a white grill awning. An AI rendering made from our 3D model." data-i18n-alt="alt_hero">
+            <img src="/img/colorways/colorway-3-front-960.jpg" srcset="/img/colorways/colorway-3-front-640.jpg 640w, /img/colorways/colorway-3-front-960.jpg 960w, /img/colorways/colorway-3-front-1440.jpg 1440w, /img/colorways/colorway-3-front-2000.jpg 2000w" sizes="(min-width: 1024px) and (min-aspect-ratio: 4/3) max(min(1280px, 100vw), min(1800px, calc((100vh - 100px) * 1.8))), (min-width: 1024px) min(1440px, 112vw), (min-width: 640px) 100vw, 130vw" width="2000" height="1116" fetchpriority="high" decoding="async" alt="A Sidesuites one-bedroom in a fenced backyard with palms: light green walls, a mustard front door in wood-look panels, a green standing seam roof and a white grill awning. An AI rendering made from our 3D model, in a sample yard." data-i18n-alt="alt_hero">
           </picture>
-          <p class="render-tag" data-i18n="render_tag">AI rendering of our 3D model</p>
+          <p class="render-tag" data-i18n="render_tag">AI rendering of our 3D model in a sample yard</p>
         </figure>
         <div class="hero-copy on-walnut">
           <h1 class="slogan" id="heroTitle" lang="en"><span class="sr-only">Side home. Side neighbor. Side income. Side hustle. Sidesuites.</span><span class="slogan-vis" id="sloganVis" data-frame="home" aria-hidden="true"><span class="slogan-words" id="sloganWords"><span class="slogan-side">Side</span><span class="bubble" id="bubble" data-w="home"><span class="bubble-sizer"><span>home</span><span>neighbor</span><span>income</span><span>hustle</span></span><span class="bubble-pill" id="bubblePill"><span class="bw is-on" data-w="home">home</span><span class="bw" data-w="neighbor">neighbor</span><span class="bw" data-w="income">income</span><span class="bw" data-w="hustle">hustle</span></span></span></span><span class="slogan-logo" id="sloganLogo"><svg class="sl-mark" viewBox="0 0 205.4 168.5" focusable="false"><use href="#ss-mark"/></svg><svg class="sl-word" viewBox="0 0 639.6 100" focusable="false"><use href="#ss-wordmark"/></svg></span></span></h1>
@@ -850,29 +850,30 @@ html:not(.js) .furn-btn{display:none}
       <figure class="cw-pick" id="cwPick">
         <div class="cw-frame">
           <picture class="cw-shot is-on" data-key="1-front">
-            <source type="image/webp" srcset="/img/colorways/colorway-1-front-640.webp 640w, /img/colorways/colorway-1-front-960.webp 960w, /img/colorways/colorway-1-front-1440.webp 1440w, /img/colorways/colorway-1-front-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) 100vw, 134vw">
-            <img src="/img/colorways/colorway-1-front-960.jpg" srcset="/img/colorways/colorway-1-front-640.jpg 640w, /img/colorways/colorway-1-front-960.jpg 960w, /img/colorways/colorway-1-front-1440.jpg 1440w, /img/colorways/colorway-1-front-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) 100vw, 134vw" width="2000" height="1116" loading="lazy" decoding="async" alt="A Sidesuites one-bedroom seen from its front corner, in a fenced backyard with palms: light blue walls, a terracotta front door, a white standing seam roof and a yellow grill awning, with wood-look panels around the door. An AI rendering made from our 3D model.">
+            <source type="image/webp" srcset="/img/colorways/colorway-1-front-640.webp 640w, /img/colorways/colorway-1-front-960.webp 960w, /img/colorways/colorway-1-front-1440.webp 1440w, /img/colorways/colorway-1-front-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 640px) 89vw, calc((100vw - 48px) * 1.34)">
+            <img src="/img/colorways/colorway-1-front-960.jpg" srcset="/img/colorways/colorway-1-front-640.jpg 640w, /img/colorways/colorway-1-front-960.jpg 960w, /img/colorways/colorway-1-front-1440.jpg 1440w, /img/colorways/colorway-1-front-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 640px) 89vw, calc((100vw - 48px) * 1.34)" width="2000" height="1116" loading="lazy" decoding="async" alt="A Sidesuites one-bedroom seen from its front corner, in a fenced backyard with palms: light blue walls, a terracotta front door, a white standing seam roof and a yellow grill awning, with wood-look panels around the door. An AI rendering made from our 3D model, in a sample yard.">
           </picture>
           <div class="cw-angles" role="group" aria-label="View" data-i18n-aria="cw_angle_aria">
             <button type="button" data-angle="front" aria-pressed="true" data-i18n="cw_front">Front</button>
             <button type="button" data-angle="aerial" aria-pressed="false" data-i18n="cw_aerial">Above</button>
             <button type="button" data-angle="back" aria-pressed="false" data-i18n="cw_back">Back</button>
           </div>
-          <p class="render-tag" data-i18n="render_tag">AI rendering of our 3D model</p>
+          <p class="render-tag" data-i18n="render_tag">AI rendering of our 3D model in a sample yard</p>
         </div>
         <div class="cw-card">
           <fieldset class="cw-opts">
             <legend><span class="eyebrow" data-i18n="cw_label">Colorways</span></legend>
             <div class="cw-list">
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="1" checked aria-label="Colorway 1" data-i18n-aria="cw_n1"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#E4E6E2" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#CDDFEB"/><path d="M44 14 66 13V38.5L44 40Z" fill="#CDDFEB"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#A6491A"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#DCBA43" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">1</span></label>
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="2" aria-label="Colorway 2" data-i18n-aria="cw_n2"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#A42A36" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#F1EDE2"/><path d="M44 14 66 13V38.5L44 40Z" fill="#F1EDE2"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#B5332A"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#B42730" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">2</span></label>
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="3" aria-label="Colorway 3" data-i18n-aria="cw_n3"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#7C9C70" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#CBE0CB"/><path d="M44 14 66 13V38.5L44 40Z" fill="#CBE0CB"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#C08A17"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#E3E3E3" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">3</span></label>
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="4" aria-label="Colorway 4" data-i18n-aria="cw_n4"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#5A8090" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#A6491A"/><path d="M44 14 66 13V38.5L44 40Z" fill="#A6491A"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#CDDFEB"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#60B9C4" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">4</span></label>
-              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="5" aria-label="Colorway 5" data-i18n-aria="cw_n5"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#A38F78" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#C08A17"/><path d="M44 14 66 13V38.5L44 40Z" fill="#C08A17"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#F1EDE2"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#869B8C" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">5</span></label>
+              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="1" checked aria-describedby="cwCap1" aria-label="Colorway 1" data-i18n-aria="cw_n1"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#E4E6E2" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#CDDFEB"/><path d="M44 14 66 13V38.5L44 40Z" fill="#CDDFEB"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#A6491A"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#DCBA43" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">1</span></label>
+              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="2" aria-describedby="cwCap2" aria-label="Colorway 2" data-i18n-aria="cw_n2"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#A42A36" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#F1EDE2"/><path d="M44 14 66 13V38.5L44 40Z" fill="#F1EDE2"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#B5332A"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#B42730" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">2</span></label>
+              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="3" aria-describedby="cwCap3" aria-label="Colorway 3" data-i18n-aria="cw_n3"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#7C9C70" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#CBE0CB"/><path d="M44 14 66 13V38.5L44 40Z" fill="#CBE0CB"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#C08A17"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#E3E3E3" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">3</span></label>
+              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="4" aria-describedby="cwCap4" aria-label="Colorway 4" data-i18n-aria="cw_n4"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#5A8090" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#A6491A"/><path d="M44 14 66 13V38.5L44 40Z" fill="#A6491A"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#CDDFEB"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#60B9C4" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">4</span></label>
+              <label class="cw-opt"><input class="cw-in" type="radio" name="cw" value="5" aria-describedby="cwCap5" aria-label="Colorway 5" data-i18n-aria="cw_n5"><svg class="cw-mini" viewBox="0 0 70 44" aria-hidden="true" focusable="false"><path d="M3 13.2 44 10.4 67 9.4 26 8.2Z" fill="#A38F78" stroke="rgba(20,40,62,.3)" stroke-width=".5" stroke-linejoin="round"/><path d="M3 13.2 44 10.4V14L3 16.6Z" fill="#363c43"/><path d="M44 10.4 67 9.4V13L44 14Z" fill="#363c43"/><path d="M4 16.6 44 14V40L4 37.5Z" fill="#C08A17"/><path d="M44 14 66 13V38.5L44 40Z" fill="#C08A17"/><path d="M44 14 58 13.4V39.1L44 40Z" fill="#7d5239"/><path d="M46.5 19.5 51 19.3V39.5L46.5 39.8Z" fill="#F1EDE2"/><path d="M53 19.4 57 19.2V26.8L53 27Z" fill="#1b1d1f"/><path d="M4 16.6 44 14V40L4 37.5ZM44 14 66 13V38.5L44 40Z" fill="none" stroke="rgba(20,40,62,.28)" stroke-width=".6" stroke-linejoin="round"/><path d="M12 18.2 28 17.2 27 23.6 8.5 25.2Z" fill="#869B8C" stroke="rgba(20,40,62,.35)" stroke-width=".5" stroke-linejoin="round"/></svg><span class="cw-num" aria-hidden="true">5</span></label>
             </div>
           </fieldset>
-          <!-- the five captions share one cell, so the longest sets its height and a choice never moves the card -->
-          <figcaption class="cw-caps" id="cwCap"><span class="cw-cap is-on" data-cw="1" data-i18n="cw_cap_1">Light blue walls, a terracotta door, a Bone White roof and a yellow awning.</span><span class="cw-cap" data-cw="2" data-i18n="cw_cap_2">White walls, a red door, a Deep Red roof and a red awning.</span><span class="cw-cap" data-cw="3" data-i18n="cw_cap_3">Light green walls, a mustard door, a Patina Green roof and a white awning.</span><span class="cw-cap" data-cw="4" data-i18n="cw_cap_4">Terracotta walls, a light blue door, a Slate Blue roof and an aqua awning.</span><span class="cw-cap" data-cw="5" data-i18n="cw_cap_5">Mustard walls, a white door, a Sierra Tan roof and a sage awning.</span></figcaption>
+          <!-- the five captions share one cell, so the longest sets its height and a choice never moves the card; each
+               describes its radio (aria-describedby), so a screen reader hears the colors with the number -->
+          <p class="cw-caps" id="cwCap"><span id="cwCap1" class="cw-cap is-on" data-cw="1" data-i18n="cw_cap_1">Light blue walls, a terracotta door, a Bone White roof and a yellow awning.</span><span id="cwCap2" class="cw-cap" data-cw="2" data-i18n="cw_cap_2">White walls, a red door, a Deep Red roof and a red awning.</span><span id="cwCap3" class="cw-cap" data-cw="3" data-i18n="cw_cap_3">Light green walls, a mustard door, a Patina Green roof and a white awning.</span><span id="cwCap4" class="cw-cap" data-cw="4" data-i18n="cw_cap_4">Terracotta walls, a light blue door, a Slate Blue roof and an aqua awning.</span><span id="cwCap5" class="cw-cap" data-cw="5" data-i18n="cw_cap_5">Mustard walls, a white door, a Sierra Tan roof and a sage awning.</span></p>
           <a class="btn btn-primary btn-lg cw-design" id="cwDesign" href="/design/#blue-terracotta-white-mustard"><span data-i18n="cta_design">Design one</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
         </div>
       </figure>
@@ -920,10 +921,10 @@ html:not(.js) .furn-btn{display:none}
       </div>
       <figure class="yard-photo">
         <picture>
-          <source type="image/webp" srcset="/img/colorways/colorway-5-aerial-640.webp 640w, /img/colorways/colorway-5-aerial-960.webp 960w, /img/colorways/colorway-5-aerial-1440.webp 1440w, /img/colorways/colorway-5-aerial-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) 134vw, calc(179vw - 86px)">
-          <img src="/img/colorways/colorway-5-aerial-1440.jpg" srcset="/img/colorways/colorway-5-aerial-640.jpg 640w, /img/colorways/colorway-5-aerial-960.jpg 960w, /img/colorways/colorway-5-aerial-1440.jpg 1440w, /img/colorways/colorway-5-aerial-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) 134vw, calc(179vw - 86px)" width="2000" height="1116" loading="lazy" decoding="async" alt="A Sidesuites one-bedroom from above, at the side of a fenced backyard lawn with hedges and palms: mustard walls, a white front door, a tan standing seam roof and a sage awning over the outdoor kitchen. An AI rendering made from our 3D model." data-i18n-alt="alt_aerial">
+          <source type="image/webp" srcset="/img/colorways/colorway-5-aerial-640.webp 640w, /img/colorways/colorway-5-aerial-960.webp 960w, /img/colorways/colorway-5-aerial-1440.webp 1440w, /img/colorways/colorway-5-aerial-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) calc((100vw - 71px) * 1.34), calc((100vw - 48px) * 1.34)">
+          <img src="/img/colorways/colorway-5-aerial-1440.jpg" srcset="/img/colorways/colorway-5-aerial-640.jpg 640w, /img/colorways/colorway-5-aerial-960.jpg 960w, /img/colorways/colorway-5-aerial-1440.jpg 1440w, /img/colorways/colorway-5-aerial-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) calc((100vw - 71px) * 1.34), calc((100vw - 48px) * 1.34)" width="2000" height="1116" loading="lazy" decoding="async" alt="A Sidesuites one-bedroom from above, at the side of a fenced backyard lawn with hedges and palms: mustard walls, a white front door, a tan standing seam roof and a sage awning over the outdoor kitchen. An AI rendering made from our 3D model, in a sample yard." data-i18n-alt="alt_aerial">
         </picture>
-        <p class="render-tag" data-i18n="render_tag">AI rendering of our 3D model</p>
+        <p class="render-tag" data-i18n="render_tag">AI rendering of our 3D model in a sample yard</p>
       </figure>
     </div>
   </section>
@@ -1333,8 +1334,8 @@ const I18N = { en:{}, es:{
   doc_title:'Sidesuites · Vecinos con derechos', skip:'Saltar al contenido', brand_aria:'Sidesuites, inicio', nav_aria:'Principal', menu_aria:'Menú', foot_aria:'Pie de página',
   nav_home:'La casa', nav_price:'Precio', nav_lending:'Préstamos', nav_team:'Equipo', nav_guides:'Guías', nav_wait:'Únete a la lista', nav_walk:'Recórrela', nav_book:'Agenda una llamada', nav_cta:'Revisa mi lote',
   tagline:'Casa al lado. Vecino al lado. Ingreso extra.', kicker:'Vecinos con derechos.',
-  alt_hero:'Una Sidesuites de un dormitorio en un patio cercado de Florida con palmas: paredes verde claro, una puerta principal mostaza entre paneles con aspecto de madera, un techo de junta alzada verde y un toldo de parrilla blanco. Imagen hecha con IA a partir de nuestro modelo 3D.',
-  render_tag:'Imagen con IA de nuestro modelo 3D',
+  alt_hero:'Una Sidesuites de un dormitorio en un patio cercado con palmas: paredes verde claro, una puerta principal mostaza entre paneles con aspecto de madera, un techo de junta alzada verde y un toldo de parrilla blanco. Imagen hecha con IA a partir de nuestro modelo 3D, en un patio de muestra.',
+  render_tag:'Imagen con IA de nuestro modelo 3D en un patio de muestra',
   hero_mcm:'Casas de estilo moderno de mediados de siglo.',
   price_from:'Desde', price_cav:'+ costos de instalación que varían según la ubicación',
   cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', q_owner:'¿Tienes casa propia? Mira si tu propiedad califica.', q_renter:'¿Alquilas? Encuentra un hogar a tu alcance.', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
@@ -1347,7 +1348,7 @@ const I18N = { en:{}, es:{
   use_default:'Sea para lo que sea, tu lote vale más con una ADU Sidesuites. '+CML+' te dice si cabe una en el tuyo. Gratis y al instante.',
   yard_eyebrow:'En tu patio', yard_h2:'Va detrás de la casa que ya tienes.',
   yard_p:'Tu casa queda como está. Check My Lot revisa la zonificación, tu lote y las reglas de la ciudad.',
-  alt_aerial:'Una Sidesuites de un dormitorio vista desde arriba, a un lado del césped de un patio cercado con setos y palmas: paredes mostaza, una puerta principal blanca, un techo de junta alzada color tostado y un toldo verde salvia sobre la cocina exterior. Imagen hecha con IA a partir de nuestro modelo 3D.',
+  alt_aerial:'Una Sidesuites de un dormitorio vista desde arriba, a un lado del césped de un patio cercado con setos y palmas: paredes mostaza, una puerta principal blanca, un techo de junta alzada color tostado y un toldo verde salvia sobre la cocina exterior. Imagen hecha con IA a partir de nuestro modelo 3D, en un patio de muestra.',
   home_h2:'Casas modernas, terminadas y asequibles.',
   stmt_p:'Una casa mid-century modern terminada para tu patio. La cocina, el baño y los electrodomésticos vienen incluidos; tú traes los muebles.',
   cw_label:'Combinaciones de color', cw_angle_aria:'Vista', cw_front:'Frente', cw_aerial:'Arriba', cw_back:'Atrás',
@@ -1355,16 +1356,16 @@ const I18N = { en:{}, es:{
   cw_cap_1:'Paredes azul claro, puerta terracota, techo Bone White y toldo amarillo.',
   cw_cap_2:'Paredes blancas, puerta roja, techo Deep Red y toldo rojo.',
   cw_cap_3:'Paredes verde claro, puerta mostaza, techo Patina Green y toldo blanco.',
-  cw_cap_4:'Paredes terracota, puerta azul claro, techo Slate Blue y toldo aqua.',
+  cw_cap_4:'Paredes terracota, puerta azul claro, techo Slate Blue y toldo aguamarina.',
   cw_cap_5:'Paredes mostaza, puerta blanca, techo Sierra Tan y toldo salvia.',
   cta_design:'Diseña una',
-  cw_alt_front:'Una Sidesuites de un dormitorio vista desde la esquina del frente, en un patio cercado con palmas: {d}, con paneles con aspecto de madera alrededor de la puerta. Imagen hecha con IA a partir de nuestro modelo 3D.',
-  cw_alt_aerial:'Una Sidesuites de un dormitorio vista desde arriba, en un patio cercado: {d}. Imagen hecha con IA a partir de nuestro modelo 3D.',
-  cw_alt_back:'La esquina trasera de una Sidesuites de un dormitorio, con la unidad exterior del aire acondicionado en su lado largo y una ventana atrás: {d}. Imagen hecha con IA a partir de nuestro modelo 3D.',
+  cw_alt_front:'Una Sidesuites de un dormitorio vista desde la esquina del frente, en un patio cercado con palmas: {d}, con paneles con aspecto de madera alrededor de la puerta. Imagen hecha con IA a partir de nuestro modelo 3D, en un patio de muestra.',
+  cw_alt_aerial:'Una Sidesuites de un dormitorio vista desde arriba, en un patio cercado: {d}. Imagen hecha con IA a partir de nuestro modelo 3D, en un patio de muestra.',
+  cw_alt_back:'La esquina trasera de una Sidesuites de un dormitorio, con la unidad exterior del aire acondicionado en su lado largo y una ventana atrás: {d}. Imagen hecha con IA a partir de nuestro modelo 3D, en un patio de muestra.',
   cw_desc_1:'paredes azul claro, una puerta principal terracota, un techo de junta alzada blanco y un toldo de parrilla amarillo',
   cw_desc_2:'paredes blancas, una puerta principal roja, un techo de junta alzada rojo oscuro y un toldo de parrilla rojo',
   cw_desc_3:'paredes verde claro, una puerta principal mostaza, un techo de junta alzada verde y un toldo de parrilla blanco',
-  cw_desc_4:'paredes terracota, una puerta principal azul claro, un techo de junta alzada azul pizarra y un toldo de parrilla aqua',
+  cw_desc_4:'paredes terracota, una puerta principal azul claro, un techo de junta alzada azul pizarra y un toldo de parrilla aguamarina',
   cw_desc_5:'paredes mostaza, una puerta principal blanca, un techo de junta alzada color tostado y un toldo de parrilla verde salvia',
   cw_walls_1:'paredes azul claro y listones con aspecto de madera', cw_walls_2:'paredes blancas y listones con aspecto de madera',
   cw_walls_3:'paredes verde claro y listones con aspecto de madera', cw_walls_4:'paredes terracota y listones con aspecto de madera',
@@ -1442,9 +1443,9 @@ const I18N = { en:{}, es:{
 // English for JS-only strings (the static ones are read from the page itself)
 Object.assign(I18N.en, {
   doc_title:'Sidesuites · Neighbors with benefits',
-  cw_alt_front:'A Sidesuites one-bedroom seen from its front corner, in a fenced backyard with palms: {d}, with wood-look panels around the door. An AI rendering made from our 3D model.',
-  cw_alt_aerial:'A Sidesuites one-bedroom from above, in a fenced backyard: {d}. An AI rendering made from our 3D model.',
-  cw_alt_back:'The back corner of a Sidesuites one-bedroom, with the outdoor A/C unit on its long side and a window in the back end: {d}. An AI rendering made from our 3D model.',
+  cw_alt_front:'A Sidesuites one-bedroom seen from its front corner, in a fenced backyard with palms: {d}, with wood-look panels around the door. An AI rendering made from our 3D model, in a sample yard.',
+  cw_alt_aerial:'A Sidesuites one-bedroom from above, in a fenced backyard: {d}. An AI rendering made from our 3D model, in a sample yard.',
+  cw_alt_back:'The back corner of a Sidesuites one-bedroom, with the outdoor A/C unit on its long side and a window in the back end: {d}. An AI rendering made from our 3D model, in a sample yard.',
   cw_desc_1:'light blue walls, a terracotta front door, a white standing seam roof and a yellow grill awning',
   cw_desc_2:'white walls, a red front door, a deep red standing seam roof and a red grill awning',
   cw_desc_3:'light green walls, a mustard front door, a green standing seam roof and a white grill awning',
@@ -1737,7 +1738,11 @@ if(cwPick){
     cwT=setTimeout(settle, reduceMotion||instant ? 0 : 500);
   };
   const show=instant=>{
-    const next=make(n+'-'+angle); want=next;
+    const key=n+'-'+angle;
+    let next=make(key);
+    // a picture that failed (a dropped connection) is made again, so choosing it again fetches it again
+    const was=$('img',next); if(was.complete && !was.naturalWidth && next!==top && next!==base){ next.remove(); delete shots[key]; next=make(key); }
+    want=next;
     pills.forEach(b=>b.setAttribute('aria-pressed', b.dataset.angle===angle ? 'true' : 'false'));
     design.href='/design/#'+CODE[n];
     const im=$('img',next), go=()=>reveal(next,instant);

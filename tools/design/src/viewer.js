@@ -65,10 +65,16 @@ export function createViewer(canvas, D, hooks) {
   }
   const sky = dome(900, [[0, '#dfe9f2'], [0.14, '#b4cfea'], [0.6, '#5d8fd0'], [1, '#4f84c9']], '#dfe9f2');
   sky.position.copy(CENTER); sky.renderOrder = -1; scene.add(sky);
-  {
-    const es = new Scene(); es.add(dome(50, [[0, '#f3f5f6'], [0.25, '#dbe4ec'], [1, '#bccbd9']], '#6f775f'));
-    const pm = new PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.03).texture; pm.dispose();
+  const envScene = new Scene(); envScene.add(dome(50, [[0, '#f3f5f6'], [0.25, '#dbe4ec'], [1, '#bccbd9']], '#6f775f'));
+  function makeEnvironment() {
+    const old = scene.environment, pm = new PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(envScene, 0.03).texture; pm.dispose();
+    if (old) old.dispose();
   }
+  makeEnvironment();
+  // a phone can drop the GPU context (a tab in the background, a GPU restart). three.js restores the context, but the
+  // environment light was drawn into a texture that is gone, and a still scene would not draw again by itself.
+  canvas.addEventListener('webglcontextrestored', () => { makeEnvironment(); dirty = true; });
   const sun = new DirectionalLight(new Color(1, 0.975, 0.94), 2.45);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera; sc.left = -13; sc.right = 13; sc.top = 13; sc.bottom = -13; sc.near = 2; sc.far = 90; sc.updateProjectionMatrix();
@@ -259,7 +265,7 @@ export function createViewer(canvas, D, hooks) {
   // ------------------------------------------------------------ camera: orbit about a target that zooms toward what is under the pointer
   const cur = { az: VIEWS.front.az * RAD, el: VIEWS.front.el * RAD, r: 20 }, goal = { az: cur.az, el: cur.el, r: 20 };
   const tgt = CENTER.clone(), tgtGoal = CENTER.clone();
-  let tween = null, vAz = 0, vEl = 0, dragging = false, viewName = 'front', fitScale = 1, lastUser = 0;
+  let tween = null, vAz = 0, vEl = 0, dragging = false, viewName = 'front', viewScale = 1, fitScale = 1, lastUser = 0;
 
   const corners = [];
   [HOUSE, GRILL].forEach(b => { for (let i = 0; i < 8; i++) corners.push(new Vector3(i & 1 ? b.max[0] : b.min[0], i & 2 ? b.max[1] : b.min[1], i & 4 ? b.max[2] : b.min[2])); });
@@ -327,13 +333,13 @@ export function createViewer(canvas, D, hooks) {
     const az = v.az * RAD, el = v.el * RAD, r = fitR(az, el, v.fill) * (opts.rScale || 1);
     const to = { az: cur.az + wrapPi(az - cur.az), el, r, tgt: CENTER.clone() };
     vAz = vEl = 0;
-    viewName = typeof name === 'string' ? name : null;
+    viewName = typeof name === 'string' ? name : null; viewScale = opts.rScale || 1;
     if (hooks.onView) hooks.onView(viewName);
     const dur = opts.duration != null ? opts.duration : 0.95;
     if (reduceMotion || dur <= 0) {
       goal.az = cur.az = to.az; goal.el = cur.el = to.el; goal.r = cur.r = to.r; tgtGoal.copy(to.tgt); tgt.copy(to.tgt); tween = null; dirty = true; return;
     }
-    tween = { t: 0, dur, from: { az: cur.az, el: cur.el, r: cur.r, tgt: tgt.clone() }, to };
+    tween = { t: 0, dur, from: { az: cur.az, el: cur.el, r: cur.r, tgt: tgt.clone() }, to, view: v, rScale: opts.rScale || 1 };
   }
   function setPose(p) {   // jump, no glide (the intro's start)
     cur.az = goal.az = p.az * RAD; cur.el = goal.el = p.el * RAD; cur.r = goal.r = p.r; tgt.copy(CENTER); tgtGoal.copy(CENTER); dirty = true;
@@ -371,9 +377,11 @@ export function createViewer(canvas, D, hooks) {
     goal.r = wanted; clampGoal(); dirty = true;
   }
   function flyTo(cx, cy) {
-    const p = pointAt(cx, cy); userMoved();
-    if (!p) { goView(viewName || 'corner'); return; }
-    tween = { t: 0, dur: 0.8, from: { az: cur.az, el: cur.el, r: cur.r, tgt: tgt.clone() }, to: { az: cur.az, el: cur.el, r: Math.max(3, cur.r * 0.42), tgt: p.clamp(TGT_MIN, TGT_MAX) } };
+    const p = pointAt(cx, cy), was = viewName; userMoved();
+    if (!p) { goView(was || 'corner'); return; }      // the sky: back to the whole unit
+    const to = { az: cur.az, el: cur.el, r: Math.max(3, cur.r * 0.42), tgt: p.clamp(TGT_MIN, TGT_MAX) };
+    if (reduceMotion) { goal.r = cur.r = to.r; tgtGoal.copy(to.tgt); tgt.copy(to.tgt); clampGoal(); cur.r = goal.r; dirty = true; return; }
+    tween = { t: 0, dur: 0.8, from: { az: cur.az, el: cur.el, r: cur.r, tgt: tgt.clone() }, to };
   }
 
   // ------------------------------------------------------------ input
@@ -511,8 +519,18 @@ export function createViewer(canvas, D, hooks) {
     renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
     const f = fitR(VIEWS.corner.az * RAD, VIEWS.corner.el * RAD, VIEWS.corner.fill);
     R_FAR = Math.min(90, f * 2.7);
-    if (fitScale !== 1) { const k = f / fitScale; cur.r *= k; goal.r *= k; }
+    const k = fitScale !== 1 ? f / fitScale : 1;
     fitScale = f;
+    // a phone turned on its side: the straight-on views frame differently on a wide canvas than on a tall one (fillFor),
+    // so a named view is framed again, a glide is aimed at its view's new framing, and a free view keeps its ratio
+    if (tween) {
+      tween.from.r *= k;
+      tween.to.r = tween.view ? fitR(tween.view.az * RAD, tween.view.el * RAD, tween.view.fill) * tween.rScale : tween.to.r * k;
+      cur.r *= k; goal.r *= k;
+    } else if (viewName && VIEWS[viewName]) {
+      const v = VIEWS[viewName];
+      cur.r = goal.r = fitR(v.az * RAD, v.el * RAD, v.fill) * viewScale;
+    } else { cur.r *= k; goal.r *= k; }
     dirty = true;
   }
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize', resize);

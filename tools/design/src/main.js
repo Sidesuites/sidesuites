@@ -36,6 +36,7 @@ let state = (() => {
   return s || { walls: DEFAULT.walls, door: DEFAULT.door, roof: DEFAULT.roof, awning: DEFAULT.awning };
 })();
 let preview = null;          // { part, color } while a swatch is hovered
+let previewTimer = 0;
 let viewer = null;
 
 function save() {
@@ -117,7 +118,8 @@ function paint() {
   $$('.preset', els.presets).forEach(b => {
     const n = +b.dataset.n, on = !!(p && p.n === n);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.setAttribute('aria-label', t('preset_aria', n)); b.title = t('preset', n);
+    const pr = PRESETS.find(q => q.n === n), desc = PART_IDS.map(id => t('part_' + id) + ' ' + nameFor(id, pr[id])).join(', ');
+    b.setAttribute('aria-label', t('preset_aria', n, desc)); b.title = t('preset', n);
   });
   els.mix.textContent = p ? t('preset', p.n) : t('mix');
   PARTS.forEach(part => {
@@ -147,9 +149,17 @@ function paint() {
 }
 
 // ---------------------------------------------------------------- changes
-function toModel(partId, colorId, dur) { if (viewer) viewer.setColor(partId, shown(partId, colorId).hex, dur); }
+const onModel = {};          // the color each part shows on the model, or is gliding to
+function toModel(partId, colorId, dur) { onModel[partId] = colorId; if (viewer) viewer.setColor(partId, shown(partId, colorId).hex, dur); }
+// the model goes back to the chosen color of a part that shows something else (a preview)
+function settle(partId, dur) { if (onModel[partId] !== state[partId]) toModel(partId, state[partId], dur); }
+function clearPreview() {
+  clearTimeout(previewTimer);
+  if (!preview) return;
+  const p = preview.part; preview = null; settle(p, 0.24);
+}
 function pick(partId, colorId) {
-  preview = null;
+  clearPreview();
   const was = state[partId];
   state = Object.assign({}, state, { [partId]: colorId });
   toModel(partId, colorId, 0.45);
@@ -158,7 +168,7 @@ function pick(partId, colorId) {
   announce(t('part_' + partId) + ': ' + nameFor(partId, colorId));
 }
 function applyPreset(p) {
-  preview = null;
+  clearTimeout(previewTimer); preview = null;
   const next = { walls: p.walls, door: p.door, roof: p.roof, awning: p.awning };
   const changed = PART_IDS.filter(id => next[id] !== state[id]);
   state = next;
@@ -170,25 +180,27 @@ function applyPreset(p) {
   if (viewer && changed.length) viewer.reveal(PART_IDS);
   announce(t('preset', p.n));
 }
-let previewTimer = 0;
+// hovering a swatch shows its color on the model; leaving the row puts the chosen color back. The short wait on
+// leaving keeps the model from flickering back between two swatches; moving onto another part's row puts the first
+// part back at once.
 function startPreview(partId, colorId) {
   clearTimeout(previewTimer);
+  if (preview && preview.part !== partId) settle(preview.part, 0.24);
   preview = { part: partId, color: colorId };
-  if (colorId !== state[partId]) toModel(partId, colorId, 0.2);
+  if (onModel[partId] !== colorId) toModel(partId, colorId, 0.2);
   paint();
 }
 function endPreview(partId) {
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => {
     if (!preview || preview.part !== partId) return;
-    const back = preview.color !== state[partId]; preview = null;
-    if (back) toModel(partId, state[partId], 0.24);
-    paint();
+    preview = null; settle(partId, 0.24); paint();
   }, 60);
 }
 function announce(s) { if (els.live) { els.live.textContent = ''; setTimeout(() => { els.live.textContent = s; }, 30); } }
 window.addEventListener('hashchange', () => {
   const s = parse(location.hash); if (!s || codeOf(s) === codeOf(state)) return;
+  clearTimeout(previewTimer); preview = null;
   state = s; PART_IDS.forEach(id => toModel(id, state[id], 0.45)); paint(); save();
 });
 
@@ -259,12 +271,13 @@ function paintFallback() {
   const img = $('img', fb);
   img.srcset = src + '960.jpg 960w, ' + src + '1440.jpg 1440w, ' + src + '2000.jpg 2000w'; img.src = src + '960.jpg';
   img.alt = t('photo_alt', p.n);
-  $('p', fb).textContent = t('no3d') + ' ' + t('preset', p.n) + '.';
+  $('p', fb).textContent = t('no3d', p.n);
 }
 function showNo3d(msg) {
   no3d = true;
   stage.classList.add('is-no3d'); $('#load').hidden = true; $('#fallback').hidden = false; canvas.hidden = true;
-  $$('.views, .zoom, .hint').forEach(e => { e.hidden = true; }); saveBtn.hidden = true;
+  $$('.views, .zoom, .hint, .show-part').forEach(e => { e.hidden = true; }); saveBtn.hidden = true;
+  $('.panel .lede').textContent = t('lede_no3d');
   paintFallback();
   if (msg) $('p', $('#fallback')).textContent = msg;
 }
@@ -277,11 +290,13 @@ function setLang(l, remember) {
   $$('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
   $$('.lang').forEach(b => { b.textContent = t('lang_btn'); b.setAttribute('aria-label', t('lang_aria')); b.setAttribute('lang', LANG === 'en' ? 'es' : 'en'); });
   hint.textContent = t(coarse ? 'hint_touch' : 'hint_mouse');
-  $('.panel .lede').textContent = t(coarse ? 'lede_touch' : 'lede');
+  $('.panel .lede').textContent = t(no3d ? 'lede_no3d' : coarse ? 'lede_touch' : 'lede');
   if (remember) { try { localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* not stored */ } }
   paint();
 }
 $$('.lang').forEach(b => b.addEventListener('click', () => setLang(LANG === 'en' ? 'es' : 'en', true)));
+// the skip link moves focus to the panel without putting #panel in the address, which holds the design
+$('.skip').addEventListener('click', e => { e.preventDefault(); $('#panel').focus(); });
 (() => {
   const btn = $('#menuBtn'), menu = $('#site-menu'), nav = $('#nav'); if (!btn || !menu) return;
   const open = () => btn.getAttribute('aria-expanded') === 'true';

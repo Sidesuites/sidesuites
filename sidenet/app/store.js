@@ -64,12 +64,12 @@
       units: {
         u1: { id: 'u1', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Westchester', zip: '33155', rent: 1850, ownerId: 'o1', renterId: 'r1', photo: '/img/home/interior-marcos-living-720.webp', label: 'Unit B', lease: { signed: '2026-10-14' }, utilities: { included: true, estimate: 0 } },
         u2: { id: 'u2', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33029', rent: 1575, ownerId: 'o1', renterId: null, photo: '/img/home/interior-cesar-dining-720.webp', label: 'Backyard studio', available: 'Feb 1', utilities: { included: false, estimate: 95, what: 'FPL electric' } },
-        u3: { id: 'u3', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Palmetto Estates', zip: '33157', rent: 1795, ownerId: 'x1', renterId: null, photo: '/img/colorways/colorway-1-front-960.webp', label: 'Garden door', available: 'Now', utilities: { included: true, estimate: 0 } },
-        u4: { id: 'u4', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Pompano Beach', zip: '33064', rent: 1495, ownerId: 'x2', renterId: null, photo: '/img/colorways/colorway-4-front-960.webp', label: 'Blue door', available: 'Mar 1', utilities: { included: true, estimate: 0 } },
+        u3: { id: 'u3', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Palmetto Estates', zip: '33157', rent: 1795, ownerId: 'x1', renterId: null, photo: '/img/colorways/colorway-3-front-960.webp', label: 'Garden door', available: 'Now', utilities: { included: true, estimate: 0 } },
+        u4: { id: 'u4', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Pompano Beach', zip: '33064', rent: 1495, ownerId: 'x2', renterId: null, photo: '/img/home/walk-studio-furnished-960.webp', label: 'Garden studio', available: 'Mar 1', utilities: { included: true, estimate: 0 } },
         u5: { id: 'u5', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Olympia Heights', zip: '33165', rent: 1850, ownerId: 'x3', renterId: null, photo: '/img/colorways/colorway-2-front-960.webp', label: 'Red door', available: 'Now', utilities: { included: false, estimate: 110, what: 'FPL electric and water' } },
-        u6: { id: 'u6', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33027', rent: 1450, ownerId: 'x4', renterId: null, photo: '/img/colorways/colorway-3-front-960.webp', label: 'Yellow door', available: 'Feb 15', utilities: { included: false, estimate: 85, what: 'FPL electric' } },
-        u7: { id: 'u7', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Kendall', zip: '33176', rent: 1895, ownerId: 'x5', renterId: null, photo: '/img/colorways/colorway-5-front-960.webp', label: 'Pool side', available: 'Now', utilities: { included: true, estimate: 0 } },
-        u8: { id: 'u8', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Miami Gardens', zip: '33056', rent: 1690, ownerId: 'x6', renterId: null, photo: '/img/colorways/colorway-1-aerial-960.webp', label: 'Corner lot', available: 'Jan 15', utilities: { included: false, estimate: 105, what: 'FPL electric and water' } }
+        u6: { id: 'u6', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33027', rent: 1450, ownerId: 'x4', renterId: null, photo: '/img/home/walk-studio-960.webp', label: 'Patio studio', available: 'Feb 15', utilities: { included: false, estimate: 85, what: 'FPL electric' } },
+        u7: { id: 'u7', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Kendall', zip: '33176', rent: 1895, ownerId: 'x5', renterId: null, photo: '/img/colorways/colorway-1-front-960.webp', label: 'Pool side', available: 'Now', utilities: { included: true, estimate: 0 } },
+        u8: { id: 'u8', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Miami Gardens', zip: '33056', rent: 1690, ownerId: 'x6', renterId: null, photo: '/img/colorways/colorway-4-aerial-960.webp', label: 'Corner lot', available: 'Jan 15', utilities: { included: false, estimate: 105, what: 'FPL electric and water' } }
       },
       payments: [
         { id: 'p1', unitId: 'u1', renterId: 'r1', period: '2026-11', rent: 1850, perk: 200, invite: 0, method: 'Bank account', paidAt: '2026-11-10', due: '2026-11-14', points: 1850 },
@@ -117,10 +117,11 @@
   var db;
   function load() {
     try { db = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { db = seed(); }
-    // a saved preview keeps its own state, but the photos always come from the seed, so a picture that has been
-    // replaced on the site (the colorway renders replaced the first photos in Dec 2026) never shows broken
+    // a saved preview keeps its own state, but each sample home's picture and name always come from the seed, so a
+    // picture that has been replaced on the site (the colorway renders replaced the first photos in Dec 2026) never
+    // shows broken or under an old name
     var s = seed();
-    if (db && db.units) Object.keys(s.units).forEach(function (id) { if (db.units[id]) db.units[id].photo = s.units[id].photo; });
+    if (db && db.units) Object.keys(s.units).forEach(function (id) { if (db.units[id]) { db.units[id].photo = s.units[id].photo; db.units[id].label = s.units[id].label; } });
   }
   var ready = Promise.all([
     fetch('/sidenet/app/ami-limits.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { AMI = j; }).catch(function () { AMI = null; }),
