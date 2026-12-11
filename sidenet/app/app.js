@@ -254,13 +254,13 @@
       }).join('') + '</div>' : '<div class="card empty">No homes match. Try another filter.</div>') +
       '<p class="rent-sub" style="margin-top:1.5rem;font-size:.875rem">Prices show your first year with the $200 Sidenet perk. Owners set rent, and every rent on Sidenet, plus utilities, stays at or under the lower of 30% of income at 80% of area median and HUD\u2019s typical rent for its ZIP code. Stars are owner ratings from past renters.</p>';
   }
-  // the exterior pictures of the sample homes are the colorway renders (Sidesuite renders), and labelled so
+  // the exterior pictures of the sample homes are the colorway renders (Sidesuites renders), and labelled so
   function isRender(u) { return /\/img\/colorways\//.test(u.photo || ''); }
-  function renderTag(u) { return isRender(u) ? '<span class="render-chip">Sidesuite render</span>' : ''; }
+  function renderTag(u) { return isRender(u) ? '<span class="render-chip">Sidesuites render</span>' : ''; }
   function homeSheet(id) {
     var u = SN.unit(id), done = SN.requested(id), rent = SN.rentFor(u), c = SN.cap(u), owner = SN.member(u.ownerId), revs = SN.reviewsOf(owner.id).slice(0, 2);
     var el = sheet(
-      '<div class="sheet-ph" style="margin:-1.5rem -1.5rem 1.25rem;aspect-ratio:16/10;overflow:hidden;border-radius:26px 26px 0 0"><img src="' + u.photo + '" alt="' + esc(u.model) + ' in ' + esc(u.area) + (isRender(u) ? ', a Sidesuite render' : '') + '" style="width:100%;height:100%;object-fit:cover">' + renderTag(u) + '</div>' +
+      '<div class="sheet-ph" style="margin:-1.5rem -1.5rem 1.25rem;aspect-ratio:16/10;overflow:hidden;border-radius:26px 26px 0 0"><img src="' + u.photo + '" alt="' + esc(u.model) + ' in ' + esc(u.area) + (isRender(u) ? ', a Sidesuites render' : '') + '" style="width:100%;height:100%;object-fit:cover">' + renderTag(u) + '</div>' +
       '<h2 id="sheet-title">' + esc(u.model) + ' · ' + esc(u.area) + '</h2><p class="sub">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft · ' + (u.available === 'Now' ? 'Available now' : 'Available ' + esc(u.available)) + '</p>' +
       '<div class="split"><span>Rent</span><b class="num">' + usd(rent) + '/mo</b></div>' +
       '<div class="split"><span>Sidenet perk, first 12 months</span><b class="num plus">−' + usd(SN.PERK) + '</b></div>' +

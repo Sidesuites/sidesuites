@@ -69,7 +69,7 @@
   .page-hero-ctas .btn{flex:1 1 100%}
 }
 
-/* the unit, one of the five colorway renders (16:9, a Sidesuite render, so each frame carries
+/* the unit, one of the five colorway renders (16:9, a Sidesuites render, so each frame carries
    site.css's .render-tag), on the content lines in a 24px frame; it settles once on load, as the home's hero does.
    The frame is 15:8 on laptops, the whole 16:9 picture on tablets and 4:3 on phones, so the whole unit, its roof
    to its steps, stays in frame at every width: the front view keeps the door end and the awning, the aerial keeps

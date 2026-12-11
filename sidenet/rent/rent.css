@@ -91,15 +91,14 @@ main { min-height: calc(100vh - 64px - 140px); }
 .card:hover .card-photo img { transform: scale(1.03); }
 /* a 4:5 card from a 16:9 colorway render: the door end (door, window, light and steps), the long side off to the left */
 .card-photo img.door-end { object-position: 90% 50%; }
-/* the colorway renders are Sidesuite renders, and say so on the picture */
-/* lower left: every render has the door end and its wood steps at the lower right */
-.render-tag{position:absolute;left:12px;bottom:12px;z-index:2;margin:0;max-width:calc(100% - 24px);padding:4px 10px;border-radius:999px;background:rgba(12,23,36,.64);color:#fff;font:500 .75rem/1.35 var(--font);letter-spacing:0;pointer-events:none}
-@media (forced-colors:active){.render-tag{border:1px solid CanvasText}}
-@media (max-width:639.98px){.render-tag{left:10px;bottom:10px;max-width:calc(100% - 20px);padding:3px 8px;font-size:.6875rem}}
-.render-tag--sm{left:8px;bottom:8px;padding:3px 8px;font-size:.6875rem}
+/* the colorway renders are Sidesuites renders, and say so in a quiet credit on the picture (as site.css's .render-tag):
+   small light type with a soft shadow, no box, at the lower left (every render has the door end and its steps at the right) */
+.render-tag{position:absolute;left:12px;bottom:10px;z-index:2;margin:0;max-width:calc(100% - 24px);color:rgba(255,255,255,.82);font:500 .6875rem/1.3 var(--font);letter-spacing:.01em;text-shadow:0 0 1px rgba(0,0,0,.55),0 1px 5px rgba(0,0,0,.5);pointer-events:none}
+@media (max-width:639.98px){.render-tag{left:10px;bottom:8px;max-width:calc(100% - 20px);font-size:.625rem}}
+.render-tag--sm{left:8px;bottom:6px;font-size:.625rem}
 .card h3 { font-size: 17px; margin-top: 12px; letter-spacing: -.01em; }
 .card p { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
-.card .render-tag { top: 8px; bottom: auto; margin: 0; color: #fff; font-size: .6875rem; }   /* a <p> in the card: its own type, not the caption's; over the sky, as the narrow card puts the steps at its foot */
+.card .render-tag { top: 8px; bottom: auto; margin: 0; color: rgba(255,255,255,.82); font-size: .625rem; }   /* a <p> in the card: its own type, not the caption's; over the sky, as the narrow card puts the steps at its foot */
 .mapteaser { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .mapteaser h2, .mapteaser .band-sub { text-align: left; margin-left: 0; }
 .mapteaser .mini { aspect-ratio: 1 / 1.05; }
@@ -398,7 +397,7 @@ footer .fine { flex-basis: 100%; line-height: 1.5; margin-top: 6px; }
   .cards { gap: 12px; }
   .card h3 { font-size: 15px; }
   .card p { font-size: 13px; }
-  .card .render-tag { left: 6px; top: 6px; max-width: calc(100% - 12px); padding: 2px 7px; font-size: .625rem; }   /* one line in a 154px card */
+  .card .render-tag { left: 7px; top: 6px; max-width: calc(100% - 14px); font-size: .625rem; }   /* one line in a 154px card */
   .hero .ctas .btn { flex: 1 1 140px; }
   .map .seg button { padding: 7px 10px; font-size: 13px; }
 }

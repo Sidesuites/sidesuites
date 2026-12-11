@@ -389,13 +389,13 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
 
 /* ============ RENDER TAG ============
    The colorway pictures of the one-bedroom are renders, not photographs of a built home, so every frame that shows one
-   says so with this small tag at its lower left (every render has the door end and its wood steps at the lower right).
+   says so in a quiet credit at its lower left, the way a photo credit sits on a picture: small light type with a soft
+   shadow under it for any ground, and no box (every render has the door end and its wood steps at the lower right).
    Put it last inside the positioned frame:
-   <p class="render-tag">Sidesuite render</p>
+   <p class="render-tag">Sidesuites render</p>
    Where something else holds the lower left (the home hero's walnut box from 1024px), the page moves it to the right. */
-.render-tag{position:absolute;left:clamp(10px,1.4vw,16px);bottom:clamp(10px,1.4vw,16px);z-index:3;margin:0;max-width:calc(100% - 20px);padding:4px 10px;border-radius:var(--pill);background:rgba(12,23,36,.64);color:#FFFFFF;font:500 .75rem/1.35 var(--font);letter-spacing:0;pointer-events:none}
-@media (forced-colors:active){.render-tag{border:1px solid CanvasText}}
-@media (max-width:639.98px){.render-tag{left:10px;bottom:10px;max-width:calc(100% - 20px);padding:3px 8px;font-size:.6875rem}}
+.render-tag{position:absolute;left:clamp(10px,1.4vw,16px);bottom:clamp(8px,1.2vw,14px);z-index:3;margin:0;max-width:calc(100% - 20px);color:rgba(255,255,255,.82);font:500 .6875rem/1.3 var(--font);letter-spacing:.01em;text-shadow:0 0 1px rgba(0,0,0,.55),0 1px 5px rgba(0,0,0,.5);pointer-events:none}
+@media (max-width:639.98px){.render-tag{left:10px;bottom:8px;font-size:.625rem}}
 
 /* ============ STRIPE ============
    The five swatches in the logo-sheet order, as one slim rule: the only place the whole palette shows.

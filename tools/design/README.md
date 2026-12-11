@@ -1,6 +1,6 @@
 # Design one: the colorway tool at /design/
 
-The page lets a visitor pick the colours of a one-bedroom Sidesuite (no porch) on a 3D model they can spin and
+The page lets a visitor pick the colours of the Sidesuites one-bedroom (no porch) on a 3D model they can spin and
 zoom. The landing page links to it from its "Design one" button.
 
 ## What can be changed, and to what
@@ -55,4 +55,4 @@ After a change, raise the `?v=` number on `app.js`, `design.css` and `unit.json`
 
 `tools/colorways/make_images.py` makes the site sizes of the 15 colorway pictures (5 colorways x front, aerial,
 back) from the CW-2 finals. They are renders, not photographs, and every page that shows one labels it
-"Sidesuite render" on the picture.
+"Sidesuites render" on the picture.
