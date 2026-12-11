@@ -7,7 +7,8 @@ let pass = 0; const ok = (c, m) => { assert.ok(c, m); pass++; console.log('  ok 
 
 // 1. the server's copy of the rules is the browser's file
 ok(fs.readFileSync(path.join(be, 'GameCore.gs'), 'utf8') === fs.readFileSync(path.join(root, 'iguanas', 'core.js'), 'utf8'), 'GameCore.gs is an exact copy of iguanas/core.js');
-const Core = require(path.join(root, 'iguanas', 'core.js'));
+ok(fs.readFileSync(path.join(be, 'CatchCore.gs'), 'utf8') === fs.readFileSync(path.join(root, 'iguanas', 'catch', 'core.js'), 'utf8'), 'CatchCore.gs is an exact copy of iguanas/catch/core.js');
+const Core = require(path.join(root, 'iguanas', 'core.js')), Catch = require(path.join(root, 'iguanas', 'catch', 'core.js'));
 
 // a bot that plays like a fast person: nets the nearest visible iguana `react` ticks after it shows, `jitter` off center
 function bot(seed, react, jitter, rnd) {
@@ -68,7 +69,7 @@ const ctx = {
   }
 };
 vm.createContext(ctx);
-['Code.gs', 'GameCore.gs', 'Game.gs'].forEach(f => vm.runInContext(fs.readFileSync(path.join(be, f), 'utf8'), ctx, { filename: f }));
+['Code.gs', 'GameCore.gs', 'CatchCore.gs', 'Game.gs'].forEach(f => vm.runInContext(fs.readFileSync(path.join(be, f), 'utf8'), ctx, { filename: f }));
 const call = b => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(b) } }).t);
 ctx.ss_(true);
 
@@ -148,15 +149,52 @@ const rows = ctx.ranked_();
 ok(rows.every((r, i) => i === 0 || Number(rows[i - 1].Best) > Number(r.Best) || (Number(rows[i - 1].Best) === Number(r.Best) && (Number(rows[i - 1]['Best swings']) < Number(r['Best swings']) || String(rows[i - 1]['Best at']) <= String(r['Best at'])))), 'the board order breaks ties by swings, then by time');
 
 // a score above the review line waits for the team, even if it looks human
-NOW += 3600e3; vm.runInContext('GAME.reviewAbove = 40', ctx);
+NOW += 3600e3; vm.runInContext('GAME.reviewAbove.net = 40', ctx);
 const big = round(ana, human);
 ok(big.score > 40 && big.status === 'review', 'a human-looking score above the review line (' + big.score + ' > 40) is checked by the team first');
-vm.runInContext('GAME.reviewAbove = 150', ctx);
+vm.runInContext('GAME.reviewAbove.net = 150', ctx);
 // the team approves it after watching the replay: then it counts
 const cnt = vm.runInContext('ranked_().length', ctx);
 ok(vm.runInContext("check_ = () => true; true", ctx) && call({ action: 'game_review', team: 't', round: big._st.round, status: 'approved' }).ok, 'the team can approve a held round');
 ok(call({ action: 'game_board' }).board.some(r => r.name === 'Ana P.' && r.score >= big.score), 'an approved round goes on the board');
 ok(call({ action: 'game_player', team: 't', player: 2, status: 'disqualified' }).ok && call({ action: 'game_start', token: bo }).error === 'disqualified', 'a disqualified player can\'t start contest rounds');
+
+// ---- Lluvia de Iguanas (catch and dodge), with the contest switched to it
+// a person-like player: heads for the lowest iguana, a little late and a little off, and sidesteps close coconuts sometimes
+function catcher(seed, lag, jitter, dodge) {
+  const s = Catch.create(seed), log = []; let last = -1;
+  while (!s.over) {
+    let now = [];
+    if (s.tick % lag === 0) {
+      let best = null; for (const t of s.things) if ((t.kind === 'iguana' || t.kind === 'gold') && t.y < Catch.NET_Y && (!best || t.y > best.y)) best = t;
+      let tx = best ? best.x + (rnd() - 0.5) * jitter : s.x;
+      for (const t of s.things) if (t.kind === 'coconut' && t.y > 420 && Math.abs(t.x - tx) < 40 && rnd() < dodge) tx += t.x < tx ? 50 : -50;
+      tx = Math.max(0, Math.min(360, Math.round(tx)));
+      if (tx !== last) { now = [[tx]]; log.push([s.tick, tx]); last = tx; }
+    }
+    Catch.step(s, now);
+  }
+  return { taps: log, res: s.res };
+}
+const cb = catcher(42, 6, 30, 0.7);
+ok(JSON.stringify(Catch.run(42, cb.taps)) === JSON.stringify(cb.res), 'Lluvia de Iguanas: replaying a round gives exactly the score it had live');
+ok(!Catch.validTaps([[3, 10], [2, 10]]) && !Catch.validTaps([[0, 400]]) && !Catch.validTaps([[0, 1, 2]]), 'Lluvia de Iguanas: doctored move logs are refused');
+ok(call({ action: 'game_start', token: ana, game: 'catch' }).error === 'game', 'only the game the contest runs on can start contest rounds');
+vm.runInContext("GAME.game = 'catch'", ctx);
+ok(call({ action: 'game_start', token: ana }).error === 'game', 'once the contest moves to the other game, the net game is practice');
+const lr = (() => { const st = call({ action: 'game_start', token: ana, game: 'catch' }); const p = catcher(st.seed, 6, 30, 0.7); NOW += Math.ceil(p.res.ticks / 60 + 1) * 1000;
+  return Object.assign(call({ action: 'game_submit', token: ana, game: 'catch', round: st.round, taps: p.taps, score: p.res.score, trusted: true }), { _st: st, _p: p }); })();
+ok(lr.ok && lr.score === Catch.run(lr._st.seed, lr._p.taps).score, 'Lluvia de Iguanas: an honest round counts with the server\'s own score (' + lr.score + ', ' + Math.round(lr._p.res.ticks / 60) + ' s)');
+const lf = (() => { const st = call({ action: 'game_start', token: ana, game: 'catch' }); const p = catcher(st.seed, 6, 30, 0.7); NOW += Math.ceil(p.res.ticks / 60 + 1) * 1000;
+  return call({ action: 'game_submit', token: ana, game: 'catch', round: st.round, taps: p.taps, score: 500, trusted: true }); })();
+ok(lf.ok && lf.score !== 500 && lf.status === 'review', 'Lluvia de Iguanas: a claimed score is ignored and the round is held for review');
+const le = (() => { const st = call({ action: 'game_start', token: ana, game: 'catch' }); const p = catcher(st.seed, 6, 30, 0.7); NOW += Math.floor(p.res.ticks / 60 / 2) * 1000;
+  return call({ action: 'game_submit', token: ana, game: 'catch', round: st.round, taps: p.taps, score: p.res.score, trusted: true }); })();
+ok(/too soon/.test(le.error), 'Lluvia de Iguanas: a round sent faster than it could be played is refused');
+const lb = (() => { const st = call({ action: 'game_start', token: ana, game: 'catch' }); const p = catcher(st.seed, 1, 0, 1); NOW += Math.ceil(p.res.ticks / 60 + 1) * 1000;
+  return Object.assign(call({ action: 'game_submit', token: ana, game: 'catch', round: st.round, taps: p.taps, score: p.res.score, trusted: true }), { _p: p }); })();
+ok(lb.score <= 60 || lb.status === 'review', 'Lluvia de Iguanas: a bot\'s high score (' + lb.score + ') waits for review');
+vm.runInContext("GAME.game = 'net'", ctx);
 
 // after the close, rounds are practice
 NOW = Date.parse('2027-02-01T08:00:00-05:00');

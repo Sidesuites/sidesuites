@@ -9,6 +9,8 @@
 <script src="/js/team-api.js"></script>
 <script src="/iguanas/core.js"></script>
 <script src="/iguanas/render.js"></script>
+<script src="/iguanas/catch/core.js"></script>
+<script src="/iguanas/catch/render.js"></script>
 <style>
 body{margin:0;background:#F6F1E6;color:#291E17;font:15px/1.5 "Hanken Grotesk",Helvetica,Arial,sans-serif}
 main{max-width:1200px;margin:0 auto;padding:24px}
@@ -58,13 +60,16 @@ button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var when = function (v) { var d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
   var data = null, rounds = {};
+  var GAMES = { net: { core: IguanaCore, art: IguanaArt, name: 'Este Patio Es Nuestro', page: '/iguanas/', finals: 'iguana-finals' },
+    catch: { core: CatchCore, art: CatchArt, name: 'Lluvia de Iguanas', page: '/iguanas/catch/', finals: 'iguana-catch-finals' } };
+  var game = function () { return GAMES[(data && data.game) || 'net']; };
   if (!team) { $('state').innerHTML = 'Log in at <a href="/team-login/">team login</a> first, then open this page in the same tab.'; return; }
 
   function load() {
     SSTeam.post('game_admin', { team: team }).then(function (r) {
       if (!r.ok) { $('state').innerHTML = r.auth === false ? 'Your login expired. <a href="/team-login/">Log in again</a>, then come back in the same tab.' : esc(r.error); return; }
       data = r; rounds = {}; r.review.concat(r.replays).forEach(function (x) { rounds[x.round] = x; });
-      $('state').innerHTML = 'Contest is <b>' + esc(r.contest) + '</b> (closes ' + when(r.closes) + ' ET). <a href="' + esc(r.sheet) + '" target="_blank">Open the Sheet</a>.';
+      $('state').innerHTML = 'Contest game: <b>' + esc(game().name) + '</b>. Contest is <b>' + esc(r.contest) + '</b> (closes ' + when(r.closes) + ' ET). <a href="' + esc(r.sheet) + '" target="_blank">Open the Sheet</a>.';
       $('review').innerHTML = r.review.length ? '<table><tr><th>Player</th><th>Score</th><th>Swings</th><th>Why</th><th>Played</th><th></th></tr>' + r.review.map(function (x) {
         return '<tr><td>' + esc(x.email) + '</td><td>' + x.score + '</td><td>' + esc(x.swings) + ' (' + esc(x.misses) + ' missed)</td><td class="flag">' + esc(x.flags) + '</td><td>' + when(x.received) +
           '</td><td><button class="ghost" data-watch="' + esc(x.round) + '">Watch</button><button data-ok="' + esc(x.round) + '">Approve</button><button class="ghost" data-no="' + esc(x.round) + '">Reject</button></td></tr>';
@@ -81,39 +86,40 @@ button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.watch) { var x = rounds[b.dataset.watch]; replay(x.seed, typeof x.taps === 'string' ? JSON.parse(x.taps) : x.taps, x.email + ' · server score ' + x.score); }
+    if (b.dataset.watch) { var x = rounds[b.dataset.watch]; replay(x.game, x.seed, typeof x.taps === 'string' ? JSON.parse(x.taps) : x.taps, x.email + ' · server score ' + x.score); }
     if (b.dataset.ok || b.dataset.no) SSTeam.post('game_review', { team: team, round: b.dataset.ok || b.dataset.no, status: b.dataset.ok ? 'approved' : 'rejected' }).then(load);
     if (b.dataset.dq && confirm('Take player ' + b.dataset.dq + ' off the board and out of the contest?')) SSTeam.post('game_player', { team: team, player: b.dataset.dq, status: 'disqualified' }).then(load);
-    if (b.dataset.final) { var s = seed(); location.href = '/iguanas/?final=' + encodeURIComponent(b.dataset.final) + '&seed=' + s; }
-    if (b.dataset.fwatch != null) { var f = list()[b.dataset.fwatch]; replay(f.seed, f.taps, 'Final · ' + f.who + ' · ' + f.score); }
+    if (b.dataset.final) { var s = seed(); location.href = game().page + '?final=' + encodeURIComponent(b.dataset.final) + '&seed=' + s; }
+    if (b.dataset.fwatch != null) { var f = list()[b.dataset.fwatch]; replay(f.game || 'net', f.seed, f.taps, 'Final · ' + f.who + ' · ' + f.score); }
     if (b.id === 'newSeed' && confirm('Start a new finals yard? Rounds already played stay listed, but compare only rounds on the same yard.')) { localStorage.setItem('iguana-finals-seed', String(crypto.getRandomValues(new Uint32Array(1))[0])); finals(); }
   });
 
   // ---------------------------------------------------------------- finals
   function seed() { var s = localStorage.getItem('iguana-finals-seed'); if (!s) { s = String(crypto.getRandomValues(new Uint32Array(1))[0]); localStorage.setItem('iguana-finals-seed', s); } return Number(s); }
-  function list() { try { return JSON.parse(localStorage.getItem('iguana-finals') || '[]'); } catch (e) { return []; } }
+  function list() { try { return JSON.parse(localStorage.getItem(game().finals) || '[]'); } catch (e) { return []; } }
   function finals() {
     var s = seed(); $('seed').textContent = 'Finals yard #' + s;
     var who = data ? data.top.slice(0, data.finalists).map(function (x) { return x.handle ? '@' + x.handle : x.name; }) : [];
-    var played = list().map(function (f, i) { f.i = i; f.check = IguanaCore.run(f.seed, f.taps).score; return f; }).filter(function (f) { return f.seed === s; })
+    var played = list().map(function (f, i) { f.i = i; f.check = game().core.run(f.seed, f.taps).score; return f; }).filter(function (f) { return f.seed === s; })
       .sort(function (a, b) { return (b.check - a.check) || (a.swings - b.swings); });
     $('finals').innerHTML = '<p>' + who.map(function (n) { return '<button data-final="' + esc(n) + '">Play: ' + esc(n) + '</button>'; }).join(' ') + '</p>' +
-      (played.length ? '<table><tr><th>Place</th><th>Finalist</th><th>Score (re-checked)</th><th>Swings</th><th>Played</th><th></th></tr>' + played.map(function (f, k) {
+      (played.length ? '<table><tr><th>Place</th><th>Finalist</th><th>Score (re-checked)</th><th>' + (game().core === IguanaCore ? 'Swings' : 'Got away') + '</th><th>Played</th><th></th></tr>' + played.map(function (f, k) {
         return '<tr><td>' + (k + 1) + '</td><td>' + esc(f.who) + '</td><td><b>' + f.check + '</b></td><td>' + f.swings + '</td><td>' + when(f.at) + '</td><td><button class="ghost" data-fwatch="' + f.i + '">Watch</button></td></tr>';
       }).join('') + '</table>' : '<p class="empty">No final rounds played on this yard yet.</p>');
   }
 
   // ---------------------------------------------------------------- replay viewer
   var rc = $('rc'), rx = rc.getContext('2d'), timer = null;
-  function replay(seedN, taps, label) {
+  function replay(g, seedN, taps, label) {
     clearInterval(timer);
-    var s = IguanaCore.create(seedN), k = 0, marks = [], k2 = rc.width / IguanaCore.W;
+    var G = GAMES[g] || GAMES.net, C = G.core, net = G.core === IguanaCore;
+    var s = C.create(seedN), k = 0, marks = [], k2 = rc.width / C.W;
     timer = setInterval(function () {
       for (var n = 0; n < 2 && !s.over; n++) {   // 2x speed
-        var now = []; while (k < taps.length && taps[k][0] === s.tick) { now.push([taps[k][1], taps[k][2]]); marks.push({ x: taps[k][1], y: taps[k][2], t: s.tick }); k++; }
-        IguanaCore.step(s, now);
+        var now = []; while (k < taps.length && taps[k][0] === s.tick) { now.push(taps[k].slice(1)); if (net) marks.push({ x: taps[k][1], y: taps[k][2], t: s.tick }); k++; }
+        C.step(s, now);
       }
-      rx.setTransform(k2, 0, 0, k2, 0, 0); IguanaArt.frame(rx, s, k2);
+      rx.setTransform(k2, 0, 0, k2, 0, 0); G.art.frame(rx, s, k2);
       marks = marks.filter(function (m) { return s.tick - m.t < 30; });
       marks.forEach(function (m) { rx.fillStyle = 'rgba(226,40,40,' + (1 - (s.tick - m.t) / 30) + ')'; rx.beginPath(); rx.arc(m.x, m.y, 5, 0, 7); rx.fill(); });
       $('rinfo').textContent = label + ' · ' + Math.floor(s.tick / 60) + 's · score ' + s.res.score + ' · swings ' + s.res.swings;

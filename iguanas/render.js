@@ -179,5 +179,5 @@ var IguanaArt = (function () {
     canopy(ctx, tick);
     s.mangoes.forEach(function (m) { mango(ctx, m, tick); });
   }
-  return { frame: frame, net: net, iguana: iguana, rr: rr };
+  return { frame: frame, net: net, iguana: iguana, rr: rr, background: background, canopy: canopy, mango: mango };
 })();

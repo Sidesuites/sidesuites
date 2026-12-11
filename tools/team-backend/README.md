@@ -51,16 +51,18 @@ When `Code.gs` changes (for example the Sidenet renter actions added in December
 2. Run `setup` once and approve the new permission: **Send email as you** (for the log-in codes). It also adds the new columns to the end of the **SideNet** tab's header row; existing rows are kept.
 3. **Deploy → Manage deployments → Edit → Version: New version → Deploy.** The URL stays the same.
 
-## The iguana game (`Game.gs`, `GameCore.gs`)
+## The iguana games (`Game.gs`, `GameCore.gs`, `CatchCore.gs`)
+
+Two games share the accounts, leaderboard and checks: **Este Patio Es Nuestro** (`/iguanas/`, tap to net) and **Lluvia de Iguanas** (`/iguanas/catch/`, catch the falling iguanas and dodge coconuts). `GAME.game` in `Game.gs` picks the one the contest runs on; the other plays as practice.
 
 Adding it to the deployed script, once:
 
 1. In the Apps Script editor, paste the new `Code.gs` over the old one.
-2. **+ (Add a file) → Script**, name it `GameCore`, and paste `GameCore.gs`. Do the same for `Game`, with `Game.gs`.
+2. **+ (Add a file) → Script**, name it `GameCore`, and paste `GameCore.gs`. Do the same for `CatchCore` (`CatchCore.gs`) and `Game` (`Game.gs`).
 3. Run `setup` once. It adds the **Iguana players** and **Iguana rounds** tabs.
 4. **Deploy → Manage deployments → Edit → Version: New version → Deploy.** The URL stays the same.
 
-`GameCore.gs` must always be an exact copy of `iguanas/core.js`: the server replays each round with it, so if the two
+`GameCore.gs` and `CatchCore.gs` must always be exact copies of `iguanas/core.js` and `iguanas/catch/core.js`: the server replays each round with it, so if the two
 differ, honest rounds get flagged. After changing the game's rules, copy the file over and paste it again.
 `node tools/iguanas/test.js` checks the copy and plays honest rounds and cheating attempts against this script.
 

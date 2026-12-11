@@ -3,7 +3,9 @@
  * The score shown here is only a preview: the server replays the taps and keeps its own. */
 (function () {
   'use strict';
-  var C = IguanaCore, A = IguanaArt, W = C.W, H = C.H, STEP_MS = 1000 / C.FPS;
+  // Which game this page runs: set by the page before this script (iguanas/catch/ sets Iguana Rain), else the net game.
+  var G = window.IGUANA_GAME || { kind: 'net', core: IguanaCore, art: IguanaArt, name: 'Este Patio Es Nuestro', finals: 'iguana-finals' };
+  var C = G.core, A = IguanaArt, ART = G.art, NET = G.kind === 'net', W = C.W, H = C.H, STEP_MS = 1000 / C.FPS;
   var $ = function (q, el) { return (el || document).querySelector(q); }, $$ = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
   var api = window.SSTeam && SSTeam.configured() ? SSTeam : null;
@@ -57,13 +59,36 @@
     var r = canvas.getBoundingClientRect();
     return [Math.max(0, Math.min(W, Math.round((e.clientX - r.left) / r.width * W))), Math.max(0, Math.min(H, Math.round((e.clientY - r.top) / r.height * H)))];
   }
+  // Net game: each tap is a swing at that spot. Iguana Rain: the player heads for the mouse; on a touch screen,
+  // dragging anywhere moves them by the same amount (so a finger doesn't cover them); arrow keys work too.
+  var drag = null, sent = -1;
+  function head(x) { x = Math.max(0, Math.min(W, Math.round(x))); if (x !== sent) { sent = x; pending = [[x]]; } }
   canvas.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     if (mode !== 'play') return;
     if (!e.isTrusted) { untrusted++; return; }   // taps made by a script on this page don't count
-    pending.push(toField(e));
+    if (NET) return pending.push(toField(e));
+    if (e.pointerType === 'mouse') head(toField(e)[0]); else drag = { fx: toField(e)[0], px: sim.target };
   });
-  canvas.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') pointer = toField(e); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (NET) { if (e.pointerType === 'mouse') pointer = toField(e); return; }
+    if (mode !== 'play') return;
+    if (!e.isTrusted) { untrusted++; return; }
+    if (e.pointerType === 'mouse') head(toField(e)[0]);
+    else if (drag) head(drag.px + (toField(e)[0] - drag.fx) * 1.3);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) { canvas.addEventListener(t, function () { drag = null; }); });
+  var held = 0;
+  document.addEventListener('keydown', function (e) {
+    if (NET || mode !== 'play' || e.repeat) return;
+    var d = /^(ArrowLeft|a|A)$/.test(e.key) ? -1 : /^(ArrowRight|d|D)$/.test(e.key) ? 1 : 0;
+    if (!d) return; e.preventDefault(); if (!e.isTrusted) { untrusted++; return; }
+    held = d; head(d < 0 ? 0 : W);
+  });
+  document.addEventListener('keyup', function (e) {
+    if (NET || mode !== 'play' || !held) return;
+    if (/^(ArrowLeft|a|A|ArrowRight|d|D)$/.test(e.key)) { held = 0; head(sim.x); }
+  });
   canvas.addEventListener('pointerleave', function () { pointer = null; });
   ['contextmenu', 'dblclick', 'gesturestart'].forEach(function (t) { stage.addEventListener(t, function (e) { e.preventDefault(); }); });
   document.addEventListener('keydown', function (e) {
@@ -79,18 +104,18 @@
     if (FINAL) return begin(FINAL_SEED, null);
     if (api && token && player) {
       setBusy(true);
-      api.post('game_start', { token: token }).then(function (r) {
+      api.post('game_start', { token: token, game: G.kind }).then(function (r) {
         setBusy(false);
         if (r.ok) { contest = r.contest; return begin(r.seed, r.round); }
         if (r.auth === false) { signOut(); return begin(rand(), null, 'You were signed out, so this is a practice round.'); }
-        var why = { limit: 'That\'s the most rounds for this hour. This one is practice; try again later.', disqualified: 'This account can\'t enter the contest. This one is practice.', join: 'Finish signing up so your rounds count. This one is practice.' }[r.error];
+        var why = { limit: 'That\'s the most rounds for this hour. This one is practice; try again later.', disqualified: 'This account can\'t enter the contest. This one is practice.', join: 'Finish signing up so your rounds count. This one is practice.', game: 'The contest is on the other iguana game. This one is practice.' }[r.error];
         begin(rand(), null, why || 'We couldn\'t start a contest round. This one is practice.');
       }, function () { setBusy(false); begin(rand(), null, 'No connection, so this is a practice round.'); });
     } else begin(rand(), null);
   }
   var practiceNote = '';
   function begin(seed, rid, note) {
-    sim = C.create(seed); round = rid; taps = []; pending = []; untrusted = 0; fx = []; banner = null; practiceNote = note || '';
+    sim = C.create(seed); round = rid; taps = []; pending = []; untrusted = 0; fx = []; banner = null; practiceNote = note || ''; sent = -1; drag = null; held = 0;
     mode = 'title'; titleUntil = performance.now() + 1100; sfx.marimba();
   }
   function frameStep(now) {
@@ -100,7 +125,7 @@
       var target = Math.min(C.TICKS, Math.floor((now - t0) / STEP_MS));
       while (sim.tick < target) {
         var t = sim.tick, now_ = pending; pending = [];
-        for (var i = 0; i < now_.length; i++) taps.push([t, now_[i][0], now_[i][1]]);
+        for (var i = 0; i < now_.length; i++) taps.push([t].concat(now_[i]));
         C.step(sim, now_); events(sim.events);
         if (sim.tick === C.SWARM_AT) { banner = { text: 'Y somos cuarenta.', until: now + 2200 }; sfx.swarm(); }
       }
@@ -113,6 +138,7 @@
   function events(list) {
     var now = performance.now();
     list.forEach(function (e) {
+      if (!NET) return rain(e, now);
       var swing = { kind: 'net', x: e.x, y: e.y, at: now, dur: 260 };
       if (e.t === 'catch') { fx.push(swing); fx.push({ kind: 'text', x: e.x, y: e.y - 18, text: e.kind === 'gold' ? '+5' : '+1', color: e.kind === 'gold' ? '#FFE58A' : '#fff', at: now, dur: 800 });
         if (e.kind === 'gold') sfx.gold(); else sfx.catch();
@@ -124,13 +150,20 @@
       else { fx.push(swing); sfx.swing(); }
     });
   }
+  function rain(e, now) {   // Iguana Rain's moments
+    if (e.t === 'catch') { fx.push({ kind: 'text', x: e.x, y: e.y - 14, text: e.kind === 'gold' ? '+5' : '+1', color: e.kind === 'gold' ? '#FFE58A' : '#fff', at: now, dur: 700 });
+      if (e.kind === 'gold') sfx.gold(); else sfx.catch(); if (Math.random() < 0.15) fx.push({ kind: 'say', x: e.x, y: e.y - 44, text: LINES[Math.floor(Math.random() * LINES.length)], at: now, dur: 900 }); }
+    else if (e.t === 'hit') { fx.push({ kind: 'text', x: e.x, y: e.y - 10, text: e.hearts > 0 ? 'Coconut! −1 heart' : 'Coconut!', color: '#FF8A70', at: now, dur: 1000 }); sfx.bonk(); sfx.bad(); }
+    else if (e.t === 'sticky') { fx.push({ kind: 'text', x: e.x, y: e.y - 14, text: 'Mango! Sticky net', color: '#FFD08A', at: now, dur: 1000 }); sfx.bonk(); }
+    else if (e.t === 'escape' && Math.random() < 0.25) fx.push({ kind: 'say', x: e.x, y: e.y - 40, text: '¡Este patio es nuestro!', at: now, dur: 1000 });
+  }
   function finish() {
     mode = 'submit'; sfx.end();
     var res = sim.res, mine = { score: res.score, result: res };
     if (FINAL) {
-      var list = []; try { list = JSON.parse(store.get('iguana-finals') || '[]'); } catch (e) {}
-      list.push({ who: FINAL, seed: FINAL_SEED, score: res.score, swings: res.swings, catches: res.catches, golds: res.golds, at: new Date().toISOString(), taps: taps });
-      store.set('iguana-finals', JSON.stringify(list));
+      var list = []; try { list = JSON.parse(store.get(G.finals) || '[]'); } catch (e) {}
+      list.push({ who: FINAL, seed: FINAL_SEED, game: G.kind, score: res.score, swings: NET ? res.swings : res.escaped, catches: res.catches, golds: res.golds, at: new Date().toISOString(), taps: taps });
+      store.set(G.finals, JSON.stringify(list));
       return over(mine, { text: 'Final round recorded for ' + FINAL + '. Hand the device back to the Sidesuites team.', cls: 'good' });
     }
     if (!round) {
@@ -138,7 +171,7 @@
       return over(mine, { text: practiceNote || (player || !api ? 'Practice round.' : 'Practice round. Sign up so your rounds go on the leaderboard.'), cls: '' });
     }
     setBusy(true);
-    api.post('game_submit', { token: token, round: round, taps: taps, score: res.score, trusted: untrusted === 0 }).then(function (r) {
+    api.post('game_submit', { token: token, game: G.kind, round: round, taps: taps, score: res.score, trusted: untrusted === 0 }).then(function (r) {
       setBusy(false);
       if (!r.ok) return over(mine, { text: r.error || 'This round didn\'t count.', cls: 'warn' });
       if (player) { player.best = r.best; }
@@ -147,7 +180,7 @@
         : r.status === 'practice' ? { text: contest === 'soon' ? 'Practice round: the contest hasn\'t started yet.' : 'Practice round: the contest has closed.', cls: '' }
         : r.newBest ? { text: 'New personal best!' + rank, cls: 'good' }
         : { text: 'Counted. Your best is ' + r.best + '.' + rank, cls: '' };
-      over({ score: r.score, result: r.result }, st);
+      over({ score: r.score, result: res }, st);
       loadBoard();
     }, function () { setBusy(false); over(mine, { text: 'We couldn\'t reach the server, so this round didn\'t count.', cls: 'warn' }); });
   }
@@ -156,6 +189,8 @@
     var x = r.result, bits = [x.catches + ' iguana' + (x.catches === 1 ? '' : 's')];
     if (x.golds) bits.push(x.golds + ' gold'); if (x.neighbors) bits.push(x.neighbors + ' neighbor' + (x.neighbors === 1 ? '' : 's') + ' netted');
     if (x.tails) bits.push(x.tails + ' tail' + (x.tails === 1 ? '' : 's') + ' dropped');
+    if (x.escaped) bits.push(x.escaped + ' got away');
+    if (!NET) bits.push(x.hits >= C.HEARTS ? 'out of hearts at 0:' + ('0' + Math.floor(x.ticks / C.FPS)).slice(-2) : 'made it to the end');
     $('[data-score]').textContent = r.score; $('[data-detail]').textContent = bits.join(' · ');
     var s = $('[data-status]'); s.textContent = status.text; s.className = 'status ' + (status.cls || '');
     sim = C.create(rand()); show('overScreen'); paintAccount();
@@ -166,7 +201,7 @@
   function draw(now) {
     var k = dpr * scale;
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    A.frame(ctx, sim, k);
+    ART.frame(ctx, sim, k);
     fx = fx.filter(function (f) { return now - f.at < f.dur; });
     fx.forEach(function (f) {
       var p = (now - f.at) / f.dur;
@@ -177,7 +212,7 @@
     if (mode === 'play' || mode === 'title') hud(now);
     if (mode === 'title') titleCard();
     if (banner && now < banner.until) { ctx.fillStyle = 'rgba(41,30,23,.85)'; A.rr(ctx, 30, 270, 300, 66, 14); ctx.fill(); ctx.fillStyle = '#EFD278'; ctx.font = 'italic 500 30px Newsreader, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText(banner.text, W / 2, 312); }
-    if (mode === 'play' && pointer) A.net(ctx, pointer[0], pointer[1], 0, sim.tick < sim.frozenUntil);
+    if (NET && mode === 'play' && pointer) A.net(ctx, pointer[0], pointer[1], 0, sim.tick < sim.frozenUntil);
   }
   function bubble(text, x, y, alpha) {
     ctx.font = '700 14px Hanken Grotesk, sans-serif'; var w = ctx.measureText(text).width + 18; x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x)); y = Math.max(110, y);
@@ -193,6 +228,7 @@
     ctx.textAlign = 'right'; ctx.fillStyle = left <= 10 ? '#FF8A70' : '#EFD278'; ctx.fillText('0:' + ('0' + Math.ceil(left)).slice(-2), W - 24, 36);
     ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(W - 112, 41, 94, 3); ctx.fillStyle = '#EFD278'; ctx.fillRect(W - 112, 41, 94 * left / C.SECONDS, 3);
     if (sim.tick < sim.frozenUntil) { ctx.fillStyle = 'rgba(180,220,245,.18)'; ctx.fillRect(0, 0, W, H); }
+    if (ART.hud) ART.hud(ctx, sim);
   }
   function titleCard() {
     ctx.fillStyle = '#291E17'; ctx.fillRect(0, 0, W, H);
@@ -209,17 +245,17 @@
     g.fillStyle = '#291E17'; g.fillRect(0, 0, 1080, 1350);
     g.save(); g.translate(540, 380); g.scale(5, 5); A.iguana(g, { x: 0, y: 0, hx: 1, hy: 0, size: 1, id: 0, kind: 'iguana' }, 3); g.restore();
     g.textAlign = 'center'; g.fillStyle = '#EFD278'; g.font = '600 260px Newsreader, Georgia, serif'; g.fillText(String(score), 540, 790);
-    g.fillStyle = '#FBF4E2'; g.font = '500 54px Hanken Grotesk, sans-serif'; g.fillText('points in Este Patio Es Nuestro', 540, 880);
+    g.fillStyle = '#FBF4E2'; g.font = '500 54px Hanken Grotesk, sans-serif'; g.fillText('points in ' + G.name, 540, 880);
     g.font = 'italic 500 56px Newsreader, Georgia, serif'; g.fillStyle = '#EFD278'; g.fillText('Gentrify iguanas, not people.', 540, 1050);
     g.font = '500 40px Hanken Grotesk, sans-serif'; g.fillStyle = '#BFAF98'; g.fillText('Beat me: sidesuites.com/iguanas', 540, 1230);
     return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
   }
   $('[data-share]').addEventListener('click', function () {
-    var score = last ? last.score : 0, text = 'I scored ' + score + ' netting iguanas in Este Patio Es Nuestro. The best round wins a free Sidesuite.', url = 'https://sidesuites.com/iguanas/';
+    var score = last ? last.score : 0, text = 'I scored ' + score + ' catching iguanas in ' + G.name + '. The best round wins a free Sidesuite.', url = location.origin === 'https://sidesuites.com' ? location.href.split(/[?#]/)[0] : 'https://sidesuites.com/iguanas/';
     shareCard(score).then(function (blob) {
       var file = blob && window.File ? new File([blob], 'iguanas-' + score + '.png', { type: 'image/png' }) : null;
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text + ' ' + url });
-      if (navigator.share) return navigator.share({ title: 'Este Patio Es Nuestro', text: text, url: url });
+      if (navigator.share) return navigator.share({ title: G.name, text: text, url: url });
       return navigator.clipboard.writeText(text + ' ' + url).then(function () { $('[data-status]').textContent = 'Copied. Paste it anywhere to challenge your friends.'; });
     }).catch(function () {});
   });

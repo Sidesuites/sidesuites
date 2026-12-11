@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Lluvia de Iguanas | Catch the iguanas, dodge the coconuts</title>
+<meta name="description" content="Iguanas are falling out of the mango tree. Catch them in your net and dodge the coconuts. Play on your phone or computer; the best round wins a Sidesuite backyard home.">
+<link rel="canonical" href="https://sidesuites.com/iguanas/catch/">
+<meta name="theme-color" content="#291E17">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sidesuites.com/iguanas/catch/">
+<meta property="og:title" content="Lluvia de Iguanas">
+<meta property="og:description" content="Gentrify iguanas, not people. Catch the falling iguanas; the best round wins a Sidesuite.">
+<meta property="og:image" content="https://sidesuites.com/img/sidesuites-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap">
+<link rel="stylesheet" href="/iguanas/game.css">
+<script src="/js/team-api.js"></script>
+<script src="/iguanas/core.js"></script>
+<script src="/iguanas/render.js"></script>
+<script src="/iguanas/catch/core.js"></script>
+<script src="/iguanas/catch/render.js"></script>
+<script>window.IGUANA_GAME = { kind: 'catch', core: CatchCore, art: CatchArt, name: 'Lluvia de Iguanas', finals: 'iguana-catch-finals' };</script>
+<script src="/iguanas/game.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side side-l" aria-label="How to play">
+    <a class="logo" href="/"><img src="/img/brand/sidesuites-wordmark.svg" alt="Sidesuites"></a>
+    <h1>Lluvia <em>de Iguanas</em></h1>
+    <p class="lede">It's raining iguanas. Catch them in your net before they take over the yard, and don't take a coconut to the head. The best single round wins a free Sidesuite, installed in your backyard.</p>
+    <table class="points">
+      <tr><td>Iguana</td><td>+1</td></tr>
+      <tr><td>Gold iguana <span>rare, fast</span></td><td>+5</td></tr>
+      <tr><td>Coconut on the head</td><td class="neg">−1 heart</td></tr>
+      <tr><td>Mango in the net</td><td class="neg">sticky 1 s</td></tr>
+    </table>
+    <ul class="tips">
+      <li><b>Move the net</b> with your mouse or the arrow keys. On a phone, drag anywhere.</li>
+      <li><b>Three hearts.</b> Three coconuts and the round is over.</li>
+      <li><b>Mangoes</b> make the net sticky, so you move slowly for a second.</li>
+      <li><b>It speeds up,</b> and the last 10 seconds it pours.</li>
+    </ul>
+    <p class="fine">Space or Enter to play. Rounds last up to 45 seconds; only your best one counts. Contest closes January 31, 2027 at 11:59 pm ET. <a href="/iguanas/rules/">Official rules</a>.</p>
+  </aside>
+
+  <main class="stage" id="stage">
+    <canvas id="field" aria-label="The backyard. Move the net under the falling iguanas."></canvas>
+
+    <section class="screen" id="startScreen">
+      <div class="card">
+        <p class="kicker">Sidesuites presents</p>
+        <h2>Lluvia <em>de Iguanas</em></h2>
+        <p>Catch the falling iguanas. Dodge the coconuts. The best round wins a free Sidesuite.</p>
+        <button class="btn btn-big" type="button" data-play>Play</button>
+        <p class="who" data-who></p>
+        <div class="row-btns">
+          <button class="btn btn-ghost" type="button" data-signin hidden>Sign up to compete</button>
+          <button class="btn btn-ghost only-sm" type="button" data-open-board>Leaderboard</button>
+          <button class="btn btn-ghost only-sm" type="button" data-open-help>How to play</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="overScreen" hidden>
+      <div class="card">
+        <p class="kicker">Round over</p>
+        <p class="big-score" data-score>0</p>
+        <p class="detail" data-detail></p>
+        <p class="status" data-status></p>
+        <div class="row-btns">
+          <button class="btn btn-big" type="button" data-play>Play again</button>
+          <button class="btn btn-ghost" type="button" data-share>Share</button>
+        </div>
+        <div class="row-btns">
+          <button class="btn btn-ghost" type="button" data-signin hidden>Sign up so your rounds count</button>
+          <button class="btn btn-ghost only-sm" type="button" data-open-board>Leaderboard</button>
+        </div>
+        <p class="endcard"><img src="/img/brand/sidesuites-wordmark.svg" alt="Sidesuites"> Neighbors with benefits. <a href="/">sidesuites.com</a></p>
+      </div>
+    </section>
+
+    <div class="busy" id="busy" hidden><span></span></div>
+    <button class="mute" id="mute" type="button" aria-label="Sound off" title="Sound">♪</button>
+  </main>
+
+  <aside class="side side-r" id="boardPanel" aria-label="Leaderboard">
+    <div class="board-head">
+      <h2>Leaderboard</h2>
+      <button class="x only-sm" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <p class="board-you" data-you></p>
+    <ol class="board" id="board"><li class="empty">Loading…</li></ol>
+    <p class="fine">Best round per player. Ties go to fewer iguanas that got away, then to whoever got there first. Every score is checked by replaying the round on our server. The top 5 play a live final round for the Sidesuite.</p>
+    <div class="acct" data-acct></div>
+  </aside>
+</div>
+
+<dialog class="sheet" id="helpSheet">
+  <form method="dialog"><button class="x" aria-label="Close">×</button></form>
+  <div data-help></div>
+</dialog>
+
+<dialog class="sheet" id="signSheet" aria-labelledby="signTitle">
+  <form method="dialog"><button class="x" aria-label="Close">×</button></form>
+  <h2 id="signTitle">Sign up to compete</h2>
+  <p class="sub">Anyone can play. Signing up puts your best round on the leaderboard and in the contest.</p>
+
+  <form id="emailForm" class="f">
+    <label>Email <input type="email" name="email" autocomplete="email" required maxlength="200"></label>
+    <button class="btn" type="submit">Email me a code</button>
+    <p class="msg" data-msg></p>
+  </form>
+
+  <form id="codeForm" class="f" hidden>
+    <p>We sent a 6-digit code to <b data-email></b>.</p>
+    <label>Code <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button class="btn" type="submit">Continue</button>
+    <button class="link" type="button" data-back>Use another email</button>
+    <p class="msg" data-msg></p>
+  </form>
+
+  <form id="joinForm" class="f" hidden>
+    <label>Full name <input name="name" autocomplete="name" required maxlength="80"></label>
+    <label>Phone <input name="phone" type="tel" autocomplete="tel" required maxlength="20"></label>
+    <label>ZIP code <input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required></label>
+    <label>Instagram or TikTok handle <span>(optional, shown on the board)</span> <input name="handle" maxlength="30" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" name="homeowner"> I own a home with a backyard</label>
+    <label class="check"><input type="checkbox" name="updates"> Send me Sidesuites updates (not required to play)</label>
+    <label class="check"><input type="checkbox" name="agree" required> I'm 18 or older and agree to the <a href="/iguanas/rules/" target="_blank">official rules</a></label>
+    <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit">Join the contest</button>
+    <p class="msg" data-msg></p>
+    <p class="fine">The leaderboard shows your handle, or your first name and last initial. Never your full name, email or phone.</p>
+  </form>
+</dialog>
+</body>
+</html>

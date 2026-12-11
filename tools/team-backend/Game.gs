@@ -1,9 +1,10 @@
 /**
- * Este Patio Es Nuestro (the iguana game at sidesuites.com/iguanas/): accounts, rounds, leaderboard and finals.
+ * The iguana games: Este Patio Es Nuestro (sidesuites.com/iguanas/) and Lluvia de Iguanas (/iguanas/catch/).
+ * Accounts, rounds, leaderboard and finals. One of the two runs the contest (GAME.game below).
  *
  * Why a score can't be faked:
- *   1. The browser never reports a score. It sends the round's tap log; this script replays the round with
- *      GameCore.gs (the same rules file the game runs) from the seed IT handed out, and keeps its own score.
+ *   1. The browser never reports a score. It sends the round's tap or move log; this script replays the round with
+ *      GameCore.gs or CatchCore.gs (the same rules file the game runs) from the seed IT handed out, and keeps its own score.
  *   2. Every round starts here (game_start): a random seed, a round id and the start time are kept on the server.
  *      A round id counts once. Only an account's newest round can be submitted, so nobody can fetch many seeds
  *      and play only the easy one, and starts are capped per hour.
@@ -19,6 +20,8 @@
 
 // ---------------------------------------------------------------- contest settings (edit here)
 const GAME = {
+  game: 'net',                                 // which game the contest runs on: 'net' (Este Patio Es Nuestro, /iguanas/)
+                                               // or 'catch' (Lluvia de Iguanas, /iguanas/catch/). The other one is practice only.
   opens: '',                                   // ISO date-time; '' = rounds count from today. e.g. '2027-01-05T00:00:00-05:00'
   closes: '2027-01-31T23:59:59-05:00',         // last moment a round can START and still count (11:59 pm ET)
   startsPerHour: 40,                           // rounds one player can start in an hour
@@ -29,10 +32,13 @@ const GAME = {
   minFastShare: 0.35, fastReact: 9,            // share of catches faster than 9 ticks (0.15 s)
   minMeanOffset: 4,                            // field units: average distance from the tap to the iguana's center
   perfectSwings: 45,                           // this many swings with no miss at all
-  reviewAbove: 150,                            // any score above this gets a look from the team first. Set it from playtests:
+  reviewAbove: { net: 150, catch: 60 },        // any score above this gets a look from the team first. Set it from playtests:
                                                // just above the best scores real people get.
 };
 // The two Sheet tabs, 'Iguana players' and 'Iguana rounds', are listed in SHEETS in Code.gs.
+
+// The rules of each game (GameCore.gs and CatchCore.gs, copies of iguanas/core.js and iguanas/catch/core.js).
+function cores_() { return { net: IguanaCore, catch: CatchCore }; }
 
 function gameAction_(b) {
   switch (b.action) {
@@ -40,7 +46,7 @@ function gameAction_(b) {
     case 'game_login': return gameLogin_(b.email, b.code);
     case 'game_join': if (b.botcheck) return { ok: false, error: 'bot' }; return gameJoin_(b.token, b.data || {});
     case 'game_me': return gameMe_(b.token);
-    case 'game_start': return gameStart_(b.token);
+    case 'game_start': return gameStart_(b.token, b.game);
     case 'game_submit': return gameSubmit_(b.token, b.round, b.taps, b.score, b.trusted);
     case 'game_board': return gameBoard_(b.token);
     case 'game_admin': return gameAdmin_(b.team);
@@ -117,29 +123,31 @@ function contestState_(at) {
   if (GAME.opens && at < Date.parse(GAME.opens)) return 'soon';
   return at <= Date.parse(GAME.closes) ? 'open' : 'closed';
 }
-function gameStart_(token) {
+function gameStart_(token, game) {
   const email = playerOf_(token); if (!email) return { ok: false, auth: false, error: 'Please log in again.' };
+  if ((game || 'net') !== GAME.game) return { ok: false, error: 'game' };
   const p = playerRow_(email); if (!p.r) return { ok: false, error: 'join' };
   if (p.r.Status === 'disqualified') return { ok: false, error: 'disqualified' };
   const cache = CacheService.getScriptCache(), hk = 'gstarts:' + email + ':' + Math.floor(Date.now() / 3600e3), n = Number(cache.get(hk) || 0);
   if (n >= GAME.startsPerHour) return { ok: false, error: 'limit' };
   cache.put(hk, String(n + 1), 3700);
   const seed = Math.floor(Math.random() * 4294967296) >>> 0, round = Utilities.getUuid(), now = Date.now();
-  cache.put('ground:' + round, JSON.stringify({ email: email, seed: seed, at: now }), 1800);
+  cache.put('ground:' + round, JSON.stringify({ email: email, seed: seed, at: now, game: GAME.game }), 1800);
   cache.put('gcur:' + email, round, 1800);   // only the newest round can be submitted
   return { ok: true, round: round, seed: seed, contest: contestState_(now) };
 }
 function median_(a) { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 // Signs that a machine played. Each one sends the round to review; none of them alone means cheating.
-function assess_(res, browserScore, trusted, secs) {
-  const f = [], react = res.react.filter(x => x >= 0);
+function assess_(game, res, browserScore, trusted, secs) {
+  const f = [], react = (res.react || []).filter(x => x >= 0), offs = res.offs || [];
   if (react.length >= 10 && median_(react) < GAME.minMedianReact) f.push('fast reactions (median ' + Math.round(median_(react) * 1000 / 60) + ' ms)');
   if (react.length >= 10 && react.filter(x => x < GAME.fastReact).length / react.length > GAME.minFastShare) f.push('many catches under 150 ms');
-  if (res.offs.length >= 10 && res.offs.reduce((a, b) => a + b, 0) / res.offs.length < GAME.minMeanOffset) f.push('taps dead-center');
-  if (res.swings >= GAME.perfectSwings && res.misses === 0 && res.tails === 0) f.push('no misses in ' + res.swings + ' swings');
+  if (offs.length >= 10 && offs.reduce((a, b) => a + b, 0) / offs.length < GAME.minMeanOffset) f.push('taps dead-center');
+  if (game === 'net' && res.swings >= GAME.perfectSwings && res.misses === 0 && res.tails === 0) f.push('no misses in ' + res.swings + ' swings');
+  if (game === 'catch' && res.catches >= 30 && res.escaped === 0 && res.hits === 0) f.push('caught every iguana and dodged every coconut');
   if (Number(browserScore) !== res.score) f.push('browser said ' + browserScore);
   if (trusted === false) f.push('taps not from a real screen or mouse');
-  if (res.score > GAME.reviewAbove) f.push('score above ' + GAME.reviewAbove);
+  if (res.score > GAME.reviewAbove[game]) f.push('score above ' + GAME.reviewAbove[game]);
   return f;
 }
 function gameSubmit_(token, round, taps, browserScore, trusted) {
@@ -150,12 +158,14 @@ function gameSubmit_(token, round, taps, browserScore, trusted) {
   if (r.email !== email) return { ok: false, error: 'This round belongs to another player.' };
   if (cache.get('gcur:' + email) !== round) { cache.remove('ground:' + round); return { ok: false, error: 'A newer round was started, so this one no longer counts.' }; }
   cache.remove('ground:' + round); cache.remove('gcur:' + email);   // a round counts once
-  const now = Date.now(), secs = (now - r.at) / 1000;
-  if (secs < IguanaCore.SECONDS) return { ok: false, error: 'This round ended too soon to count.' };
-  if (secs > IguanaCore.SECONDS + 15) return { ok: false, error: 'This round took too long to arrive, so it doesn\'t count. Check your connection and play again.' };
-  if (!IguanaCore.validTaps(taps)) return { ok: false, error: 'This round\'s data was damaged, so it doesn\'t count.' };
-  const res = IguanaCore.run(r.seed, taps), state = contestState_(r.at);
-  const flags = assess_(res, browserScore, trusted, secs);
+  const game = r.game || 'net', core = cores_()[game], now = Date.now(), secs = (now - r.at) / 1000;
+  if (!core.validTaps(taps)) return { ok: false, error: 'This round\'s data was damaged, so it doesn\'t count.' };
+  // the round lasted as long as its replay says (Lluvia de Iguanas ends early when the hearts run out), by the server's clock
+  const res = core.run(r.seed, taps), played = (res.ticks || core.TICKS) / core.FPS, state = contestState_(r.at);
+  if (secs < played) return { ok: false, error: 'This round ended too soon to count.' };
+  if (secs > played + 15) return { ok: false, error: 'This round took too long to arrive, so it doesn\'t count. Check your connection and play again.' };
+  res.swings = game === 'net' ? res.swings : res.escaped;   // the tiebreak: fewer swings, or fewer iguanas that got away
+  const flags = assess_(game, res, browserScore, trusted, secs);
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     const p = playerRow_(email); if (!p.r) return { ok: false, error: 'join' };
@@ -165,7 +175,7 @@ function gameSubmit_(token, round, taps, browserScore, trusted) {
     const status = !counts ? 'practice' : flags.length ? 'review' : 'ok';
     // keep the rounds that matter: new personal bests and anything for review (with taps, so the team can watch them)
     if (counts && (flags.length || better) && res.score > 0) {
-      append_('Iguana rounds', { Round: round, Player: p.r.Player, Email: email, Score: res.score, Catches: res.catches, Golds: res.golds,
+      append_('Iguana rounds', { Game: game, Round: round, Player: p.r.Player, Email: email, Score: res.score, Catches: res.catches, Golds: res.golds,
         Neighbors: res.neighbors, Tails: res.tails, Swings: res.swings, Misses: res.misses, Status: status, Flags: flags.join('; '),
         Seed: String(r.seed), Started: new Date(r.at).toISOString(), Seconds: Math.round(secs * 10) / 10, 'Browser score': browserScore,
         Taps: JSON.stringify(taps) });
@@ -174,7 +184,7 @@ function gameSubmit_(token, round, taps, browserScore, trusted) {
     if (status === 'ok' && better) Object.assign(set, { Best: res.score, 'Best swings': res.swings, 'Best at': new Date(now).toISOString(), 'Best round': round });
     writePlayer_(p, set);
     if (status === 'ok' && better) cache.remove('gboard');
-    const out = { ok: true, score: res.score, result: { catches: res.catches, golds: res.golds, neighbors: res.neighbors, tails: res.tails, swings: res.swings },
+    const out = { ok: true, score: res.score, result: { catches: res.catches, golds: res.golds, neighbors: res.neighbors, tails: res.tails, swings: res.swings, escaped: res.escaped, hits: res.hits },
       status: status, best: set.Best != null ? set.Best : best, newBest: status === 'ok' && better };
     out.rank = rankOf_(email);
     return out;
@@ -219,7 +229,7 @@ function gameAdmin_(team) {
   const phones = {}; Object.keys(byEmail).forEach(e => { const ph = String(byEmail[e].Phone).replace(/\D/g, '').slice(-10); if (ph) (phones[ph] = phones[ph] || []).push(e); });
   const rounds = rows_('Iguana rounds').filter(r => r.Status === 'review' || r.Status === 'ok' || r.Status === 'approved');
   const bestRound = {}; rounds.forEach(r => { const k = String(r.Email).toLowerCase(); if (!bestRound[k] || Number(r.Score) > Number(bestRound[k].Score)) bestRound[k] = r; });
-  return { ok: true, sheet: ss_().getUrl(), finalists: GAME.finalists, contest: contestState_(), closes: GAME.closes,
+  return { ok: true, sheet: ss_().getUrl(), game: GAME.game, finalists: GAME.finalists, contest: contestState_(), closes: GAME.closes,
     top: players.slice(0, 100).map((r, i) => { const e = String(r.Email).toLowerCase(), x = byEmail[e] || {}, ph = String(x.Phone || '').replace(/\D/g, '').slice(-10);
       return { rank: i + 1, player: r.Player, name: r.Name, handle: r.Handle, email: e, phone: x.Phone, zip: x.ZIP, homeowner: x.Homeowner, rounds: r.Rounds,
         score: Number(r.Best), swings: Number(r['Best swings']), at: r['Best at'], samePhone: (phones[ph] || []).length > 1 }; }),
@@ -227,7 +237,7 @@ function gameAdmin_(team) {
     replays: Object.keys(bestRound).map(k => roundOut_(bestRound[k])) };
 }
 function roundOut_(r) {
-  return { round: r.Round, player: r.Player, email: r.Email, score: Number(r.Score), catches: r.Catches, golds: r.Golds, swings: r.Swings, misses: r.Misses,
+  return { game: r.Game || 'net', round: r.Round, player: r.Player, email: r.Email, score: Number(r.Score), catches: r.Catches, golds: r.Golds, swings: r.Swings, misses: r.Misses,
     status: r.Status, flags: r.Flags, seed: Number(r.Seed), started: r.Started, received: r.Received, taps: r.Taps };
 }
 function gameReview_(team, round, status) {
@@ -242,7 +252,8 @@ function gameReview_(team, round, status) {
     sh.getRange(cell.getRow(), head.indexOf('Status') + 1).setValue(status);
     if (status === 'approved') {
       // re-check the score from the taps, then it counts like any other round (received time = when it was played)
-      const res = IguanaCore.run(Number(r.Seed), JSON.parse(r.Taps)), p = playerRow_(String(r.Email).toLowerCase());
+      const game = r.Game || 'net', res = cores_()[game].run(Number(r.Seed), JSON.parse(r.Taps)), p = playerRow_(String(r.Email).toLowerCase());
+      if (game !== 'net') res.swings = res.escaped;
       const best = Number(p.r.Best) || 0;
       if (p.r.Best === '' || res.score > best || (res.score === best && res.swings < Number(p.r['Best swings'])))
         writePlayer_(p, { Best: res.score, 'Best swings': res.swings, 'Best at': new Date(r.Received).toISOString(), 'Best round': r.Round, Updated: new Date() });
