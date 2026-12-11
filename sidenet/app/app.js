@@ -249,18 +249,18 @@
       '<div class="chips" role="group" aria-label="Filter homes">' + chips.map(function (c) { return '<button class="chip" type="button" data-filter="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (list.length ? '<div class="homes">' + list.map(function (u) {
         var rent = SN.rentFor(u);
-        return '<button class="home" type="button" data-home="' + u.id + '"><div class="ph"><img src="' + u.photo + '" alt="" loading="lazy" width="720" height="540"><span class="pill">' + esc(u.available === 'Now' ? 'Available now' : 'From ' + u.available) + '</span>' + aiTag(u) + '</div>' +
+        return '<button class="home" type="button" data-home="' + u.id + '"><div class="ph"><img src="' + u.photo + '" alt="" loading="lazy" width="720" height="540"><span class="pill">' + esc(u.available === 'Now' ? 'Available now' : 'From ' + u.available) + '</span>' + renderTag(u) + '</div>' +
           '<div class="meta"><div><div class="t">' + esc(u.model) + ' · ' + esc(u.area) + '</div><div class="s">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div>' + stars(u.ownerId) + '</div><div class="price"><b class="num">' + usd(rent - SN.PERK) + '/mo</b><s class="num">' + usd(rent) + '</s><small>' + utilText(u) + '</small></div></div></button>';
       }).join('') + '</div>' : '<div class="card empty">No homes match. Try another filter.</div>') +
       '<p class="rent-sub" style="margin-top:1.5rem;font-size:.875rem">Prices show your first year with the $200 Sidenet perk. Owners set rent, and every rent on Sidenet, plus utilities, stays at or under the lower of 30% of income at 80% of area median and HUD\u2019s typical rent for its ZIP code. Stars are owner ratings from past renters.</p>';
   }
-  // the exterior pictures of the sample homes are the colorway renders: AI renderings of the 3D model, and labelled so
+  // the exterior pictures of the sample homes are the colorway renders (Sidesuite renders), and labelled so
   function isRender(u) { return /\/img\/colorways\//.test(u.photo || ''); }
-  function aiTag(u) { return isRender(u) ? '<span class="ai-tag">AI rendering, sample yard</span>' : ''; }
+  function renderTag(u) { return isRender(u) ? '<span class="render-chip">Sidesuite render</span>' : ''; }
   function homeSheet(id) {
     var u = SN.unit(id), done = SN.requested(id), rent = SN.rentFor(u), c = SN.cap(u), owner = SN.member(u.ownerId), revs = SN.reviewsOf(owner.id).slice(0, 2);
     var el = sheet(
-      '<div class="sheet-ph" style="margin:-1.5rem -1.5rem 1.25rem;aspect-ratio:16/10;overflow:hidden;border-radius:26px 26px 0 0"><img src="' + u.photo + '" alt="' + esc(u.model) + ' in ' + esc(u.area) + (isRender(u) ? ', an AI rendering made from our 3D model, in a sample yard' : '') + '" style="width:100%;height:100%;object-fit:cover">' + aiTag(u) + '</div>' +
+      '<div class="sheet-ph" style="margin:-1.5rem -1.5rem 1.25rem;aspect-ratio:16/10;overflow:hidden;border-radius:26px 26px 0 0"><img src="' + u.photo + '" alt="' + esc(u.model) + ' in ' + esc(u.area) + (isRender(u) ? ', a Sidesuite render' : '') + '" style="width:100%;height:100%;object-fit:cover">' + renderTag(u) + '</div>' +
       '<h2 id="sheet-title">' + esc(u.model) + ' · ' + esc(u.area) + '</h2><p class="sub">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft · ' + (u.available === 'Now' ? 'Available now' : 'Available ' + esc(u.available)) + '</p>' +
       '<div class="split"><span>Rent</span><b class="num">' + usd(rent) + '/mo</b></div>' +
       '<div class="split"><span>Sidenet perk, first 12 months</span><b class="num plus">−' + usd(SN.PERK) + '</b></div>' +

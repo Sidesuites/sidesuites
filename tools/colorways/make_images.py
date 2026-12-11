@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the website sizes of the colorway photographs.
 
-Input: a folder holding the 15 finals as cw{1..5}-{front,aerial,back}.png (2752 x 1536, the AI renders of
+Input: a folder holding the 15 finals as cw{1..5}-{front,aerial,back}.png (2752 x 1536, the renders of
 design basis CW-2, with its two local retouches: the maker's logo off the outdoor unit in the back views, the stray
 meter off the Colorway 2 aerial). Output: img/colorways/colorway-{n}-{angle}-{w}.{jpg,webp} at the widths below,
 plus a 320px front view per colorway for the colorway tool's preset cards.

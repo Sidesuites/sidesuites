@@ -84,7 +84,7 @@ export const STR = {
     hint_mouse: 'Drag to spin around · Scroll to zoom', hint_touch: 'Drag to spin · Pinch to zoom',
     canvas_aria: 'The Marcos in 3D, in your colors. Drag to spin around it, scroll or pinch to zoom. Arrow keys spin, plus and minus zoom.',
     loading: 'Loading the 3D model', load_fail: 'The 3D model did not load. Check the connection and reload the page.',
-    no3d: n => 'No 3D in this browser. Colorway ' + n + ' is the closest to your colors: an AI rendering of our 3D model in a sample yard.',
+    no3d: n => 'No 3D in this browser. Here is Colorway ' + n + ', the closest to your colors: a Sidesuite render.',
     lede_no3d: 'Pick a color for the walls, the front door, the roof and the grill awning. The picture shows the closest of our five colorways.',
     stage_aria: '3D model',
     tip_change_mouse: 'Click to change', tip_change_touch: 'Tap to change',
@@ -97,7 +97,7 @@ export const STR = {
     nav_home: 'The home', nav_price: 'Price', nav_lending: 'Lending', nav_team: 'Team', nav_guides: 'Guides',
     nav_walk: 'Walk through', nav_wait: 'Join the waitlist', nav_cta: 'Check my lot',
     skip: 'Skip to the colors',
-    photo_alt: n => 'Colorway ' + n + ' of the Sidesuites one-bedroom, an AI rendering made from our 3D model, in a sample yard'
+    photo_alt: n => 'Colorway ' + n + ' of the Sidesuites one-bedroom, a Sidesuite render'
   },
   es: {
     doc_title: 'Diseña una: elige los colores de tu Sidesuite | Sidesuites',
@@ -133,7 +133,7 @@ export const STR = {
     hint_mouse: 'Arrastra para girar · Rueda para acercar', hint_touch: 'Arrastra para girar · Pellizca para acercar',
     canvas_aria: 'The Marcos en 3D, con tus colores. Arrastra para girar a su alrededor; usa la rueda o pellizca para acercar. Las flechas giran, más y menos acercan.',
     loading: 'Cargando el modelo 3D', load_fail: 'El modelo 3D no cargó. Revisa la conexión y vuelve a cargar la página.',
-    no3d: n => 'Sin 3D en este navegador. La Combinación ' + n + ' es la más parecida a tus colores: una imagen con IA de nuestro modelo 3D en un patio de muestra.',
+    no3d: n => 'Sin 3D en este navegador. Esta es la Combinación ' + n + ', la más parecida a tus colores: un render de Sidesuite.',
     lede_no3d: 'Elige un color para las paredes, la puerta principal, el techo y el toldo de la parrilla. La imagen muestra la más parecida de nuestras cinco combinaciones.',
     stage_aria: 'Modelo 3D',
     tip_change_mouse: 'Haz clic para cambiar', tip_change_touch: 'Toca para cambiar',
@@ -146,7 +146,7 @@ export const STR = {
     nav_home: 'La casa', nav_price: 'Precio', nav_lending: 'Financiamiento', nav_team: 'Equipo', nav_guides: 'Guías',
     nav_walk: 'Recórrela', nav_wait: 'Lista de espera', nav_cta: 'Revisa mi lote',
     skip: 'Saltar a los colores',
-    photo_alt: n => 'Combinación ' + n + ' de la Sidesuites de un dormitorio, una imagen hecha con IA a partir de nuestro modelo 3D, en un patio de muestra'
+    photo_alt: n => 'Combinación ' + n + ' de la Sidesuites de un dormitorio, un render de Sidesuite'
   }
 };
 

@@ -54,5 +54,5 @@ After a change, raise the `?v=` number on `app.js`, `design.css` and `unit.json`
 ## The pictures
 
 `tools/colorways/make_images.py` makes the site sizes of the 15 colorway pictures (5 colorways x front, aerial,
-back) from the CW-2 finals. They are AI renderings made from the 3D model, not photographs, and every page that
-shows one says so on the picture.
+back) from the CW-2 finals. They are renders, not photographs, and every page that shows one labels it
+"Sidesuite render" on the picture.
