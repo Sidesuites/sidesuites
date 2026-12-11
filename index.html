@@ -183,6 +183,7 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
     border-radius:calc(var(--r-lg) - var(--hero-inset));padding:clamp(1.75rem,2.9vw,2.75rem);box-shadow:0 30px 60px -30px rgba(15,10,6,.55)}
   /* Spanish: a slightly wider floor keeps the two outline actions on one row from 1024 (their row needs 363px) */
   html[lang="es"] .hero-copy{width:clamp(436px,36vw,520px)}
+  .hero-media .render-tag{left:auto;right:clamp(10px,1.4vw,16px)}   /* the box holds the lower left; the door is clear of the corner here */
 }
 .slogan{margin:0;padding-top:.2em;min-width:0;line-height:1.22;letter-spacing:-.025em;white-space:nowrap;font-weight:400;color:var(--ink);
   font-size:clamp(2.1rem,calc((100vw - 2 * var(--gut) - 3rem) / 6.6),4.5rem)}
@@ -415,9 +416,11 @@ html:not(.js) .cw-caps{padding-left:0;border-left:0}
    the action on 8-12), nothing under it: the section ends on the picture and "how it works" (white too) brings the
    space after it. The unit runs from about x 23% to 80% and y 17% to 98% of the render (the far roof corner to the
    wood steps). Phones and tablets crop 4:3, which keeps all of it. From 1024px the frame keeps the content width (so
-   the sizes attribute stands) and the render's own shape where the screen allows (1280 x 714 at most); on a laptop
-   screen its height is capped at the screen under the bar less the heading block (13rem), never under 440px, and the
-   crop is held low (84%) so the steps stay above the foot and the far roof corner under the top edge. */
+   the sizes attribute stands) and the render's own shape where the screen allows (1280 x 714 at most); on a short
+   screen its height is capped at the screen under the bar less 2rem (so it fits one screen), never under 440px, and the
+   crop is held low (92%): the frame shows at least 82% of the render's height whenever the window under the bar is
+   about 560px or taller, and then the far roof corner and the steps both stay in (measured 1280 x 800, 1366 x 768,
+   1366 x 657, 1440 x 900, 1920 x 1080). */
 .backyard{padding-bottom:0}
 .yard-cta{margin-top:clamp(1.5rem,2.4vw,2rem)}
 .yard-photo{position:relative;margin:0;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);aspect-ratio:2000/1116}
@@ -425,8 +428,8 @@ html:not(.js) .cw-caps{padding-left:0;border-left:0}
 .yard-photo img{object-fit:cover}
 @media (min-width:1024px){
   .yard-photo{aspect-ratio:auto;container-type:inline-size}
-  .yard-photo picture{height:min(55.8cqi,max(440px,calc(100svh - var(--nav-h) - 13rem)))}   /* 55.8cqi: the render's 2000:1116 */
-  .yard-photo img{object-position:50% 84%}   /* the far roof corner under the top edge, the wood steps above the foot */
+  .yard-photo picture{height:min(55.8cqi,max(440px,calc(100svh - var(--nav-h) - 2rem)))}   /* 55.8cqi: the render's 2000:1116 */
+  .yard-photo img{object-position:50% 92%}   /* the far roof corner under the top edge, the wood steps above the foot */
 }
 @media (max-width:1023.98px){.yard-photo{aspect-ratio:4/3}.yard-photo img{object-position:54% 50%}}
 @media (max-width:519.98px){.yard-cta{width:100%}}
@@ -1335,7 +1338,7 @@ const I18N = { en:{}, es:{
   nav_home:'La casa', nav_price:'Precio', nav_lending:'Préstamos', nav_team:'Equipo', nav_guides:'Guías', nav_wait:'Únete a la lista', nav_walk:'Recórrela', nav_book:'Agenda una llamada', nav_cta:'Revisa mi lote',
   tagline:'Casa al lado. Vecino al lado. Ingreso extra.', kicker:'Vecinos con derechos.',
   alt_hero:'Una Sidesuites de un dormitorio en un patio cercado con palmas: paredes verde claro, una puerta principal mostaza entre paneles con aspecto de madera, un techo de junta alzada verde y un toldo de parrilla blanco. Imagen hecha con IA a partir de nuestro modelo 3D, en un patio de muestra.',
-  render_tag:'Imagen con IA de nuestro modelo 3D en un patio de muestra',
+  render_tag:'Imagen con IA de nuestro modelo 3D, patio de muestra',
   hero_mcm:'Casas de estilo moderno de mediados de siglo.',
   price_from:'Desde', price_cav:'+ costos de instalación que varían según la ubicación',
   cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', q_owner:'¿Tienes casa propia? Mira si tu propiedad califica.', q_renter:'¿Alquilas? Encuentra un hogar a tu alcance.', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
@@ -1723,7 +1726,8 @@ if(cwPick){
     im.width=2000; im.height=1116; im.decoding='async'; im.alt=altFor(k);
     v.appendChild(so); v.appendChild(im); frame.insertBefore(v,pillBox); shots[k]=v; return v;
   };
-  const settle=()=>{ cwT=0; Object.keys(shots).forEach(k=>{ if(shots[k]!==top) shots[k].classList.remove('is-under'); }); base=top; };
+  // a failed view that was still underneath when it was made again goes once the fade is over
+  const settle=()=>{ cwT=0; Object.keys(shots).forEach(k=>{ if(shots[k]!==top) shots[k].classList.remove('is-under'); }); $$('.cw-shot.is-stale',frame).forEach(v=>{ if(v!==top) v.remove(); }); base=top; };
   // the caption names the colorway in the photograph, so it changes when the photograph does
   const reveal=(next,instant)=>{
     if(want!==next || next===top) return;
@@ -1740,8 +1744,9 @@ if(cwPick){
   const show=instant=>{
     const key=n+'-'+angle;
     let next=make(key);
-    // a picture that failed (a dropped connection) is made again, so choosing it again fetches it again
-    const was=$('img',next); if(was.complete && !was.naturalWidth && next!==top && next!==base){ next.remove(); delete shots[key]; next=make(key); }
+    // a picture that failed (a dropped connection) is made again, so choosing it again fetches it again; if it is still
+    // underneath a fade, it stays there until the fade ends (its img fires no load or error again, so it is never reused)
+    const was=$('img',next); if(was.complete && !was.naturalWidth && next!==top){ delete shots[key]; if(next===base) next.classList.add('is-stale'); else next.remove(); next=make(key); }
     want=next;
     pills.forEach(b=>b.setAttribute('aria-pressed', b.dataset.angle===angle ? 'true' : 'false'));
     design.href='/design/#'+CODE[n];

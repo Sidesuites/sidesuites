@@ -388,13 +388,14 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
 }
 
 /* ============ RENDER TAG ============
-   The colorway pictures of the one-bedroom are AI renderings made from our 3D model, not photographs of a built home, so
-   every frame that shows one says so with this small tag at its lower right. Put it last inside the positioned frame:
-   <p class="render-tag">AI rendering of our 3D model</p> */
-.render-tag{position:absolute;right:clamp(10px,1.4vw,16px);bottom:clamp(10px,1.4vw,16px);z-index:3;margin:0;max-width:calc(100% - 20px);padding:4px 10px;border-radius:var(--pill);background:rgba(12,23,36,.64);color:#FFFFFF;font:500 .75rem/1.35 var(--font);letter-spacing:0;pointer-events:none}
+   The colorway pictures of the one-bedroom are AI renderings made from our 3D model in a sample yard, not photographs of a
+   built home, so every frame that shows one says so with this small tag at its lower left (every render has the door end
+   and its wood steps at the lower right). Put it last inside the positioned frame:
+   <p class="render-tag">AI rendering of our 3D model in a sample yard</p>
+   Where something else holds the lower left (the home hero's walnut box from 1024px), the page moves it to the right. */
+.render-tag{position:absolute;left:clamp(10px,1.4vw,16px);bottom:clamp(10px,1.4vw,16px);z-index:3;margin:0;max-width:calc(100% - 20px);padding:4px 10px;border-radius:var(--pill);background:rgba(12,23,36,.64);color:#FFFFFF;font:500 .75rem/1.35 var(--font);letter-spacing:0;pointer-events:none}
 @media (forced-colors:active){.render-tag{border:1px solid CanvasText}}
-/* every render has the door end and its steps at the lower right: on a phone the tag moves to the lower left */
-@media (max-width:639.98px){.render-tag{right:auto;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:3px 8px;font-size:.6875rem}}
+@media (max-width:639.98px){.render-tag{left:10px;bottom:10px;max-width:calc(100% - 20px);padding:3px 8px;font-size:.6875rem}}
 
 /* ============ STRIPE ============
    The five swatches in the logo-sheet order, as one slim rule: the only place the whole palette shows.
