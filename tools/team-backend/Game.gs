@@ -1,5 +1,5 @@
 /**
- * The iguana games: Este Patio Es Nuestro (sidesuites.com/iguanas/) and Lluvia de Iguanas (/iguanas/catch/).
+ * The iguana games: Patio Wars (sidesuites.com/iguanas/) and Lluvia de Iguanas (/iguanas/catch/).
  * Accounts, rounds, leaderboard and finals. One of the two runs the contest (GAME.game below).
  *
  * Why a score can't be faked:
@@ -20,7 +20,7 @@
 
 // ---------------------------------------------------------------- contest settings (edit here)
 const GAME = {
-  game: 'net',                                 // which game the contest runs on: 'net' (Este Patio Es Nuestro, /iguanas/)
+  game: 'net',                                 // which game the contest runs on: 'net' (Patio Wars, /iguanas/)
                                                // or 'catch' (Lluvia de Iguanas, /iguanas/catch/). The other one is practice only.
   opens: '',                                   // ISO date-time; '' = rounds count from today. e.g. '2027-01-05T00:00:00-05:00'
   closes: '2027-01-31T23:59:59-05:00',         // last moment a round can START and still count (11:59 pm ET)
@@ -81,7 +81,7 @@ function gameCode_(email) {
   cache.put('gcode:' + email, JSON.stringify({ code: code, tries: 0 }), 600);
   cache.put('gcodewait:' + email, '1', 60); cache.put('gcodehour:' + email, String(hour + 1), 3600);
   MailApp.sendEmail({ to: email, name: 'Sidesuites', subject: 'Your iguana game code: ' + code,
-    body: 'Your code for Este Patio Es Nuestro is ' + code + '.\n\nIt works for 10 minutes. If you didn\'t ask for it, you can ignore this email.\n\nSidesuites\nhttps://sidesuites.com/iguanas/' });
+    body: 'Your code for Patio Wars is ' + code + '.\n\nIt works for 10 minutes. If you didn\'t ask for it, you can ignore this email.\n\nSidesuites\nhttps://sidesuites.com/iguanas/' });
   return { ok: true };
 }
 function gameLogin_(email, code) {

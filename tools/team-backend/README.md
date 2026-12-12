@@ -53,7 +53,7 @@ When `Code.gs` changes (for example the Sidenet renter actions added in December
 
 ## The iguana games (`Game.gs`, `GameCore.gs`, `CatchCore.gs`)
 
-Two games share the accounts, leaderboard and checks: **Este Patio Es Nuestro** (`/iguanas/`, tap to net) and **Lluvia de Iguanas** (`/iguanas/catch/`, catch the falling iguanas and dodge coconuts). `GAME.game` in `Game.gs` picks the one the contest runs on; the other plays as practice.
+Two games share the accounts, leaderboard and checks: **Patio Wars** (`/iguanas/`, tap to net) and **Lluvia de Iguanas** (`/iguanas/catch/`, catch the falling iguanas and dodge coconuts). `GAME.game` in `Game.gs` picks the one the contest runs on; the other plays as practice.
 
 Adding it to the deployed script, once:
 

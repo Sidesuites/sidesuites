@@ -1,4 +1,4 @@
-/* Este Patio Es Nuestro: the rules of one round.
+/* Patio Wars: the rules of one round.
  *
  * This one file runs in two places, unchanged:
  *   - in the browser (iguanas/game.js draws it and feeds it the player's taps);

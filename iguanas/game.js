@@ -1,10 +1,10 @@
-/* Este Patio Es Nuestro: the page. Runs a round with core.js, draws it with render.js, and talks to the team backend
+/* Patio Wars: the page. Runs a round with core.js, draws it with render.js, and talks to the team backend
  * (tools/team-backend/Game.gs) through js/team-api.js: sign-up, starting a round, sending its taps, the leaderboard.
  * The score shown here is only a preview: the server replays the taps and keeps its own. */
 (function () {
   'use strict';
   // Which game this page runs: set by the page before this script (iguanas/catch/ sets Iguana Rain), else the net game.
-  var G = window.IGUANA_GAME || { kind: 'net', core: IguanaCore, art: IguanaArt, name: 'Este Patio Es Nuestro', finals: 'iguana-finals' };
+  var G = window.IGUANA_GAME || { kind: 'net', core: IguanaCore, art: IguanaArt, name: 'Patio Wars', finals: 'iguana-finals' };
   var C = G.core, A = IguanaArt, ART = G.art, NET = G.kind === 'net', W = C.W, H = C.H, STEP_MS = 1000 / C.FPS;
   var $ = function (q, el) { return (el || document).querySelector(q); }, $$ = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };

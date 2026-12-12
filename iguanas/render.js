@@ -1,4 +1,4 @@
-/* Este Patio Es Nuestro: drawing. Draws a round's state (from core.js) on a canvas that is already scaled to the
+/* Patio Wars: drawing. Draws a round's state (from core.js) on a canvas that is already scaled to the
  * 360 x 640 field. Used by the game (iguanas/game.js) and by the team's replay viewer (iguanas/admin/).
  * Nothing here changes the round. */
 var IguanaArt = (function () {
