@@ -54,7 +54,7 @@
    "type": "victorian_art_still_life",
    "x": 75,
    "y": 3.06,
-   "z": 49,
+   "z": 43,
    "rot": 180
   },
   {
@@ -82,12 +82,20 @@
    "rot": 0
   },
   {
+   "id": "victorian_landscape",
+   "type": "victorian_art_landscape",
+   "x": 258.62,
+   "y": 132.75,
+   "z": 37.5,
+   "rot": 0
+  },
+  {
    "id": "victorian_mirror",
    "type": "victorian_mirror_arched",
    "x": 258.62,
-   "y": 133.15,
-   "z": 38,
-   "rot": 0
+   "y": 2.85,
+   "z": 21,
+   "rot": 180
   },
   {
    "id": "victorian_plant_stand",
@@ -131,14 +139,6 @@
    "x": 301.44,
    "y": 10.12,
    "z": 0,
-   "rot": 180
-  },
-  {
-   "id": "victorian_landscape",
-   "type": "victorian_art_landscape",
-   "x": 345,
-   "y": 3.25,
-   "z": 49.5,
    "rot": 180
   },
   {

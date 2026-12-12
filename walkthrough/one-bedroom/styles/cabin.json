@@ -98,11 +98,11 @@
   },
   {
    "id": "cabin-art-living",
-   "type": "cabin_art_peaks",
+   "type": "cabin_art_peaks_small",
    "x": 252.5,
    "y": 133.0,
    "rot": 0,
-   "z": 46
+   "z": 41
   },
   {
    "id": "cabin-lamp-floor-living",

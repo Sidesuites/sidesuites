@@ -83,7 +83,8 @@
     cabin_check: { color: '#7d2a22', rough: 0.95, metal: 0, env: 0, fabric: 1, map: 'cabin_check' },
     cabin_braid: { color: '#9a8366', rough: 0.95, metal: 0, env: 0, map: 'cabin_braid' },
     cabin_hide: { color: '#4a3324', rough: 0.8, metal: 0, env: 0.04, map: 'cabin_hide' },
-    cabin_print: { color: '#7f8b8c', rough: 0.9, metal: 0, env: 0, map: 'cabin_print' }
+    cabin_print: { color: '#7f8b8c', rough: 0.9, metal: 0, env: 0, map: 'cabin_print' },
+    cabin_print_s: { color: '#7f8b8c', rough: 0.9, metal: 0, env: 0, map: 'cabin_print_s' }
   };
   for (var mk in MATS) C.MATS[mk] = MATS[mk];
 
@@ -304,18 +305,23 @@
     C.ITEMS.cabin_ladder = { label: 'Blanket ladder with a throw', w: W, d: dy, h: hz + 0.6, shape: 'rect', shadow: { k: 0.3, spread: 3 }, parts: parts };
   })();
 
-  /* ------------------------------------------------------------------ framed print, 36 x 24, natural wood frame */
-  var ART = { w: 36, h: 24, d: 1.5, frame: 1.25, inset: 0.45 };
-  (function () {
-    var S = ART, hw = S.w / 2, hd = S.d / 2, f = S.frame, F = 'cabin_frame', yf = -hd + S.inset, parts = [];
+  /* ------------------------------------------------------------------ framed print, natural wood frame, in two sizes:
+     36 x 24 for a full-height wall (the partition), 24 x 16 for the long walls, which stand straight only to about
+     61 in before they curve into the vault */
+  var ART = { w: 36, h: 24, d: 1.5, frame: 1.25, inset: 0.45, mat: 'cabin_print' };
+  var ART_S = { w: 24, h: 16, d: 1.5, frame: 1.0, inset: 0.4, mat: 'cabin_print_s' };
+  function framedPrint(S, id, label) {
+    var hw = S.w / 2, hd = S.d / 2, f = S.frame, F = 'cabin_frame', yf = -hd + S.inset, parts = [];
     parts.push(box([0, 0, S.h - f / 2], [S.w, S.d, f], F, { bevel: 0.12 }));
     parts.push(box([0, 0, f / 2], [S.w, S.d, f], F, { bevel: 0.12 }));
     parts.push(box([-hw + f / 2, 0, S.h / 2], [f, S.d, S.h - 2 * f], F, { bevel: 0.12, icon: false }));
     parts.push(box([hw - f / 2, 0, S.h / 2], [f, S.d, S.h - 2 * f], F, { bevel: 0.12, icon: false }));
-    parts.push(box([0, yf + 0.05, S.h / 2], [S.w - 2 * f + 0.1, 0.1, S.h - 2 * f + 0.1], 'cabin_print'));
+    parts.push(box([0, yf + 0.05, S.h / 2], [S.w - 2 * f + 0.1, 0.1, S.h - 2 * f + 0.1], S.mat));
     parts.push(box([0, hd - 0.15, S.h / 2], [S.w - 2 * f + 0.1, 0.3, S.h - 2 * f + 0.1], F, NF));
-    C.ITEMS.cabin_art_peaks = { label: 'Framed print, misty peaks', w: S.w, d: S.d, h: S.h, shape: 'rect', flat: true, decor: true, shadow: { k: 0, spread: 1 }, parts: parts };
-  })();
+    C.ITEMS[id] = { label: label, w: S.w, d: S.d, h: S.h, shape: 'rect', flat: true, decor: true, shadow: { k: 0, spread: 1 }, parts: parts };
+  }
+  framedPrint(ART, 'cabin_art_peaks', 'Framed print, misty peaks');
+  framedPrint(ART_S, 'cabin_art_peaks_small', 'Framed print, misty peaks, small');
 
   /* ------------------------------------------------------------------ potted fig, 22 x 22 x 60, in an 11 x 12 rattan basket */
   (function () {
@@ -428,7 +434,7 @@
     return cv;
   }
 
-  var TEX = ['cabin_check', 'cabin_braid', 'cabin_hide', 'cabin_print'];
+  var TEX = ['cabin_check', 'cabin_braid', 'cabin_hide', 'cabin_print', 'cabin_print_s'];
   function textures(world, K) {
     if (!world || !world.tex || !K || !K.CanvasTex) return;
     var like = world.tex.lvp || world.tex.walnut || null;
@@ -446,10 +452,13 @@
     if (!world.tex.cabin_check) put('cabin_check', drawCheck(), 1000, 1 / 14, 1 / 14, 0, 0);                 /* repeats every 14 in */
     if (!world.tex.cabin_braid) put('cabin_braid', drawBraid(), 1001, 1 / 96, 1 / 60, 0.5, 0.5);             /* a top face: u = y (96 in), v = x (60 in) */
     if (!world.tex.cabin_hide) put('cabin_hide', drawHide(), 1001, 1 / 84, 1 / 60, 0.5, 0.5);
-    if (!world.tex.cabin_print) {                                                                             /* a wall face: u = x + y, v = z */
-      var S = ART, fw = S.w - 2 * S.frame, fh = S.h - 2 * S.frame, yf = -S.d / 2 + S.inset;
-      put('cabin_print', drawPrint(), 1001, 1 / fw, 1 / fh, 0.5 - yf / fw, -S.frame / fh);
-    }
+    var pic = null;                                                                                          /* one drawing serves both sizes */
+    [ART, ART_S].forEach(function (S) {                                                                      /* a wall face: u = x + y, v = z */
+      if (world.tex[S.mat]) return;
+      if (!pic) pic = drawPrint();
+      var fw = S.w - 2 * S.frame, fh = S.h - 2 * S.frame, yf = -S.d / 2 + S.inset;
+      put(S.mat, pic, 1001, 1 / fw, 1 / fh, 0.5 - yf / fw, -S.frame / fh);
+    });
   }
   function release(world) {
     TEX.forEach(function (k) { if (world && world.tex && world.tex[k]) { world.tex[k].dispose(); delete world.tex[k]; } C.MATS[k].color = MATS[k].fallback || C.MATS[k].color; });

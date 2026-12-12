@@ -61,7 +61,7 @@
    "type": "victorian_art_still_life",
    "x": 75,
    "y": 3.06,
-   "z": 49,
+   "z": 43,
    "rot": 180
   },
   {
@@ -105,11 +105,11 @@
    "rot": 0
   },
   {
-   "id": "victorian_landscape_liv",
+   "id": "victorian_still_life_liv",
    "type": "victorian_art_still_life",
    "x": 245,
    "y": 3.06,
-   "z": 49,
+   "z": 43,
    "rot": 180
   },
   {
@@ -139,10 +139,10 @@
   {
    "id": "victorian_landscape",
    "type": "victorian_art_landscape",
-   "x": 410,
-   "y": 3.25,
-   "z": 47,
-   "rot": 180
+   "x": 293.5,
+   "y": 81,
+   "z": 58,
+   "rot": 90
   },
   {
    "id": "victorian_chest",
