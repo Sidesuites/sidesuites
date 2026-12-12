@@ -6,11 +6,17 @@
 // wears in the five renders is estimated from its swatch). A pixel keeps its own light, grain and reflections:
 //   a part painted a strong color: q, how much of that color the pixel carries (its chroma along the color's, as a
 //     share of the color's own: less in shade or a pale highlight), takes the old color out, and q̄, the same over
-//     the 9 x 9 pixels around it inside the part, puts the new color and its light in (so the paint's grain does
-//     not show as blotches):   L' = L + q̄·(Lt − Ls)   ab' = ab − q·ab_s + q̄·ab_t
+//     the 9 x 9 pixels around it inside the part, puts the new color and its light in, so the paint's grain does not
+//     show as blotches; but not across a real change (a shadow line, a bevel): where q differs from q̄ by more than
+//     0.15 it moves to the pixel's own q, all of it by 0.35:
+//       L' = L + q̄·(Lt − Ls)   ab' = (ab − q·ab_s)·k + q̄·ab_t
+//     k shrinks what is left of the pixel's color once the old color is out (the paint's own small shifts of hue,
+//     the warm light a fabric throws on its shaded side) as the new color is less colorful than the old, by how much
+//     of the pixel is the part, not by how lit it is: white keeps none of it, so a shaded underside stays a neutral
+//     shade of the new color.
 //     At the mask's edge both are the pixel's share of the part: for the awning and the door, the share the mask
-//     holds (read offline from the colors on either side) times the part's shade beside it; for the walls and the
-//     roof, q, and nothing for a neighbor of another hue
+//     holds (read offline: from the colors on either side for the awning, from the door's fitted outline for the
+//     door) times the part's shade beside it; for the walls and the roof, q, and nothing for a neighbor of another hue
 //   a white or pale part (no color to measure q by): L' = L · Lt/Ls (a little more relief when it goes dark)
 //     and ab' = ab + (ab_t − ab_s) · L/Ls
 // weighted by the mask; a lightened pixel rolls off softly below white instead of clipping.
@@ -83,6 +89,8 @@ function prepare(n, angle, w) {
     for (let i = 0; i < N; i++) { for (let j = 0; j < parts.length; j++) if (full[j][i]) { M++; break; } }
     const idx = new Int32Array(M), L = new Float32Array(M), A = new Float32Array(M), B = new Float32Array(M);
     const wts = parts.map(() => new Float32Array(M)), wl = parts.map(() => null), sd = src.data;
+    // how much of each pixel is the part (all of it inside; its share at the edge), apart from how lit it is
+    const shr = parts.map(() => null);
     const pre = PRESETS[n - 1], look = table.look[angle];
     const srcLook = parts.map(p => look[p][pre[p]]);
     const strong = srcLook.map(sl => Math.hypot(sl[1], sl[2]) / sl[0] > 0.06);
@@ -154,7 +162,7 @@ function prepare(n, angle, w) {
           if (y >= 0) { const i = y * W + x; qm[i] = c > 0 ? s / c : -1; }
         }
       }
-      const wo = wts[j], wn = wl[j] = new Float32Array(M);
+      const wo = wts[j], wn = wl[j] = new Float32Array(M), ws = shr[j] = new Uint8Array(M);
       for (let m = 0; m < M; m++) {
         const i = idx[m], v = q[i];
         if (v === -1) continue;
@@ -163,10 +171,16 @@ function prepare(n, angle, w) {
           // carries a share of the shaded color, not of the color in the sun)
           const e = -2 - v, sh = qm[i] >= 0 ? qm[i] : 1;
           wo[m] = wn[m] = matted[j] ? e * sh : e;
-        } else { wo[m] = v; wn[m] = qm[i]; }
+          ws[m] = Math.round(Math.min(1, e) * 255);
+        } else {
+          // inside: the mean, but not across a real change (a shadow line, a bevel, the lock's plate): where the pixel
+          // differs much from the mean, its own share
+          const qb = qm[i], t = Math.min(1, Math.max(0, (Math.abs(v - qb) - 0.15) / 0.2));
+          wo[m] = v; wn[m] = qb + t * (v - qb); ws[m] = 255;
+        }
       }
     });
-    return { n, angle, w, W, H, src, idx, L, A, B, wts, wl, parts, srcLook, strong };
+    return { n, angle, w, W, H, src, idx, L, A, B, wts, wl, shr, parts, srcLook, strong };
   });
 }
 
@@ -190,7 +204,7 @@ function paintBase(base, s, out) {
   base.parts.forEach((p, j) => {
     const sl = base.srcLook[j], tl = look[p][s[p]];
     if (!tl || (tl[0] === sl[0] && tl[1] === sl[1] && tl[2] === sl[2])) return;
-    act.push({ w: base.wts[j], wl: base.wl[j], strong: base.strong[j], dl: tl[0] - sl[0], rl: tl[0] / sl[0] - 1, lt: tl[0],
+    act.push({ w: base.wts[j], wl: base.wl[j], ws: base.shr[j], strong: base.strong[j], dl: tl[0] - sl[0], rl: tl[0] / sl[0] - 1, lt: tl[0],
       dark: tl[0] < sl[0], da: tl[1] - sl[1], db: tl[2] - sl[2], sa: sl[1], sb: sl[2], ta: tl[1], tb: tl[2], inv: 1 / sl[0],
       kc: 1 - Math.min(1, Math.hypot(tl[1], tl[2]) / Math.max(1e-6, Math.hypot(sl[1], sl[2]))) });
   });
@@ -204,9 +218,10 @@ function paintBase(base, s, out) {
         const v = P.wl[m];
         if (w === 0 && v === 0) continue;
         hit = true;
-        // what is left of the pixel's color once the old color is out (the paint's own small shifts of hue) shrinks
-        // as the new color is less colorful than the old: white keeps none of it
-        const k = 1 - v * P.kc;
+        // what is left of the pixel's color once the old color is out (the paint's own small shifts of hue, the warm
+        // light a colored fabric throws on its own shaded side) shrinks as the new color is less colorful than the
+        // old, by how much of the pixel is the part (not by how lit it is): white keeps none of it
+        const k = 1 - P.ws[m] * (1 / 255) * P.kc;
         l += v * P.dl; a = (a - w * P.sa) * k + v * P.ta; b = (b - w * P.sb) * k + v * P.tb;
         continue;
       }

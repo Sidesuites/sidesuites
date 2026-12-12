@@ -19,10 +19,11 @@ the full-size masks. Python 3 with OpenCV and NumPy. Steps (in masks/):
            (the five renders line up within a pixel or two once aligned by ecc.py)
   door.py  the door outline from the two renders where the paint stands out from the glass, on all five
   trim.py  the thin roof trims (drip edge, eave flashing) that the colour test misses
-  fix.py   the awning from the shape the coloured fabrics agree on (placed on each render, then fitted to it), a
-           painted door's rims round its panes, the drip edge and rib teeth along the long eaves, told from the
-           sky behind them, and at a coloured awning's or door's edge each pixel's share of the part, read from the
-           colours on either side of the edge
+  fix.py   the awning from the shape the coloured fabrics agree on (placed on each render, then fitted to it), the
+           door as a slab with straight sides fitted to its edges, less its panes and its lock and lever, a coloured
+           roof's outline by its colour (no fascia, no sky; the vents' white metal out), the drip edge and rib teeth
+           along the long eaves, told from the sky behind them, a coloured wall in deep shade, and at a coloured
+           awning's edge each pixel's share of the fabric, read from the colours on either side of the edge
 
 "Look" is the median colour (Oklab) of a part where its mask is solid. The one colour a part never wears in the
 five photographs is estimated from its swatch with the scale the other five follow.
@@ -62,7 +63,7 @@ def main(finals, work):
     for angle in PARTS: seg.run(angle)
     door.run_door(['front', 'aerial'])
     trim.run_trim(['front', 'aerial', 'back'])
-    fix.run_awning(); fix.run_door(); fix.run_eave(); fix.run_matte()
+    fix.run_awning(); fix.run_door(); fix.run_roofclean(); fix.run_eave(); fix.run_wallshade(); fix.run_matte()
 
     look = {a: {p: {} for p in parts} for a, parts in PARTS.items()}
     for a, parts in PARTS.items():
