@@ -233,7 +233,6 @@ html:not(.js) .slogan-logo{display:none}
 html:not(.js) .bubble-sizer>span+span{display:none}
 /* the subtitle in the display italic, then the kind of house in the label style (site.css .label: the price note's type, sentence case, no tracking) */
 .hero-tag{font:italic 400 clamp(1.5rem,1.2rem + 1.1vw,2.05rem)/1.15 var(--font-display);letter-spacing:-.012em;color:var(--ink);margin-top:.35rem}
-.hero-mcm{margin-top:.85rem}
 /* the price: as big as the slogan, on one line, its caveat right under it. "Starting at" is a quiet lead-in on the number's
    baseline (the caveat's size and colour), so the number keeps the display size and the box keeps its height */
 .hero-price{display:grid;justify-items:start;gap:.5rem;margin-top:clamp(1.35rem,2.4vw,1.85rem);padding-top:clamp(1.15rem,2.2vw,1.5rem);border-top:1px solid var(--line)}
@@ -245,17 +244,19 @@ html:not(.js) .bubble-sizer>span+span{display:none}
 .price-cav{font-size:clamp(1rem,.95rem + .25vw,1.1rem);line-height:1.45;color:var(--text-2);max-width:26rem;text-wrap:balance}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:clamp(1.4rem,2.6vw,2rem)}
 .hero-ctas .btn{flex:1 1 auto}
-/* three actions, one prominent: "Check my lot" leads, and the two outline actions ("Join the waitlist", "Walk through")
-   travel as a pair (.hero-more). The pair is one flex item, so only three arrangements can happen, in any language and
-   at any width: all three on one row (a wide box), the primary across the box with the pair sharing the row under it,
-   or three rows. The primary never shares a row with just one of the pair. Every row fills the box's lines and every
-   gap is the same .75rem. The pair's side padding is a step tighter (1.2rem), so it shares a row from a 318px box
-   (English: every cinema frame from 1024px) and a 362px box (Spanish: from about 1200px; narrower, three rows). */
-.hero-more{display:flex;flex-wrap:wrap;gap:.75rem;flex:2 1 auto;min-width:0}
-.hero-more .btn{padding-inline:1.2rem}
+/* two audiences, one main action each: homeowners "Check my lot" (the door yellow), renters, below a hairline, "Join
+   the Sidenet" (the plaster fill). "Walk through" and "Join the waitlist" live in the top bar (the menu on a phone). */
 .hero-note{margin-top:.85rem;font-size:.9375rem;color:var(--muted)}
+/* who each action is for: homeowners (above), renters (Sidenet, below a hairline) */
+/* the top bar has room for "Walk through" beside the waitlist from 1200px; under 900px it sits in the menu */
+@media (min-width:900px) and (max-width:1199.98px){.nav-walk{display:none}}
+.hero-q{margin:clamp(1.2rem,2.2vw,1.6rem) 0 0;font-size:.9375rem;font-weight:600;color:var(--text-2)}
+.hero-q + .hero-ctas{margin-top:.6rem}
+.hero-rent{margin-top:clamp(1.2rem,2.2vw,1.6rem);border-top:1px solid var(--line);display:grid;gap:.6rem}
+.hero-rent .hero-q{margin-top:clamp(1.2rem,2.2vw,1.6rem)}
+.hero-rent .btn{width:100%}
 .hero-note:empty{display:none}
-@media (max-width:379.98px){.hero-ctas,.hero-more{display:grid;grid-template-columns:minmax(0,1fr)}.hero-ctas .btn{width:100%}}
+@media (max-width:379.98px){.hero-ctas{display:grid;grid-template-columns:minmax(0,1fr)}.hero-ctas .btn{width:100%}}
 /* the entrance, once on load: the photograph settles from 1.04, the box rises 12px; under Reduce Motion it simply stands */
 @media (prefers-reduced-motion:no-preference){
   .hero-media img{animation:hero-settle 1.1s var(--ease-enter) both}
@@ -779,11 +780,13 @@ html:not(.js) .furn-btn{display:none}
         <li><a href="/#lending" data-spy="lending" data-i18n="nav_lending">Lending</a></li>
         <li><a href="/team/" data-i18n="nav_team">Team</a></li>
         <li><a href="/adu-florida/" data-i18n="nav_guides">Guides</a></li>
+        <li class="menu-only"><a href="/#walkthrough" data-i18n="nav_walk">Walk through</a></li>
         <li class="menu-only"><a href="/#reserve" data-i18n="nav_wait">Join the waitlist</a></li>
       </ul>
       <button type="button" class="lang" id="langBtn" lang="es" aria-label="ES, cambiar a español">ES</button>
     </nav>
     <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm nav-wait nav-walk" href="/#walkthrough" data-i18n="nav_walk">Walk through</a>
       <a class="btn btn-ghost btn-sm nav-wait" href="/#reserve" data-i18n="nav_wait">Join the waitlist</a>
       <a class="btn btn-primary btn-sm nav-cta" href="/check-my-lot/" data-i18n="nav_cta">Check my lot</a>
     </div>
@@ -805,14 +808,14 @@ html:not(.js) .furn-btn{display:none}
         <div class="hero-copy on-walnut">
           <h1 class="slogan" id="heroTitle" lang="en"><span class="sr-only">Side home. Side neighbor. Side income. Side hustle. Sidesuites.</span><span class="slogan-vis" id="sloganVis" data-frame="home" aria-hidden="true"><span class="slogan-words" id="sloganWords"><span class="slogan-side">Side</span><span class="bubble" id="bubble" data-w="home"><span class="bubble-sizer"><span>home</span><span>neighbor</span><span>income</span><span>hustle</span></span><span class="bubble-pill" id="bubblePill"><span class="bw is-on" data-w="home">home</span><span class="bw" data-w="neighbor">neighbor</span><span class="bw" data-w="income">income</span><span class="bw" data-w="hustle">hustle</span></span></span></span><span class="slogan-logo" id="sloganLogo"><svg class="sl-mark" viewBox="0 0 205.4 168.5" focusable="false"><use href="#ss-mark"/></svg><svg class="sl-word" viewBox="0 0 639.6 100" focusable="false"><use href="#ss-wordmark"/></svg></span></span></h1>
           <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
-          <p class="hero-mcm label" data-i18n="hero_mcm">Mid-century modern homes.</p>
           <p class="hero-price"><span class="price-line"><span class="price-from" data-i18n="price_from">Starting at</span> <span class="price-big">$89,999</span></span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
+          <p class="hero-q" data-i18n="q_owner">Are you a homeowner? See if your property qualifies.</p>
           <div class="hero-ctas">
             <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
-            <div class="hero-more">
-              <a class="btn btn-secondary btn-lg" href="#reserve" data-i18n="cta_wait">Join the waitlist</a>
-              <a class="btn btn-secondary btn-lg" href="#walkthrough" data-i18n="cta_walk">Walk through</a>
-            </div>
+          </div>
+          <div class="hero-rent">
+            <p class="hero-q" data-i18n="q_renter">Are you a renter? Find a home in your budget.</p>
+            <a class="btn btn-dark btn-lg" href="/sidenet/"><span data-i18n="cta_sidenet">Join the Sidenet</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
           </div>
           <p class="hero-note" data-i18n="hero_note"></p>
         </div>
@@ -1327,12 +1330,12 @@ const ARROW_IC = '<span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 1
 const CML = '<a href="/check-my-lot/">Check My Lot</a>';
 const I18N = { en:{}, es:{
   doc_title:'Sidesuites · Vecinos con derechos', skip:'Saltar al contenido', brand_aria:'Sidesuites, inicio', nav_aria:'Principal', menu_aria:'Menú', foot_aria:'Pie de página',
-  nav_home:'La casa', nav_price:'Precio', nav_lending:'Préstamos', nav_team:'Equipo', nav_guides:'Guías', nav_wait:'Únete a la lista', nav_book:'Agenda una llamada', nav_cta:'Revisa mi lote',
+  nav_home:'La casa', nav_price:'Precio', nav_lending:'Préstamos', nav_team:'Equipo', nav_guides:'Guías', nav_wait:'Únete a la lista', nav_walk:'Recórrela', nav_book:'Agenda una llamada', nav_cta:'Revisa mi lote',
   tagline:'Casa al lado. Vecino al lado. Ingreso extra.', kicker:'Vecinos con derechos.',
   alt_hero:'Una ADU Sidesuites en un patio de Florida: revestimiento de madera, techo terracota y puerta amarillo mantequilla, con un camino de piedras sobre el césped y palmas alrededor',
   hero_mcm:'Casas de estilo moderno de mediados de siglo.',
   price_from:'Desde', price_cav:'+ costos de instalación que varían según la ubicación',
-  cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
+  cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', q_owner:'¿Tienes casa propia? Mira si tu propiedad califica.', q_renter:'¿Alquilas? Encuentra un hogar a tu alcance.', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
   proof_h:'De un vistazo', pf1_b:'1&nbsp;habitación · 1&nbsp;baño', pf1_s:'The&nbsp;Marcos. Cocina&nbsp;completa.', pf2_s:'Del pedido a la instalación', pf3_b:'$999 para reservar', pf3_s:'Totalmente reembolsables',
   pf4_b:'<span class="nobr">Miami-Dade</span> y&nbsp;Broward', pf4_s:'Ahora. Orlando después.', pf5_b:'Electrodomésticos incluidos',
   uses_label:'¿Para qué la quieres?', uses_hint:'Toca una.',
