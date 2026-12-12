@@ -137,30 +137,10 @@
    "ly": 0
   },
   {
-   "id": "console",
-   "type": "brutalist_console_slab",
-   "x": 387.5,
-   "y": 126.75,
-   "z": 0,
-   "rot": 0
-  },
-  {
-   "id": "vase",
-   "type": "brutalist_vase_black",
-   "x": 402.5,
-   "y": 126.75,
-   "z": 32.3,
-   "rot": 0,
-   "host": "console",
-   "slot": -1,
-   "lx": 15,
-   "ly": 0
-  },
-  {
    "id": "rug_bed",
    "type": "brutalist_rug_wool",
    "x": 397.5,
-   "y": 88,
+   "y": 82,
    "z": 0,
    "rot": 90
   },
@@ -179,6 +159,26 @@
    "y": 2.95,
    "z": 38,
    "rot": 180
+  },
+  {
+   "id": "chest",
+   "type": "brutalist_chest_oak",
+   "x": 387.5,
+   "y": 124,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "vase",
+   "type": "brutalist_vase_black",
+   "x": 394.5,
+   "y": 124,
+   "z": 44.5,
+   "rot": 0,
+   "host": "chest",
+   "slot": -1,
+   "lx": 7,
+   "ly": 0
   }
  ]
 }

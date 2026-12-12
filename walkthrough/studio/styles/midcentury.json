@@ -1,7 +1,13 @@
 {
  "unit": "studio",
  "v": 2,
- "start": [198, 20, 320, 92, -10],
+ "start": [
+  198,
+  20,
+  320,
+  92,
+  -10
+ ],
  "stops": {
   "kit": [
    92,
@@ -84,10 +90,10 @@
    "z": 0
   },
   {
-   "id": "mc-credenza",
-   "type": "midcentury_credenza_48",
+   "id": "mc-dresser",
+   "type": "midcentury_dresser_six",
    "x": 260,
-   "y": 11.3,
+   "y": 11.05,
    "rot": 180,
    "z": 0
   },
@@ -95,10 +101,10 @@
    "id": "mc-lamp-rods",
    "type": "midcentury_lamp_rods",
    "x": 274.0,
-   "y": 11.3,
+   "y": 11.05,
    "rot": 180,
-   "z": 30,
-   "host": "mc-credenza",
+   "z": 32.5,
+   "host": "mc-dresser",
    "lx": -14,
    "ly": 0,
    "slot": -1

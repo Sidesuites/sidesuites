@@ -166,19 +166,19 @@
   },
   {
    "id": "mc-dresser",
-   "type": "midcentury_credenza_71",
-   "x": 328.5,
-   "y": 124.7,
+   "type": "midcentury_dresser_six",
+   "x": 318.5,
+   "y": 124.95,
    "rot": 0,
    "z": 0
   },
   {
    "id": "mc-clock",
    "type": "midcentury_clock_rays",
-   "x": 328.5,
+   "x": 318.5,
    "y": 132.4,
    "rot": 0,
-   "z": 34.5
+   "z": 35
   }
  ]
 }

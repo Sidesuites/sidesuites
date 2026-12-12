@@ -125,7 +125,8 @@
     paint_orange: { color: '#cf6a2b', rough: 0.85, metal: 0, env: 0 },
     paint_ink:   { color: '#2b2a28', rough: 0.85, metal: 0, env: 0 },
     frame_natural: { color: '#cfae7c', rough: 0.55, metal: 0, env: 0.1, wood: 1, grain: 0.6 },
-    dial:        { color: '#efe7d4', rough: 0.5,  metal: 0, env: 0.15 }
+    dial:        { color: '#efe7d4', rough: 0.5,  metal: 0, env: 0.15 },
+    nickel:      { color: '#b9bbbd', rough: 0.3,  metal: 1, env: 0.75 }
   };
   for (var mk in MATS) C.MATS[P + mk] = MATS[mk];
 
@@ -258,44 +259,26 @@
     ITEMS.chair_molded = { label: 'Moulded side chair', name: 'Dining chair, red moulded seat, dowel legs', w: 18.1, d: 16.1, h: 33, fit: true, shape: 'rect', shadow: { k: 0.35, spread: 4 }, parts: p, chair: true };
   })();
 
-  /* ================================================================== the walnut sideboards, 48 and 71 x 18 x 30
-     A walnut case on four splayed, tapered legs; doors with routed finger pulls (the 71 in one has a bank of three
-     drawers between its pairs of doors). */
-  function sideboard(W, kind) {
-    var D = 18, H = 30, hw = W / 2, hd = D / 2, zl = 8, t = 0.9, p = [], WN = 'walnut';
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { p.push(splay(q[0] * (hw - 2.2), q[1] * (hd - 2.0), q[0] * (hw - 3.6), q[1] * (hd - 3.2), zl + 0.2, 0.5, 0.95, 'walnut')); });
-    p.push(box([0, 0, zl + 0.5], [W - 5, D - 5, 1.0], 'walnut_dk', NI));                                  /* leg frame */
+  /* ================================================================== the walnut six-drawer dresser, 47 x 17.5 x 32.5
+     A walnut case on four splayed, tapered legs, two columns of three drawers with brushed-nickel bar pulls. */
+  (function () {
+    var W = 47, D = 17.5, H = 32.5, hw = W / 2, hd = D / 2, zl = 7, t = 0.85, p = [], WN = 'walnut', i, c;
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { p.push(splay(q[0] * (hw - 1.8), q[1] * (hd - 1.7), q[0] * (hw - 3.2), q[1] * (hd - 3.0), zl + 0.2, 0.5, 0.95, 'walnut')); });
+    p.push(box([0, 0, zl + 0.5], [W - 4.6, D - 4.4, 1.0], 'walnut_dk', NI));                               /* leg frame */
     p.push(box([0, 0, H - 0.6], [W, D, 1.2], WN, { bevel: 0.3 }));                                          /* top */
-    p.push(box([0, 0, zl + 1 + 0.45], [W - 0.4, D - 0.4, 0.9], WN, NI));                                   /* bottom */
-    [-1, 1].forEach(function (s) { p.push(box([s * (hw - t / 2), 0, (zl + 1 + H - 1.2) / 2], [t, D, H - 1.2 - zl - 1], WN, NI)); });
-    p.push(box([0, hd - 0.3, (zl + 1 + H - 1.2) / 2], [W - 2 * t, 0.6, H - 1.2 - zl - 1], WN, NI));
-    var z0 = zl + 1.9, z1 = H - 1.4, zc = (z0 + z1) / 2, fh = z1 - z0, yf = -hd + 0.45;
-    p.push(box([0, -hd + 1.2, zc], [W - 2 * t, 0.4, fh + 0.2], 'groove', NI));                             /* the dark reveal behind the fronts */
-    function door(x0, x1, pullAt) {
-      p.push(box([(x0 + x1) / 2, yf, zc], [x1 - x0 - 0.18, 0.75, fh], WN, { bevel: 0.08, icon: false }));
-      p.push(box([pullAt, yf - 0.39, z1 - 3.4], [0.7, 0.04, 5.2], 'groove', NI));
+    p.push(box([0, 0, zl + 1.45], [W - 0.4, D - 0.4, 0.9], WN, NI));                                       /* bottom */
+    [-1, 1].forEach(function (s) { p.push(box([s * (hw - t / 2), 0, (zl + 1 + H - 1.2) / 2], [t, D, H - 2.2 - zl], WN, NI)); });
+    p.push(box([0, hd - 0.3, (zl + 1 + H - 1.2) / 2], [W - 2 * t, 0.6, H - 2.2 - zl], WN, NI));
+    var z0 = zl + 1.9, z1 = H - 1.4, fh = (z1 - z0) / 3, yf = -hd + 0.45;
+    p.push(box([0, -hd + 1.2, (z0 + z1) / 2], [W - 2 * t, 0.4, z1 - z0 + 0.2], 'groove', NI));             /* the dark reveal behind the fronts */
+    for (c = 0; c < 2; c++) for (i = 0; i < 3; i++) {
+      var x0 = c ? 0 : -hw + t, x1 = c ? hw - t : 0, za = z0 + i * fh, xc = (x0 + x1) / 2;
+      p.push(box([xc, yf, za + fh / 2], [x1 - x0 - 0.18, 0.75, fh - 0.18], WN, { bevel: 0.08, icon: false }));
+      p.push(box([xc, yf - 0.62, za + fh * 0.62], [6.5, 0.32, 0.38], 'nickel', ni({ bevel: 0.12 })));
+      [-1, 1].forEach(function (s) { p.push(box([xc + s * 3.0, yf - 0.48, za + fh * 0.62], [0.32, 0.4, 0.32], 'nickel', NI)); });
     }
-    function drawers(x0, x1, n) {
-      var h = fh / n, i;
-      for (i = 0; i < n; i++) {
-        var a = z0 + i * h, b = a + h;
-        p.push(box([(x0 + x1) / 2, yf, (a + b) / 2], [x1 - x0 - 0.18, 0.75, h - 0.18], WN, { bevel: 0.08, icon: false }));
-        p.push(box([(x0 + x1) / 2, yf - 0.39, b - 1.0], [5.5, 0.04, 0.6], 'groove', NI));
-      }
-    }
-    var xi0 = -hw + t, xi1 = hw - t;
-    if (kind === 2) {
-      door(xi0, 0, -1.2); door(0, xi1, 1.2);
-    } else {
-      var dw = (xi1 - xi0 - 20) / 2;
-      door(xi0, xi0 + dw / 2, xi0 + dw / 2 - 1.2); door(xi0 + dw / 2, xi0 + dw, xi0 + dw / 2 + 1.2);
-      drawers(xi0 + dw, xi0 + dw + 20, 3);
-      door(xi1 - dw, xi1 - dw / 2, xi1 - dw / 2 - 1.2); door(xi1 - dw / 2, xi1, xi1 - dw / 2 + 1.2);
-    }
-    return { label: 'Walnut sideboard', name: 'Sideboard, walnut, ' + W + ' in', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.45, spread: 6 }, parts: p, tops: [[-hw + 1, hw - 1, -hd + 1, hd - 1, H]] };
-  }
-  ITEMS.credenza_48 = sideboard(48, 2);
-  ITEMS.credenza_71 = sideboard(71, 3);
+    return (ITEMS.dresser_six = { label: 'Six-drawer dresser', name: 'Dresser, walnut, six drawers', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.45, spread: 6 }, parts: p, tops: [[-hw + 1, hw - 1, -hd + 1, hd - 1, H]] });
+  })();
 
   /* ================================================================== the walnut queen bed, 62 x 82 x 38
      A low walnut frame on a recessed plinth, two black steel legs at the foot, and a headboard with a subtle chevron

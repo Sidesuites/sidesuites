@@ -1,7 +1,13 @@
 {
  "unit": "studio",
  "v": 2,
- "start": [198, 20, 320, 92, -10],
+ "start": [
+  198,
+  20,
+  320,
+  92,
+  -10
+ ],
  "stops": {
   "kit": [
    92,
@@ -86,9 +92,17 @@
   {
    "id": "victorian_mirror",
    "type": "victorian_mirror_arched",
-   "x": 258.62,
+   "x": 228,
    "y": 2.85,
    "z": 21,
+   "rot": 180
+  },
+  {
+   "id": "victorian_chest",
+   "type": "victorian_chest_tall",
+   "x": 268,
+   "y": 12.1,
+   "z": 0,
    "rot": 180
   },
   {

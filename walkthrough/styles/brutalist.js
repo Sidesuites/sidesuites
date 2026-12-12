@@ -127,6 +127,24 @@
       shadow: { k: 0.5, spread: 4 }, parts: parts, tops: [[-hw, hw, -hd, hd, H]] });
   })();
 
+  /* ------------------------------------------------------------------ tall chest: a plain oak block of four deep drawers on a set-back base (30 x 19.5 x 44.5) */
+  (function () {
+    var W = 30, D = 19.5, H = 44.5, hw = W / 2, hd = D / 2, t = 0.9, bz = 3.25, O = 'brutalist_oak', parts = [];
+    parts.push(box([0, 0.4, bz / 2], [W - 3, D - 2.6, bz], 'brutalist_oak_end'));                       /* the base, set back on all sides */
+    parts.push(box([0, 0, H - t / 2], [W, D, t], O, { bevel: 0.15 }));                                    /* top */
+    [-1, 1].forEach(function (s) { parts.push(box([s * (hw - t / 2), 0, bz + (H - bz - t) / 2], [t, D, H - bz - t], O, { bevel: 0.1 })); });
+    parts.push(box([0, 0, bz + t / 2], [W - 2 * t, D, t], O));                                            /* bottom */
+    parts.push(box([0, hd - 0.3, bz + (H - bz) / 2], [W - 2 * t, 0.6, H - bz - t], O, { inner: true }));   /* back */
+    var z0 = bz + t, z1 = H - t, n = 4, gap = 0.18, fh = (z1 - z0 - gap * (n + 1)) / n;
+    for (var i = 0; i < n; i++) {
+      var zb = z0 + gap + i * (fh + gap);
+      parts.push(box([0, -hd + 0.45, zb + fh / 2 + 0.35], [W - 2 * t - 0.2, 0.9, fh - 0.7], O, { bevel: 0.06 }));   /* the drawer front */
+      parts.push(box([0, -hd + 0.75, zb + 0.35], [W - 2 * t - 0.2, 0.3, 0.7], 'brutalist_shadow', { icon: false }));   /* the finger groove under it */
+    }
+    add('brutalist_chest_oak', { name: 'Chest of drawers, tall, four drawers, solid oak block', w: W, d: D, h: H, shape: 'rect',
+      shadow: { k: 0.55, spread: 5 }, parts: parts, tops: [[-hw, hw, -hd, hd, H]] });
+  })();
+
   /* ------------------------------------------------------------------ dining: round concrete pedestal table (32 diam x 29.5) */
   (function () {
     var R = 16, H = 29.5, K = 'brutalist_conc', parts = [];
