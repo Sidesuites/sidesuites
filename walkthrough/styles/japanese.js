@@ -36,7 +36,6 @@
     japanese_spruce: { color: '#dcc49b', rough: 0.65, metal: 0, env: 0.1, wood: 1 },       /* the lantern's frame */
     japanese_walnut: { color: '#5b3e2c', rough: 0.55, metal: 0, env: 0.14, wood: 1 },      /* dark accents */
     japanese_shadow: { color: '#2a231d', rough: 0.9, metal: 0, env: 0 },                   /* recesses, gaps, plinths */
-    japanese_groove: { color: '#9a7a55', rough: 0.8, metal: 0, env: 0.05 },                /* the fine grooves of the cabinet doors */
     japanese_chenille: { color: '#e4dac7', rough: 0.95, metal: 0, env: 0.03, fabric: 1 },
     japanese_beige: { color: '#d9ccb4', rough: 0.95, metal: 0, env: 0.03, fabric: 1 },     /* the chair seats */
     japanese_canvas: { color: '#d4c4a2', rough: 0.95, metal: 0, env: 0.03, fabric: 1 },    /* the floor cushions */
@@ -243,21 +242,20 @@
     ITEMS.japanese_table_lamp = { label: 'Table lamp', name: 'Paper-look table lamp', w: 8, d: 8, h: 10, shape: 'circle', shadow: { k: 0.3, spread: 2 }, parts: P, sits: true, light: { z: 5.5, lm: 120, glow: true } };
   })();
 
-  /* ------------------------------------------------------------------ low media cabinet: 70.375 W x 16.5 D x 22.125 H,
-     oak veneer, two sliding doors with finger pulls, on a recessed plinth */
+  /* ------------------------------------------------------------------ chest of drawers: 54.5 W x 18.875 D x 34.375 H,
+     light oak, six drawers in two columns of three with a finger cut along each front's top edge, on a recessed plinth */
   (function () {
-    var W = 70.375, D = 16.5, H = 22.125, hw = W / 2, hd = D / 2, P = [], wd = 'japanese_oak', zp = 2.6, i;
-    P.push(box([0, 0.4, zp / 2], [W - 3, D - 3, zp], 'japanese_shadow', NI));
-    P.push(box([0, 0, (zp + H) / 2], [W, D, H - zp], wd, { bevel: 0.2 }));
-    /* the two sliding doors, one running in front of the other, with fine vertical grooves */
-    var dw = W / 2 - 0.6;
-    [[-1, -hd - 0.35], [1, -hd - 0.1]].forEach(function (q, k) {
-      var cx = q[0] * (dw / 2 - 0.1), y = q[1];
-      P.push(box([cx, y + 0.25, (zp + H) / 2], [dw, 0.5, H - zp - 1.4], wd, { bevel: 0.08, icon: false }));
-      for (i = 1; i < 14; i++) P.push(box([cx - dw / 2 + i * dw / 14, y - 0.005, (zp + H) / 2], [0.1, 0.02, H - zp - 2.6], 'japanese_groove', NI));
-      P.push(box([cx + q[0] * (dw / 2 - 2.4), y - 0.01, (zp + H) / 2 + 3], [0.9, 0.04, 4.0], 'japanese_walnut', NI));   /* the finger pull */
-    });
-    ITEMS.japanese_media_cabinet = { label: 'Media cabinet', name: 'Low oak cabinet, sliding doors', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.5, spread: 5 }, parts: P, tops: [[-hw, hw, -hd, hd, H]] };
+    var W = 54.5, D = 18.875, H = 34.375, hw = W / 2, hd = D / 2, P = [], wd = 'japanese_oak', zp = 2.4, ft = 0.75, g = 0.25;
+    P.push(box([0, 0.5, zp / 2], [W - 2.5, D - 2.5, zp], 'japanese_shadow', NI));
+    P.push(box([0, ft / 2, (zp + H) / 2], [W, D - ft, H - zp], wd, { bevel: 0.25 }));
+    var fw = (W - 1.0 - g) / 2, fh = (H - zp - 1.0 - 2 * g) / 3, r, c;
+    for (c = 0; c < 2; c++) for (r = 0; r < 3; r++) {
+      var cx = -hw + 0.5 + fw / 2 + c * (fw + g), z0 = zp + 0.5 + r * (fh + g), cz = z0 + fh / 2;
+      P.push(box([cx, -hd + ft / 2, cz], [fw, ft, fh], wd, { bevel: 0.1, icon: false }));
+      /* the integrated handle: a dark finger cut across the middle of the front's top edge */
+      P.push(box([cx, -hd - 0.005, z0 + fh - 0.45], [fw * 0.42, 0.02, 0.7], 'japanese_shadow', NI));
+    }
+    ITEMS.japanese_dresser = { label: 'Chest of drawers', name: 'Oak chest of drawers, six drawers', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.5, spread: 5 }, parts: P, tops: [[-hw, hw, -hd, hd, H]] };
   })();
 
   /* ------------------------------------------------------------------ the pictures' sizes */
