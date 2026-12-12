@@ -106,23 +106,11 @@
    "rot": 180
   },
   {
-   "id": "victorian_plant_stand",
-   "type": "victorian_plant_stand",
-   "x": 303,
-   "y": 125.5,
+   "id": "victorian_armoire",
+   "type": "victorian_armoire",
+   "x": 312.25,
+   "y": 123.26,
    "z": 0,
-   "rot": 0
-  },
-  {
-   "id": "victorian_fern",
-   "type": "victorian_fern",
-   "host": "victorian_plant_stand",
-   "lx": 0,
-   "ly": 0,
-   "slot": -1,
-   "x": 303,
-   "y": 125.5,
-   "z": 26.2,
    "rot": 0
   },
   {

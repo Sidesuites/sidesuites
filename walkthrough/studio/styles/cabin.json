@@ -1,7 +1,13 @@
 {
  "unit": "studio",
  "v": 2,
- "start": [198, 20, 320, 92, -10],
+ "start": [
+  198,
+  20,
+  320,
+  92,
+  -10
+ ],
  "stops": {
   "kit": [
    92,
@@ -156,10 +162,10 @@
    "z": 0
   },
   {
-   "id": "cabin-chair",
-   "type": "cabin_chair_leather",
-   "x": 365.15,
-   "y": 18.5,
+   "id": "cabin-wardrobe",
+   "type": "cabin_wardrobe",
+   "x": 373.80499999999995,
+   "y": 19.75,
    "rot": 270,
    "z": 0
   }

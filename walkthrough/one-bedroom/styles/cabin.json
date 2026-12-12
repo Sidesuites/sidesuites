@@ -193,19 +193,11 @@
    "z": 0
   },
   {
-   "id": "cabin-chair",
-   "type": "cabin_chair_leather",
-   "x": 427.4,
-   "y": 115.25,
-   "rot": 0,
-   "z": 0
-  },
-  {
-   "id": "cabin-lamp-floor-bed",
-   "type": "cabin_lamp_floor",
-   "x": 402.65,
-   "y": 125.25,
-   "rot": 0,
+   "id": "cabin-wardrobe",
+   "type": "cabin_wardrobe",
+   "x": 433.80499999999995,
+   "y": 116.75,
+   "rot": 270,
    "z": 0
   }
  ]

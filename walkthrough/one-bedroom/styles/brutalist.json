@@ -179,6 +179,14 @@
    "slot": -1,
    "lx": 7,
    "ly": 0
+  },
+  {
+   "id": "wardrobe",
+   "type": "brutalist_wardrobe_blk",
+   "x": 355.9,
+   "y": 122.938,
+   "z": 0,
+   "rot": 0
   }
  ]
 }
