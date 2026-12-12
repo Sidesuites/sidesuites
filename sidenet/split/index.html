@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Split a Sidesuite | Sidenet</title>
+<meta name="description" content="Split a Sidesuite with anyone. Share the cost of a backyard home for your yard, or put in from $10 to own a piece of a home rented to working families.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/sidenet/sidenet-favicon.png?v=blue">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/sidenet/sidenet-apple-touch-icon.png?v=blue">
+<link rel="stylesheet" href="/sidenet/rent/rent.css">
+<link rel="stylesheet" href="/sidenet/split/split.css">
+<script src="/js/team-api.js"></script>
+<script src="/sidenet/split/split.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="/sidenet/" aria-label="Sidenet home">
+      <svg viewBox="-1 -1 42 42" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M14.3 13.6L8.58 7.66M24.36 13.29L29.05 7.78M12.54 21.79L7.1 23.96M24.97 24.13L33.31 31.95" stroke="#3b8eff"/><g stroke="#1d1d1f"><circle cx="19.5" cy="19" r="7.5"/><circle cx="6.5" cy="5.5" r="3"/><circle cx="31" cy="5.5" r="3"/><circle cx="4.5" cy="25" r="2.8"/><circle cx="35.5" cy="34" r="3"/></g></g></svg>
+      Sidenet
+    </a>
+    <button class="btn btn-light btn-sm" type="button" data-go="start" id="backBtn" hidden>Start over</button>
+  </div>
+</header>
+
+<p class="sp-preview" role="note"><b>Preview.</b> No money moves yet. We are not taking money or commitments for investments until our offering is filed with the SEC.</p>
+
+<main id="main" tabindex="-1" class="narrow sp">
+
+  <!-- 1. Pick -->
+  <section class="view" data-view="start">
+    <h1 class="sp-h1">Split a Sidesuite.</h1>
+    <p class="sp-sub">With anyone, for any amount.</p>
+    <div class="sp-choices">
+      <button class="sp-choice" type="button" data-go="yard">
+        <span class="sp-choice-t">For my yard</span>
+        <span class="sp-choice-s">A guest house for you. Split the cost with family or friends.</span>
+      </button>
+      <button class="sp-choice" type="button" data-go="invest">
+        <span class="sp-choice-t">Invest from $10</span>
+        <span class="sp-choice-s">Own a piece of a home rented to working families. Get your share of the rent.</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2a. Yard: split the bill -->
+  <section class="view" data-view="yard" hidden>
+    <h1 class="sp-h2">Split it for your yard.</h1>
+
+    <h2 class="sp-step">1. Pick a home</h2>
+    <div class="sp-seg" role="radiogroup" aria-label="Home" id="yardHome"></div>
+
+    <h2 class="sp-step">2. What are you splitting?</h2>
+    <div class="sp-seg" role="radiogroup" aria-label="What to split" id="yardWhat"></div>
+    <label class="sp-amount">
+      <span class="sr">Amount to split</span>
+      <span class="sp-cur">$</span><input id="yardTotal" inputmode="decimal" autocomplete="off" class="num">
+    </label>
+    <p class="sp-hint" id="yardWhatHint"></p>
+
+    <h2 class="sp-step">3. Who's in?</h2>
+    <ul class="sp-people" id="yardPeople"></ul>
+    <div class="sp-row-btns">
+      <button class="btn btn-light btn-sm" type="button" id="addPerson">+ Add a person</button>
+      <button class="link-btn" type="button" id="evenBtn">Split evenly</button>
+    </div>
+    <p class="sp-left" id="yardLeft" role="status"></p>
+
+    <button class="btn btn-dark btn-lg btn-block" type="button" id="yardSend">Send the split</button>
+  </section>
+
+  <!-- 2a'. Yard: link to share -->
+  <section class="view" data-view="yard-sent" hidden>
+    <h1 class="sp-h2">Send this link to everyone.</h1>
+    <p class="sp-sub">Each person opens it, finds their name and pays their part.</p>
+    <div class="sp-link"><input id="shareUrl" readonly aria-label="Split link"><button class="btn btn-dark btn-sm" type="button" id="shareBtn">Share</button></div>
+    <div id="sentSummary"></div>
+    <h2 class="sp-step">Reserve your Sidesuite</h2>
+    <form class="sp-form" data-form="yard" novalidate></form>
+  </section>
+
+  <!-- 2a''. Someone opens a split link -->
+  <section class="view" data-view="join" hidden>
+    <h1 class="sp-h2" id="joinTitle"></h1>
+    <p class="sp-sub" id="joinSub"></p>
+    <h2 class="sp-step">Which one is you?</h2>
+    <ul class="sp-people sp-pick" id="joinPeople"></ul>
+    <button class="btn btn-dark btn-lg btn-block" type="button" id="joinPay" disabled>Pick your name</button>
+    <p class="sp-hint">Money is held safely until everyone has paid. If the split isn't finished, everyone gets their money back.</p>
+  </section>
+
+  <!-- 2b. Invest -->
+  <section class="view" data-view="invest" hidden>
+    <h1 class="sp-h2">Invest from $10.</h1>
+    <p class="sp-sub">Pick a home. Renters pay rent, and you get your share every month.</p>
+
+    <h2 class="sp-step">1. Pick a home</h2>
+    <div class="sp-homes" id="homes" role="radiogroup" aria-label="Home to invest in"></div>
+
+    <h2 class="sp-step">2. How much?</h2>
+    <label class="sp-amount">
+      <span class="sr">Amount to invest</span>
+      <span class="sp-cur">$</span><input id="investAmt" inputmode="decimal" autocomplete="off" class="num" value="100">
+    </label>
+    <div class="sp-chips" id="investChips"></div>
+    <p class="sp-left" id="investErr" role="alert"></p>
+
+    <div class="sp-card" id="investSum" aria-live="polite"></div>
+
+    <button class="btn btn-dark btn-lg btn-block" type="button" id="investGo">Save my spot</button>
+    <p class="sp-hint">Your money is held until the home is fully funded. If it isn't, you get all of it back.</p>
+  </section>
+
+  <section class="view" data-view="invest-form" hidden>
+    <h1 class="sp-h2">Save your spot.</h1>
+    <p class="sp-sub" id="investFormSub"></p>
+    <form class="sp-form" data-form="invest" novalidate></form>
+  </section>
+
+  <!-- Done -->
+  <section class="view sp-done" data-view="done" hidden>
+    <div class="sp-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1 class="sp-h2" id="doneTitle" tabindex="-1"></h1>
+    <p class="sp-sub" id="doneSub"></p>
+    <div class="sp-link" id="doneLink" hidden><input id="doneUrl" readonly aria-label="Invite link"><button class="btn btn-dark btn-sm" type="button" id="doneShare">Share</button></div>
+    <button class="btn btn-light btn-lg btn-block" type="button" data-go="start">Done</button>
+  </section>
+
+  <p class="sp-legal">Preview only. This page does not offer or sell securities. We are not accepting money, and saving a spot is not a commitment to invest: you can cancel any time, and nothing is final until you sign the offering documents. Payouts depend on rent actually collected, and returns are not guaranteed. Examples are for illustration only.</p>
+</main>
+</body>
+</html>
