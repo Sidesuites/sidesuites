@@ -1,0 +1,173 @@
+{
+ "unit": "studio",
+ "v": 2,
+ "start": [
+  132,
+  26,
+  30,
+  12,
+  -8
+ ],
+ "stops": {
+  "kit": [
+   92,
+   22,
+   14,
+   76,
+   -12
+  ],
+  "liv": [
+   372,
+   42,
+   240,
+   78,
+   -12
+  ]
+ },
+ "items": [
+  {
+   "id": "cabin-dtable",
+   "type": "cabin_dtable_pine",
+   "x": 34,
+   "y": 34,
+   "rot": 315,
+   "z": 0
+  },
+  {
+   "id": "cabin-dchair-1",
+   "type": "cabin_dchair_ladder",
+   "x": 47.29,
+   "y": 47.29,
+   "rot": 315,
+   "z": 0
+  },
+  {
+   "id": "cabin-dchair-2",
+   "type": "cabin_dchair_ladder",
+   "x": 20.71,
+   "y": 20.71,
+   "rot": 135,
+   "z": 0
+  },
+  {
+   "id": "cabin-dchair-3",
+   "type": "cabin_dchair_ladder",
+   "x": 52.95,
+   "y": 15.05,
+   "rot": 225,
+   "z": 0
+  },
+  {
+   "id": "cabin-dchair-4",
+   "type": "cabin_dchair_ladder",
+   "x": 15.05,
+   "y": 52.95,
+   "rot": 45,
+   "z": 0
+  },
+  {
+   "id": "cabin-rug-living",
+   "type": "cabin_rug_braided",
+   "x": 250,
+   "y": 80,
+   "rot": 90,
+   "z": 0
+  },
+  {
+   "id": "cabin-loveseat",
+   "type": "cabin_loveseat_leather",
+   "x": 252.5,
+   "y": 115.25,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "cabin-ctable",
+   "type": "cabin_ctable_slab",
+   "x": 252.5,
+   "y": 67.75,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "cabin-art",
+   "type": "cabin_art_peaks",
+   "x": 252.5,
+   "y": 133.0,
+   "rot": 0,
+   "z": 46
+  },
+  {
+   "id": "cabin-bed",
+   "type": "cabin_bed_queen",
+   "x": 329.6,
+   "y": 91.0,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "cabin-nightstand",
+   "type": "cabin_nightstand",
+   "x": 372.6,
+   "y": 125.875,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "cabin-lamp-bedside",
+   "type": "cabin_lamp_table",
+   "x": 372.6,
+   "y": 125.875,
+   "rot": 0,
+   "z": 26.5,
+   "host": "cabin-nightstand",
+   "slot": -1,
+   "lx": 0,
+   "ly": 0
+  },
+  {
+   "id": "cabin-ladder",
+   "type": "cabin_ladder",
+   "x": 376.65,
+   "y": 108.2,
+   "rot": 270,
+   "z": 0
+  },
+  {
+   "id": "cabin-dresser",
+   "type": "cabin_dresser",
+   "x": 303.6,
+   "y": 10.125,
+   "rot": 180,
+   "z": 0
+  },
+  {
+   "id": "cabin-lamp-dresser",
+   "type": "cabin_lamp_table",
+   "x": 285.6,
+   "y": 10.125,
+   "rot": 0,
+   "z": 32.75,
+   "host": "cabin-dresser",
+   "slot": -1,
+   "lx": 18,
+   "ly": 0
+  },
+  {
+   "id": "cabin-lamp-floor",
+   "type": "cabin_lamp_floor",
+   "x": 338.1,
+   "y": 10.75,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "cabin-chair",
+   "type": "cabin_chair_leather",
+   "x": 365.15,
+   "y": 18.5,
+   "rot": 270,
+   "z": 0
+  }
+ ]
+}

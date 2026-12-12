@@ -60,6 +60,10 @@
    9. The plan's colliders: the planner handed the 3 in walking rows of a turned or round piece to the little plan,
       which drew them as stripes and stair steps. planBoxes() gives the plan 1 in rows from the piece's outline that
       overlap a little, so each piece reads as one shape. Where a visitor can walk is unchanged (boxesFor is kept).
+   10. Interior styles (walkthrough/styles/<style>.js, loaded by walk.js after this file when a visitor picks one):
+      they add their pieces and materials to the same catalog tables as the décor, and may draw pictures through
+      window.SSStyleHooks (styleHooks(), called beside SSDecor's own hooks). walk.js swaps a style with clear() and
+      apply(); nothing else here knows about styles.
 
    Nothing here moves, resizes or changes the owner's furniture. */
 (function () {
@@ -528,6 +532,7 @@
     for (i = world.ledMats.length - 1; i >= 0; i--) if (gone.indexOf(world.ledMats[i].m) >= 0) world.ledMats.splice(i, 1);
     for (k in man.materials) if (k.indexOf('ik_') === 0) delete man.materials[k];
     if (window.SSDecor) window.SSDecor.release(world);            /* the décor's pictures go with it */
+    styleHooks('release');                                        /* and the interior styles' */
     for (k in FINISH) if (world.tex[FINISH[k].tex]) { world.tex[FINISH[k].tex].dispose(); delete world.tex[FINISH[k].tex]; }   /* and the finishes' */
     nav.solids = base.solids; nav.boxes = base.boxes; man.colliders = base.colliders; nav.free.set(base.free);
     man.zones.forEach(function (z, j) { z.view = base.views[j]; });
@@ -631,6 +636,7 @@
     /* the décor's pictures, drawn once and kept in the engine's texture table. The décor never takes the furniture down
        with it: if its pictures cannot be made, the furniture still goes in */
     try { if (window.SSDecor) window.SSDecor.textures(world, K); } catch (e) { console.error(e); }
+    styleHooks('textures', K);
     try { finishes(); } catch (e) { console.error(e); }
     for (var k in C.MATS) {
       if (man.materials['ik_' + k]) continue;
@@ -640,6 +646,16 @@
       if (md.wood && world.tex && world.tex.walnut_d) { em.detail = 'walnut_d'; em.dtile = [7, 14]; }   /* the engine's own grain texture */
       for (var fk in FINISH) if (md[fk] && world.tex && world.tex[FINISH[fk].tex]) { em.map = FINISH[fk].tex; em.color = '#ffffff'; }   /* cowhide, cane */
       man.materials['ik_' + k] = em;
+    }
+  }
+  /* (site) the interior styles (walkthrough/styles/<style>.js) draw their pictures as the décor does: each registers
+     window.SSStyleHooks[<style>] = { textures: function (world, K) {...}, release: function (world) {...} }, and is
+     called here beside SSDecor, inside a try, so a style's pictures can never take the furniture down */
+  function styleHooks(what, K) {
+    var H = window.SSStyleHooks || {};
+    for (var id in H) {
+      if (!H[id] || typeof H[id][what] !== 'function') continue;
+      try { H[id][what](world, K); } catch (e) { console.error(e); }
     }
   }
   window.__furn = {

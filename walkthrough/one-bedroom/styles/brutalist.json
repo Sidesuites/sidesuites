@@ -1,0 +1,184 @@
+{
+ "unit": "one-bedroom",
+ "v": 2,
+ "start": [
+  198,
+  18,
+  262,
+  100,
+  -12
+ ],
+ "stops": {
+  "kit": [
+   92,
+   22,
+   14,
+   76,
+   -12
+  ],
+  "liv": [
+   198,
+   18,
+   262,
+   100,
+   -12
+  ],
+  "bed": [
+   334,
+   100,
+   410,
+   40,
+   -12
+  ]
+ },
+ "items": [
+  {
+   "id": "dine_table",
+   "type": "brutalist_dtable_pedestal",
+   "x": 36,
+   "y": 30,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "dine_chair_1",
+   "type": "brutalist_dchair_slab",
+   "x": 36,
+   "y": 12.9,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "id": "dine_chair_2",
+   "type": "brutalist_dchair_slab",
+   "x": 58,
+   "y": 30,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "sofa",
+   "type": "brutalist_sofa_block",
+   "x": 267.35,
+   "y": 88,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "rug",
+   "type": "brutalist_rug_wool",
+   "x": 235,
+   "y": 88,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "side_table",
+   "type": "brutalist_cube_side",
+   "x": 238.5,
+   "y": 126.27,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "side_lamp",
+   "type": "brutalist_tlamp_concrete",
+   "x": 238.5,
+   "y": 126.27,
+   "z": 19.1,
+   "rot": 0,
+   "host": "side_table",
+   "slot": -1,
+   "lx": 0,
+   "ly": 0
+  },
+  {
+   "id": "olive",
+   "type": "brutalist_plant_olive",
+   "x": 223,
+   "y": 125.75,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "art_liv",
+   "type": "brutalist_art_mono",
+   "x": 287.25,
+   "y": 88,
+   "z": 39,
+   "rot": 270
+  },
+  {
+   "id": "bed",
+   "type": "brutalist_bed_box",
+   "x": 410.9,
+   "y": 45,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "id": "nightstand",
+   "type": "brutalist_nightstand_oak",
+   "x": 368.15,
+   "y": 10.75,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "id": "bed_lamp",
+   "type": "brutalist_tlamp_concrete",
+   "x": 368.15,
+   "y": 10.75,
+   "z": 17,
+   "rot": 0,
+   "host": "nightstand",
+   "slot": -1,
+   "lx": 0,
+   "ly": 0
+  },
+  {
+   "id": "console",
+   "type": "brutalist_console_slab",
+   "x": 387.5,
+   "y": 126.75,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "vase",
+   "type": "brutalist_vase_black",
+   "x": 402.5,
+   "y": 126.75,
+   "z": 32.3,
+   "rot": 0,
+   "host": "console",
+   "slot": -1,
+   "lx": 15,
+   "ly": 0
+  },
+  {
+   "id": "rug_bed",
+   "type": "brutalist_rug_wool",
+   "x": 397.5,
+   "y": 88,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "id": "floor_lamp",
+   "type": "brutalist_flamp_tube",
+   "x": 437,
+   "y": 128,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "art_bed",
+   "type": "brutalist_art_line",
+   "x": 410.9,
+   "y": 2.95,
+   "z": 38,
+   "rot": 180
+  }
+ ]
+}

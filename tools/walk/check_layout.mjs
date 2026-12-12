@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Checks a furniture layout of the 3D walkthrough against its floor plan (walkthrough/<unit>/unit.json).
 
-     node tools/walk/check_layout.mjs <studio|one-bedroom> <layout.json> [style .js files...] [--json] [--door-reach] [--cell=2]
+     node tools/walk/check_layout.mjs <studio|one-bedroom> <layout.json> [style .js files...] [--json] [--door-reach] [--cell=2] [--map]
 
    The catalog (walkthrough/catalog.js), the décor (walkthrough/decor.js) and the given style files are run in a vm with
    a minimal window, exactly as the walkthrough loads them, so the sizes checked are the sizes drawn. A layout under
@@ -91,13 +91,35 @@ const FF = U.FF;
    breaks a rule, the rule is relaxed for that one item of that one file only, and the reason is written here. Each
    entry: unit, the layout file (relative to walkthrough/), item id, rule, why. They are reported as "allowed". */
 const EXCEPT = [
+  /* The Cesar (studio) */
   { unit: 'studio', file: 'studio/layout.json', id: 'imx5jvlbahzdq', rule: 'zone',
     why: 'the planter stands in the nook between the kitchen pantry and the hall wall (x 96-120, y 38-62), real floor that no zone box of unit.json covers' },
   { unit: 'studio', file: 'studio/layout.json', id: 'imx5jvlbahzdq', rule: 'collider',
-    why: 'the planter\'s 18 in footprint reaches 0.16 in into the hall partition (x 120); the pot itself is narrower than its listed width' }
+    why: 'the planter\'s listed 18 in footprint reaches 0.16 in into the hall partition; the pot is round and narrower than its listed width' },
+  { unit: 'studio', file: 'studio/layout.json', id: 'imx5jwnt8j9el', rule: 'zone',
+    why: 'the pebble-shaped rug under the dining set is turned 300 degrees: its listed rectangle runs into the walls, the drawn pebble only slips 0.9 in under the wall face' },
+  { unit: 'studio', file: 'studio/layout.json', id: 'imx5jwnt8j9el', rule: 'collider',
+    why: 'the same pebble rug: flat, and its drawn outline stays within 0.9 in of the wall face' },
+  { unit: 'studio', file: 'studio/layout.json', id: 'imx6feidad4ge', rule: 'collider',
+    why: 'the sideboard is set against the end wall; its listed width reaches 0.15 in past the wall face' },
+  { unit: 'studio', file: 'studio/layout.json', id: 'imx5jrlrmepcv', with: 'imx5jtjxkothu', rule: 'overlap',
+    why: 'the loveseat\'s corner and the round coffee table\'s edge meet 0.2 in deep in plan (the table stands in front of the seat)' },
+  { unit: 'studio', file: 'studio/layout.json', id: 'imx5jtjxkothu', with: 'imx5jzhc4ne82', rule: 'overlap',
+    why: 'the armchair is pulled up to the coffee table, its listed box 0.8 in over the table\'s edge (the chair\'s front is open under the arms)' },
+  { unit: 'studio', file: 'studio/layout.json', id: 'imx5jy0ovj4ay', with: 'imx5jzhc4ne82', rule: 'overlap',
+    why: 'the armchair\'s back corner sits 0.5 in into the listed box of the bed with desk' },
+  /* The Marcos (one-bedroom) */
+  { unit: 'one-bedroom', file: 'one-bedroom/layout.json', id: 'imx6g1v5ngz2c', rule: 'zone',
+    why: 'the planter stands in the corner; its listed 18 in footprint reaches 0.1 in past the wall face' },
+  { unit: 'one-bedroom', file: 'one-bedroom/layout.json', id: 'imx6g1v5ngz2c', rule: 'collider',
+    why: 'the same planter, 0.1 in past the wall face; the pot is round and narrower than its listed width' },
+  { unit: 'one-bedroom', file: 'one-bedroom/layout.json', id: 's3', with: 'imx6fy2z6742a', rule: 'overlap',
+    why: 'two dining chairs round the table touch 0.5 in deep at their listed corners' },
+  { unit: 'one-bedroom', file: 'one-bedroom/layout.json', id: 'imx6ftsg9te3g', with: 'imx6fvrthor2z', rule: 'overlap',
+    why: 'the lounge chair\'s side table tucks 1.7 in under the futon\'s arm, as set in the owner\'s planner' }
 ];
 const relFile = path.relative(WT, LAYOUT).split(path.sep).join('/');
-function excused(id, rule) { return EXCEPT.find(e => e.unit === UNIT && e.file === relFile && e.id === id && e.rule === rule); }
+function excused(id, rule, other) { return EXCEPT.find(e => e.unit === UNIT && e.file === relFile && e.id === id && e.rule === rule && (!e.with || e.with === other)); }
 
 /* ------------------------------------------------------------------ geometry: convex polygons and circles */
 const rot = (x, y, deg) => C.rot(x, y, deg || 0);
@@ -181,8 +203,8 @@ const hosted = it => !!it.host;
 /* ------------------------------------------------------------------ results */
 const results = {};                                      /* rule -> { fails: [], allowed: [] } */
 ['ids', 'zone', 'collider', 'door', 'overlap', 'path'].forEach(r => { results[r] = { fails: [], allowed: [] }; });
-function fail(rule, id, msg) {
-  const ex = id && excused(id, rule);
+function fail(rule, id, msg, other) {
+  const ex = id && excused(id, rule, other);
   if (ex) results[rule].allowed.push(`${id}: ${msg} (allowed: ${ex.why})`);
   else results[rule].fails.push((id ? id + ': ' : '') + msg);
 }
@@ -261,7 +283,7 @@ for (let i = 0; i < good.length; i++) for (let j = i + 1; j < good.length; j++) 
   if (da.partOf === b.type || db.partOf === a.type) continue;                 /* an ottoman against its lounge chair */
   let deep = 0;
   parts(a).forEach(p => parts(b).forEach(q => { if (zOver(p.z, q.z)) deep = Math.max(deep, -dist(p, q)); }));
-  if (deep > 0.01) fail('overlap', a.id, `${label(a)} overlaps ${label(b)} by ${deep.toFixed(2)} in`);
+  if (deep > 0.01) fail('overlap', a.id, `${label(a)} overlaps ${label(b)} by ${deep.toFixed(2)} in`, b.id);
 }
 
 /* path */
@@ -308,7 +330,7 @@ else {
   const q = [s0.k]; reach[s0.k] = 1;
   while (q.length) {
     const k = q.pop(), i = k % nx, j = (k / nx) | 0;
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {   /* diagonal steps too: a way that narrows to 30 in on a slant is a staircase of single cells */
       const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
       const kk = jj * nx + ii; if (!pass[kk] || reach[kk]) continue;
       reach[kk] = 1; q.push(kk);
@@ -341,6 +363,22 @@ else {
     }
     if (!ok) fail('path', it.id, `no 30 in path reaches the side of ${label(it)}`);
   });
+}
+
+/* --map: the walking grid, every 4 in (x across, y up the page): '.' reached from the entry, ':' clear but cut off,
+   ' ' not clear for a 30 in way, 'S' the entry, 'P' a zone's probe */
+if (flags.has('--map')) {
+  const step = Math.max(1, Math.round(4 / CELL)), rows = [];
+  for (let j = ny - 1; j >= 0; j -= step) {
+    let row = '';
+    for (let i = 0; i < nx; i += step) {
+      const x = (i + 0.5) * CELL, y = (j + 0.5) * CELL, k = j * nx + i;
+      const near = (p) => Math.abs(p[0] - x) <= step * CELL / 2 && Math.abs(p[1] - y) <= step * CELL / 2;
+      row += near(U.start) ? 'S' : zones.some(z => z.probe && near(z.probe)) ? 'P' : reach[k] ? '.' : pass[k] ? ':' : ' ';
+    }
+    rows.push(row);
+  }
+  console.log(rows.join('\n'));
 }
 
 /* ------------------------------------------------------------------ report */

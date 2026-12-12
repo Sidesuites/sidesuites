@@ -1,0 +1,204 @@
+{
+ "unit": "one-bedroom",
+ "v": 2,
+ "start": [
+  132,
+  26,
+  30,
+  12,
+  -8
+ ],
+ "stops": {
+  "kit": [
+   92,
+   22,
+   14,
+   76,
+   -12
+  ],
+  "liv": [
+   200,
+   22,
+   280,
+   100,
+   -10
+  ],
+  "bed": [
+   310,
+   60,
+   430,
+   40,
+   -10
+  ]
+ },
+ "items": [
+  {
+   "id": "victorian_kit_table",
+   "type": "victorian_table_pedestal",
+   "x": 30,
+   "y": 24,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_kit_chair_n",
+   "type": "victorian_chair_dining",
+   "x": 30,
+   "y": 44.75,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_kit_chair_e",
+   "type": "victorian_chair_dining",
+   "x": 50.75,
+   "y": 24,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "victorian_kit_still_life",
+   "type": "victorian_art_still_life",
+   "x": 75,
+   "y": 3.06,
+   "z": 49,
+   "rot": 180
+  },
+  {
+   "id": "victorian_rug_parlour",
+   "type": "victorian_rug_persian_lg",
+   "x": 236,
+   "y": 86,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "id": "victorian_sofa",
+   "type": "victorian_sofa_camelback",
+   "x": 271.38,
+   "y": 97.12,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "victorian_mirror",
+   "type": "victorian_mirror_arched",
+   "x": 287.4,
+   "y": 97.12,
+   "z": 38,
+   "rot": 270
+  },
+  {
+   "id": "victorian_floor_lamp",
+   "type": "victorian_lamp_floor",
+   "x": 280.5,
+   "y": 52,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_palm",
+   "type": "victorian_palm_parlor",
+   "x": 213,
+   "y": 119.5,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_landscape_liv",
+   "type": "victorian_art_still_life",
+   "x": 245,
+   "y": 3.06,
+   "z": 49,
+   "rot": 180
+  },
+  {
+   "id": "victorian_bed",
+   "type": "victorian_bed_iron",
+   "x": 410,
+   "y": 45.75,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "id": "victorian_rug_bed",
+   "type": "victorian_rug_persian_sm",
+   "x": 408,
+   "y": 98,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_nightstand",
+   "type": "victorian_nightstand",
+   "x": 366.44,
+   "y": 10.12,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "id": "victorian_landscape",
+   "type": "victorian_art_landscape",
+   "x": 410,
+   "y": 3.25,
+   "z": 47,
+   "rot": 180
+  },
+  {
+   "id": "victorian_chest",
+   "type": "victorian_chest_tall",
+   "x": 302.35,
+   "y": 81,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "id": "victorian_wingback",
+   "type": "victorian_chair_wingback_floral",
+   "x": 427.55,
+   "y": 118.6,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "victorian_floor_lamp_bed",
+   "type": "victorian_lamp_floor",
+   "x": 404,
+   "y": 126,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_plant_stand",
+   "type": "victorian_plant_stand",
+   "x": 302,
+   "y": 119,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_bed_lamp",
+   "type": "victorian_lamp_table",
+   "host": "victorian_nightstand",
+   "lx": 0,
+   "ly": 0,
+   "slot": -1,
+   "x": 366.44,
+   "y": 10.12,
+   "z": 23.75,
+   "rot": 180
+  },
+  {
+   "id": "victorian_fern",
+   "type": "victorian_fern",
+   "host": "victorian_plant_stand",
+   "lx": 0,
+   "ly": 0,
+   "slot": -1,
+   "x": 302,
+   "y": 119,
+   "z": 26.2,
+   "rot": 0
+  }
+ ]
+}

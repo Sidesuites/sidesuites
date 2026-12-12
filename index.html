@@ -517,6 +517,10 @@ html:not(.js) .hv-1{opacity:1}
   .unit:hover .btn-ic{transform:translateX(3px)}
 }
 .unit:active .btn{background:var(--bg-a);transform:scale(.97);transition-duration:.09s}
+/* the interior styles a visitor can pick inside the walkthrough (its "Style" button): one line and the six names as
+   quiet chips, the same as a card's rooms. Not links: the style is picked inside, for the model being walked */
+.walk-styles{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-top:1.5rem}
+.walk-styles p{font-size:.9375rem;color:var(--inv-2);margin:0}
 .walk-hint{font-size:.9375rem;color:var(--inv-muted);margin-top:1.25rem}
 /* the sheet: the walkthrough fills the window, over a navy ground; Esc, the sheet's Close or the walkthrough's own Close end it */
 .walk-sheet{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0C1724;color:#fff;overflow:hidden}
@@ -1013,6 +1017,10 @@ html:not(.js) .furn-btn{display:none}
             </div>
           </a>
         </div>
+        <div class="walk-styles">
+          <p id="walkStylesLbl" data-i18n="walk_styles">Inside, choose an interior style with the Style button:</p>
+          <ul class="unit-rooms" aria-labelledby="walkStylesLbl"><li data-i18n="style_victorian">Victorian</li><li data-i18n="style_midcentury">Mid-century modern</li><li data-i18n="style_brutalist">Brutalist</li><li data-i18n="style_swedish">Swedish</li><li data-i18n="style_cabin">Cabin</li><li data-i18n="style_japanese">Japanese</li></ul>
+        </div>
         <p class="walk-hint" data-i18n="walk_hint">Opens full screen. Use a mouse, the arrow keys or a finger. Esc to close.</p>
       </div>
     </section>
@@ -1369,6 +1377,8 @@ const I18N = { en:{}, es:{
   alt_walk_studio:'Dentro de The Cesar, el estudio de Sidesuites, mirando desde el fondo: paredes bajas de nogal, piso de madera clara, el baño tras una puerta corrediza crema y la cocina más allá',
   alt_walk_onebedroom:'Dentro de The Marcos, el modelo de una habitación de Sidesuites, mirando desde la habitación por su puerta abierta hacia el pasillo y la cocina, con paredes bajas de nogal y piso de madera clara',
   walk_hint:'Se abre en pantalla completa. Usa el ratón, las flechas o el dedo. Esc para cerrar.',
+  walk_styles:'Adentro, elige un estilo interior con el botón Estilo:',
+  style_victorian:'Victoriano', style_midcentury:'Moderno de mediados de siglo', style_brutalist:'Brutalista', style_swedish:'Sueco', style_cabin:'Cabaña', style_japanese:'Japonés',
   furn_see:'Mírala amueblada', furn_hide:'Mírala vacía', furn_note:'Los muebles muestran lo que cabe. No están incluidos.', furn_on:'Vista amueblada activada.', furn_off:'Vista amueblada desactivada.', furn_fail:'Las imágenes sin muebles no cargaron. Inténtalo de nuevo.',
   alt_walk_studio_furn:'The Cesar amueblada, en el lado de la cocina mirando hacia la puerta de entrada: una mesa de comedor ovalada con cuatro sillas de rejilla sobre una alfombra redonda, un cuadro en la pared de nogal, la puerta amarillo mantequilla con una ventana alta al lado y, a la derecha, la cocina con su estufa, gabinetes de madera y pared de piedra',
   alt_walk_onebedroom_furn:'The Marcos amueblada, en la sala: un sofá de cuero color caramelo bajo un cuadro abstracto, dos mesas redondas anaranjadas con una vela y libros sobre una alfombra terracota, una butaca estampada, una lámpara y una planta, y a la derecha la puerta abierta de la habitación con su cama al fondo',
@@ -1740,17 +1750,24 @@ if('IntersectionObserver' in window && howVis && howList && howSec){
    the one-bedroom); both are the DD-9 render. A plain click opens the chosen one in the sheet (?embed=1); a new-tab
    click, or no script, opens the page itself. Both open furnished (the walkthrough's own default; the sheet's address
    says furnished=1); after "See it empty", both addresses carry furnished=0.
-   The walkthrough posts { source:'sidesuites-walk', type, unit, furnished } to this page: "close" (its Close button, or
-   Esc), "unit" (as each model loads in the sheet, so also after its The Cesar / The Marcos switch) and "furnished" (its
-   own Furnished toggle).
+   The walkthrough posts { source:'sidesuites-walk', type, unit, furnished, style } to this page: "close" (its Close button,
+   or Esc), "unit" (as each model loads in the sheet, so also after its The Cesar / The Marcos switch), "furnished" (its
+   own Furnished toggle) and "style" (its Style menu, or a style that did not load and fell back to the default); the
+   style is kept for the next model opened from this page.
    The browser's Back closes the sheet: opening it adds one history entry (same address), Back takes that entry away and
    the sheet with it, and the page behind stays where it was. Closed by its own controls (Close, Esc), the sheet takes
    its entry away itself. Nothing inside the frame adds entries (the walkthrough switches models with location.replace
    when embedded), so that entry stays the current one for as long as the sheet is open. */
-const sheet=$('#walkSheet'); let sheetFrom=null, sheetHist=false, sheetBack=false, sheetY=0, furnished=true;
+const sheet=$('#walkSheet'); let sheetFrom=null, sheetHist=false, sheetBack=false, sheetY=0, furnished=true, walkStyle='sidesuites';
+const okStyle = v => typeof v==='string' && /^[a-z][a-z0-9-]{0,31}$/.test(v);
 // a model's walkthrough address: the page itself (furnished is its default; furnished=0 once the state is off), or the
-// sheet's (?embed=1, which always says which: furnished=1 or furnished=0)
-const walkURL=(slug, embed)=>'/walkthrough/'+slug+'/'+(embed ? '?embed=1&furnished='+(furnished?'1':'0') : (furnished?'':'?furnished=0'));
+// sheet's (?embed=1, which always says which: furnished=1 or furnished=0). Both carry the interior style last picked in
+// the sheet (style=<id>; none for the owner's own, sidesuites), and the sheet the page's language when it is Spanish
+const walkURL=(slug, embed)=>{
+  const q=(embed ? ['embed=1','furnished='+(furnished?'1':'0')] : (furnished?[]:['furnished=0']))
+    .concat(walkStyle!=='sidesuites' ? ['style='+walkStyle] : []).concat(embed && LANG==='es' ? ['lang=es'] : []);
+  return '/walkthrough/'+slug+'/'+(q.length ? '?'+q.join('&') : '');
+};
 function openWalk(slug, from){
   if(!sheet || typeof sheet.showModal!=='function'){ location.href=walkURL(slug,false); return; }
   sheetFrom=from||null; sheetY=window.scrollY; sheetBack=false;
@@ -1792,7 +1809,10 @@ if(sheet){
     if(e.data.type==='close') closeWalk();
     // the walkthrough's own Furnished toggle ("furnished"), and the state it reports with each model ("unit"), set the page's
     // state too, so the pictures behind the sheet match what was last seen in it
-    else if(sheet.open && (e.data.type==='furnished' || e.data.type==='unit') && typeof e.data.furnished==='boolean') setFurnished(e.data.furnished, true); });
+    else if(sheet.open && (e.data.type==='furnished' || e.data.type==='unit' || e.data.type==='style')){
+      if(okStyle(e.data.style) && e.data.style!==walkStyle){ walkStyle=e.data.style; $$('.unit').forEach(a=>{ a.href=walkURL(a.dataset.unit,false); }); }
+      if(typeof e.data.furnished==='boolean') setFurnished(e.data.furnished, true);
+    } });
 }
 $$('.unit').forEach(a=>a.addEventListener('click',e=>{ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0) return; e.preventDefault(); openWalk(a.dataset.unit,a); }));
 
