@@ -19,6 +19,10 @@ the full-size masks. Python 3 with OpenCV and NumPy. Steps (in masks/):
            (the five renders line up within a pixel or two once aligned by ecc.py)
   door.py  the door outline from the two renders where the paint stands out from the glass, on all five
   trim.py  the thin roof trims (drip edge, eave flashing) that the colour test misses
+  fix.py   the awning from the shape the coloured fabrics agree on (placed on each render, then fitted to it), a
+           painted door's rims round its panes, the drip edge and rib teeth along the long eaves, told from the
+           sky behind them, and at a coloured awning's or door's edge each pixel's share of the part, read from the
+           colours on either side of the edge
 
 "Look" is the median colour (Oklab) of a part where its mask is solid. The one colour a part never wears in the
 five photographs is estimated from its swatch with the scale the other five follow.
@@ -53,11 +57,12 @@ def swatch_lab(part, colour, oklab):
 def main(finals, work):
     os.makedirs(work, exist_ok=True)
     os.environ['CW_FINALS'] = finals; os.environ['CW_WORK'] = work
-    import seg, door, trim
+    import seg, door, trim, fix
     seg.S = finals.rstrip('/') + '/'; seg.O = work.rstrip('/') + '/'
     for angle in PARTS: seg.run(angle)
     door.run_door(['front', 'aerial'])
     trim.run_trim(['front', 'aerial', 'back'])
+    fix.run_awning(); fix.run_door(); fix.run_eave(); fix.run_matte()
 
     look = {a: {p: {} for p in parts} for a, parts in PARTS.items()}
     for a, parts in PARTS.items():
