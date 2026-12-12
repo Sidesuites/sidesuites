@@ -30,7 +30,7 @@
   /* ------------------------------------------------------------------ materials */
   var MATS = {
     japanese_oak: { color: '#c9a77c', rough: 0.6, metal: 0, env: 0.12, wood: 1 },          /* light oak veneer */
-    japanese_oak_lt: { color: '#d6b98f', rough: 0.6, metal: 0, env: 0.12, wood: 1 },       /* the dining set's paler oak */
+    japanese_oak_lt: { color: '#c4a274', rough: 0.6, metal: 0, env: 0.12, wood: 1 },       /* the dining set's paler oak */
     japanese_rubberwood: { color: '#c79d6a', rough: 0.58, metal: 0, env: 0.12, wood: 1 },
     japanese_acacia: { color: '#a8784c', rough: 0.55, metal: 0, env: 0.14, wood: 1 },      /* the low table */
     japanese_spruce: { color: '#dcc49b', rough: 0.65, metal: 0, env: 0.1, wood: 1 },       /* the lantern's frame */

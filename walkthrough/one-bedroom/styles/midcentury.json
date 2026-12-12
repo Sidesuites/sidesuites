@@ -91,7 +91,7 @@
   {
    "id": "mc-coffee",
    "type": "midcentury_coffee_oval",
-   "x": 233,
+   "x": 236,
    "y": 91.5,
    "rot": 90,
    "z": 0
@@ -99,8 +99,8 @@
   {
    "id": "mc-plant",
    "type": "midcentury_plant_snake",
-   "x": 277,
-   "y": 10.5,
+   "x": 346,
+   "y": 9.5,
    "rot": 0,
    "z": 0
   },

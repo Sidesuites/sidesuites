@@ -574,7 +574,7 @@
     }
     /* the corner spandrels */
     [[fx, fy, 1, 1], [fx + fw, fy, -1, 1], [fx, fy + fh, 1, -1], [fx + fw, fy + fh, -1, -1]].forEach(function (c) {
-      var R1 = fw * 0.36, R2 = R1 * 0.82;
+      var R1 = fw * 0.2, R2 = R1 * 0.8;
       g.fillStyle = NAVY; g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0] + c[2] * R1, c[1]); g.quadraticCurveTo(c[0] + c[2] * R1 * 0.55, c[1] + c[3] * R1 * 0.55, c[0], c[1] + c[3] * R1 * 1.25); g.closePath(); g.fill();
       g.strokeStyle = IVORY; g.lineWidth = 0.35 * S; g.stroke();
       g.fillStyle = GOLD; g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0] + c[2] * R2 * 0.5, c[1]); g.quadraticCurveTo(c[0] + c[2] * R2 * 0.3, c[1] + c[3] * R2 * 0.3, c[0], c[1] + c[3] * R2 * 0.62); g.closePath(); g.fill();
