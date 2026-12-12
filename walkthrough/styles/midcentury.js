@@ -68,6 +68,18 @@
   }
   /* a splayed, tapered leg: from the floor point (bx, by) up to (tx, ty, tz) */
   function splay(bx, by, tx, ty, tz, rb, rt, mat, o) { return leg([bx, by, 0], [tx, ty, tz], rb, rt, mat, opt({ icon: false }, o)); }
+  /* moulded plywood or plastic seen in section, dished across its width: the width is cut into strips, each strip's
+     section pushed toward the sitter by dish * (x / hw)^2, so the edges curl up like a moulded seat */
+  function dished(sec, th, hw, dish, n, mat, o) {
+    var out = [], i, k, N = sec.length;
+    var nrm = sec.map(function (q, j) { var a = sec[Math.max(0, j - 1)], b = sec[Math.min(N - 1, j + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1; return [-dy / l, dx / l]; });
+    for (i = 0; i < n; i++) {
+      var x0 = -hw + 2 * hw * i / n, x1 = x0 + 2 * hw / n, xm = (x0 + x1) / 2, off = dish * Math.pow(xm / hw, 2), path = [];
+      for (k = 0; k < N; k++) path.push([sec[k][0] + nrm[k][0] * off, sec[k][1] + nrm[k][1] * off]);
+      out.push(ext(band(path, th), x0 - 0.02, x1 + 0.02, mat, opt({ plane: 'yz' }, i === Math.floor(n / 2) ? o : opt({ icon: false }, o))));
+    }
+    return out;
+  }
 
   /* ------------------------------------------------------------------ materials */
   var MATS = {
@@ -157,29 +169,32 @@
   })();
 
   /* ================================================================== the moulded plywood lounge chair, 33 x 36 x 32
-     Walnut plywood seat and back with brown leather cushions, padded arms, a five-star aluminium swivel base. */
+     A low, reclined chair: a walnut plywood seat pan, lower back and headrest, each holding a thick brown leather
+     cushion, padded arms, and a low five-star aluminium swivel base. Seat 19 high and 21 deep (as listed). */
   (function () {
-    var p = [], k, a;
-    p.push(leg([0, -2, 3.2], [0, -2, 6.2], 1.9, 1.4, 'alu', NI));
+    var p = [], k, a, cy = -1.5;
+    p.push(leg([0, cy, 2.2], [0, cy, 4.2], 2.0, 1.5, 'alu', NI));
     for (k = 0; k < 5; k++) {
       a = (90 + 72 * k) * Math.PI / 180;
-      var tip = [13 * Math.cos(a), -2 + 13 * Math.sin(a), 1.3];
-      p.push(tube([[0, -2, 4.8], tip], 0.6, 'alu', NI));
-      p.push(ball([tip[0], tip[1], 0.6], [0.95, 0.95, 0.6], 'black', NI));
+      var tip = [13.4 * Math.cos(a), cy + 13.4 * Math.sin(a), 1.25];
+      p.push(blob([6.7 * Math.cos(a), cy + 6.7 * Math.sin(a), 2.7], [13.6, 2.2, 1.5], 'alu', { rz: (90 + 72 * k), e: [0.6, 0.6], icon: false }));
+      p.push(ball([tip[0], tip[1], 0.6], [1.0, 1.0, 0.6], 'black', NI));
     }
-    p.push(leg([0, -2, 6], [0, -2, 12.4], 0.95, 0.95, 'alu', NI));
-    p.push(box([0, -2, 12.7], [9, 10, 0.7], 'black', NI));
-    p.push(ext(band([[-16, 15.3], [-9, 14.3], [-1, 13.4], [5.8, 13.7]], 0.7), -13, 13, 'walnut_ply', { plane: 'yz', bevel: 0.3 }));
-    p.push(blob([0, -5, 16.4], [26, 21.5, 4.6], 'leather_brown', { e: [0.35, 0.35] }));
-    p.push(ext(band(spline([[7.6, 14.2], [10.6, 20.2], [13.9, 26.2], [17.4, 32]], 6), 0.7), -12.5, 12.5, 'walnut_ply', { plane: 'yz', bevel: 0.3 }));
-    p.push(blob([0, 7.1, 20.6], [24.4, 4.8, 12.2], 'leather_brown', { e: [0.35, 0.4], rx: -28 }));
-    p.push(blob([0, 12.1, 28.6], [23, 4.4, 7.2], 'leather_brown', { e: [0.35, 0.4], rx: -30 }));
-    p.push(box([0, 17.2, 23.5], [3, 0.8, 17], 'black', { rx: -28, icon: false }));                            /* the spine */
+    p.push(leg([0, cy, 4], [0, cy, 9.6], 1.15, 1.0, 'alu', NI));
+    p.push(box([0, cy, 10.1], [10, 10, 0.9], 'black', NI));
+    dished([[-17, 14.6], [-14.5, 12.6], [-8, 11.3], [0, 10.8], [6.4, 11.3]], 0.7, 13.6, 1.4, 10, 'walnut_ply').forEach(function (q) { p.push(q); });
+    p.push(blob([0, -5.6, 14.6], [26.4, 22.4, 6.4], 'leather_brown', { e: [0.28, 0.32] }));
+    p.push(box([0, -5.6, 17.82], [22, 0.12, 0.06], 'walnut_dk', NI));
+    dished(spline([[6.6, 11.2], [9.2, 16.5], [12.0, 22.6]], 5), 0.7, 13.2, 1.4, 10, 'walnut_ply').forEach(function (q) { p.push(q); });
+    p.push(blob([0, 7.9, 17.6], [25.6, 6.6, 12.6], 'leather_brown', { e: [0.28, 0.32], rx: -27 }));
+    dished(spline([[13.0, 23.4], [15.2, 28.0], [16.9, 32]], 5), 0.7, 12.4, 1.2, 10, 'walnut_ply').forEach(function (q) { p.push(q); });
+    p.push(blob([0, 13.3, 27.6], [24, 6.2, 8.4], 'leather_brown', { e: [0.28, 0.32], rx: -30 }));
+    p.push(box([0, 14.8, 21.2], [2.6, 0.9, 9], 'black', { rx: -27, icon: false }));                      /* the metal spine linking the shells */
     [-1, 1].forEach(function (s) {
-      p.push(box([s * 14.6, -4, 20.6], [1.3, 18, 1.0], 'walnut_ply', { bevel: 0.3 }));
-      p.push(blob([s * 14.6, -4.2, 21.9], [3.8, 17.4, 2.4], 'leather_brown', { e: [0.4, 0.4] }));
-      p.push(box([s * 14.6, 5.8, 17.8], [0.9, 3.4, 5.4], 'black', NI));
-      p.push(box([s * 12.5, -4, 15.5], [0.8, 3, 5.4], 'black', NI));
+      p.push(box([s * 14.9, -2.6, 19.2], [3.4, 17.5, 0.7], 'walnut_ply', { bevel: 0.25 }));
+      p.push(blob([s * 14.9, -2.8, 20.9], [4.6, 18.4, 3.0], 'leather_brown', { e: [0.35, 0.4] }));
+      p.push(box([s * 14.9, 7.2, 17.4], [1.0, 3.4, 4.6], 'black', NI));
+      p.push(box([s * 12.6, -3, 14.6], [0.9, 3.2, 4.2], 'black', NI));
     });
     ITEMS.lounge_chair = { label: 'Lounge chair', name: 'Lounge chair, walnut plywood and leather', w: 33, d: 36, h: 32, fit: true, shape: 'rect', shadow: { k: 0.45, spread: 6 }, parts: p };
   })();
@@ -238,10 +253,8 @@
     p.push(tube([at(L[0], 6.5), at(L[2], 9.5)], 0.1, 'black', ni({ seg: 6 })));
     p.push(tube([at(L[1], 6.5), at(L[3], 9.5)], 0.1, 'black', ni({ seg: 6 })));
     p.push(box([0, 0, zt + 0.3], [10.5, 8.6, 0.6], 'black', NI));
-    var sec = spline([[-8, 17.7], [-6.4, 17.0], [0, 16.4], [5, 16.7], [7.4, 18.8], [8.0, 23.5], [7.8, 33]], 6);
-    p.push(ext(band(sec, 0.42), -8.6, 8.6, 'red_mould', { plane: 'yz', bevel: 0.18 }));
-    p.push(ext(band(sec.slice(0, 22), 0.42), -9.05, -8.6, 'red_mould', { plane: 'yz', icon: false, c: [0, 0, 0.9] }));   /* the raised sides */
-    p.push(ext(band(sec.slice(0, 22), 0.42), 8.6, 9.05, 'red_mould', { plane: 'yz', icon: false, c: [0, 0, 0.9] }));
+    /* the seat and back: one moulded piece, its edges curled up and in (the catalog's own moulded-seat part) */
+    p.push({ t: 'shell', path: [[-8, 17.9], [-6.6, 17.1], [0, 16.5], [4.8, 16.8], [7.2, 18.9], [7.9, 23.5], [7.7, 33]], hw: 8.95, th: 0.45, mat: m('red_mould'), r: 2.6, dish: 1.6, pw: 3.2, taper: 0.85 });
     ITEMS.chair_molded = { label: 'Moulded side chair', name: 'Dining chair, red moulded seat, dowel legs', w: 18.1, d: 16.1, h: 33, fit: true, shape: 'rect', shadow: { k: 0.35, spread: 4 }, parts: p, chair: true };
   })();
 
