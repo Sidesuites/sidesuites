@@ -1,0 +1,184 @@
+{
+ "unit": "one-bedroom",
+ "v": 2,
+ "start": [
+  198,
+  18,
+  262,
+  100,
+  -12
+ ],
+ "stops": {
+  "kit": [
+   92,
+   22,
+   14,
+   76,
+   -12
+  ],
+  "liv": [
+   198,
+   18,
+   262,
+   100,
+   -12
+  ],
+  "bed": [
+   304,
+   58,
+   430,
+   66,
+   -12
+  ]
+ },
+ "items": [
+  {
+   "id": "mc-dining-table",
+   "type": "midcentury_dining_pedestal",
+   "x": 44,
+   "y": 28,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "mc-dining-chair-n",
+   "type": "midcentury_chair_molded",
+   "x": 44,
+   "y": 50.05,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "mc-dining-chair-e",
+   "type": "midcentury_chair_molded",
+   "x": 66.05,
+   "y": 28,
+   "rot": 270,
+   "z": 0
+  },
+  {
+   "id": "mc-dining-chair-w",
+   "type": "midcentury_chair_molded",
+   "x": 21.95,
+   "y": 28,
+   "rot": 90,
+   "z": 0
+  },
+  {
+   "id": "mc-dining-chair-s",
+   "type": "midcentury_chair_molded",
+   "x": 44,
+   "y": 10.35,
+   "rot": 180,
+   "z": 0
+  },
+  {
+   "id": "mc-rug",
+   "type": "midcentury_rug_diamond",
+   "x": 240,
+   "y": 91.5,
+   "rot": 90,
+   "z": 0
+  },
+  {
+   "id": "mc-sofa",
+   "type": "midcentury_sofa_track",
+   "x": 270.45,
+   "y": 91.5,
+   "rot": 270,
+   "z": 0
+  },
+  {
+   "id": "mc-coffee",
+   "type": "midcentury_coffee_oval",
+   "x": 236,
+   "y": 91.5,
+   "rot": 90,
+   "z": 0
+  },
+  {
+   "id": "mc-plant",
+   "type": "midcentury_plant_snake",
+   "x": 346,
+   "y": 9.5,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "mc-print",
+   "type": "midcentury_print_large",
+   "x": 287.15,
+   "y": 91.5,
+   "rot": 270,
+   "z": 40
+  },
+  {
+   "id": "mc-bed",
+   "type": "midcentury_bed_queen",
+   "x": 411.5,
+   "y": 43.3,
+   "rot": 180,
+   "z": 0
+  },
+  {
+   "id": "mc-nightstand",
+   "type": "midcentury_nightstand",
+   "x": 369.25,
+   "y": 9.43,
+   "rot": 180,
+   "z": 0
+  },
+  {
+   "id": "mc-lamp-globe",
+   "type": "midcentury_lamp_globe",
+   "x": 369.25,
+   "y": 9.43,
+   "rot": 180,
+   "z": 21.5,
+   "host": "mc-nightstand",
+   "lx": 0,
+   "ly": 0,
+   "slot": -1
+  },
+  {
+   "id": "mc-lounge",
+   "type": "midcentury_lounge_chair",
+   "x": 425.6,
+   "y": 117.2,
+   "rot": 270,
+   "z": 0
+  },
+  {
+   "id": "mc-ottoman",
+   "type": "midcentury_lounge_ottoman",
+   "x": 396.1,
+   "y": 117.2,
+   "rot": 270,
+   "z": 0
+  },
+  {
+   "id": "mc-floor-lamp",
+   "type": "midcentury_lamp_three_leg",
+   "x": 374.5,
+   "y": 124.15,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "mc-dresser",
+   "type": "midcentury_dresser_six",
+   "x": 318.5,
+   "y": 124.95,
+   "rot": 0,
+   "z": 0
+  },
+  {
+   "id": "mc-clock",
+   "type": "midcentury_clock_rays",
+   "x": 318.5,
+   "y": 132.4,
+   "rot": 0,
+   "z": 35
+  }
+ ]
+}

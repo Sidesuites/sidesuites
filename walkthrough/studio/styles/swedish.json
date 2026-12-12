@@ -1,0 +1,199 @@
+{
+ "unit": "studio",
+ "v": 2,
+ "start": [198, 20, 320, 92, -10],
+ "stops": {
+  "kit": [
+   92,
+   22,
+   14,
+   76,
+   -12
+  ],
+  "liv": [
+   300,
+   40,
+   230,
+   110,
+   -10
+  ]
+ },
+ "items": [
+  {
+   "id": "swedish_kit_table",
+   "type": "swedish_table_gateleg",
+   "x": 36,
+   "y": 21,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "swedish_kit_chair_w",
+   "type": "swedish_chair_spindle",
+   "x": 11.5,
+   "y": 25,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "id": "swedish_kit_chair_e",
+   "type": "swedish_chair_spindle",
+   "x": 60.5,
+   "y": 25,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "host": "swedish_kit_table",
+   "id": "swedish_kit_vase",
+   "type": "swedish_vase",
+   "lx": -8,
+   "ly": 0,
+   "rot": 270,
+   "slot": -1,
+   "x": 36.0,
+   "y": 29.0,
+   "z": 29.125
+  },
+  {
+   "id": "swedish_bed",
+   "type": "swedish_bed_pine",
+   "x": 351.9,
+   "y": 92.38,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "swedish_nightstand",
+   "type": "swedish_nightstand",
+   "x": 310.34,
+   "y": 126.62,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "host": "swedish_nightstand",
+   "id": "swedish_bed_lamp",
+   "type": "swedish_lamp_table",
+   "lx": 0,
+   "ly": -0.5,
+   "rot": 0,
+   "slot": -1,
+   "x": 310.34,
+   "y": 126.12,
+   "z": 27.5
+  },
+  {
+   "id": "swedish_dresser",
+   "type": "swedish_dresser",
+   "x": 251,
+   "y": 12.31,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "host": "swedish_dresser",
+   "id": "swedish_dresser_lamp",
+   "type": "swedish_lamp_table",
+   "lx": -13,
+   "ly": 0,
+   "rot": 180,
+   "slot": -1,
+   "x": 264.0,
+   "y": 12.31,
+   "z": 37.75
+  },
+  {
+   "host": "swedish_dresser",
+   "id": "swedish_dresser_vase",
+   "type": "swedish_vase",
+   "lx": 12,
+   "ly": 1,
+   "rot": 180,
+   "slot": -1,
+   "x": 239.0,
+   "y": 11.31,
+   "z": 37.75
+  },
+  {
+   "id": "swedish_loveseat",
+   "type": "swedish_loveseat_slipcover",
+   "x": 260.81,
+   "y": 115.38,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "swedish_coffee_table",
+   "type": "swedish_coffee_table_round",
+   "x": 260.81,
+   "y": 72,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "swedish_rug",
+   "type": "swedish_rug_striped",
+   "x": 260.81,
+   "y": 82,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "id": "swedish_armchair",
+   "type": "swedish_armchair_bentwood",
+   "x": 367.12,
+   "y": 21.62,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "swedish_armchair_skin",
+   "type": "swedish_sheepskin",
+   "x": 352,
+   "y": 30,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "id": "swedish_floor_lamp",
+   "type": "swedish_lamp_floor",
+   "x": 343,
+   "y": 7.5,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "swedish_olive",
+   "type": "swedish_olive_tree",
+   "x": 218.5,
+   "y": 128.5,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "swedish_bed_skin",
+   "type": "swedish_sheepskin",
+   "x": 307.4,
+   "y": 88,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "swedish_print_left",
+   "type": "swedish_print_orchard_a",
+   "x": 249.81,
+   "y": 133.25,
+   "z": 38.5,
+   "rot": 0
+  },
+  {
+   "id": "swedish_print_right",
+   "type": "swedish_print_orchard_b",
+   "x": 271.81,
+   "y": 133.25,
+   "z": 38.5,
+   "rot": 0
+  }
+ ]
+}

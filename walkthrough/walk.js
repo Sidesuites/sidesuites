@@ -9,7 +9,15 @@
      the unit switch keeps the sheet and the furniture, and the page is told which unit is showing and whether
      it is furnished: { source: 'sidesuites-walk', type: 'unit' | 'furnished' | 'close', unit, furnished }; there, the
      loading screen leaves the Close button on top, and the unit switch replaces the page rather than adding to the
-     history (the homepage keeps one entry of its own while the sheet is open, so that the browser's Back closes it) */
+     history (the homepage keeps one entry of its own while the sheet is open, so that the browser's Back closes it)
+   - interior styles (?style=<id>; none, or sidesuites, is the owner's own layout and décor): the "Style" button in the
+     title card opens a short menu of the styles listed in ../styles/index.json whose two files are there for this
+     unit (../styles/<id>.js, the style's pieces, and <unit>/styles/<id>.json, its layout). Picking one turns the
+     furniture on and swaps it in place, without reloading: __furn.clear(), then __furn.apply() with the style's
+     items, stops and start. The owner's décor (SSDecor.items) goes only with the default. A style that does not load
+     says so in one line and the default comes back. The address, the unit switch and the messages to the homepage
+     carry the style (style=<id>, left out for the default). The menu's words follow the site's language (?lang=, or
+     the homepage's saved choice), English or Spanish */
 (function(){
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
@@ -18,7 +26,20 @@
   var embedded = params.get('embed') === '1' || window.self !== window.top;
   /* the furniture: `want` is what the visitor asked for (and what the button, the links and the page are told),
      `on` is what stands in the rooms */
-  var furn = { want: params.get('furnished') !== '0', on: false, busy: false, kit: null, landed: false, told: false };
+  /* `style` is the interior style asked for, `shown` the one standing in the rooms (while `on`) */
+  var DEF = 'sidesuites', okStyle = function(v){ return typeof v === 'string' && /^[a-z][a-z0-9-]{0,31}$/.test(v); };
+  var furn = { want: params.get('furnished') !== '0', on: false, busy: false, kits: {}, landed: false, told: false,
+    style: okStyle(params.get('style')) ? params.get('style') : DEF, shown: null, later: null };
+  /* the language of the style menu and its lines: ?lang=es, or the homepage's saved choice; English otherwise */
+  var LANG = (function(){
+    var l = params.get('lang');
+    if (l !== 'en' && l !== 'es') { try { l = localStorage.getItem('sidesuite-lang'); } catch (e) { l = null; } }
+    return l === 'es' ? 'es' : 'en';
+  })();
+  var WORDS = {
+    en: { style: 'Style', menu: 'Interior style', named: 'Interior style: ', sfail: 'That style did not load. Here is the Sidesuites furniture.' },
+    es: { style: 'Estilo', menu: 'Estilo interior', named: 'Estilo interior: ', sfail: 'Ese estilo no cargó. Aquí están los muebles de Sidesuites.' }
+  }[LANG];
   var bFurn = $('bFurn');
   /* starting furnished: the loading screen stays until the furniture is in, but at most HOLD_MS once the rooms are
      ready; after that the rooms open and the furniture comes in under the usual line, as after a press */
@@ -140,23 +161,135 @@
     if (document.body.classList.contains('load-up') !== up) document.body.classList.toggle('load-up', up);
   }
   function tell(type){
-    try { if (window.parent !== window) window.parent.postMessage({ source: 'sidesuites-walk', type: type, unit: unit, furnished: furn.want }, location.origin); } catch (e) {}
+    try { if (window.parent !== window) window.parent.postMessage({ source: 'sidesuites-walk', type: type, unit: unit, furnished: furn.want, style: furn.style }, location.origin); } catch (e) {}
   }
   /* the unit switch and the address carry the sheet and the furniture along: furnished, the default, needs no word in
      a link (the address keeps a furnished=1 it came with); empty is furnished=0 */
   var segs = [].map.call(document.querySelectorAll('.seg a'), function(a){ return { a: a, base: a.getAttribute('href') }; });
   function sync(){
-    var q = (embedded ? ['embed=1'] : []).concat(furn.want ? [] : ['furnished=0']).join('&');
+    var q = (embedded ? ['embed=1'] : []).concat(furn.want ? [] : ['furnished=0']).concat(furn.style === DEF ? [] : ['style=' + furn.style])
+      .concat(params.get('lang') === LANG ? ['lang=' + LANG] : []).join('&');
     segs.forEach(function(s){ s.a.href = s.base + (q ? '?' + q : ''); });
     if (bFurn) {
       bFurn.setAttribute('aria-pressed', furn.want ? 'true' : 'false');
       if (furn.busy && furn.want) bFurn.setAttribute('aria-busy', 'true'); else bFurn.removeAttribute('aria-busy');   /* busy only while it is wanted and on its way */
     }
-    if ((params.get('furnished') !== '0') !== furn.want) try {
-      if (furn.want) params.delete('furnished'); else params.set('furnished', '0');
+    picker.sync();
+    var was = params.toString();
+    if (furn.want) params.delete('furnished'); else params.set('furnished', '0');
+    if (furn.style === DEF) params.delete('style'); else params.set('style', furn.style);
+    if (params.toString() !== was) try {
       var s = params.toString();
       history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash);
     } catch (e) {}
+  }
+
+  /* ---------- the interior styles: a "Style" button in the title card and its menu ----------
+     A menu button (aria-haspopup="menu"): Enter, Space or Down opens it on the style in the rooms, the arrow keys,
+     Home and End move through it, Enter or Space picks, Esc or Tab closes it (Esc then goes no further: in the
+     homepage's sheet it would close the sheet), and so does a press outside it. The button shows only once the list
+     has come and at least one style has both of its files for this unit (asked for with HEAD requests), and a style
+     shows only then, so a half-built style is never offered */
+  var picker = (function(){
+    var box = null, btn = null, menu = null, cur = null, list = [], open = false;
+    function label(id){
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i][LANG] || list[i].en || id;
+      return id === DEF ? 'Sidesuites' : id;
+    }
+    function items(){ return menu ? [].slice.call(menu.querySelectorAll('[role="menuitemradio"]')) : []; }
+    function sync(){
+      if (!btn) return;
+      var name = label(furn.style);
+      cur.textContent = name;
+      btn.setAttribute('aria-label', WORDS.named + name);
+      if (furn.busy && furn.want && furn.style !== furn.shown) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
+      items().forEach(function(b){ b.setAttribute('aria-checked', b.getAttribute('data-style') === furn.style ? 'true' : 'false'); });
+    }
+    function show(focusLast){
+      if (!menu || open) return;
+      open = true; menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); box.parentNode.classList.add('style-open');
+      var all = items(), on = all.filter(function(b){ return b.getAttribute('aria-checked') === 'true'; })[0];
+      (focusLast ? all[all.length - 1] : on || all[0]).focus();
+    }
+    function hide(refocus){
+      if (!open) return;
+      open = false; menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); box.parentNode.classList.remove('style-open');
+      if (refocus) btn.focus();
+    }
+    function build(){
+      box = document.createElement('div'); box.className = 'style-pick'; box.hidden = true;
+      if (LANG !== 'en') box.lang = LANG;                          /* the page itself is in English */
+      btn = document.createElement('button'); btn.type = 'button'; btn.id = 'bStyle'; btn.className = 'style-btn'; btn.setAttribute('data-ic', 'style');
+      btn.setAttribute('aria-haspopup', 'menu'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'styleMenu');
+      var lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = WORDS.style;
+      cur = document.createElement('span'); cur.className = 'cur';
+      btn.appendChild(lbl); btn.appendChild(cur);
+      menu = document.createElement('div'); menu.id = 'styleMenu'; menu.className = 'style-menu'; menu.hidden = true;
+      menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', WORDS.menu);
+      box.appendChild(btn); box.appendChild(menu);
+      var title = $('title'), meta = title && title.querySelector('.meta');
+      if (!title) return false;
+      if (meta && meta.nextSibling) title.insertBefore(box, meta.nextSibling); else title.appendChild(box);
+      btn.addEventListener('click', function(){ if (open) hide(false); else show(false); });
+      btn.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); show(e.key === 'ArrowUp'); }
+      });
+      menu.addEventListener('keydown', function(e){
+        var all = items(), i = all.indexOf(document.activeElement), k = e.key;
+        if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); hide(true); return; }
+        if (k === 'Tab') { hide(false); return; }
+        var to = k === 'ArrowDown' ? (i + 1) % all.length : k === 'ArrowUp' ? (i - 1 + all.length) % all.length : k === 'Home' ? 0 : k === 'End' ? all.length - 1 : -1;
+        if (to >= 0) { e.preventDefault(); e.stopPropagation(); all[to].focus(); return; }
+        if (k === ' ' || k === 'Enter') e.stopPropagation();        /* the button's own click picks it; the engine is not told */
+        else if (/^Arrow|^Key[WASD]$/.test(e.code || '')) e.stopPropagation();   /* the arrow and WASD keys move the menu, not the visitor */
+      });
+      document.addEventListener('pointerdown', function(e){ if (open && !box.contains(e.target)) hide(false); }, true);
+      return true;
+    }
+    function add(s){
+      var b = document.createElement('button');
+      b.type = 'button'; b.tabIndex = -1; b.setAttribute('role', 'menuitemradio'); b.setAttribute('data-style', s.id);
+      b.setAttribute('aria-checked', 'false');
+      var t = document.createElement('span'); t.textContent = s[LANG] || s.en || s.id; b.appendChild(t);
+      b.addEventListener('click', function(){ hide(true); choose(s.id); });
+      /* in the list's own order, whatever order the checks come back in */
+      var after = items().filter(function(o){ return +o.getAttribute('data-n') < s.n; }).pop();
+      b.setAttribute('data-n', s.n);
+      if (after) menu.insertBefore(b, after.nextSibling); else menu.insertBefore(b, menu.firstChild);
+    }
+    /* fetch the list, then ask for each style's two files; offer it once both are there */
+    function load(){
+      var head = function(src){ return fetch(stamp(src), { method: 'HEAD', cache: 'no-cache' }).then(function(r){ return r.ok; }, function(){ return false; }); };
+      fetch(stamp('../styles/index.json')).then(function(r){ if (!r.ok) throw new Error('styles/index.json ' + r.status); return r.json(); }).then(function(ix){
+        list = (Array.isArray(ix) ? ix : ix && ix.styles || []).filter(function(s){ return s && okStyle(s.id); });
+        list.forEach(function(s, n){ s.n = n; });
+        if (!list.length || !build()) return;
+        var offered = 0;
+        list.forEach(function(s){
+          /* the unit's layout first: a style still being built for this unit costs one request */
+          var ok = s.id === DEF ? Promise.resolve(true) : head('styles/' + s.id + '.json').then(function(yes){ return yes && head('../styles/' + s.id + '.js'); });
+          ok.then(function(yes){
+            if (!yes) return;
+            add(s);
+            if (s.id !== DEF && ++offered === 1) box.hidden = false;       /* worth a button once there is a choice */
+            sync();
+          });
+        });
+        sync();
+      }).catch(function(e){ console.warn('interior styles: ' + e.message); });
+    }
+    return { sync: sync, load: load, label: label };
+  })();
+  /* a style picked in the menu: the furniture comes on in that style */
+  function choose(id){
+    if (!okStyle(id)) return;
+    if (id === furn.style && furn.want) return;
+    var was = furn.want;
+    furn.style = id; furn.want = true;
+    unflash(WORDS.sfail); furn.later = null;
+    sync(); if (!was) tell('furnished'); tell('style');
+    if (furn.busy && !holding) flash(WAIT, 60000);
+    reconcile();
   }
 
   /* ---------- furnished ---------- */
@@ -186,20 +319,27 @@
     up.catch(function(){ up = null; });
     return up;
   }
-  /* the furniture code and this unit's layout: fetched once, and only when asked for.
-     - side by side: the three scripts are fetched as text together with the layout, and each runs, in their order, as
-       soon as it and the ones before it are in (catalog.js; decor.js, which adds to the catalog; furn.js, which works
-       on it);
-     - only what is missing: a try after a failed one fetches and runs only the files that are not running yet (the
-       catalog again means the décor and furn.js again, as both bind to the catalog they find);
+  /* the furniture code and a layout: fetched once for each style, and only when asked for.
+     - side by side: the scripts are fetched as text together with the layout, and each runs, in their order, as soon
+       as it and the ones before it are in (catalog.js; decor.js, which adds to the catalog; furn.js, which works on it;
+       then, for an interior style, ../styles/<style>.js, which adds the style's pieces to the catalog);
+     - only what is missing: a try after a failed one, or another style, fetches and runs only the files that are not
+       running yet (the catalog again means the décor, furn.js and the style again, as all bind to the catalog they find);
+     - the layout: <unit>/layout.json for the default, <unit>/styles/<style>.json for a style;
      - with a limit: KIT_MS from the moment the rooms are ready (or from the press, when they already are). A file that
        is not in by then is aborted, so it can never run late, and the try fails the ordinary way: the screen lifts,
        the button goes off, the line says so and the homepage is told */
   var KIT_MS = 15000;
-  function kit(){
-    if (furn.kit) return furn.kit;
+  /* a style's pieces are in this catalog: the style file prefixes every id with the style's own */
+  function styled(C, style){
+    for (var k in C.ITEMS) if (k.indexOf(style + '_') === 0) return true;
+    return false;
+  }
+  function kit(style){
+    if (furn.kits[style]) return furn.kits[style];
     var stop = window.AbortController ? new AbortController() : null, over = false, C = window.SSCatalog;
     var need = [['../catalog.js', !C], ['../decor.js', !C || !C.ITEMS.decor_art_a], ['../furn.js', !C || !window.__furn]]
+      .concat(style === DEF ? [] : [['../styles/' + style + '.js', !C || !styled(C, style)]])
       .filter(function(f){ return f[1]; }).map(function(f){ return f[0]; });
     var get = function(src){
       return fetch(stamp(src), stop ? { signal: stop.signal } : {}).then(function(r){ if (!r.ok) throw new Error(src + ' ' + r.status); return r; },
@@ -209,8 +349,9 @@
     var code = need.reduce(function(p, src, i){
       return p.then(function(){ return texts[i]; }).then(function(text){ if (!over) run(src, text); });
     }, Promise.resolve());
-    var layout = get('layout.json').then(function(r){ return r.json(); }), ready = engine();
-    furn.kit = new Promise(function(ok, no){
+    var file = style === DEF ? 'layout.json' : 'styles/' + style + '.json';
+    var layout = get(file).then(function(r){ return r.json(); }), ready = engine();
+    var k = furn.kits[style] = new Promise(function(ok, no){
       var timer = 0;
       var end = function(err, L){
         if (over) return;
@@ -222,47 +363,69 @@
       }, function(){});
       Promise.all([code, layout, ready]).then(function(a){
         if (over) return;
-        var L = a[1];
-        if (!window.SSCatalog || !window.SSCatalog.ITEMS.decor_art_a || !window.__furn) throw new Error('the furniture code did not start');
-        if (!L || !Array.isArray(L.items) || !L.items.length) throw new Error('layout.json has no furniture');
+        var L = a[1], Cn = window.SSCatalog;
+        if (!Cn || !Cn.ITEMS.decor_art_a || !window.__furn) throw new Error('the furniture code did not start');
+        if (!L || !Array.isArray(L.items) || !L.items.length) throw new Error(file + ' has no furniture');
+        var known = L.items.filter(function(it){ return it && Cn.ITEMS[it.type]; }).length;
+        if (!known) throw new Error(file + ': none of its pieces is in the catalog');
+        if (known < L.items.length) console.warn(file + ': ' + (L.items.length - known) + ' piece(s) of an unknown type are left out');
         end(null, L);
       }).catch(end);
     });
-    furn.kit.catch(function(){ furn.kit = null; });        /* a later try starts over */
-    return furn.kit;
+    k.catch(function(){ if (furn.kits[style] === k) delete furn.kits[style]; });   /* a later try starts over */
+    return k;
   }
   /* the first time the furniture is in, say once that it is an example. It counts as said only once it has stood its
      whole time: turned off before that (or never shown), it is said again the next time */
   function note(ms){
     setTimeout(function(){ if (furn.on && !furn.told) flash(NOTE, 4200, function(){ furn.told = true; }); }, ms);
   }
-  /* bring the rooms to what was last asked for; one run at a time, so quick taps cannot cross */
+  /* bring the rooms to what was last asked for (furnished or empty, and which style); one run at a time, so quick taps
+     cannot cross */
   function reconcile(){
     if (furn.busy) return;
-    if (furn.want === furn.on) { lift(); return; }
+    var showing = furn.on ? furn.shown : null, target = furn.want ? furn.style : null;
+    if (showing === target) { lift(); return; }
     if (!furn.want) {
       try { if (window.__furn) window.__furn.clear(); } catch (e) { console.error(e); }
-      furn.on = false;
+      furn.on = false; furn.shown = null;
       return;
     }
+    var style = furn.style;
     furn.busy = true; sync();
     var held = false;
     var slow = setTimeout(function(){ if (furn.busy && furn.want && !holding) flash(WAIT, 60000); }, 450);
     var settle = function(){ clearTimeout(slow); unflash(WAIT); furn.busy = false; sync(); };
-    kit().then(function(L){
-      if (!furn.want) return;                              /* turned off again while it loaded */
+    kit(style).then(function(L){
+      if (!furn.want || furn.style !== style) return;      /* turned off again, or another style picked, while it loaded */
       /* a copy, so folding the futon never edits the saved layout. Behind the held loading screen the visitor is stood
-         at the layout's start; once the rooms are open (the screen was let go first) they stay where they are */
+         at the layout's start; once the rooms are open (the screen was let go first) they stay where they are. The
+         owner's décor goes with the owner's layout only */
       held = holding;
-      if (!window.__furn.apply(JSON.parse(JSON.stringify(L.items)).concat(window.SSDecor ? window.SSDecor.items(unit, L.items) : []), { stops: L.stops, start: L.start, place: held })) throw new Error('the walkthrough engine has no furniture hook');
-      furn.on = true;
+      var items = JSON.parse(JSON.stringify(L.items));
+      if (style === DEF && window.SSDecor) items = items.concat(window.SSDecor.items(unit, L.items));
+      if (furn.on) { window.__furn.clear(); furn.on = false; furn.shown = null; }   /* another style: out with the one in the rooms */
+      if (!window.__furn.apply(items, { stops: L.stops, start: L.start, place: held })) throw new Error('the walkthrough engine has no furniture hook');
+      furn.on = true; furn.shown = style;
     }).then(function(){
       settle();
       reconcile();                                         /* lets the held loading screen go, or acts on a tap made meanwhile */
-      if (furn.on && !furn.told) note(held ? 1000 : 0);
+      if (furn.on && furn.later) {                         /* a style that did not load: say so first, then the usual note */
+        var line = furn.later; furn.later = null;
+        setTimeout(function(){ flash(line, 5200, function(){ if (furn.on && !furn.told) note(0); }); }, held ? 1000 : 0);
+      } else if (furn.on && !furn.told) note(held ? 1000 : 0);
     }, function(err){
-      console.error(err);
+      if (style !== DEF && furn.style === style) console.warn('interior style ' + style + ': ' + err.message); else console.error(err);
+      furn.on = !!(window.__furn && window.__furn.on && window.__furn.on());
+      if (!furn.on) furn.shown = null;
       settle();
+      /* a style that failed: back to the owner's own furniture, with a line that says so */
+      if (style !== DEF && furn.want && furn.style === style) {
+        furn.style = DEF; sync(); tell('style');
+        if (window.__wt && window.__wt.ready && !holding) flash(WORDS.sfail, 5200); else furn.later = WORDS.sfail;
+        reconcile();
+        return;
+      }
       if (furn.want) {
         furn.want = false; sync(); tell('furnished');
         /* say so where it can be read: at once in the rooms, or once the loading screen has cleared */
@@ -306,6 +469,8 @@
   sync();
   if (embedded) tell('unit');
   if (furn.want) reconcile();
+  /* the style menu: its list and checks wait for the rooms, so they never hold up the engine's own files */
+  engine().then(function(){ picker.load(); }, function(){});
   /* the opening view, when the page names one (body data-start="x,y,lookX,lookY,tip", in inches and degrees): the
      engine opens at unit.json's start, and the visitor is stood here instead while the loading screen is still up.
      Opened furnished, the layout's own start (the same view) is used when the furniture comes in */

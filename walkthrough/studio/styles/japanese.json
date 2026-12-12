@@ -1,0 +1,24 @@
+{
+  "unit": "studio",
+  "v": 2,
+  "start": [198, 20, 320, 92, -10],
+  "stops": {"kit": [92, 22, 14, 76, -12], "liv": [360, 36, 240, 100, -12]},
+  "items": [
+    {"id": "jp-dining-table", "type": "japanese_dining_table", "x": 16.6, "y": 16.5, "rot": 0, "z": 0},
+    {"id": "jp-chair-east", "type": "japanese_dining_chair", "x": 37.8, "y": 16.5, "rot": 270, "z": 0},
+    {"id": "jp-chair-north", "type": "japanese_dining_chair", "x": 16.6, "y": 35.7, "rot": 0, "z": 0},
+    {"id": "jp-rug", "type": "japanese_rug", "x": 249.5, "y": 70, "rot": 0, "z": 0},
+    {"id": "jp-sofa", "type": "japanese_loveseat", "x": 249.5, "y": 117.6, "rot": 0, "z": 0},
+    {"id": "jp-low-table", "type": "japanese_low_table", "x": 249.5, "y": 76, "rot": 0, "z": 0},
+    {"id": "jp-cushion", "type": "japanese_zabuton", "x": 253.5, "y": 48.9, "rot": 0, "z": 0},
+    {"id": "jp-bonsai", "type": "japanese_bonsai", "x": 261.5, "y": 76, "rot": 0, "z": 13.8, "host": "jp-low-table", "slot": -1, "lx": 12, "ly": 0, "decor": true},
+    {"id": "jp-paper-lantern", "type": "japanese_paper_lantern", "x": 291.6, "y": 127.35, "rot": 0, "z": 0},
+    {"id": "jp-bed", "type": "japanese_platform_bed", "x": 340.65, "y": 100.725, "rot": 270, "z": 0},
+    {"id": "jp-nightstand", "type": "japanese_nightstand", "x": 376.5, "y": 59.3, "rot": 270, "z": 0},
+    {"id": "jp-table-lamp", "type": "japanese_table_lamp", "x": 376.5, "y": 59.3, "rot": 0, "z": 17.1, "host": "jp-nightstand", "slot": -1, "lx": 0, "ly": 0},
+    {"id": "jp-dresser", "type": "japanese_dresser", "x": 333.5, "y": 12.0875, "rot": 180, "z": 0},
+    {"id": "jp-vase", "type": "japanese_vase", "x": 352, "y": 12.0875, "rot": 180, "z": 34.375, "host": "jp-dresser", "slot": -1, "lx": -18.5, "ly": 0, "decor": true},
+    {"id": "jp-ink-print", "type": "japanese_ink_print", "x": 333.5, "y": 2.935, "rot": 180, "z": 40, "decor": true},
+    {"id": "jp-shoji-lamp", "type": "japanese_shoji_lamp", "x": 377.4, "y": 8.65, "rot": 0, "z": 0}
+  ]
+}

@@ -1,0 +1,181 @@
+{
+ "unit": "studio",
+ "v": 2,
+ "start": [
+  198,
+  20,
+  320,
+  92,
+  -10
+ ],
+ "stops": {
+  "kit": [
+   92,
+   22,
+   14,
+   76,
+   -12
+  ],
+  "liv": [
+   214,
+   30,
+   330,
+   100,
+   -8
+  ]
+ },
+ "items": [
+  {
+   "id": "victorian_kit_table",
+   "type": "victorian_table_pedestal",
+   "x": 30,
+   "y": 24,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_kit_chair_n",
+   "type": "victorian_chair_dining",
+   "x": 30,
+   "y": 44.75,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_kit_chair_e",
+   "type": "victorian_chair_dining",
+   "x": 50.75,
+   "y": 24,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "victorian_kit_still_life",
+   "type": "victorian_art_still_life",
+   "x": 75,
+   "y": 3.06,
+   "z": 43,
+   "rot": 180
+  },
+  {
+   "id": "victorian_rug_parlour",
+   "type": "victorian_rug_persian_lg",
+   "x": 258.62,
+   "y": 88,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_sofa",
+   "type": "victorian_sofa_camelback",
+   "x": 258.62,
+   "y": 117.12,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_coffee_table",
+   "type": "victorian_coffee_oval",
+   "x": 258.62,
+   "y": 74,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_landscape",
+   "type": "victorian_art_landscape",
+   "x": 258.62,
+   "y": 132.75,
+   "z": 37.5,
+   "rot": 0
+  },
+  {
+   "id": "victorian_mirror",
+   "type": "victorian_mirror_arched",
+   "x": 228,
+   "y": 2.85,
+   "z": 21,
+   "rot": 180
+  },
+  {
+   "id": "victorian_chest",
+   "type": "victorian_chest_tall",
+   "x": 268,
+   "y": 12.1,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "id": "victorian_plant_stand",
+   "type": "victorian_plant_stand",
+   "x": 303,
+   "y": 125.5,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_fern",
+   "type": "victorian_fern",
+   "host": "victorian_plant_stand",
+   "lx": 0,
+   "ly": 0,
+   "slot": -1,
+   "x": 303,
+   "y": 125.5,
+   "z": 26.2,
+   "rot": 0
+  },
+  {
+   "id": "victorian_bed",
+   "type": "victorian_bed_iron",
+   "x": 345,
+   "y": 45.75,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "id": "victorian_rug_bed",
+   "type": "victorian_rug_persian_sm",
+   "x": 345,
+   "y": 96,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_nightstand",
+   "type": "victorian_nightstand",
+   "x": 301.44,
+   "y": 10.12,
+   "z": 0,
+   "rot": 180
+  },
+  {
+   "id": "victorian_wingback",
+   "type": "victorian_chair_wingback",
+   "x": 367.55,
+   "y": 118.85,
+   "z": 0,
+   "rot": 270
+  },
+  {
+   "id": "victorian_floor_lamp",
+   "type": "victorian_lamp_floor",
+   "x": 344,
+   "y": 126,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "victorian_bed_lamp",
+   "type": "victorian_lamp_table",
+   "host": "victorian_nightstand",
+   "lx": 0,
+   "ly": 0,
+   "slot": -1,
+   "x": 301.44,
+   "y": 10.12,
+   "z": 23.75,
+   "rot": 180
+  }
+ ]
+}
