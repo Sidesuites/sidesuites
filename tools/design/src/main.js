@@ -347,7 +347,7 @@ saveBtn.addEventListener('click', () => {
 });
 
 // ---------------------------------------------------------------- photo-real: the design on one of our renders
-const realEl = $('#real'), realCanvas = $('#realView'), realBtn = $('#realBtn'), realStatusText = $('#realStatusText');
+const realEl = $('#real'), realCanvas = $('#realView'), realBtn = $('#realBtn'), realStatusText = $('#realStatusText'), realRetry = $('#realRetry');
 let realOn = false, realAngle = 'front', realView = null, realShown = null, realHideTimer = 0;
 const designNow = () => { const s = Object.assign({}, state); if (preview) s[preview.part] = preview.color; return s; };
 // 2000px renders where the stage shows the picture wider than 1500 device pixels (the picture covers the stage), else 1440
@@ -368,28 +368,38 @@ function angleFromView() {
 }
 const describe = s => PART_IDS.map(id => t('part_' + id) + ' ' + nameFor(id, s[id])).join(', ');
 const sideOf = a => t('a_of')[a];
+function labelReal() {
+  realCanvas.setAttribute('aria-label', realShown ? t('real_alt', sideOf(realShown.angle), describe(realShown.s))
+    : t(realEl.classList.contains('is-error') ? 'real_fail' : 'real_wait'));
+}
 function paintReal() {
   if (realBtn) $('span', realBtn).textContent = t(realOn ? 'real_back' : 'real_btn');
   if (!realOn) return;
   $$('.real-views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.angle === realAngle ? 'true' : 'false'));
-  realEl.dataset.angle = realAngle;
-  if (realShown) realCanvas.setAttribute('aria-label', t('real_alt', sideOf(realShown.angle), describe(realShown.s)));
-  if (realEl.classList.contains('is-error')) realStatusText.textContent = t('real_fail');
-  realView.request(designNow(), realAngle, realWidth());
+  labelReal();
+  realStatusText.textContent = t(realEl.classList.contains('is-error') ? 'real_fail_short' : 'real_making');
+  // a hover preview paints at once on a render that is ready, and loads a new one only if the mouse stays
+  realView.request(designNow(), realAngle, realWidth(), !!preview);
 }
+// what the view says it is doing; anything that comes after the view was closed only clears the spinner
 function onRealState(st, job) {
-  realEl.classList.toggle('is-busy', st === 'busy');
-  if (st === 'error') {
-    realEl.classList.add('is-error'); realStatusText.textContent = t('real_fail');
-    if (no3d && !realShown) fallBack();
+  realEl.classList.toggle('is-busy', realOn && st === 'busy');
+  if (!realOn) return;
+  const err = st === 'error';
+  realEl.classList.toggle('is-error', err); realRetry.hidden = !err;
+  realStatusText.textContent = t(err ? 'real_fail_short' : 'real_making');
+  if (err) {
+    labelReal();
+    if (no3d && !realShown) { if (!fellBack) fallBack(); return; }
+    announce(t('real_fail'));
     return;
   }
-  realEl.classList.toggle('is-error', false); realStatusText.textContent = t('real_making');
   if (st !== 'ready') return;
+  if (fellBack) unFallBack();
   const first = !realShown || realShown.angle !== job.angle;
-  realShown = job; realEl.classList.add('is-on');
-  realCanvas.setAttribute('aria-label', t('real_alt', sideOf(job.angle), describe(job.s)));
-  if (first && realOn) announce(t('real_ready', sideOf(job.angle)));
+  realShown = job; realEl.classList.add('is-on'); realEl.dataset.angle = job.angle;
+  labelReal();
+  if (first) announce(t('real_ready', sideOf(job.angle)));
 }
 function setReal(on) {
   if (on === realOn) return;
@@ -397,9 +407,12 @@ function setReal(on) {
   if (on) {
     if (!realView) realView = createReal(realCanvas, onRealState);
     if (!no3d) realAngle = angleFromView();
+    realEl.classList.remove('is-closing');
     realEl.hidden = false; stage.classList.add('is-real'); canvas.tabIndex = -1; showTip(null);
   } else {
+    // the photo's own controls go at once; the picture fades out over the model
     ['is-on', 'is-busy', 'is-error'].forEach(c => realEl.classList.toggle(c, false));
+    realEl.classList.add('is-closing'); realRetry.hidden = true;
     stage.classList.toggle('is-real', false); canvas.tabIndex = 0; realShown = null;
     realHideTimer = setTimeout(() => { if (!realOn) realEl.hidden = true; }, reduceMotion ? 0 : 450);
   }
@@ -412,10 +425,16 @@ function saveReal() {
 // the stage is in view when the button is pressed: it sticks at the top of /design/ on a phone, and sits right above
 // the panel inside the home page
 if (realBtn) realBtn.addEventListener('click', () => setReal(!realOn));
+// pressing the side that failed to load tries it again
 $$('.real-views button').forEach(b => b.addEventListener('click', () => {
-  if (realAngle === b.dataset.angle) return;
+  if (realAngle === b.dataset.angle && !realEl.classList.contains('is-error')) return;
   realAngle = b.dataset.angle; paint();
 }));
+// the focus moves to the side being loaded, as the button goes away
+realRetry.addEventListener('click', () => {
+  const b = $('.real-views button[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true });
+  paintReal();
+});
 $('#realSave').addEventListener('click', saveReal);
 $('#real3d').addEventListener('click', () => { setReal(false); canvas.focus({ preventScroll: true }); });
 realEl.addEventListener('keydown', e => {
@@ -451,6 +470,13 @@ function fallBack() {
   $('#fallback').hidden = false; fellBack = true;
   paintFallback();
   if (no3dMsg) $('p', $('#fallback')).textContent = no3dMsg;
+  $('.panel .lede').textContent = t('lede_fallback');
+}
+// a later change loaded after all: back to the photo view
+function unFallBack() {
+  fellBack = false; $('#fallback').hidden = true;
+  realEl.hidden = false; stage.classList.add('is-real'); saveBtn.hidden = false;
+  $('.panel .lede').textContent = t('lede_no3d');
 }
 
 // ---------------------------------------------------------------- language and the bar
@@ -461,7 +487,7 @@ function setLang(l, remember) {
   $$('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
   $$('.lang').forEach(b => { b.textContent = t('lang_btn'); b.setAttribute('aria-label', t('lang_aria')); b.setAttribute('lang', LANG === 'en' ? 'es' : 'en'); });
   hint.textContent = t(EMBED ? (coarse ? 'hint_embed_touch' : 'hint_embed_mouse') : coarse ? 'hint_touch' : 'hint_mouse');
-  $('.panel .lede').textContent = t(no3d ? 'lede_no3d' : EMBED ? 'lede_embed' : coarse ? 'lede_touch' : 'lede');
+  $('.panel .lede').textContent = t(fellBack ? 'lede_fallback' : no3d ? 'lede_no3d' : EMBED ? 'lede_embed' : coarse ? 'lede_touch' : 'lede');
   if (fullA) { $('span', fullA).textContent = t('full'); fullA.setAttribute('aria-label', t('full_aria')); setFull(); }
   if (coopEl && coopEl.classList.contains('is-on')) coopEl.textContent = t('coop');
   if (remember) { try { localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* not stored */ } }

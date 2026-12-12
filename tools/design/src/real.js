@@ -115,7 +115,7 @@ function getBase(n, angle, w) {
   const key = n + '-' + angle + '-' + w;
   let p = cache.get(key);
   if (p) { cache.delete(key); cache.set(key, p); return p; }
-  p = prepare(n, angle, w).catch(e => { cache.delete(key); throw e; });
+  p = prepare(n, angle, w).then(b => { p.done = true; return b; }, e => { cache.delete(key); throw e; });
   cache.set(key, p);
   while (cache.size > 3) cache.delete(cache.keys().next().value);
   return p;
@@ -151,30 +151,44 @@ function paintBase(base, s, out) {
   }
 }
 
-// The view: draws into canvas the design s from angle, at width w (1440 or 2000). Calls coalesce: only the latest
-// design is painted. onState('busy' | 'ready' | 'error') tells the page what it is doing.
+// a base already prepared: repainting it takes a few tens of milliseconds
+const isReady = (n, angle, w) => { const p = cache.get(n + '-' + angle + '-' + w); return !!(p && p.done); };
+
+// The view: draws into canvas the design s from angle, at width w (1440 or 2000). One job paints at a time and only the
+// latest request waits behind it, so the picture always ends on the last design asked for. onState('busy' | 'ready' |
+// 'error', job) tells the page what it is doing; 'ready' also comes when the picture asked for is already there.
+// A soft request (a hover preview) paints only a render that is ready; one that would load a new render waits a
+// moment, so moving the mouse along the walls row loads nothing the visitor does not stop on.
 export function createReal(canvas, onState) {
   const ctx = canvas.getContext('2d');
-  let want = null, painting = false, shown = '', out = null;
-  function request(s, angle, w) {
-    want = { s: Object.assign({}, s), angle, w };
-    if (!painting) run();
+  let want = null, painting = false, shown = '', out = null, softTimer = 0;
+  const keyOf = j => PART_IDS.map(id => j.s[id]).join('-') + '|' + j.angle + '|' + j.w;
+  function request(s, angle, w, soft) {
+    clearTimeout(softTimer);
+    const job = { s: Object.assign({}, s), angle, w };
+    if (soft && keyOf(job) !== shown && !(table && isReady(baseFor(job.s), angle, w))) {
+      softTimer = setTimeout(() => request(s, angle, w), 350);
+      return;
+    }
+    want = job;
+    run();
   }
   function run() {
-    if (!want) return;
+    if (painting || !want) return;
     const job = want; want = null;
-    const key = PART_IDS.map(id => job.s[id]).join('-') + '|' + job.angle + '|' + job.w;
-    if (key === shown) { run(); return; }
+    const key = keyOf(job);
+    if (key === shown) { onState('ready', job); run(); return; }
     painting = true;
-    const slow = setTimeout(() => onState('busy'), 120);
+    const slow = setTimeout(() => onState('busy', job), 120);
     loadTable().then(() => getBase(baseFor(job.s), job.angle, job.w)).then(base => {
       if (!out || out.width !== base.W || out.height !== base.H) out = new ImageData(base.W, base.H);
       paintBase(base, job.s, out);
       if (canvas.width !== base.W || canvas.height !== base.H) { canvas.width = base.W; canvas.height = base.H; }
       ctx.putImageData(out, 0, 0);
       shown = key; onState('ready', job);
-    }, () => { shown = ''; onState('error', job); }).then(() => {
+    }, () => { onState('error', job); }).then(() => {
       clearTimeout(slow); painting = false;
+      // the next job starts on the next frame, so the browser shows this picture first
       if (want) requestAnimationFrame(run);
     });
   }
@@ -194,6 +208,7 @@ export function createReal(canvas, onState) {
         try { c.toBlob(b => res(b), 'image/jpeg', 0.92); } catch (e) { res(null); }
       });
     },
+    // a picture is on the canvas (after a failed load it is still the one before)
     ready: () => !!shown
   };
 }
