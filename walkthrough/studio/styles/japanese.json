@@ -1,7 +1,7 @@
 {
   "unit": "studio",
   "v": 2,
-  "start": [132, 26, 30, 12, -8],
+  "start": [198, 20, 320, 92, -10],
   "stops": {"kit": [92, 22, 14, 76, -12], "liv": [360, 36, 240, 100, -12]},
   "items": [
     {"id": "jp-dining-table", "type": "japanese_dining_table", "x": 16.6, "y": 16.5, "rot": 0, "z": 0},
