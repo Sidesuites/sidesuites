@@ -4,8 +4,11 @@
 // /design/?embed=1 is the same tool inside the home page (html.is-embed, set before the page paints): no bar, a compact
 // panel (on a narrow frame one part at a time, under tabs), gestures shared with the page (see the viewer's opts.coop),
 // a "Full screen" link to /design/ on the design, and the home's language and visibility by postMessage.
+// "Make it photo-real" (the end of the panel) lays the design over one of our renders, from three sides (real.js);
+// without 3D, that view is the stage.
 import { COLORS, BY_ID, PARTS, PART_IDS, PRESETS, DEFAULT, STR, shown, fixedKey, miniHouse } from './data.js';
 import { createViewer } from './viewer.js';
+import { createReal } from './real.js';
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
@@ -214,6 +217,7 @@ function paint() {
   }
   const walk = $('#ctaWalk'); if (walk) walk.href = '/walkthrough/one-bedroom/';
   paintFallback();
+  paintReal();
 }
 
 // ---------------------------------------------------------------- changes
@@ -331,19 +335,99 @@ shareBtn.addEventListener('click', () => {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done(t('copied')), () => done(t('copy_fail')));
   else done(t('copy_fail'));
 });
+function download(blob, name) {
+  if (!blob) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 saveBtn.addEventListener('click', () => {
+  if (realOn) { saveReal(); return; }
   if (!viewer) return;
-  viewer.snapshot().then(blob => {
-    if (!blob) return;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sidesuites-' + codeOf(state) + '.png';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  });
+  viewer.snapshot().then(blob => download(blob, 'sidesuites-' + codeOf(state) + '.png'));
 });
 
+// ---------------------------------------------------------------- photo-real: the design on one of our renders
+const realEl = $('#real'), realCanvas = $('#realView'), realBtn = $('#realBtn'), realStatusText = $('#realStatusText');
+let realOn = false, realAngle = 'front', realView = null, realShown = null, realHideTimer = 0;
+const designNow = () => { const s = Object.assign({}, state); if (preview) s[preview.part] = preview.color; return s; };
+// 2000px renders where the stage shows the picture wider than 1500 device pixels (the picture covers the stage), else 1440
+function realWidth() {
+  const r = stage.getBoundingClientRect(), wide = Math.max(r.width, r.height * 2000 / 1116);
+  return wide * (window.devicePixelRatio || 1) > 1500 ? 2000 : 1440;
+}
+// the render nearest to where the 3D camera looks
+function angleFromView() {
+  if (!viewer) return realAngle;
+  const v = viewer.view();
+  if (v === 'above') return 'aerial';
+  if (v === 'back' || v === 'ac') return 'back';
+  if (v) return 'front';
+  const p = viewer.pose(); if (p.el > 30) return 'aerial';
+  const d = a => Math.abs(((p.az - a) % 360 + 540) % 360 - 180);
+  return d(222) <= d(45) ? 'front' : 'back';
+}
+const describe = s => PART_IDS.map(id => t('part_' + id) + ' ' + nameFor(id, s[id])).join(', ');
+const sideOf = a => t('a_of')[a];
+function paintReal() {
+  if (realBtn) $('span', realBtn).textContent = t(realOn ? 'real_back' : 'real_btn');
+  if (!realOn) return;
+  $$('.real-views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.angle === realAngle ? 'true' : 'false'));
+  realEl.dataset.angle = realAngle;
+  if (realShown) realCanvas.setAttribute('aria-label', t('real_alt', sideOf(realShown.angle), describe(realShown.s)));
+  if (realEl.classList.contains('is-error')) realStatusText.textContent = t('real_fail');
+  realView.request(designNow(), realAngle, realWidth());
+}
+function onRealState(st, job) {
+  realEl.classList.toggle('is-busy', st === 'busy');
+  if (st === 'error') {
+    realEl.classList.add('is-error'); realStatusText.textContent = t('real_fail');
+    if (no3d && !realShown) fallBack();
+    return;
+  }
+  realEl.classList.toggle('is-error', false); realStatusText.textContent = t('real_making');
+  if (st !== 'ready') return;
+  const first = !realShown || realShown.angle !== job.angle;
+  realShown = job; realEl.classList.add('is-on');
+  realCanvas.setAttribute('aria-label', t('real_alt', sideOf(job.angle), describe(job.s)));
+  if (first && realOn) announce(t('real_ready', sideOf(job.angle)));
+}
+function setReal(on) {
+  if (on === realOn) return;
+  realOn = on; clearTimeout(realHideTimer);
+  if (on) {
+    if (!realView) realView = createReal(realCanvas, onRealState);
+    if (!no3d) realAngle = angleFromView();
+    realEl.hidden = false; stage.classList.add('is-real'); canvas.tabIndex = -1; showTip(null);
+  } else {
+    ['is-on', 'is-busy', 'is-error'].forEach(c => realEl.classList.toggle(c, false));
+    stage.classList.toggle('is-real', false); canvas.tabIndex = 0; realShown = null;
+    realHideTimer = setTimeout(() => { if (!realOn) realEl.hidden = true; }, reduceMotion ? 0 : 450);
+  }
+  paint();
+}
+function saveReal() {
+  if (!realView || !realView.ready() || !realShown) return;
+  realView.blob(t('render_tag')).then(b => download(b, 'sidesuites-' + codeOf(realShown.s) + '-' + realShown.angle + '.jpg'));
+}
+// the stage is in view when the button is pressed: it sticks at the top of /design/ on a phone, and sits right above
+// the panel inside the home page
+if (realBtn) realBtn.addEventListener('click', () => setReal(!realOn));
+$$('.real-views button').forEach(b => b.addEventListener('click', () => {
+  if (realAngle === b.dataset.angle) return;
+  realAngle = b.dataset.angle; paint();
+}));
+$('#realSave').addEventListener('click', saveReal);
+$('#real3d').addEventListener('click', () => { setReal(false); canvas.focus({ preventScroll: true }); });
+realEl.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || no3d) return;
+  e.stopPropagation(); setReal(false); canvas.focus({ preventScroll: true });
+});
+if (window.ResizeObserver) new ResizeObserver(() => { if (realOn) paintReal(); }).observe(stage);
+
 // ---------------------------------------------------------------- no 3D: the photograph of the closest colorway
-let no3d = false;
+let no3d = false, fellBack = false;
 function paintFallback() {
-  if (!no3d) return;
+  if (!fellBack) return;
   const p = presetOf(state) || nearestPreset(state), fb = $('#fallback');
   const src = '/img/colorways/colorway-' + p.n + '-front-';
   $('source', fb).srcset = src + '960.webp 960w, ' + src + '1440.webp 1440w, ' + src + '2000.webp 2000w';
@@ -352,13 +436,21 @@ function paintFallback() {
   img.alt = t('photo_alt', p.n);
   $('p', fb).textContent = t('no3d', p.n);
 }
+let no3dMsg = '';
 function showNo3d(msg) {
-  no3d = true;
-  stage.classList.add('is-no3d'); $('#load').hidden = true; $('#fallback').hidden = false; canvas.hidden = true;
-  $$('.views, .zoom, .hint, .show-part').forEach(e => { e.hidden = true; }); saveBtn.hidden = true;
+  no3d = true; no3dMsg = msg || '';
+  stage.classList.add('is-no3d'); $('#load').hidden = true; canvas.hidden = true;
+  $$('.views, .zoom, .hint, .show-part').forEach(e => { e.hidden = true; });
+  $('#real3d').hidden = true; $('#realCta').hidden = true;
   $('.panel .lede').textContent = t('lede_no3d');
+  setReal(true);
+}
+// the photo view could not load either: the closest colorway's render, as it is
+function fallBack() {
+  realEl.hidden = true; stage.classList.toggle('is-real', false); saveBtn.hidden = true;
+  $('#fallback').hidden = false; fellBack = true;
   paintFallback();
-  if (msg) $('p', $('#fallback')).textContent = msg;
+  if (no3dMsg) $('p', $('#fallback')).textContent = no3dMsg;
 }
 
 // ---------------------------------------------------------------- language and the bar

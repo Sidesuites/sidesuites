@@ -86,7 +86,7 @@ export const STR = {
     canvas_aria_embed: 'The Marcos in 3D, in your colors. Drag to spin around it; click it, then scroll to zoom, or pinch. Arrow keys spin, plus and minus zoom.',
     loading: 'Loading the 3D model', load_fail: 'The 3D model did not load. Check the connection and reload the page.',
     no3d: n => 'No 3D in this browser. Here is Colorway ' + n + ', the closest to your colors: a Sidesuites render.',
-    lede_no3d: 'Pick a color for the walls, the front door, the roof and the grill awning. The picture shows the closest of our five colorways.',
+    lede_no3d: 'Pick a color for the walls, the front door, the roof and the grill awning. The picture shows them on our photo-real render of The Marcos.',
     stage_aria: '3D model',
     tip_change_mouse: 'Click to change', tip_change_touch: 'Tap to change',
     tip_fixed: 'Same on all Sidesuites',
@@ -105,7 +105,17 @@ export const STR = {
     coop: 'Click the model, then scroll to zoom',
     full: 'Full screen', full_aria: 'Open Design one full screen',
     tabs_aria: 'Parts to color',
-    tab_walls: 'Walls', tab_door: 'Door', tab_roof: 'Roof', tab_awning: 'Awning'
+    tab_walls: 'Walls', tab_door: 'Door', tab_roof: 'Roof', tab_awning: 'Awning',
+    // the photo-real view (real.js)
+    real_btn: 'Make it photo-real', real_back: 'Back to the 3D model',
+    real_note: 'Your colors on our photo-real render of The Marcos, from three sides, in a moment.',
+    real_making: 'Making your picture', real_fail: 'The picture did not load. Check the connection and try again.',
+    real_views_aria: 'Pick a side', a_front: 'Front corner', a_aerial: 'From above', a_back: 'Back corner',
+    a_of: { front: 'from the front corner', aerial: 'from above', back: 'from the back corner' },
+    real_alt: (side, desc) => 'Your Sidesuites ADU ' + side + ': ' + desc + '. A Sidesuites render.',
+    real_ready: side => 'Photo-real picture ' + side,
+    real_save: 'Save this picture', real_3d: '3D',
+    render_tag: 'Sidesuites render'
   },
   es: {
     doc_title: 'Diseña una: elige los colores de tu ADU Sidesuites | Sidesuites',
@@ -143,7 +153,7 @@ export const STR = {
     canvas_aria_embed: 'The Marcos en 3D, con tus colores. Arrastra para girar a su alrededor; haz clic en él y luego usa la rueda para acercar, o pellizca. Las flechas giran, más y menos acercan.',
     loading: 'Cargando el modelo 3D', load_fail: 'El modelo 3D no cargó. Revisa la conexión y vuelve a cargar la página.',
     no3d: n => 'Sin 3D en este navegador. Esta es la Combinación ' + n + ', la más parecida a tus colores: un render de Sidesuites.',
-    lede_no3d: 'Elige un color para las paredes, la puerta principal, el techo y el toldo de la parrilla. La imagen muestra la más parecida de nuestras cinco combinaciones.',
+    lede_no3d: 'Elige un color para las paredes, la puerta principal, el techo y el toldo de la parrilla. La imagen los muestra en nuestro render fotorrealista de The Marcos.',
     stage_aria: 'Modelo 3D',
     tip_change_mouse: 'Haz clic para cambiar', tip_change_touch: 'Toca para cambiar',
     tip_fixed: 'Igual en todas las Sidesuites',
@@ -161,7 +171,16 @@ export const STR = {
     coop: 'Haz clic en el modelo y usa la rueda para acercar',
     full: 'Pantalla completa', full_aria: 'Abrir Diseña una en pantalla completa',
     tabs_aria: 'Partes para colorear',
-    tab_walls: 'Paredes', tab_door: 'Puerta', tab_roof: 'Techo', tab_awning: 'Toldo'
+    tab_walls: 'Paredes', tab_door: 'Puerta', tab_roof: 'Techo', tab_awning: 'Toldo',
+    real_btn: 'Hazla fotorrealista', real_back: 'Volver al modelo 3D',
+    real_note: 'Tus colores en nuestro render fotorrealista de The Marcos, desde tres lados, en un momento.',
+    real_making: 'Preparando tu imagen', real_fail: 'La imagen no cargó. Revisa la conexión e inténtalo de nuevo.',
+    real_views_aria: 'Elige un lado', a_front: 'Esquina del frente', a_aerial: 'Desde arriba', a_back: 'Esquina de atrás',
+    a_of: { front: 'desde la esquina del frente', aerial: 'desde arriba', back: 'desde la esquina de atrás' },
+    real_alt: (side, desc) => 'Tu ADU Sidesuites ' + side + ': ' + desc + '. Un render de Sidesuites.',
+    real_ready: side => 'Imagen fotorrealista ' + side,
+    real_save: 'Guarda esta imagen', real_3d: '3D',
+    render_tag: 'Render de Sidesuites'
   }
 };
 

@@ -608,6 +608,7 @@ export function createViewer(canvas, D, hooks, opts) {
     setColor, pulse, goView, reveal,
     zoom(f) { const rc = canvas.getBoundingClientRect(); zoomAt(f, rc.left + rc.width / 2, rc.top + rc.height / 2); },
     view: () => viewName,
+    pose: () => ({ az: ((cur.az / RAD) % 360 + 360) % 360, el: cur.el / RAD }),
     sees: id => sees(id, cur.az, cur.el, cur.r),
     // a picture of the view as it is now
     snapshot() {

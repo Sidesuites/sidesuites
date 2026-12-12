@@ -77,6 +77,45 @@
 .fallback p{flex:none;margin:0;padding:10px 14px;border-top:1px solid rgba(20,40,62,.12);background:#fff;color:#14283E;font-size:.9375rem;line-height:1.45}
 @media (max-width:599.98px){.fallback p{padding:8px 12px;font-size:.8125rem;line-height:1.4}}
 
+/* ---------------- the photo-real view: a render repainted in the visitor's colors (real.js) over the stage. Its
+   controls sit where the 3D ones do: the sides at the top left, save and back-to-3D at the bottom right. */
+.real{position:absolute;inset:0;z-index:2}
+.real canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:70% 55%;opacity:0;transition:opacity .45s var(--ease-enter);outline:none}
+.real[data-angle="aerial"] canvas{object-position:54% 50%}
+.real[data-angle="back"] canvas{object-position:60% 52%}
+.real.is-on canvas{opacity:1}
+.real .render-tag{opacity:0;transition:opacity .45s var(--ease-enter)}
+.real.is-on .render-tag{opacity:1}
+.stage.is-real .views,.stage.is-real .zoom,.stage.is-real .hint,.stage.is-real .tip,.stage.is-real .coop{visibility:hidden}
+.real-views{position:absolute;left:14px;top:14px;right:72px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:3}
+.real-views button{pointer-events:auto;min-height:38px;padding:0 14px;border-radius:var(--pill);border:1px solid rgba(20,40,62,.16);background:rgba(255,255,255,.9);color:#14283E;font:600 .875rem/1 var(--font);letter-spacing:0;white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background-color .15s var(--ease-apple),border-color .15s var(--ease-apple),color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+@media (hover:hover){.real-views button:hover{background:#fff;border-color:rgba(20,40,62,.4)}}
+.real-views button:active{transform:scale(.97)}
+.real-views button[aria-pressed="true"]{background:#14283E;border-color:#14283E;color:#fff}
+.real-acts{position:absolute;right:14px;bottom:14px;z-index:3;display:flex;flex-direction:column;border-radius:14px;background:rgba(255,255,255,.92);border:1px solid rgba(20,40,62,.14);box-shadow:0 6px 18px -8px rgba(20,40,62,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.real-acts button{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:#14283E;cursor:pointer;padding:0;font:700 .875rem/1 var(--font);letter-spacing:.01em;transition:background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.real-acts button:first-child{border-radius:13px 13px 0 0}
+.real-acts button:last-child{border-radius:0 0 13px 13px}
+.real-acts button:only-child{border-radius:13px}
+.real-acts button+button{border-top:1px solid rgba(20,40,62,.12)}
+@media (hover:hover){.real-acts button:hover{background:rgba(20,40,62,.06)}}
+.real-acts button:active{background:rgba(20,40,62,.1);transform:scale(.97)}
+.real-acts svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.real-views button:focus-visible,.real-acts button:focus-visible{outline:2px solid #14283E;outline-offset:2px}
+.real:not(.is-on) #realSave{opacity:.4;pointer-events:none}
+.real-status{position:absolute;left:50%;bottom:16px;z-index:3;transform:translateX(-50%);display:flex;align-items:center;gap:9px;margin:0;max-width:calc(100% - 140px);padding:8px 15px;border-radius:var(--pill);background:rgba(20,40,62,.8);color:#fff;font-size:.875rem;font-weight:500;line-height:1.3;pointer-events:none;opacity:0;transition:opacity .25s var(--ease)}
+.real.is-busy .real-status,.real.is-error .real-status{opacity:1}
+.real.is-error .spin{display:none}
+.spin{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.is-no3d .real{background:#dfe9f2}
+
+/* the button at the end of the colors */
+.real-cta{border-top:1px solid var(--line);padding-top:18px}
+.real-btn{width:100%;gap:.6rem}
+.real-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.real-note{margin:.6rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
+
 /* ---------------- the panel */
 .panel{background:var(--paper);color:var(--ink);padding:clamp(22px,2.4vw,32px) clamp(20px,2.2vw,30px) 30px;display:flex;flex-direction:column;gap:24px;outline:none}
 .panel-head .eyebrow{margin-bottom:.7rem;font-size:1rem}
@@ -137,19 +176,25 @@
   .views{flex-wrap:nowrap;overflow-x:auto;right:0;left:0;top:10px;padding:0 10px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent)}
   .views::-webkit-scrollbar{display:none}
   .views button{min-height:36px;padding:0 12px;font-size:.8125rem}
-  .zoom{right:10px;bottom:10px}
-  .zoom button{width:42px;height:42px}
+  .zoom,.real-acts{right:10px;bottom:10px}
+  .zoom button,.real-acts button{width:42px;height:42px}
+  .real-views{flex-wrap:nowrap;overflow-x:auto;right:0;left:0;top:10px;padding:0 10px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent)}
+  .real-views::-webkit-scrollbar{display:none}
+  .real-views button{min-height:36px;padding:0 12px;font-size:.8125rem}
+  .real-status{bottom:12px;max-width:calc(100% - 80px);font-size:.8125rem;left:calc(50% - 22px)}
   .hint{bottom:12px;max-width:calc(100% - 80px);font-size:.8125rem;left:calc(50% - 22px)}
   .presets{gap:6px}
   .swatches{gap:8px}
 }
 @media (prefers-reduced-motion:reduce){
-  #view,.load,.hint,.views,.zoom,.tip{transition:none}
+  #view,.load,.hint,.views,.zoom,.tip,.real canvas,.real .render-tag,.real-status,.real-views button,.real-acts button{transition:none}
+  .spin{animation:none}
   .group.is-flash::before{animation:none}
   .sw,.preset,.views button,.zoom button,.show-part{transition:none}
   .sw:active,.preset:active,.views button:active,.zoom button:active,.show-part:active{transform:none}
 }
 @media (forced-colors:active){
+  .real-views button[aria-pressed="true"]{outline:3px solid CanvasText}
   .sw{forced-color-adjust:none}
   .sw[aria-checked="true"]{outline:3px solid CanvasText;outline-offset:3px}
   .preset[aria-pressed="true"]{outline:3px solid CanvasText}
@@ -170,7 +215,9 @@ html.is-embed{height:100%;background:var(--paper-2)}
 .is-embed .stage{flex:1 1 auto;min-height:180px}
 .is-embed #view{touch-action:pan-y}
 .is-embed .panel{flex:none;background:var(--paper-2);padding:12px 14px 14px;gap:10px}
-.is-embed .panel-head,.is-embed .summary,.is-embed .ctas,.is-embed .fine,.is-embed .note{display:none}
+.is-embed .panel-head,.is-embed .summary,.is-embed .ctas,.is-embed .fine,.is-embed .note,.is-embed .real-note{display:none}
+.is-embed .real-cta{border-top:0;padding-top:2px}
+.is-embed .real-btn{min-height:42px}
 .is-embed .presets-box .group-head{min-height:0;margin-bottom:.45rem}
 .is-embed .presets{gap:6px}
 .is-embed .preset{padding:5px 3px 4px}
@@ -195,8 +242,8 @@ html.is-embed{height:100%;background:var(--paper-2)}
 @media (hover:hover){.full:hover{background:#fff;border-color:rgba(20,40,62,.4);color:#14283E}}
 .full:active{transform:scale(.97)}
 .full:focus-visible{outline:2px solid #14283E;outline-offset:2px}
-.is-embed .views{right:150px}
-@media (min-width:600px){html.is-embed[lang="es"] .views{right:196px}}   /* "Pantalla completa" is 45px wider than "Full screen" */
+.is-embed .views,.is-embed .real-views{right:150px}
+@media (min-width:600px){html.is-embed[lang="es"] .views,html.is-embed[lang="es"] .real-views{right:196px}}   /* "Pantalla completa" is 45px wider than "Full screen" */
 /* the page scrolled over the model: how to zoom instead */
 .coop{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);margin:0;max-width:calc(100% - 40px);padding:10px 18px;border-radius:var(--pill);background:rgba(20,40,62,.84);color:#fff;font-size:.9375rem;font-weight:500;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s var(--ease)}
 .coop.is-on{opacity:1}
@@ -225,15 +272,15 @@ html.is-embed{height:100%;background:var(--paper-2)}
 /* a phone on its side: the stage beside the panel is narrow, so the view pills scroll in one line, as on a phone held
    upright, beside a round full-screen button */
 @media (min-width:600px) and (max-width:1023.98px) and (orientation:landscape) and (max-height:620px){
-  html.is-embed .views,html.is-embed[lang="es"] .views{flex-wrap:nowrap;overflow-x:auto;left:0;right:52px;top:10px;padding:0 10px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent)}
-  .is-embed .views::-webkit-scrollbar{display:none}
-  .is-embed .views button{min-height:36px;padding:0 12px;font-size:.8125rem}
+  html.is-embed .views,html.is-embed[lang="es"] .views,html.is-embed .real-views,html.is-embed[lang="es"] .real-views{flex-wrap:nowrap;overflow-x:auto;left:0;right:52px;top:10px;padding:0 10px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 24px),transparent)}
+  .is-embed .views::-webkit-scrollbar,.is-embed .real-views::-webkit-scrollbar{display:none}
+  .is-embed .views button,.is-embed .real-views button{min-height:36px;padding:0 12px;font-size:.8125rem}
   .is-embed .full{top:10px;right:10px;width:38px;padding:0;justify-content:center}
   .is-embed .full span{display:none}
 }
 /* a phone: the view pills scroll in the room the round full-screen button leaves */
 @media (max-width:599.98px){
-  .is-embed .views{right:52px}
+  .is-embed .views,.is-embed .real-views{right:52px}
   .full{top:10px;right:10px;width:38px;padding:0;justify-content:center}
   .full span{display:none}
 }

@@ -30,7 +30,11 @@ The five presets are the CW-2 colorways, the same as the images in `img/colorway
 - `src/viewer.js`: the three.js scene: model, lights, ground, orbit (drag, wheel and pinch zoom, double-click to
   fly), views, colour changes, picking.
 - `src/main.js`: the page: the panel, the state in the address (`#walls-door-roof-awning`, or `#cw1` to `#cw5`),
-  share and save, language, the fallback picture when WebGL is not there.
+  share and save, language, the photo-real view and its button, the fallback picture.
+- `src/real.js`: the photo-real view ("Make it photo-real", at the end of the colours): one of the 15 colorway
+  renders repainted in the visitor's colours in the browser, from the front corner, from above or from the back
+  corner. It needs `../../design/real.json` and `../../img/colorways/masks/` (see "The pictures"). Without WebGL this
+  view is the stage; if it cannot load either, the closest colorway's render shows as it is.
 - `../../design/index.html`, `../../design/design.css`: the page and its styles.
 - `../../design/unit.json`: the model: the One-bedroom model data of the CW-1 colorway tool (boxes as Float32,
   meshes quantized), unchanged.
@@ -49,10 +53,17 @@ three.js 0.187.0 and esbuild 0.25.12, pinned in `package-lock.json`. three.js is
 is kept at the end of `app.js`.
 
 After a change, raise the `?v=` number on `app.js`, `design.css` and `unit.json` in `design/index.html` (and its
-`data-v`), so browsers fetch the new files.
+`data-v`, which `real.json` and the masks follow), so browsers fetch the new files.
 
 ## The pictures
 
 `tools/colorways/make_images.py` makes the site sizes of the 15 colorway pictures (5 colorways x front, aerial,
 back) from the CW-2 finals. They are renders, not photographs, and every page that shows one labels it
 "Sidesuites render" on the picture.
+
+`tools/colorways/make_masks.py` makes what the photo-real view needs from the same finals: a mask per render
+(`img/colorways/masks/cw{n}-{angle}.png`, one grayscale strip per part, stacked) and `design/real.json` (what each
+colour looks like on each part from each camera). The view keeps each pixel's light and texture and moves its colour
+by the difference between the rendered colour and the chosen one (in Oklab). Each part has one colour none of the
+five renders wears (red walls, a light green door, the Terra Cotta roof, the Brick awning): its look is estimated
+from its swatch, so it is the least exact of the six.
