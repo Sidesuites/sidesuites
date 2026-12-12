@@ -173,6 +173,14 @@
    "z": 0
   },
   {
+   "id": "mc-wardrobe",
+   "type": "midcentury_wardrobe_two_door",
+   "x": 303.4,
+   "y": 63.0,
+   "rot": 90,
+   "z": 0
+  },
+  {
    "id": "mc-clock",
    "type": "midcentury_clock_rays",
    "x": 318.5,

@@ -134,10 +134,10 @@
    "z": 0
   },
   {
-   "id": "mc-lounge",
-   "type": "midcentury_lounge_chair",
-   "x": 365.6,
-   "y": 18.8,
+   "id": "mc-wardrobe",
+   "type": "midcentury_wardrobe_two_door",
+   "x": 372.75,
+   "y": 19.6,
    "rot": 270,
    "z": 0
   },

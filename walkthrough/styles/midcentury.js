@@ -1,7 +1,7 @@
 /* Sidesuites walkthrough: the "Mid-century modern" interior style (?style=midcentury).
    Walnut case pieces on splayed, tapered legs, a rust velvet tufted loveseat (The Cesar) or an olive tweed track-arm
    sofa (The Marcos), a moulded walnut-plywood lounge chair, a white pedestal dining table with moulded red side chairs,
-   a low walnut bed with a chevron headboard, brass and milk-glass lamps, a wood-ray wall clock, a mustard and teal
+   a low walnut bed with a chevron headboard, a walnut dresser and a two-door walnut wardrobe, brass and milk-glass lamps, a wood-ray wall clock, a mustard and teal
    canvas, an orange diamond-lattice rug and a sansevieria in an olive pot on a walnut stand.
    Every piece is drawn at the size its seller lists (the sources are kept outside this repository).
 
@@ -278,6 +278,31 @@
       [-1, 1].forEach(function (s) { p.push(box([xc + s * 3.0, yf - 0.48, za + fh * 0.62], [0.32, 0.4, 0.32], 'nickel', NI)); });
     }
     return (ITEMS.dresser_six = { label: 'Six-drawer dresser', name: 'Dresser, walnut, six drawers', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.45, spread: 6 }, parts: p, tops: [[-hw + 1, hw - 1, -hd + 1, hd - 1, H]] });
+  })();
+
+  /* ================================================================== the walnut wardrobe, 34.6 x 21.7 x 70.9
+     A walnut case on a recessed plinth: two full-height doors over the hanging rail and two wide drawers below, all
+     opened by hidden finger-pull grooves (a dark channel along the doors' inner edges and the drawers' top edges). */
+  (function () {
+    var W = 34.6, D = 21.7, H = 70.9, hw = W / 2, hd = D / 2, zp = 2.6, t = 0.75, p = [], WN = 'walnut', yf = -hd + 0.4;
+    p.push(box([0, 1.0, zp / 2], [W - 2.4, D - 3.0, zp], 'walnut_dk', NI));                                  /* recessed plinth */
+    p.push(box([0, 0, H - 0.5], [W, D, 1.0], WN, { bevel: 0.25 }));                                         /* top */
+    p.push(box([0, 0, zp + 0.4], [W, D, 0.8], WN, NI));                                                     /* bottom */
+    [-1, 1].forEach(function (s) { p.push(box([s * (hw - t / 2), 0, (zp + H) / 2], [t, D, H - zp], WN, { bevel: 0.15 })); });
+    p.push(box([0, hd - 0.3, (zp + H) / 2], [W - 2 * t, 0.6, H - zp - 1], WN, NI));                        /* back */
+    var z0 = zp + 0.85, zd = z0 + 2 * 9.6, z1 = H - 1.05;                                                   /* drawers to zd, doors above */
+    p.push(box([0, -hd + 1.2, (z0 + z1) / 2], [W - 2 * t, 0.4, z1 - z0], 'groove', NI));                   /* the reveal behind the fronts */
+    [0, 1].forEach(function (i) {                                                                           /* two drawers */
+      var za = z0 + i * 9.6;
+      p.push(box([0, yf, za + 4.55], [W - 2 * t - 0.2, 0.8, 9.1], WN, { bevel: 0.08, icon: false }));
+      p.push(box([0, yf - 0.05, za + 9.1 + 0.18], [W - 2 * t - 3, 0.85, 0.42], 'walnut_dk', NI));           /* finger groove */
+    });
+    [-1, 1].forEach(function (s) {                                                                          /* two doors */
+      var xc = s * (W - 2 * t) / 4;
+      p.push(box([xc, yf, (zd + 0.3 + z1) / 2], [(W - 2 * t) / 2 - 0.2, 0.8, z1 - zd - 0.3], WN, { bevel: 0.08, icon: false }));
+      p.push(box([s * 0.55, yf - 0.05, zd + 0.3 + (z1 - zd) * 0.55], [0.45, 0.85, 22], 'walnut_dk', NI));  /* finger groove */
+    });
+    ITEMS.wardrobe_two_door = { label: 'Wardrobe', name: 'Wardrobe, walnut, two doors over two drawers', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.5, spread: 6 }, parts: p };
   })();
 
   /* ================================================================== the walnut queen bed, 62 x 82 x 38
