@@ -1,8 +1,9 @@
 /* Sidesuites walkthrough: the "Mid-century modern" interior style (?style=midcentury).
    Walnut case pieces on splayed, tapered legs, a rust velvet tufted loveseat (The Cesar) or an olive tweed track-arm
    sofa (The Marcos), a moulded walnut-plywood lounge chair, a white pedestal dining table with moulded red side chairs,
-   a low walnut bed with a chevron headboard, a walnut dresser and a two-door walnut wardrobe, brass and milk-glass lamps, a wood-ray wall clock, a mustard and teal
-   canvas, an orange diamond-lattice rug and a sansevieria in an olive pot on a walnut stand.
+   a low walnut bed with a chevron headboard, a walnut dresser and a two-door walnut wardrobe, brass and milk-glass
+   lamps, a wood-ray wall clock, a mustard and teal canvas, an orange diamond-lattice rug and a sansevieria in an olive
+   pot on a walnut stand.
    Every piece is drawn at the size its seller lists (the sources are kept outside this repository).
 
    How it plugs in: like decor.js, it adds its pieces and materials to the catalog's own tables (SSCatalog.ITEMS and
