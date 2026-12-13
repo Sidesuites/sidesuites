@@ -1,7 +1,13 @@
 {
  "unit": "studio",
  "v": 2,
- "start": [198, 20, 320, 92, -10],
+ "start": [
+  198,
+  20,
+  320,
+  92,
+  -10
+ ],
  "stops": {
   "kit": [
    92,
@@ -140,26 +146,26 @@
    "rot": 90
   },
   {
-   "id": "swedish_armchair",
-   "type": "swedish_armchair_bentwood",
-   "x": 367.12,
-   "y": 21.62,
+   "id": "swedish_wardrobe",
+   "type": "swedish_wardrobe",
+   "x": 371.64,
+   "y": 18.77,
    "z": 0,
    "rot": 270
   },
   {
-   "id": "swedish_armchair_skin",
-   "type": "swedish_sheepskin",
-   "x": 352,
-   "y": 30,
+   "id": "swedish_armchair",
+   "type": "swedish_armchair_bentwood",
+   "x": 334,
+   "y": 19,
    "z": 0,
-   "rot": 90
+   "rot": 180
   },
   {
    "id": "swedish_floor_lamp",
    "type": "swedish_lamp_floor",
-   "x": 343,
-   "y": 7.5,
+   "x": 355.4,
+   "y": 6.5,
    "z": 0,
    "rot": 0
   },

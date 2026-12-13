@@ -336,6 +336,36 @@
       shape: 'rect', shadow: shadowOf(0.5, 5), parts: parts, tops: [[-hw, hw, -hd, hd, H]] });
   })();
 
+  /* ================================================================== armoire: two doors over two drawers, full-width clothes rod, mahogany, 31.5 x 20.79 x 72.05 */
+  (function () {
+    var W = 31.5, D = 20.79, H = 72.05, hw = W / 2, hd = D / 2, M = 'victorian_mahogany', MD = 'victorian_cherry_dk', B = 'victorian_brass_old', parts = [];
+    parts.push(box([0, 0, H - 0.6], [W, D, 1.2], M, { bevel: 0.3 }));                                   /* the top and its cornice */
+    parts.push(box([0, 0.2, H - 1.75], [W - 0.8, D - 0.5, 1.1], MD, { bevel: 0.25 }));
+    parts.push(box([0, 0.35, (3.2 + H - 2.3) / 2], [W - 1.4, D - 0.9, H - 2.3 - 3.2], M, { bevel: 0.2 }));
+    parts.push(box([0, 0.2, 1.6], [W - 0.6, D - 0.6, 3.2], MD, { bevel: 0.2 }));                       /* the kick base */
+    parts.push(ext([[-hw + 0.6, 3.2], [-hw + 0.6, 1.9], [-6, 2.2], [-3, 1.5], [0, 1.2], [3, 1.5], [6, 2.2], [hw - 0.6, 1.9], [hw - 0.6, 3.2]], -hd + 0.15, -hd + 0.6, M, { plane: 'xz', bevel: 0.1, icon: false }));
+    var yf = -hd + 0.45, z0 = 3.6, dz = 8.6, k;
+    for (k = 0; k < 2; k++) {                                                                               /* the two drawers */
+      var zc = z0 + k * (dz + 0.3) + dz / 2;
+      parts.push(box([0, yf, zc], [W - 2.2, 0.7, dz], M, { bevel: 0.18 }));
+      parts.push(box([0, yf - 0.32, zc], [W - 6.0, 0.15, dz - 2.6], MD, { bevel: 0.1, icon: false }));
+      [-6.5, 6.5].forEach(function (x) { parts.push(ball([x, yf - 0.55, zc], [0.5, 0.45, 0.5], B, { seg: 10, lat: 6, icon: false })); });
+    }
+    var dz0 = z0 + 2 * dz + 0.6 + 0.4, dz1 = H - 2.6, dh = dz1 - dz0, dw = (W - 2.2) / 2 - 0.15;      /* the two doors, each with a raised arched panel */
+    [-1, 1].forEach(function (s) {
+      var xc = s * (dw / 2 + 0.15);
+      parts.push(box([xc, yf, dz0 + dh / 2], [dw, 0.75, dh], M, { bevel: 0.2 }));
+      var pw = dw - 3.4, pz0 = dz0 + 2.0, pz1 = dz1 - 2.0, pts = [[-pw / 2, pz0], [pw / 2, pz0], [pw / 2, pz1 - 3.0]], i;
+      for (i = 0; i <= 12; i++) { var t = i / 12, ang = Math.PI * t; pts.push([pw / 2 * Math.cos(ang), pz1 - 3.0 + 3.0 * Math.sin(ang)]); }
+      pts.push([-pw / 2, pz1 - 3.0]);
+      parts.push(ext(pts.map(function (q) { return [q[0] + xc, q[1]]; }), yf - 0.55, yf - 0.37, MD, { plane: 'xz', bevel: 0.12, icon: false }));
+      parts.push(ball([s * 1.3, yf - 0.62, dz0 + dh * 0.45], [0.48, 0.45, 0.48], B, { seg: 10, lat: 6, icon: false }));
+    });
+    parts.push(box([0, yf - 0.05, dz0 + dh / 2], [0.25, 0.7, dh], MD, { icon: false }));                 /* the meeting stile */
+    item('victorian_armoire', { label: 'Armoire, two doors and two drawers, mahogany', name: 'Armoire, two doors and two drawers, mahogany', w: W, d: D, h: H, fit: true,
+      shape: 'rect', shadow: shadowOf(0.5, 5), parts: parts });
+  })();
+
   /* ================================================================== the bed: queen, iron scrollwork, turned cherry posts, 64.5 x 87 x 43.7 */
   (function () {
     var W = 64.5, D = 87, H = 43.7, HF = 31.5, hw = W / 2, hd = D / 2, Ch = 'victorian_cherry', Br = 'victorian_bronze', parts = [], i;

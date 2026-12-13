@@ -242,6 +242,36 @@
     ITEMS.japanese_table_lamp = { label: 'Table lamp', name: 'Paper-look table lamp', w: 8, d: 8, h: 10, shape: 'circle', shadow: { k: 0.3, spread: 2 }, parts: P, sits: true, light: { z: 5.5, lm: 120, glow: true } };
   })();
 
+  /* ------------------------------------------------------------------ wardrobe: 38.75 W x 23.625 D x 74.75 H, light oak,
+     two sliding doors with recessed framed panels over two external drawers with finger cuts, on a recessed plinth;
+     a hanging rail and shelves inside (closed doors show only the fronts) */
+  (function () {
+    var W = 38.75, D = 23.625, H = 74.75, hw = W / 2, hd = D / 2, P = [], wd = 'japanese_oak', zp = 2.4, g = 0.25;
+    P.push(box([0, 0.6, zp / 2], [W - 2.5, D - 2.5, zp], 'japanese_shadow', NI));
+    P.push(box([0, 0.6, (zp + H) / 2], [W, D - 1.2, H - zp], wd, { bevel: 0.25 }));
+    /* the two external drawers along the bottom */
+    var dh = 8.5, dz0 = zp + 0.5, fw = (W - 1.0 - g) / 2, i;
+    for (i = 0; i < 2; i++) {
+      var cx = -hw + 0.5 + fw / 2 + i * (fw + g);
+      P.push(box([cx, -hd + 0.4, dz0 + dh / 2], [fw, 0.8, dh], wd, { bevel: 0.1, icon: false }));
+      P.push(box([cx, -hd - 0.005, dz0 + dh - 0.45], [fw * 0.42, 0.02, 0.7], 'japanese_shadow', NI));
+    }
+    /* the two sliding doors on their tracks, one just in front of the other, each a frame round a recessed panel */
+    var z0 = dz0 + dh + g + 0.3, z1 = H - 0.5, dhh = z1 - z0, cz = (z0 + z1) / 2, dw = W / 2 - 0.3, fr = 2.2;
+    P.push(box([0, -hd + 1.1, z0 - 0.2], [W - 1, 0.6, 0.4], 'japanese_shadow', NI));   /* the bottom track */
+    [[-1, -hd + 0.9], [1, -hd + 0.1]].forEach(function (q) {
+      var x = q[0] * (dw / 2 + 0.05), y = q[1];
+      P.push(box([x, y + 0.4, cz], [dw, 0.4, dhh], wd, { bevel: 0.06, icon: false }));            /* recessed panel */
+      P.push(box([x, y + 0.15, z1 - fr / 2], [dw, 0.5, fr], wd, { bevel: 0.08, icon: false }));   /* frame: top */
+      P.push(box([x, y + 0.15, z0 + fr / 2], [dw, 0.5, fr], wd, { bevel: 0.08, icon: false }));   /* frame: bottom */
+      P.push(box([x - dw / 2 + fr / 2, y + 0.15, cz], [fr, 0.5, dhh], wd, { bevel: 0.08, icon: false }));
+      P.push(box([x + dw / 2 - fr / 2, y + 0.15, cz], [fr, 0.5, dhh], wd, { bevel: 0.08, icon: false }));
+      /* the long finger pull let into the inner stile */
+      P.push(box([x - q[0] * (dw / 2 - fr / 2), y - 0.105, cz], [0.5, 0.02, 14], 'japanese_shadow', NI));
+    });
+    ITEMS.japanese_wardrobe = { label: 'Wardrobe', name: 'Oak wardrobe, sliding doors', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.55, spread: 6 }, parts: P };
+  })();
+
   /* ------------------------------------------------------------------ chest of drawers: 54.5 W x 18.875 D x 34.375 H,
      light oak, six drawers in two columns of three with a finger cut along each front's top edge, on a recessed plinth */
   (function () {

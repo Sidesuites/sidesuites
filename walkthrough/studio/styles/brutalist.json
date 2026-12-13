@@ -106,14 +106,6 @@
    "ly": 0
   },
   {
-   "id": "floor_lamp",
-   "type": "brutalist_flamp_tube",
-   "x": 309.6,
-   "y": 128.5,
-   "z": 0,
-   "rot": 0
-  },
-  {
    "id": "olive",
    "type": "brutalist_plant_olive",
    "x": 375.6,
@@ -168,8 +160,16 @@
   {
    "id": "chest",
    "type": "brutalist_chest_oak",
-   "x": 341,
+   "x": 320.2,
    "y": 124,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "id": "wardrobe",
+   "type": "brutalist_wardrobe_blk",
+   "x": 351.6,
+   "y": 122.938,
    "z": 0,
    "rot": 0
   }

@@ -173,6 +173,14 @@
    "z": 27.5
   },
   {
+   "id": "swedish_wardrobe",
+   "type": "swedish_wardrobe",
+   "x": 304.51,
+   "y": 62.12,
+   "z": 0,
+   "rot": 90
+  },
+  {
    "id": "swedish_dresser",
    "type": "swedish_dresser",
    "x": 315.25,

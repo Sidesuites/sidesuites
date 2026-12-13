@@ -56,6 +56,9 @@
     cabin_pine_alt: { color: '#5e412b', rough: 0.66, metal: 0, env: 0.1, wood: 1 },       /* the same, a board a shade darker */
     cabin_table: { color: '#75553a', rough: 0.6, metal: 0, env: 0.12, wood: 1 },          /* antique pine dining table */
     cabin_table_alt: { color: '#684a31', rough: 0.62, metal: 0, env: 0.12, wood: 1 },
+    cabin_armoire: { color: '#57391f', rough: 0.6, metal: 0, env: 0.12, wood: 1 },        /* walnut-brown wardrobe, oak grain */
+    cabin_armoire_alt: { color: '#4b311c', rough: 0.64, metal: 0, env: 0.1, wood: 1 },
+    cabin_armoire_in: { color: '#2a1d13', rough: 0.8, metal: 0, env: 0.05, wood: 1 },    /* shadowed board grooves */
     cabin_walnut: { color: '#4a2f20', rough: 0.5, metal: 0, env: 0.15, wood: 1 },          /* walnut-finish chairs */
     cabin_round: { color: '#5b3e29', rough: 0.58, metal: 0, env: 0.12, wood: 1 },          /* round coffee table */
     cabin_slab: { color: '#5d3a22', rough: 0.42, metal: 0, env: 0.2, wood: 1 },            /* the slab's top, walnut-toned acacia */
@@ -201,6 +204,53 @@
   }
   C.ITEMS.cabin_nightstand = { label: 'Nightstand, two drawers', w: 22, d: 15.75, h: 26.5, shape: 'rect', shadow: { k: 0.5, spread: 4 }, parts: drawers(22, 15.75, 26.5, 1, 2, 'cabin_pine') };
   C.ITEMS.cabin_dresser = { label: 'Dresser, six drawers', w: 52, d: 15.75, h: 32.75, shape: 'rect', shadow: { k: 0.55, spread: 4 }, parts: drawers(52, 15.75, 32.75, 2, 3, 'cabin_pine') };
+
+  /* ------------------------------------------------------------------ wardrobe, 31.5 x 19.69 x 74.41
+     Two framed board doors over a hanging rail, three wide drawers below, a cornice on top, short feet,
+     drop-ring iron pulls */
+  (function () {
+    var W = 31.5, D = 19.69, H = 74.41, hw = W / 2, hd = D / 2, P = 'cabin_armoire', A = 'cabin_armoire_alt', parts = [];
+    var fz = 3.2, ct = 2.6, yf = -hd + 1.2, i;
+    function ring(x, z, r) {                                                    /* a drop ring on a small round rose */
+      parts.push(box([x, yf - 0.85, z], [1.3, 0.35, 1.3], 'cabin_iron', { bevel: 0.15, icon: false }));
+      var pts = [], n = 12, k, a;
+      for (k = 0; k <= n; k++) { a = -Math.PI / 2 + 2 * Math.PI * k / n; pts.push([x + r * Math.cos(a), yf - 1.15, z - r + r * Math.sin(a) - 0.2]); }
+      parts.push(tube(pts, 0.14, 'cabin_iron', { icon: false, seg: 6 }));
+    }
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {               /* short turned feet */
+      parts.push(lathe(q[0] * (hw - 1.6), q[1] * (hd - 1.6), [[0, 0], [1.0, 0], [1.15, 0.9], [1.4, 2.2], [1.5, fz], [0, fz]], P, NF));
+    });
+    parts.push(box([0, 0, fz + 1.0], [W - 0.4, D - 0.4, 2.0], A, { bevel: 0.2 }));                         /* plinth */
+    parts.push(box([0, 0.35, (fz + 2 + H - ct) / 2], [W - 1.0, D - 1.6, H - ct - fz - 2], P, { bevel: 0.1 })); /* the case */
+    parts.push(box([0, 0, H - ct + 0.7], [W - 0.4, D - 0.4, 1.4], A, { bevel: 0.2 }));                      /* cornice, stepped */
+    parts.push(box([0, 0, H - 0.6], [W, D, 1.2], P, { bevel: 0.3 }));
+    [-1, 1].forEach(function (sx) {                                                                           /* front stiles of the case */
+      parts.push(box([sx * (hw - 1.15), yf + 0.05, (fz + 2 + H - ct) / 2], [1.5, 0.5, H - ct - fz - 2], P, { bevel: 0.12, icon: false }));
+    });
+    /* three drawers */
+    var dz0 = fz + 2.3, dz1 = 28.6, dh = (dz1 - dz0) / 3, dw = W - 3.4;
+    for (i = 0; i < 3; i++) {
+      var cz = dz0 + dh * (i + 0.5);
+      parts.push(box([0, yf - 0.3, cz], [dw, 0.7, dh - 0.4], i % 2 ? A : P, { bevel: 0.15, icon: false }));
+      parts.push(box([0, yf - 0.7, cz], [dw - 2.4, 0.15, dh - 2.6], i % 2 ? P : A, { bevel: 0.05, icon: false })); /* a flat fielded panel */
+      ring(-dw / 4, cz + 1.0, 0.75); ring(dw / 4, cz + 1.0, 0.75);
+    }
+    parts.push(box([0, yf - 0.15, dz1 + 0.6], [W - 2.2, 0.6, 1.2], P, { bevel: 0.12, icon: false }));     /* mid rail */
+    /* two doors, framed, with board grooves in the field */
+    var oz0 = dz1 + 1.4, oz1 = H - ct - 0.4, oh = oz1 - oz0, ow = (W - 3.4) / 2 - 0.1, fr = 2.4;
+    [-1, 1].forEach(function (sx) {
+      var cx = sx * (ow / 2 + 0.1), cz = (oz0 + oz1) / 2, k;
+      parts.push(box([cx, yf - 0.2, cz], [ow, 0.6, oh], A, { bevel: 0.1, icon: false }));                  /* the field */
+      parts.push(box([cx - (ow - fr) / 2, yf - 0.6, cz], [fr, 0.5, oh], P, { bevel: 0.15, icon: false }));  /* stiles */
+      parts.push(box([cx + (ow - fr) / 2, yf - 0.6, cz], [fr, 0.5, oh], P, { bevel: 0.15, icon: false }));
+      parts.push(box([cx, yf - 0.6, oz1 - fr / 2], [ow - 2 * fr, 0.5, fr], P, { bevel: 0.15, icon: false })); /* rails */
+      parts.push(box([cx, yf - 0.6, oz0 + fr / 2], [ow - 2 * fr, 0.5, fr], P, { bevel: 0.15, icon: false }));
+      parts.push(box([cx, yf - 0.6, cz], [ow - 2 * fr, 0.5, fr * 0.8], P, { bevel: 0.15, icon: false }));    /* lock rail */
+      for (k = 1; k < 3; k++) parts.push(box([cx - (ow - 2 * fr) / 2 + k * (ow - 2 * fr) / 3, yf - 0.52, cz], [0.18, 0.1, oh - 2 * fr], 'cabin_armoire_in', NF));
+      ring(sx * 1.6, cz + 4.5, 0.85);
+    });
+    C.ITEMS.cabin_wardrobe = { label: 'Wardrobe, two doors and three drawers', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.6, spread: 5 }, parts: parts };
+  })();
 
   /* ------------------------------------------------------------------ pine dining table, 46 x 30 x 30
      Five boards on a deep apron and turned legs */

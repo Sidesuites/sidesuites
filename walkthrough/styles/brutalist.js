@@ -145,6 +145,26 @@
       shadow: { k: 0.55, spread: 5 }, parts: parts, tops: [[-hw, hw, -hd, hd, H]] });
   })();
 
+  /* ------------------------------------------------------------------ wardrobe: a plain black-brown block, two slab doors with routed finger grips,
+     a hanging rail and a shelf inside, on a low recessed plinth (31.125 x 21.625 x 69.25) */
+  (function () {
+    var W = 31.125, D = 21.625, H = 69.25, hw = W / 2, hd = D / 2, t = 0.75, pz = 2.75, B = 'brutalist_oak_blk', parts = [];
+    parts.push(box([0, 0.6, pz / 2], [W - 1.6, D - 2.4, pz], 'brutalist_shadow'));                         /* the plinth, set back */
+    parts.push(box([0, 0.4, H - t / 2], [W, D - 0.8, t], B, { bevel: 0.1 }));                               /* top */
+    [-1, 1].forEach(function (s) { parts.push(box([s * (hw - t / 2), 0.4, pz + (H - pz - t) / 2], [t, D - 0.8, H - pz - t], B, { bevel: 0.08 })); });
+    parts.push(box([0, 0.4, pz + t / 2], [W - 2 * t, D - 0.8, t], B));                                        /* bottom */
+    parts.push(box([0, hd - 0.3, pz + (H - pz) / 2], [W - 2 * t, 0.6, H - pz - t], B, { inner: true }));     /* back */
+    parts.push(box([0, 0.3, H - 13.5], [W - 2 * t, D - 1.6, t], B, { inner: true }));                       /* the shelf */
+    parts.push(tube([[-hw + t, 0.5, H - 16.5], [hw - t, 0.5, H - 16.5]], 0.5, 'brutalist_socket', { seg: 10, icon: false }));   /* the rail */
+    var dw = (W - 0.25) / 2, dh = H - pz - 0.25;
+    [-1, 1].forEach(function (s) {
+      parts.push(box([s * (dw / 2 + 0.06), -hd + 0.4, pz + 0.12 + dh / 2], [dw - 0.12, 0.75, dh], B, { bevel: 0.08 }));   /* the door */
+      parts.push(box([s * 0.55, -hd + 0.0, pz + 0.12 + dh * 0.52], [0.7, 0.06, 14], 'brutalist_shadow', { icon: false }));   /* the routed grip */
+    });
+    add('brutalist_wardrobe_blk', { name: 'Wardrobe, two doors, plain block, black-brown, hanging rail', w: W, d: D, h: H, shape: 'rect',
+      shadow: { k: 0.6, spread: 5 }, parts: parts });
+  })();
+
   /* ------------------------------------------------------------------ dining: round concrete pedestal table (32 diam x 29.5) */
   (function () {
     var R = 16, H = 29.5, K = 'brutalist_conc', parts = [];

@@ -284,6 +284,27 @@
       tops: [[-hw, hw, -hd, hd, H]] });
   })();
 
+  /* ------------------------------------------------------------------ wardrobe, two doors, warm white, with a clothes rail inside (32 1/4 x 23 5/8 x 76 3/8)
+     a painted carcass on a recessed base, a shallow cornice, two full-height doors with framed panels and round knobs */
+  (function () {
+    var W = 32.25, D = 23.625, H = 76.375, hw = W / 2, hd = D / 2, parts = [], M = 'swedish_wash', zb = 3.0, zt = H - 1.6, yf = -hd + 0.9;
+    parts.push(box([0, 0.6, zb / 2], [W - 1.6, D - 2.4, zb], 'swedish_wash_in', { icon: false }));                  /* recessed base */
+    parts.push(box([0, 0.4, (zb + zt) / 2], [W - 0.6, D - 1.6, zt - zb], M, { bevel: 0.15 }));                      /* carcass */
+    parts.push(box([0, 0, H - 0.8], [W, D, 1.6], M, { bevel: 0.3 }));                                              /* cornice */
+    parts.push(box([0, -0.2, H - 2.0], [W - 0.4, D - 0.6, 0.8], M, { bevel: 0.2, icon: false }));
+    var dw = (W - 1.4) / 2, dz0 = zb + 0.4, dz1 = zt - 0.4, mid = dz0 + (dz1 - dz0) * 0.62;
+    [-1, 1].forEach(function (sx) {
+      var cx = sx * (dw / 2 + 0.12);
+      parts.push(box([cx, yf - 0.35, (dz0 + dz1) / 2], [dw - 0.1, 0.8, dz1 - dz0], M, { bevel: 0.15 }));             /* door */
+      [[dz0 + 3.0, mid - 1.5], [mid + 1.5, dz1 - 3.0]].forEach(function (z) {                                      /* two framed panels on each door */
+        parts.push(box([cx, yf - 0.8, (z[0] + z[1]) / 2], [dw - 5.2, 0.1, z[1] - z[0]], 'swedish_wash_in', { icon: false }));
+        parts.push(box([cx, yf - 0.85, (z[0] + z[1]) / 2], [dw - 5.8, 0.12, z[1] - z[0] - 0.6], M, { icon: false }));
+      });
+      parts.push(ball([sx * 1.9, yf - 1.3, mid], [0.7, 0.55, 0.7], 'swedish_knob', { seg: 12, lat: 6, icon: false }));
+    });
+    put('swedish_wardrobe', { name: 'Wardrobe, two doors, warm white', w: W, d: D, h: H, shape: 'rect', shadow: { k: 0.55, spread: 5 }, parts: parts });
+  })();
+
   /* ------------------------------------------------------------------ floor lamp, a slim white fabric column (7 dia x 54) */
   (function () {
     var R = 3.5, H = 54, parts = [];
