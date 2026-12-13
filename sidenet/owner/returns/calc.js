@@ -4,7 +4,8 @@
    The math, month by month from the day the loan closes:
    - Loan = (all-in cost - cash from pocket) + closing costs, fixed payment over the term.
    - Loan payments start right away; rent starts after the build months. Those payments are part of what the owner puts in.
-   - Each rent month: rent - empty weeks - Sidenet fee - property tax - insurance - upkeep - utilities (if included) - loan payment.
+   - Each rent month: rent - empty weeks - property tax - insurance - upkeep - utilities (if included) - loan payment.
+     (The Sidenet fee is not set yet, so fee is 0 and no fee line shows; a fee above 0 adds the line back.)
    - Rent grows by rentGrowth and costs by costGrowth once a year. The loan payment stays fixed.
    - "Money back" = the first month the running total of everything paid and earned is back to zero.
    - "Counting the loan paid down" adds the principal paid, which is the owner's equity.
@@ -21,7 +22,7 @@
     cesar: { name: 'The Cesar', kind: 'studio', beds: 0, price: 89999, cost: 125000, util: 95 },
     marcos: { name: 'The Marcos', kind: 'one bedroom', beds: 1, price: 99999, cost: 140000, util: 110 }
   };
-  var BASE = { zip: '', model: 'marcos', county: 'miami-dade', cost: 140000, cash: 10000, rate: 8.5, term: 20, closing: 2, build: 4, taxPct: 1.4, insurance: 1200, upkeep: 100, vacancy: 5, fee: 3, utilIncluded: false, util: 110, rentGrowth: 2, costGrowth: 3 };
+  var BASE = { zip: '', model: 'marcos', county: 'miami-dade', cost: 140000, cash: 10000, rate: 8.5, term: 20, closing: 2, build: 4, taxPct: 1.4, insurance: 1200, upkeep: 100, vacancy: 5, fee: 0, utilIncluded: false, util: 110, rentGrowth: 2, costGrowth: 3 };
 
   function typicalRent(county, model, utilIncluded, util) {
     var gross = FMR[county][MODELS[model].beds];
@@ -240,7 +241,7 @@
       var m1 = R.month1, keep = m1.profit, back = dur(R.beCash), backEq = dur(R.beEq), y5 = R.at(5), y10 = R.at(10), m = MODELS[o.model];
       var put = R.mostIn > R.cashIn + 1 ? R.mostIn : R.cashIn;
       el.querySelector('[data-hero]').innerHTML = keep >= 0
-        ? '<div class="k">You keep each month, year one</div><div class="v num">' + usd(keep) + '</div><p>After the loan payment, property tax, insurance, upkeep, empty weeks and the Sidenet fee. That’s <b>' + usd(R.years[0].profit) + '</b> in your first year, on <b>' + usd(put) + '</b> from your pocket.</p>'
+        ? '<div class="k">You keep each month, year one</div><div class="v num">' + usd(keep) + '</div><p>After the loan payment, property tax, insurance, upkeep' + (o.fee ? ', empty weeks and the Sidenet fee' : ' and empty weeks') + '. That’s <b>' + usd(R.years[0].profit) + '</b> in your first year, on <b>' + usd(put) + '</b> from your pocket.</p>'
         : '<div class="k">You add each month, year one</div><div class="v num neg">' + usd(-keep) + '</div><p>At this rent the costs are higher than the rent for now. A rent closer to the typical <b>' + usd(L.fmr - L.util) + '</b>, a longer loan or more cash up front turns it around. Rent rises each year and the loan payment doesn’t, so it gets better with time.</p>';
       el.querySelector('[data-tiles]').innerHTML =
         tile('Your money back', back || 'Not in ' + R.horizon + ' years', back ? 'after the renter moves in. You put in ' + usd(R.cashIn) + ': ' + usd(Math.min(o.cash, o.cost)) + ' cash' + (o.build && R.loan ? ' + ' + o.build + ' loan payment' + (o.build > 1 ? 's' : '') + ' while it’s built' : '') + '.' + (R.mostIn > R.cashIn + 1 ? ' The early months add ' + usd(R.mostIn - R.cashIn) + ' more.' : '') : 'At this rent the cash never comes back. Try a higher rent or a longer loan.') +
@@ -260,7 +261,8 @@
     function bar(box, m1, o) {
       var parts = [['Loan payment', m1.loan], ['Property tax', m1.tax], ['Insurance', m1.insurance], ['Upkeep and repairs', m1.upkeep]];
       if (o.utilIncluded) parts.push(['Utilities', m1.util]);
-      parts.push(['Empty weeks (' + F.pct(o.vacancy) + ')', m1.empty], ['Sidenet fee (' + o.fee + '%)', m1.fee]);
+      parts.push(['Empty weeks (' + F.pct(o.vacancy) + ')', m1.empty]);
+      if (o.fee) parts.push(['Sidenet fee (' + o.fee + '%)', m1.fee]);
       var cost = parts.reduce(function (s, p) { return s + p[1]; }, 0), keep = m1.rent - cost, total = Math.max(m1.rent, cost);
       var segs = parts.map(function (p) { return '<i style="flex-grow:' + (p[1] / total).toFixed(4) + '" title="' + esc(p[0]) + ' ' + usd(p[1]) + '"></i>'; }).join('') + (keep > 0 ? '<i class="keep" style="flex-grow:' + (keep / total).toFixed(4) + '" title="You keep ' + usd(keep) + '"></i>' : '');
       box.innerHTML = '<div class="rc-bar" role="img" aria-label="Of ' + usd(m1.rent) + ' rent, ' + parts.map(function (p) { return p[0] + ' ' + usd(p[1]); }).join(', ') + (keep >= 0 ? ', you keep ' + usd(keep) : '; costs are ' + usd(-keep) + ' more than the rent') + '.">' + segs + '</div>' +

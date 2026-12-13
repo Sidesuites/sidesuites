@@ -9,8 +9,9 @@
   function day(iso) { var d = iso.split('-'); return MONTHS[+d[1] - 1] + ' ' + (+d[2]); }
   function month(period) { return LONG[+period.slice(5, 7) - 1]; }
   function monthYear(period) { return MONTHS[+period.slice(5, 7) - 1] + ' ' + period.slice(0, 4); }
-  function feeRow(s) { // the Sidenet fee line, or the free year from an owner invite
+  function feeRow(s) { // the Sidenet fee line, or the free year from an owner invite; none while the fee is not set
     return s.free ? '<div class="split"><span>Sidenet fee · free through ' + monthYear(s.freeTo) + '</span><b class="num plus">$0</b></div>'
+      : !s.rate ? ''
       : '<div class="split"><span>Sidenet fee (' + Math.round(s.rate * 100) + '%)</span><b class="num">−' + usd(s.fee) + '</b></div>';
   }
 
@@ -443,7 +444,7 @@
     }).join('') + '</ul>';
   }
   function oUnits() {
-    return head('Units', 'What each Sidesuites ADU earns, after the Sidenet fee.') + SN.units().map(function (u) {
+    return head('Units', 'What each Sidesuites ADU earns.') + SN.units().map(function (u) {
       var r = u.renterId && SN.renter(u.renterId), s = SN.split(u), c = SN.cap(u);
       return '<div class="card"><div class="rent-top"><div><div style="font-weight:600;font-size:1.125rem">' + esc(u.model) + ' · ' + esc(u.label) + '</div><div class="rent-sub">' + esc(u.area) + ' · ' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div></div>' + (r ? '<span class="pill ok">Rented</span>' : '<span class="pill mute">Vacant</span>') + '</div>' +
         '<div style="margin-top:1rem"><div class="split"><span>Rent</span><b class="num">' + usd(s.rent) + '</b></div>' +
@@ -463,14 +464,15 @@
       '<ul class="rows" style="margin-bottom:1rem"><li><label class="row" for="util-inc"><span class="ic">' + ic('bolt') + '</span><span class="main"><span class="t">Utilities included</span><span class="s">Electric and water are in the rent</span></span><span class="switch"><input id="util-inc" type="checkbox"' + (ut.included ? ' checked' : '') + '><span></span></span></label></li></ul>' +
       '<div class="field" id="util-field"' + (ut.included ? ' hidden' : '') + '><label for="util-in">Renter pays for utilities, about</label><div class="money"><span aria-hidden="true">$</span><input id="util-in" type="number" inputmode="numeric" min="0" step="5" value="' + (ut.estimate || '') + '" placeholder="95"></div></div>' +
       '<p class="note" id="rent-help"></p>' +
-      '<div class="split"><span id="rent-fee-k"></span><b class="num" id="rent-fee"></b></div><div class="split total"><span>You get each month</span><b class="num" id="rent-net"></b></div>' +
+      '<div class="split" id="rent-fee-row"><span id="rent-fee-k"></span><b class="num" id="rent-fee"></b></div><div class="split total"><span>You get each month</span><b class="num" id="rent-net"></b></div>' +
       '<button class="btn btn-primary btn-wide" type="button" data-act="save-rent" style="margin-top:1rem">Save rent</button>');
     var input = $('#rent-in'), err = $('#rent-err'), inc = $('#util-inc'), uin = $('#util-in');
     var util = function () { return { included: inc.checked, estimate: inc.checked ? 0 : Math.round(+uin.value || 0) }; };
     var upd = function () {
       $('#util-field').hidden = inc.checked;
       var n = Math.round(+input.value || 0), s = SN.split(n), c = SN.cap({ zip: u.zip, kind: u.kind, utilities: util() });
-      $('#rent-fee-k').textContent = s.free ? 'Sidenet fee · free through ' + monthYear(s.freeTo) : 'Sidenet fee (' + Math.round(s.rate * 100) + '%)';
+      $('#rent-fee-row').hidden = !s.free && !s.rate;
+      $('#rent-fee-k').textContent = s.free ? 'Sidenet fee · free through ' + monthYear(s.freeTo) : 'Sidenet fee (' + Math.round((s.rate || 0) * 100) + '%)';
       $('#rent-fee').textContent = s.free ? '$0' : '−' + usd(s.fee); $('#rent-net').textContent = usd(s.net);
       if (c) $('#rent-help').innerHTML = '<b style="color:var(--text)">Up to ' + usd(c.cap) + (c.utilities ? ' + ' + usd(c.utilities) + ' utilities' : ', utilities included') + '.</b> Rent plus utilities stays at or under ' + usd(c.gross) + ', ' + (c.floored ? '30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + '). HUD\u2019s typical rent for ' + c.zip + ' (' + usd(c.byZip) + ') is too low to cover a new Sidesuites home, so it isn\u2019t used' : 'the lower of 30% of income at ' + c.pct + '% of area median in ' + c.county + ' (' + usd(c.byIncome) + ') and HUD\u2019s typical rent for a ' + (c.bedrooms ? 'one bedroom' : 'studio') + ' in ' + c.zip + (c.byZip ? ' (' + usd(c.byZip) + ')' : '')) + '. It updates when HUD publishes new numbers.';
       var over = c && n > c.cap; input.setAttribute('aria-invalid', over ? 'true' : 'false');

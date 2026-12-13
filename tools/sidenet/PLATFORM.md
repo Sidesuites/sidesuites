@@ -90,7 +90,7 @@ What carries over to Sidenet: rent collected in one pool and paid out by rules (
 
 ## Decided Dec 7, 2026
 
-- **Sidenet fee:** 3% of rent, charged to the owner (stand-in).
+- **Sidenet fee:** a share of rent, charged to the owner. The amount is not decided yet (Dec 13), so the site, the app and the returns calculator show no fee and take none (`NETWORK_FEE = null` in `sidenet/app/store.js`, `fee: 0` in `calc.js`).
 - **Affordability:** 100% of area median income, utilities counted (see above). *Changed later on Dec 7: 80% plus a ZIP code limit; see below.*
 - **Due date and on time:** rent is due each month on the day of the month the lease was signed; paid on or before that day is on time. Short months use their last day. Owner payouts go out the day after.
 - **Invite reward:** $100 off the inviter's next rent when someone they invited signs a Sidenet lease. Paid by Sidesuites; the owner still gets full rent. Rewards stack. *Flagged Dec 7: conflicts with Florida s. 475.25(1)(h); see "Owner invite reward" below.*
@@ -106,7 +106,7 @@ What carries over to Sidenet: rent collected in one pool and paid out by rules (
 - **Rent:** defaults to HUD's FY2027 Fair Market Rent minus the renter's utilities. Miami-Dade: studio $1,953, one bedroom $2,121 (with utilities). Broward: $1,759 and $1,902. The slider stops at the Sidenet affordability limit.
 - **Costs:**
   - Empty weeks 5%.
-  - Sidenet fee 3%.
+  - Sidenet fee: none shown until it is decided (see above).
   - Property tax 1.4% of cost a year. The county adds about 60%–80% of the cost to the home's value, at about 17–22 mills.
   - Insurance $1,200 a year. This is higher than the $60/mo on `/adu-rental-income/`, on purpose: Florida premiums.
   - Upkeep $100/mo.
@@ -116,15 +116,17 @@ What carries over to Sidenet: rent collected in one pool and paid out by rules (
 
 Results at the default numbers ($10,000 cash, 20-year loan at 8.5%), after every cost:
 
-| Sidesuite | Rent | Keeps a month, year 1 | Year 1 | Money back after move-in | After payoff (yr 21) |
+| Sidesuites ADU | Rent | Keeps a month, year 1 | Year 1 | Money back after move-in | After payoff (yr 21) |
 | --- | --- | --- | --- | --- | --- |
-| Marcos, Miami-Dade | $2,000 | $329 | $3,947 | 3 yrs 5 mos | $24,989 |
-| Cesar, Miami-Dade | $1,850 | $341 | $4,092 | 3 yrs 3 mos | $22,903 |
-| Marcos, Broward | $1,775 | $122 | $1,459 | 6 yrs 8 mos | $21,291 |
-| Cesar, Broward | $1,650 | $157 | $1,880 | 5 yrs 9 mos | $19,617 |
-| Marcos, Miami-Dade, 30-year loan | $2,000 | $460 | $5,521 | 2 yrs 6 mos | $29,477 (yr 31) |
-| Marcos, Miami-Dade, at the limit | $2,445 | $739 | $8,868 | 1 yr 8 mos | $32,301 |
-| Marcos, Miami-Dade, $1,500 rent | $1,500 | −$132 | −$1,582 | 20 yrs 1 mo | $16,773 |
+| Marcos, Miami-Dade | $2,000 | $386 | $4,631 | 3 yrs | $26,005 |
+| Cesar, Miami-Dade | $1,850 | $394 | $4,725 | 2 yrs 10 mos | $23,843 |
+| Marcos, Broward | $1,775 | $172 | $2,066 | 5 yrs 6 mos | $22,194 |
+| Cesar, Broward | $1,650 | $204 | $2,445 | 4 yrs 10 mos | $20,455 |
+| Marcos, Miami-Dade, 30-year loan | $2,000 | $517 | $6,205 | 2 yrs 3 mos | $30,716 (yr 31) |
+| Marcos, Miami-Dade, at the limit | $2,445 | $809 | $9,704 | 1 yr 6 mos | $33,543 |
+| Marcos, Miami-Dade, $1,500 rent | $1,500 | −$89 | −$1,069 | 17 yrs 9 mos | $17,535 |
+
+These are with no Sidenet fee (not decided yet). Recompute with `SNReturns.model` in `calc.js` once it is set.
 
 Rents in the app's sample data ($1,250–$1,525) are below what a financed owner needs. At those rents with a 20-year loan, owners lose money every month for years. Rents near the typical (Fair Market) rent work, and still sit well under the Sidenet limit.
 
@@ -163,7 +165,7 @@ Rents in the app's sample data ($1,250–$1,525) are below what a financed owner
 
 **Still for counsel to confirm:**
 - **The fee-free year is the grayer half.** It is paid in Sidenet fees, and Sidenet will collect rent for others. Keep it funded by Sidesuites and tied only to the Sidesuite purchase.
-- **Cost:** about $720 a year in waived fees per install at a $2,000 rent. Including the $1,000, about $1,720 per Sidesuite sold through an invite.
+- **Cost:** 12 months of waived Sidenet fees per install (the fee amount is not set yet), plus the $1,000 per Sidesuites ADU sold through an invite.
 
 **The renter invite has the same problem.** The $100 renter reward (decided earlier) is paid when the invited friend signs a Sidenet lease. That is a payment to an unlicensed person for procuring a lessee, which conflicts with s. 475.25(1)(h). The $50 exception does not cover it: Sidenet is not the apartment owner or manager, and the homes are not an apartment complex.
 - **Recommended fix:** give the $100 to the new renter as a welcome credit, with no paid reward to the inviter. Inviting can still move people up the waiting list, which is not compensation.
@@ -180,9 +182,9 @@ The founder moved the cap to 80% of area median income and added a ZIP code limi
 - `zipPercent` is one number to change if the ZIP limit is too tight: HUD lets housing authorities set voucher limits at 90% to 110% of these rents.
 - The weekly `Sidenet AMI watch` Action now refreshes both parts. HUD publishes the ZIP rents each September for the year starting October 1. A bad read never lowers rents: the Action keeps the old numbers when a page fails its sanity checks.
 
-**Owner floor on the ZIP limit (founder's decision, Dec 7 2026).** At HUD's ZIP rent, owners lost money in 11 of the 77 ADU-friendly ZIP codes (the Marcos in all 11, the Cesar in 3: 33023, 33060, 33127). The founder's rule: a homeowner should never pay for a tenant to live in their backyard. So `policy.zipFloor` = $1,775: HUD's ZIP rent sets the cap only where it is at least that much. Below it, the 80% AMI limit alone applies. With the calculator's typical numbers (all-in $140,000 Marcos / $125,000 Cesar, $10,000 cash, 8.5% for 20 years, renter pays utilities) a Marcos owner breaks even at about $1,754 a month with utilities and a Cesar owner at about $1,575; one floor covers both, including the Marcos renting as a studio in the City of Miami. It also lifts the studio limit in ZIP codes where HUD's studio rent is between $1,575 and $1,775.
+**Owner floor on the ZIP limit (founder's decision, Dec 7 2026).** At HUD's ZIP rent, owners lost money in 11 of the 77 ADU-friendly ZIP codes (the Marcos in all 11, the Cesar in 3: 33023, 33060, 33127). The founder's rule: a homeowner should never pay for a tenant to live in their backyard. So `policy.zipFloor` = $1,775: HUD's ZIP rent sets the cap only where it is at least that much. Below it, the 80% AMI limit alone applies. With the calculator's typical numbers (all-in $140,000 Marcos / $125,000 Cesar, $10,000 cash, 8.5% for 20 years, renter pays utilities) a Marcos owner breaks even at about $1,704 a month with utilities and a Cesar owner at about $1,531 (with no Sidenet fee; a fee raises both); one floor covers both, including the Marcos renting as a studio in the City of Miami. It also lifts the studio limit in ZIP codes where HUD's studio rent is between $1,531 and $1,775.
 
-Result: every ADU-friendly ZIP code is positive in year one. The thinnest is 33024 Pembroke Pines (+$34 a month for the Marcos). In the 11 former losers, the Marcos owner now keeps about $136 (Broward), $267 (Miami-Dade) or $142 (City of Miami, as a studio). HUD's ZIP rent now sets the cap in 17 of the 77.
+Result: every ADU-friendly ZIP code is positive in year one. The thinnest is 33024 Pembroke Pines (+$82 a month for the Marcos, with no Sidenet fee). In the 11 former losers, the Marcos owner now keeps about $187 (Broward), $322 (Miami-Dade) or $193 (City of Miami, as a studio). HUD's ZIP rent now sets the cap in 17 of the 77.
 
 Market check for those 11 ZIP codes (Zillow, Dec 7 2026). Typical asking rent for all homes (ZORI, October 2026): 33023 $2,512, 33060 $2,379, 33138 $2,380, 33150 $2,330, 33034 $2,537, 33004 $2,561, 33127 $2,904, 33135 $2,029, 33136 $2,528, 33128 $2,472 (33030 not published). Miami metro: single-family homes $3,407 vs apartments $2,421, but single-family homes are mostly 2 to 4 bedrooms. Small detached homes listed for rent in these ZIP codes the same day (houses with a studio or one bedroom, 900 sq ft or less; 17 listings, rent usually without utilities): $925 to $2,500, median $1,500, average about $1,640. The newer ones (450 to 800 sq ft in 33127 and 33138) ask $2,000 to $2,500. So a new Sidesuite at the 80% limit ($1,901 to $2,043 with utilities) sits at the top of what small detached homes rent for there: it should lease, but slower than in Westchester or Kendall. Going above 80% AMI (100% would be about $2,550 for a one bedroom in Miami-Dade) would price these homes above that market.
 

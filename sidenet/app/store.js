@@ -7,7 +7,7 @@
    - The Sidenet perk: $200 off rent each month for a renter's first 12 months in a Sidesuites home, one perk per home,
      paid by Sidesuites, so the owner still receives full rent.
    - Money flows renter -> Sidenet -> owner. Sidenet keeps its network fee from the owner's side.
-   - NETWORK_FEE is a placeholder until the founder sets the fee.
+   - NETWORK_FEE is not set yet (the founder has not decided it), so it is null: the app shows no fee and takes none.
 
    Affordability rule (Dec 7 2026): rent plus utilities stays at or under the lower of
    (a) 30% of income at 80% of area median for the county and bedroom count (HUD income limits), and
@@ -31,7 +31,7 @@
    Ratings: renters and owners rate each other, 1 to 5 stars with a comment, once they have shared a paid month.
    Reviews are double-blind (Airbnb style): a review shows once the other person has reviewed back, or after 14 days. */
 (function () {
-  var NETWORK_FEE = 0.03;           // placeholder: 3% of rent, charged to the owner
+  var NETWORK_FEE = null;           // not set yet: a share of rent, charged to the owner. Null shows and takes no fee.
   var PERK = 200, PERK_MONTHS = 12;
   var INVITE_REWARD = 100, POINTS_PER_DOLLAR = 1;
   var OWNER_INVITE = { cash: 1000, months: 12 };   // per invited owner whose Sidesuites ADU is installed
@@ -245,8 +245,8 @@
   }
   function ownerSplit(rent, owner, period) {
     var w = freeWindow(owner), p = period || NOW, free = !!(w && p >= w.from && p <= w.to);
-    var fee = free ? 0 : Math.round(rent * NETWORK_FEE);
-    return { rent: rent, fee: fee, net: rent - fee, rate: NETWORK_FEE, free: free, freeTo: free ? w.to : null, saved: free ? Math.round(rent * NETWORK_FEE) : 0 };
+    var rate = NETWORK_FEE || 0, fee = free ? 0 : Math.round(rent * rate);
+    return { rent: rent, fee: fee, net: rent - fee, rate: NETWORK_FEE, free: free, freeTo: free ? w.to : null, saved: free ? Math.round(rent * rate) : 0 };
   }
   function ownerOf(unitId) { return db.units[unitId] && db.members[db.units[unitId].ownerId]; }
 
