@@ -8,6 +8,7 @@
    "Furnished" (the owner's furniture, put into the rooms by furn.js) adds one toggle to the toolbar, a busy
    ring while its files load, the fold button that floats over a folding piece, and a loading screen that
    waits for the furniture when the page opens furnished. No new colour: the same navy, white and yellow.
+   The interior styles add one button to the title card ("Style") and its menu, in the same materials.
    ===================================================================== */
 :root{
   --ground:#0C1724;
@@ -137,6 +138,39 @@ button:active{background:var(--fill-a);transform:scale(.97);transition-duration:
 .tool{width:40px;padding:0}
 .tool[aria-pressed="true"]{background:var(--fill-h);color:#fff;border-color:var(--hair-2)}
 
+/* ---------- the interior style: one button in the title card, and its menu ----------
+   The button is a quiet full-width row under the size line (the palette, "Style", the style in the rooms, a chevron);
+   its menu drops just below the card, as wide as the card, so it never reaches the plan card or the toolbar. The style
+   in the rooms is the checked row: yellow words, a yellow tick and a faint yellow fill, as a toggle that is on */
+.style-pick{position:relative}
+.style-btn{width:100%;min-width:0;min-height:36px!important;justify-content:flex-start;gap:7px;padding:0 11px 0 10px;background:rgba(255,255,255,.07);border:1px solid var(--hair);font-size:13.5px}
+.style-btn::after{content:"";position:absolute;inset:-4px 0}
+.style-btn .lbl{color:var(--text-2);font-weight:500;flex:none}
+.style-btn .cur{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#fff;font-weight:600}
+.style-btn .cur::after{content:"";display:inline-block;width:10px;height:10px;margin-left:7px;vertical-align:1px;background:var(--text-2);
+  -webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .2s var(--ease)}
+.style-btn[aria-expanded="true"] .cur::after{transform:rotate(180deg)}
+.style-pick{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E")}
+.style-btn[data-ic]::before{width:16px;height:16px}
+[data-ic=style]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18c1.2 0 1.8-1 1.3-2-.6-1.2.2-2.4 1.5-2.4h2.2A4 4 0 0 0 21 12.6C21 7.3 17 3 12 3z'/%3E%3Ccircle cx='7.6' cy='11.4' r='.6' stroke-width='2.4'/%3E%3Ccircle cx='10.4' cy='7.4' r='.6' stroke-width='2.4'/%3E%3Ccircle cx='15.2' cy='7.6' r='.6' stroke-width='2.4'/%3E%3C/svg%3E")}
+@media (hover:hover){.style-btn:hover{background:var(--fill-h)}}
+/* the style's files are on their way: the palette gives way to the furniture's ring */
+.style-btn[aria-busy="true"]{cursor:progress}
+.style-btn[aria-busy="true"]::before{box-sizing:border-box;background:none;-webkit-mask:none;mask:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.style-menu{position:absolute;left:0;right:0;top:calc(100% + 8px);display:grid;gap:2px;padding:5px;border-radius:16px;
+  background:var(--glass-solid);border:1px solid var(--hair-2);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);
+  max-height:min(360px,calc(100vh - 300px));max-height:min(360px,calc(100dvh - 300px));overflow:auto;overscroll-behavior:contain;animation:toast .2s var(--enter) both}
+.style-menu button{position:relative;justify-content:flex-start;min-height:38px;padding:7px 10px 7px 32px;border-radius:11px;background:none;color:var(--text-2);
+  font-size:14px;line-height:1.25;white-space:normal;text-align:left}
+.style-menu button[aria-checked="true"]{color:var(--yellow);background:rgba(242,212,121,.12);font-weight:600}
+.style-menu button[aria-checked="true"]::before{content:"";position:absolute;left:11px;top:50%;width:13px;height:13px;margin-top:-6.5px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7.4 5.6 10.4 11.5 3.8'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7.4 5.6 10.4 11.5 3.8'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (hover:hover){.style-menu button:hover{background:var(--fill-h);color:#fff}.style-menu button[aria-checked="true"]:hover{background:rgba(242,212,121,.2);color:var(--yellow)}}
+.style-menu button:focus-visible{outline-offset:-2px}
+/* the open menu sits over the help card and the toast */
+#title.style-open{z-index:4}
+
 /* ---------- help, tooltips, the toast ---------- */
 #help{left:var(--gap);bottom:calc(var(--gap) + 64px);padding:14px 16px;max-width:340px;font-size:14px;color:var(--text-2);animation:rise .5s var(--enter) both .9s}
 #help h2{margin:0 0 9px;font:600 13px/1.2 var(--font);color:#fff}
@@ -220,6 +254,10 @@ body.embed.load-up #bClose{pointer-events:auto}
   #title .sub-s{display:inline}
   .brand span{display:none}
   .seg a{min-height:32px;padding:0 10px;font-size:13px}
+  .style-btn{min-height:32px!important;font-size:12.5px;padding:0 9px 0 8px;gap:6px}
+  .style-btn::after{inset:-6px 0}
+  .style-menu{top:calc(100% + 6px)}
+  .style-menu button{min-height:40px;font-size:13.5px}
   .seg a::after{inset:-6px 0}
   #side{width:var(--side);padding:6px}
   #side .cap{display:none}
@@ -257,14 +295,21 @@ body.embed.load-up #bClose{pointer-events:auto}
 }
 
 @media (prefers-reduced-motion:reduce){ *,*::before{animation:none!important;transition:none!important} }
-@media (prefers-reduced-transparency:reduce){ .panel,#tip,#flash,#stick,.furn-flip button{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none} }
+@media (prefers-reduced-transparency:reduce){ .panel,#tip,#flash,#stick,.furn-flip button,.style-menu{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none} }
 /* forced colours: what is selected or switched on takes the system's highlight pair (set here and not adjusted again,
    so the label is not drawn on a second ground), and an icon takes the colour of the label beside it */
 @media (forced-colors:active){
   .seg a[aria-current="page"],#bar button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
   [data-ic]::before{background:ButtonText}
   #bar button[aria-pressed="true"]::before{background:HighlightText}
-  #bar #bFurn[aria-busy="true"]::before{background:none}
+  #bar #bFurn[aria-busy="true"]::before,.style-btn[aria-busy="true"]::before{background:none}
+  /* the style menu: a framed list, the checked row in the highlight pair */
+  .style-menu{border:1px solid CanvasText;background:Canvas}
+  .style-menu button{border-color:Canvas}
+  .style-menu button[aria-checked="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .style-menu button[aria-checked="true"]::before{background:HighlightText}
+  .style-menu button[aria-checked="true"]:focus-visible{outline-color:CanvasText}
+  .style-btn .cur::after{background:ButtonText}
   /* not adjusted, so their focus ring would stay the page's pale yellow: on a light system theme that is 1.5:1 */
   .seg a[aria-current="page"]:focus-visible,#bar button[aria-pressed="true"]:focus-visible{outline-color:CanvasText}
   /* the loading screen's ground is a gradient, which is dropped here: a solid one, so it still covers the rooms and the
