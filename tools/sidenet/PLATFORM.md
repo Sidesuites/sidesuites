@@ -118,17 +118,18 @@ Results at the default numbers ($10,000 cash, 20-year loan at 8.5%), after every
 
 | Sidesuites ADU | Rent | Keeps a month, year 1 | Year 1 | Money back after move-in | After payoff (yr 21) |
 | --- | --- | --- | --- | --- | --- |
-| Marcos, Miami-Dade | $2,000 | $386 | $4,631 | 3 yrs | $26,005 |
-| Cesar, Miami-Dade | $1,850 | $394 | $4,725 | 2 yrs 10 mos | $23,843 |
+| Marcos, Miami-Dade (at the Sidenet limit) | $1,930 | $319 | $3,833 | 3 yrs 6 mos | $24,819 |
+| Cesar, Miami-Dade (at the Sidenet limit) | $1,810 | $356 | $4,269 | 3 yrs 1 mo | $23,166 |
 | Marcos, Broward | $1,775 | $172 | $2,066 | 5 yrs 6 mos | $22,194 |
 | Cesar, Broward | $1,650 | $204 | $2,445 | 4 yrs 10 mos | $20,455 |
-| Marcos, Miami-Dade, 30-year loan | $2,000 | $517 | $6,205 | 2 yrs 3 mos | $30,716 (yr 31) |
-| Marcos, Miami-Dade, at the limit | $2,445 | $809 | $9,704 | 1 yr 6 mos | $33,543 |
+| Marcos, Miami-Dade, 30-year loan | $1,930 | $451 | $5,407 | 2 yrs 6 mos | $29,271 (yr 31) |
 | Marcos, Miami-Dade, $1,500 rent | $1,500 | −$89 | −$1,069 | 17 yrs 9 mos | $17,535 |
+
+In Miami-Dade the typical rent ($2,000 Marcos, $1,850 Cesar, before utilities) is above the Sidenet limit, so the calculator starts at the limit. Before Dec 13 its slider showed the limit while the math still used the typical rent; that is fixed.
 
 These are with no Sidenet fee (not decided yet). Recompute with `SNReturns.model` in `calc.js` once it is set.
 
-Rents in the app's sample data ($1,250–$1,525) are below what a financed owner needs. At those rents with a 20-year loan, owners lose money every month for years. Rents near the typical (Fair Market) rent work, and still sit well under the Sidenet limit.
+Rents in the app's sample data ($1,250–$1,525) are below what a financed owner needs. At those rents with a 20-year loan, owners lose money every month for years. Rents at or near the Sidenet limit work: in Miami-Dade the limit sits a little under the typical (Fair Market) rent, in Broward a little over it.
 
 ## Utiliflex (prepaid utility meters), reviewed Dec 7, 2026
 

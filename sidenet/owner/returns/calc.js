@@ -222,7 +222,7 @@
     function paint() {
       var o = read(), L = limits(o);
       rentInput.max = Math.floor(L.max / 5) * 5;
-      if (+rentInput.value > +rentInput.max) { rentInput.value = rentInput.max; o.rent = +rentInput.max; }
+      if (o.rent > +rentInput.max) { rentInput.value = rentInput.max; o.rent = +rentInput.max; }   // the browser clamps the slider itself, so compare the rent read before
       form.elements.cash.max = Math.max(60000, o.cost);
       el.querySelector('[data-util-wrap]').hidden = !o.utilIncluded;
       form.querySelectorAll('input[type=range]').forEach(function (x) {
