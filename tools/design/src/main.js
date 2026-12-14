@@ -6,7 +6,7 @@
 // a "Full screen" link to /design/ on the design, and the home's language and visibility by postMessage.
 // "Make it photo-real" (the end of the panel) lays the design over one of our renders, from three sides (real.js);
 // without 3D, that view is the stage.
-import { COLORS, BY_ID, PARTS, PART_IDS, PRESETS, DEFAULT, STR, shown, fixedKey, miniHouse } from './data.js';
+import { COLORS, BY_ID, PARTS, PART_IDS, PRESETS, DEFAULT, STR, shown, fixedKey } from './data.js';
 import { createViewer } from './viewer.js';
 import { createReal } from './real.js';
 
@@ -59,19 +59,9 @@ function save() {
 }
 
 // ---------------------------------------------------------------- the panel
-const els = { groups: $('#groups'), presets: $('#presets'), summary: $('#summary'), mix: $('#mixNote'), live: $('#live') };
+const els = { groups: $('#groups'), summary: $('#summary'), live: $('#live') };
 const swatches = {}, chosen = {}, groupEls = {};
 
-function buildPresets() {
-  els.presets.textContent = '';
-  PRESETS.forEach(p => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'preset'; b.dataset.n = p.n;
-    b.innerHTML = miniHouse(p) + '<span class="preset-n">' + p.n + '</span>';
-    b.addEventListener('click', () => applyPreset(p));
-    els.presets.appendChild(b);
-  });
-}
 function buildGroups() {
   els.groups.textContent = '';
   PARTS.forEach(p => {
@@ -176,14 +166,6 @@ function summaryFor(partId, colorId) {
 }
 
 function paint() {
-  const p = presetOf(state);
-  $$('.preset', els.presets).forEach(b => {
-    const n = +b.dataset.n, on = !!(p && p.n === n);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    const pr = PRESETS.find(q => q.n === n), desc = PART_IDS.map(id => t('part_' + id) + ' ' + nameFor(id, pr[id])).join(', ');
-    b.setAttribute('aria-label', t('preset_aria', n, desc)); b.title = t('preset', n);
-  });
-  els.mix.textContent = p ? t('preset', p.n) : t('mix');
   PARTS.forEach(part => {
     const label = t('part_' + part.id);
     $('#h-' + part.id).textContent = label;
@@ -238,19 +220,6 @@ function pick(partId, colorId) {
   paint(); save();
   if (viewer) { viewer.reveal([partId]); if (was !== colorId) viewer.pulse(partId); }
   announce(t('part_' + partId) + ': ' + nameFor(partId, colorId));
-}
-function applyPreset(p) {
-  clearTimeout(previewTimer); preview = null;
-  const next = { walls: p.walls, door: p.door, roof: p.roof, awning: p.awning };
-  const changed = PART_IDS.filter(id => next[id] !== state[id]);
-  state = next;
-  PART_IDS.forEach((id, i) => {
-    if (reduceMotion || !viewer) toModel(id, state[id], 0);
-    else setTimeout(() => { if (state[id] === next[id]) toModel(id, next[id], 0.5); }, i * 90);
-  });
-  paint(); save();
-  if (viewer && changed.length) viewer.reveal(PART_IDS);
-  announce(t('preset', p.n));
 }
 // hovering a swatch shows its color on the model; leaving the row puts the chosen color back. The short wait on
 // leaving keeps the model from flickering back between two swatches; moving onto another part's row puts the first
@@ -512,7 +481,7 @@ $('.skip').addEventListener('click', e => { e.preventDefault(); $('#panel').focu
 })();
 
 // ---------------------------------------------------------------- boot
-buildPresets(); buildGroups(); buildTabs();
+buildGroups(); buildTabs();
 if (EMBED && fullA) fullA.hidden = false;
 if (EMBED) canvas.dataset.i18nAria = 'canvas_aria_embed';   // in the frame the wheel scrolls the page until the model is clicked
 {

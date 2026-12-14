@@ -260,12 +260,12 @@
   function renderTag(u) { return isRender(u) ? '<span class="render-chip">Sidesuites render</span>' : ''; }
   function homeSheet(id) {
     var u = SN.unit(id), done = SN.requested(id), rent = SN.rentFor(u), c = SN.cap(u), owner = SN.member(u.ownerId), revs = SN.reviewsOf(owner.id).slice(0, 2);
-    // the home's photos: its card's picture first, then the others of its colorway (store.js: more), swiped on a phone,
+    // the home's photos: its card's picture first, then its others (store.js: more), swiped on a phone,
     // stepped with the arrows or the arrow keys elsewhere
     var pics = [{ src: u.photo, alt: u.model + ' in ' + u.area + (isRender(u) ? ', a Sidesuites render' : '') }].concat(u.more || []);
     var many = pics.length > 1;
     var el = sheet(
-      '<div class="sheet-ph" style="margin:-1.5rem -1.5rem 1.25rem;aspect-ratio:16/10;overflow:hidden;border-radius:26px 26px 0 0">' +
+      '<div class="sheet-ph">' +
         '<div class="sheet-ph-row"' + (many ? ' tabindex="0" role="group" aria-label="' + pics.length + ' photos of this home"' : '') + '>' +
         pics.map(function (p, i) { return '<img src="' + p.src + '" alt="' + esc(p.alt) + '"' + (i ? ' loading="lazy"' : '') + ' width="960" height="536">'; }).join('') + '</div>' +
         renderTag(u) +
@@ -285,15 +285,28 @@
       '<button class="btn btn-primary btn-wide" type="button" data-act="request" data-id="' + id + '"' + (done ? ' disabled' : '') + '>' + (done ? 'Request sent' : 'Request to rent') + '</button>');
     if (many) {
       var row = el.querySelector('.sheet-ph-row'), count = el.querySelector('.sheet-ph-n'), bs = el.querySelectorAll('.sheet-ph-b');
-      var at = function () { return Math.round(row.scrollLeft / (row.clientWidth || 1)); };
+      // quick presses step from where the last one is headed (aim), not from a smooth scroll still on its way; a swipe
+      // clears the aim once it settles. A button that reaches the end hands focus to the row, so the keys keep working.
+      var aim = null, settle = 0;
+      var at = function () { return aim != null ? aim : Math.round(row.scrollLeft / (row.clientWidth || 1)); };
       var go = function (d) {
         var i = Math.max(0, Math.min(pics.length - 1, at() + d));
+        aim = i; sync();
         row.scrollTo({ left: i * row.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       };
-      var sync = function () { var i = at(); count.textContent = (i + 1) + ' / ' + pics.length; bs[0].disabled = i === 0; bs[1].disabled = i === pics.length - 1; };
+      var sync = function () {
+        var i = at(), end = [i === 0, i === pics.length - 1];
+        count.textContent = (i + 1) + ' / ' + pics.length;
+        Array.prototype.forEach.call(bs, function (b, k) { if (end[k] && document.activeElement === b) row.focus({ preventScroll: true }); b.disabled = end[k]; });
+      };
       Array.prototype.forEach.call(bs, function (b) { b.addEventListener('click', function () { go(+b.dataset.dir); }); });
       row.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } });
-      row.addEventListener('scroll', sync, { passive: true }); sync();
+      row.addEventListener('scroll', function () {
+        clearTimeout(settle);
+        settle = setTimeout(function () { aim = null; sync(); }, 140);
+        if (aim == null) sync();
+      }, { passive: true });
+      sync();
     }
     el.querySelector('[data-act="request"]').addEventListener('click', function (e) {
       var b = e.currentTarget; b.disabled = true; b.textContent = 'Sending…';
