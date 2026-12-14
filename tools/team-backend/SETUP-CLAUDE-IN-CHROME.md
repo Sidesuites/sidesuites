@@ -27,8 +27,9 @@ Google permission screen yourself. Don't change Script properties.
 4. Deploy > Manage deployments > the pencil icon on the existing web app deployment > Version: New version >
    Description: "Patio Wars" > Deploy. Do NOT create a new deployment: the URL must stay the same.
 
-5. Check: open https://sidesuites.com/iguanas/ , then open the Sheet from step 3. It must have the tabs
-   Iguana players, Iguana rounds, Iguana drawings and Iguana drawn.
+5. Check: open https://script.google.com/macros/s/AKfycbwfoI4szdKcfluHg_zXDuQNqZHfJM1e8tUkpSI1Y0KC_nxstsu9r9ljqTbCX_CYYtiEug/exec
+   in a new tab. It must show {"ok":true,"service":"sidesuites-team"}. Then open the Sheet link from step 3. It must
+   have the tabs Iguana players, Iguana rounds, Iguana drawings and Iguana drawn.
 
 6. Tell me what you did, and anything that went differently from these steps.
 ```
