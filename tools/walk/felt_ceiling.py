@@ -22,7 +22,9 @@ for po,no in each(ck):
   if f(no+4)<-0.9 and f(po+4)<YC-0.002: setf(po+4,YC); n+=1   # the drop's underside goes up to the ceiling (now no width)
 wh=bt[('walnut','hall')]
 for po,no in each(wh):
-  if abs(f(po)-X0)<0.002: setf(po,X1); n+=1            # the hall-side wall above the drop starts at the tiled wall
+  # only the drop's face toward the hall (at the bathroom wall's line, above the drop's underside) goes back to the
+  # tiled wall; the entry-side wall and its cap stay where they are
+  if abs(f(po)-X0)<0.002 and f(po+8)<-0.9 and f(po+4)>YC-0.6: setf(po,X1); n+=1
 for k in (('grille','kit'),('grille_dark','kit')):       # the vent on the drop's face moves back with it
   for po,no in each(bt[k]): setf(po,f(po)+(X1-X0)); n+=1
 G['b64']=base64.b64encode(bytes(B)).decode(); assert len(B)==G['n']
