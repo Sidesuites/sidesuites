@@ -88,11 +88,11 @@ const ana = signUp('ana@example.com', 'Ana Perez', '305-555-0101'), bo = signUp(
 // ---- signing up: a Sidenet homeowner or renter, in the area Sidesuites serves
 function freshToken(email) { call({ action: 'game_code', email }); const code = mail[mail.length - 1].subject.match(/\d{6}/)[0]; return call({ action: 'game_login', email, code }).token; }
 const zz = freshToken('zz@example.com');
-ok(/homeowner or renter/.test(call({ action: 'game_join', token: zz, data: { name: 'Z Z', phone: '3055550199', zip: '33133', agree: true } }).error), 'sign-up needs homeowner or renter');
-ok(/address/.test(call({ action: 'game_join', token: zz, data: { role: 'owner', name: 'Z Z', phone: '3055550199', zip: '33133', agree: true } }).error), 'a homeowner must give the address for the Sidesuite');
+ok(/which drawing/.test(call({ action: 'game_join', token: zz, data: { name: 'Z Z', phone: '3055550199', zip: '33133', agree: true } }).error), 'sign-up needs a choice of drawing');
+ok(/address where you/.test(call({ action: 'game_join', token: zz, data: { role: 'owner', name: 'Z Z', phone: '3055550199', zip: '33133', agree: true } }).error), 'a Sidesuite entrant must name the backyard they\'d use');
 ok(/Broward County, the City of Miami and unincorporated Miami-Dade/.test(call({ action: 'game_join', token: zz, data: { role: 'owner', name: 'Z Z', phone: '3055550199', zip: '32801', address: '1 Orange Ave', agree: true } }).error), 'an address outside Miami-Dade and Broward is refused');
 const sn = ctx.rows_('SideNet');
-ok(sn.some(r => r.Email === 'ana@example.com' && r.Role === 'owner' && r.Page === 'Patio Wars' && r.Address === '1 Main St') && ctx.rows_('Iguana players')[0].Member == sn[0].Member && sn[0].Member, 'signing up makes a Sidenet homeowner profile, linked to the player');
+ok(sn.some(r => r.Email === 'ana@example.com' && r.Role === 'owner' && r.Page === 'Patio Wars' && r.Address === '1 Main St') && ctx.rows_('Iguana players')[0].Member == sn[0].Member && sn[0].Member, 'signing up makes a Sidenet profile, linked to the player');
 ok(!call({ action: 'game_me', token: ana }).player.entered, 'signing up alone doesn\'t enter the drawing');
 ok(!call({ action: 'game_start', token: 'x.y' }).ok, 'a forged account token is refused');
 const forgedToken = Buffer.from('iguana|ana@example.com').toString('base64') + '.AAAA';
@@ -208,7 +208,7 @@ ok(call({ action: 'game_lot', token: fay, likelihood: 'Likely', address: '5 Ocea
 [dee, eve, fay].forEach(t => { NOW += 3600e3; round(t, human); });
 ok(/after the contest closes/.test(call({ action: 'game_draw', team: 't', pool: 'owner' }).error), 'the drawing can\'t run while the contest is open');
 const ad = call({ action: 'game_admin', team: 't' });
-ok(ad.pools.owner === 1 && ad.pools.renter === 1, 'the homeowner pool holds one entry per phone and leaves out yards outside the area, and nobody who never played (' + JSON.stringify(ad.pools) + ')');
+ok(ad.pools.owner === 2 && ad.pools.renter === 1, 'each pool holds one entry per phone and nobody who never played; a backyard outside the area doesn\'t block entry, since the winner picks the yard (' + JSON.stringify(ad.pools) + ')');
 ok(ad.demand.owners >= 4 && ad.demand.renters === 1 && ad.demand.renterZips[0].zip == '33301', 'the team sees demand by area and renter ZIP');
 
 // ---- Lluvia de Iguanas (catch and dodge), with the contest switched to it
@@ -256,7 +256,7 @@ vm.runInContext('check_ = t => t === "t"', ctx);
 ok(call({ action: 'game_draw', team: 'nope', pool: 'owner' }).auth === false, 'only the team can run the drawing');
 const dr1 = call({ action: 'game_draw', team: 't', pool: 'owner' }), dr2 = call({ action: 'game_draw', team: 't', pool: 'renter' });
 const dw = dr2.drawings.find(d => d.pool === 'owner'), rw = dr2.drawings.find(d => d.pool === 'renter');
-ok(dr1.ok && dw.picks[0].order === 'Winner' && dw.picks[0].email === 'ana@example.com' && rw.picks[0].email === 'dee@example.com', 'after the close the team draws a winner from each pool');
+ok(dr1.ok && dw.picks[0].order === 'Winner' && dw.picks.length === 2 && dw.picks.map(x => x.email).sort().join() === 'ana@example.com,fay@example.com' && rw.picks[0].email === 'dee@example.com', 'after the close the team draws a winner and alternates from each pool');
 ok(!call({ action: 'game_draw', team: 't', pool: 'owner' }).ok, 'each pool is drawn once: no re-draws');
 ok(JSON.stringify(ctx.drawOrder_(dw.seed, 50, 11)) === JSON.stringify(ctx.drawOrder_(dw.seed, 50, 11)) && new Set(ctx.drawOrder_('abc', 50, 50)).size === 50, 'the order follows from the saved seed alone, and never picks a name twice');
 const hits = new Array(5).fill(0); for (let i = 0; i < 5000; i++) hits[ctx.drawOrder_('s' + i, 5, 1)[0]]++;

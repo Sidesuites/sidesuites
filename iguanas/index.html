@@ -30,7 +30,7 @@
   <aside class="side side-l" aria-label="How to play">
     <a class="logo" href="/"><img src="/img/brand/sidesuites-wordmark.svg" alt="Sidesuites"></a>
     <h1>Patio <em>Wars</em></h1>
-    <p class="lede">Net the iguanas before they take over the yard. Sign up and play one round to enter the drawing: a free Sidesuite for homeowners, 6 months of free rent in one for renters. No skill needed. The score is for bragging rights.</p>
+    <p class="lede">Net the iguanas before they take over the yard. Sign up and play one round to enter the drawing: a free Sidesuite for a backyard of your choice, or 6 months of free rent in one. No skill needed. The score is for bragging rights.</p>
     <table class="points">
       <tr><td>Iguana</td><td>+1</td></tr>
       <tr><td>Gold iguana <span>rare, fast</span></td><td>+5</td></tr>
@@ -111,7 +111,7 @@
 <dialog class="sheet" id="signSheet" aria-labelledby="signTitle">
   <form method="dialog"><button class="x" aria-label="Close">×</button></form>
   <h2 id="signTitle">Sign up to enter the drawing</h2>
-  <p class="sub">It's free. Create your Sidenet account, play one round, and you're in: homeowners for a free Sidesuite, renters for 6 months of free rent in one. Winners are drawn at random, so your score doesn't matter.</p>
+  <p class="sub">It's free. Create your Sidenet account, play one round, and you're in the drawing for a free Sidesuite, for any backyard you choose, or for 6 months of free rent in one. Winners are drawn at random, so your score doesn't matter.</p>
 
   <form id="emailForm" class="f">
     <label>Email <input type="email" name="email" autocomplete="email" required maxlength="200"></label>
@@ -128,13 +128,14 @@
   </form>
 
   <form id="joinForm" class="f" hidden>
-    <fieldset class="roles"><legend>I'm signing up as a</legend>
-      <label class="role"><input type="radio" name="role" value="owner" required> <b>Homeowner</b> <span>Win a free Sidesuite in your backyard</span></label>
-      <label class="role"><input type="radio" name="role" value="renter"> <b>Renter</b> <span>Win 6 months of free rent in a Sidesuite</span></label>
+    <fieldset class="roles"><legend>I'm entering to</legend>
+      <label class="role"><input type="radio" name="role" value="owner" required> <b>Win a Sidesuite</b> <span>For any backyard you choose: yours, family's or a friend's. You share the rent with the owner.</span></label>
+      <label class="role"><input type="radio" name="role" value="renter"> <b>Win free rent</b> <span>6 months of free rent in a Sidesuite</span></label>
     </fieldset>
     <label>Full name <input name="name" autocomplete="name" required maxlength="80"></label>
     <label>Phone <input name="phone" type="tel" autocomplete="tel" required maxlength="20"></label>
-    <label data-for="owner" hidden>Address for your Sidesuite <span>(Broward County, the City of Miami or unincorporated Miami-Dade)</span> <input name="address" autocomplete="street-address" maxlength="160" placeholder="123 SW 8th St, Miami"></label>
+    <label data-for="owner" hidden>Where would you put it? <span>(a backyard in Broward County, the City of Miami or unincorporated Miami-Dade. If you win, you can still pick another.)</span> <input name="address" autocomplete="street-address" maxlength="160" placeholder="123 SW 8th St, Miami"></label>
+    <label data-for="owner" hidden>Whose property is it? <select name="owns"><option value="">Choose one</option><option value="Mine">Mine</option><option value="Family">A family member's</option><option value="Friend">A friend's or someone else's</option><option value="Not sure">Not sure yet</option></select></label>
     <label><span data-for="owner">ZIP code</span><span data-for="renter" hidden>ZIP code where you'd like to rent</span> <input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required></label>
     <label data-for="renter" hidden>When would you like to move? <select name="move"><option value="">Choose one</option><option>Within 3 months</option><option>In 3 to 6 months</option><option>In 6 to 12 months</option><option>Just looking</option></select></label>
     <label>Instagram or TikTok handle <span>(optional, shown on the board)</span> <input name="handle" maxlength="30" autocomplete="off"></label>

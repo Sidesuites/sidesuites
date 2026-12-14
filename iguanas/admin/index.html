@@ -46,7 +46,7 @@ button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
       <p class="sub">"Same phone" means another account uses the same phone number: one person, one account.</p>
       <div id="top"></div>
       <h2>The drawings</h2>
-      <p class="sub">Everyone who signed up and played at least one round while the contest was open is in their pool once: homeowners for the Sidesuite, renters for the 6 months of free rent. One entry per phone number and per property; homeowners known to be outside the service area are left out. Each pool can be drawn once, after the contest closes. The first name is the winner; if the winner doesn't qualify (the yard, the rules) or doesn't answer, go down the alternates in order and write what happened in the Outcome column of the <b>Iguana drawn</b> tab.</p>
+      <p class="sub">Everyone who signed up and played at least one round while the contest was open is in their pool once: the Sidesuite drawing or the free-rent drawing. One entry per phone number. The backyard given at sign-up doesn't decide entry: the Sidesuite winner names a qualifying backyard (theirs, or a host's who signs the Sidesuite Host Agreement). Each pool can be drawn once, after the contest closes. The first name is the winner; if the winner can't name a qualifying backyard within 60 days, breaks the rules or doesn't answer, go down the alternates in order and write what happened in the Outcome column of the <b>Iguana drawn</b> tab.</p>
       <div id="draw"></div>
       <h2>Demand</h2>
       <p class="sub">Sign-ups by area, for cities and counties. Counts only: never share names or contact details.</p>
@@ -83,7 +83,7 @@ button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
       $('top').innerHTML = r.top.length ? '<table><tr><th>#</th><th>Name</th><th>Contact</th><th>ZIP</th><th>Signed up as</th><th>Score</th><th>Swings</th><th>Reached</th><th>Rounds</th><th></th></tr>' + r.top.map(function (x) {
         var rp = byEmail[x.email];
         return '<tr><td>' + x.rank + '</td><td>' + esc(x.name) + (x.handle ? '<br>@' + esc(x.handle) : '') + '</td><td>' + esc(x.email) + '<br>' + esc(x.phone) + (x.samePhone ? ' <span class="flag">same phone</span>' : '') +
-          '</td><td>' + esc(x.zip) + '</td><td>' + (x.role === 'renter' ? 'Renter' : 'Homeowner') + (x.entered ? ' · <b>in the drawing</b>' : '') + (x.inArea === 'No' ? ' <span class="flag">outside area</span>' : '') + (x.address ? '<br>' + esc(x.address) : '') + (x.lot ? '<br><b>' + esc(x.lot) + '</b>' : '') + '</td><td><b>' + x.score + '</b></td><td>' + x.swings + '</td><td>' + when(x.at) + '</td><td>' + esc(x.rounds) +
+          '</td><td>' + esc(x.zip) + '</td><td>' + (x.role === 'renter' ? 'Free rent' : 'Sidesuite' + (x.homeowner && x.homeowner !== 'Yes' ? ' (property: ' + esc(x.homeowner) + ')' : '')) + (x.entered ? ' · <b>in the drawing</b>' : '') + (x.inArea === 'No' ? ' <span class="flag">outside area</span>' : '') + (x.address ? '<br>' + esc(x.address) : '') + (x.lot ? '<br><b>' + esc(x.lot) + '</b>' : '') + '</td><td><b>' + x.score + '</b></td><td>' + x.swings + '</td><td>' + when(x.at) + '</td><td>' + esc(x.rounds) +
           '</td><td>' + (rp ? '<button class="ghost" data-watch="' + esc(rp.round) + '">Watch</button>' : '') + '<button class="ghost" data-dq="' + x.player + '">Disqualify</button></td></tr>';
       }).join('') + '</table>' : '<p class="empty">No scores yet.</p>';
       $('weekly').innerHTML = (r.weekly || []).length ? '<table><tr><th>Week</th><th>Place</th><th>Player</th><th>Contact</th><th>Score</th><th></th></tr>' + r.weekly.map(function (w) {
@@ -105,13 +105,13 @@ button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
 
   // ---------------------------------------------------------------- drawings and demand
   function paintDraw(r) {
-    var pools = [['owner', 'Homeowners'], ['renter', 'Renters']];
+    var pools = [['owner', 'Sidesuite drawing'], ['renter', 'Free-rent drawing']];
     $('draw').innerHTML = pools.map(function (p) {
       var d = (r.drawings || []).filter(function (x) { return x.pool === p[0]; })[0];
       var head = '<h3>' + p[1] + ': ' + esc(r.prizes[p[0]]) + '</h3>';
-      if (!d) return head + '<p>' + (r.pools[p[0]] || 0) + ' entries so far. ' + (r.contest === 'closed' ? '<button data-draw="' + p[0] + '">Draw the ' + p[1].toLowerCase() + ' winner</button>' : 'The drawing opens after the contest closes.') + '</p>';
+      if (!d) return head + '<p>' + (r.pools[p[0]] || 0) + ' entries so far. ' + (r.contest === 'closed' ? '<button data-draw="' + p[0] + '">Draw the winner</button>' : 'The drawing opens after the contest closes.') + '</p>';
       return head + '<p class="sub">Drawn ' + when(d.at) + ' ET from ' + esc(d.entrants) + ' entries. Seed <code>' + esc(d.seed) + '</code>, entry list hash <code>' + esc(String(d.hash).slice(0, 16)) + '…</code>.</p>' +
-        '<table><tr><th>Order</th><th>Name</th><th>Contact</th><th>' + (p[0] === 'owner' ? 'Address and yard' : 'ZIP') + '</th><th>Outcome</th></tr>' + d.picks.map(function (x, i) {
+        '<table><tr><th>Order</th><th>Name</th><th>Contact</th><th>' + (p[0] === 'owner' ? 'Backyard given at sign-up' : 'ZIP') + '</th><th>Outcome</th></tr>' + d.picks.map(function (x, i) {
           return '<tr' + (i === 0 ? ' class="fin"' : '') + '><td>' + esc(x.order) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.email) + '<br>' + esc(x.phone) + '</td><td>' +
             (p[0] === 'owner' ? esc(x.address) + '<br>' + esc(x.area) + (x.lot ? ' · <b>' + esc(x.lot) + '</b>' : '') : esc(x.zip)) + '</td><td>' + esc(x.outcome || '') + '</td></tr>';
         }).join('') + '</table>';
@@ -119,14 +119,14 @@ button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
   }
   function paintDemand(d) {
     if (!d) return;
-    $('demand').innerHTML = '<p><b>' + d.owners + '</b> homeowners · <b>' + d.renters + '</b> renters · <b>' + d.supporters + '</b> asked to be counted as supporters of backyard homes.</p>' +
-      '<table><tr><th>Homeowners by area</th><th>Signed up</th><th>Yard looks like a fit</th><th>Played</th></tr>' + d.areas.map(function (a) {
+    $('demand').innerHTML = '<p><b>' + d.owners + '</b> entered for the Sidesuite · <b>' + d.renters + '</b> for free rent · <b>' + d.supporters + '</b> asked to be counted as supporters of backyard homes.</p>' +
+      '<table><tr><th>Sidesuite entrants by backyard area</th><th>Signed up</th><th>Yard looks like a fit</th><th>Played</th></tr>' + d.areas.map(function (a) {
         return '<tr><td>' + esc(a.area) + '</td><td>' + a.owners + '</td><td>' + a.fit + '</td><td>' + a.played + '</td></tr>'; }).join('') + '</table>' +
-      '<p></p><table><tr><th>Renters by ZIP they want</th><th>Renters</th></tr>' + d.renterZips.map(function (z) { return '<tr><td>' + esc(z.zip) + '</td><td>' + z.renters + '</td></tr>'; }).join('') + '</table>';
+      '<p></p><table><tr><th>Free-rent entrants by ZIP they want</th><th>People</th></tr>' + d.renterZips.map(function (z) { return '<tr><td>' + esc(z.zip) + '</td><td>' + z.renters + '</td></tr>'; }).join('') + '</table>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-draw]'); if (!b) return;
-    if (!confirm('Draw the ' + b.dataset.draw + ' winner now? Each pool can only be drawn once.')) return;
+    if (!confirm('Draw the ' + (b.dataset.draw === 'owner' ? 'Sidesuite' : 'free-rent') + ' winner now? Each drawing can only run once.')) return;
     b.disabled = true; SSTeam.post('game_draw', { team: team, pool: b.dataset.draw }).then(function (r) { if (!r.ok) alert(r.error); load(); });
   });
 

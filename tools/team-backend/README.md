@@ -79,14 +79,15 @@ The board breaks ties by fewer swings, then by who got there first, so it never 
 
 ### The prizes are a drawing, not a high score
 
-Signing up for the game creates a Sidenet account, as a **homeowner** (the address for the Sidesuite, which must be in
-Broward County, the City of Miami or unincorporated Miami-Dade, checked with Check My Lot) or a **renter** (the ZIP where
-they want to rent). Playing one round while the contest is open enters them once (`Entered` in **Iguana players**).
+Signing up for the game creates a Sidenet account and enters one of two drawings: the **Sidesuite** (with the backyard
+they'd use, theirs or someone else's, in Broward County, the City of Miami or unincorporated Miami-Dade, checked with
+Check My Lot) or **6 months of free rent** (with the ZIP where they want to rent). The Sidesuite winner needn't own a
+home: the property's owner hosts the unit and shares the rent under the Sidesuite Host Agreement. Playing one round while the contest is open enters them once (`Entered` in **Iguana players**).
 Scores and boards are for fun.
 
 After `closes`, the team opens `/iguanas/admin/` and presses **Draw** for each pool (`game_draw`). Each pool draws
-once: a winner and `GAME.alternates` alternates, in order, from one entry per phone number and per property, leaving
-out disqualified players and homeowners known to be outside the area. The seed and a hash of the entry list are saved
+once: a winner and `GAME.alternates` alternates, in order, from one entry per phone number, leaving out disqualified
+players. The seed and a hash of the entry list are saved
 in **Iguana drawings**; the names drawn, in order, in **Iguana drawn**, where the team writes each Outcome (qualified,
 yard doesn't qualify, no answer...). The same page shows demand by area and renter ZIP for cities and counties.
 

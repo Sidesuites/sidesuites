@@ -334,7 +334,7 @@
   function checkYard(address) {
     [emailForm, codeForm, joinForm].forEach(function (x) { x.hidden = true; }); lotStep.hidden = false;
     var out = $('[data-lot]', lotStep), done = false, frame = document.createElement('iframe');
-    out.textContent = 'Checking whether your yard fits a Sidesuite…'; $('[data-lot-link]', lotStep).hidden = false; $('[data-lot-link]', lotStep).href = '/check-my-lot/?address=' + encodeURIComponent(address);
+    out.textContent = 'Checking whether that yard fits a Sidesuite…'; $('[data-lot-link]', lotStep).hidden = false; $('[data-lot-link]', lotStep).href = '/check-my-lot/?address=' + encodeURIComponent(address);
     frame.src = '/check-my-lot/?address=' + encodeURIComponent(address); frame.title = 'Check My Lot'; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
     frame.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;border:0';
     function finish(row) {
@@ -342,11 +342,11 @@
       var L = row && row.Likelihood, county = row && row.County || '', slug = row && row.Slug || '', area = row && (row.Jurisdiction || row.City) || '';
       var outside = L === 'Outside service area' || (county || slug) && !(/broward/i.test(county) || slug === 'miami' || slug === 'unincorporated-miami-dade');
       var play = ' Play one round to enter the drawing.';
-      out.textContent = outside ? 'That address looks outside the area we build in (Broward County, the City of Miami and unincorporated Miami-Dade), so it can\'t win the Sidesuite. You can still play for fun, or sign up as a renter instead.'
-        : L === 'Highly likely' ? 'Good news: your yard looks like a strong fit for a Sidesuite.' + play
-        : L === 'Likely' ? 'Your yard could take a Sidesuite, with a few things to confirm. If you\'re drawn, we\'ll check it with you.' + play
-        : L === 'Unlikely' ? 'Your yard doesn\'t look like it can take a Sidesuite today. If you\'re drawn and the yard doesn\'t qualify, the prize goes to the next name drawn. You can still enter.' + play
-        : 'We couldn\'t check that address automatically. If you\'re drawn, we\'ll check your yard with you.' + play;
+      out.textContent = outside ? 'That address looks outside the area we build in (Broward County, the City of Miami and unincorporated Miami-Dade), so it can\'t take the Sidesuite. You can still enter: if you win, you pick a backyard in the area.'
+        : L === 'Highly likely' ? 'Good news: that yard looks like a strong fit for a Sidesuite.' + play
+        : L === 'Likely' ? 'That yard could take a Sidesuite, with a few things to confirm. If you\'re drawn, we\'ll check it with you and the owner.' + play
+        : L === 'Unlikely' ? 'That yard doesn\'t look like it can take a Sidesuite today. If you\'re drawn, you can pick another backyard that qualifies.' + play
+        : 'We couldn\'t check that address automatically. If you\'re drawn, we\'ll check the yard with you.' + play;
       api.post('game_lot', { token: token, address: address, likelihood: L || 'Not checked', folio: row && row.Folio || '', county: county, slug: slug, area: area }).catch(function () {});
     }
     function onMsg(e) { if (e.origin === location.origin && e.data && e.data.type === 'sidesuites-lot') finish(e.data.row); }
@@ -398,10 +398,10 @@
   joinForm.addEventListener('submit', function (e) {
     e.preventDefault(); var f = joinForm; busyForm(f, true);
     var role = (f.querySelector('input[name=role]:checked') || {}).value || '', addr = role === 'owner' ? f.address.value.trim() : '';
-    if (!role) { busyForm(f, false); return msg(f, 'Choose homeowner or renter.'); }
-    if (role === 'owner' && addr.length < 6) { busyForm(f, false); return msg(f, 'Enter the address where you\'d like your Sidesuite.'); }
+    if (!role) { busyForm(f, false); return msg(f, 'Choose which drawing to enter.'); }
+    if (role === 'owner' && addr.length < 6) { busyForm(f, false); return msg(f, 'Enter the address where you\'d put the Sidesuite.'); }
     api.post('game_join', { token: token, botcheck: f.botcheck.value, data: { role: role, name: f.name.value, phone: f.phone.value, zip: f.zip.value, handle: f.handle.value.replace(/^@/, ''),
-      address: addr, move: role === 'renter' ? f.move.value : '', support: f.support.checked, updates: f.updates.checked, agree: f.agree.checked } }).then(function (r) {
+      address: addr, owns: role === 'owner' ? f.owns.value : '', move: role === 'renter' ? f.move.value : '', support: f.support.checked, updates: f.updates.checked, agree: f.agree.checked } }).then(function (r) {
       busyForm(f, false);
       if (r.auth === false) { signOut(); return step(emailForm); }
       if (!r.ok) return msg(f, r.error || 'Something went wrong. Try again.');

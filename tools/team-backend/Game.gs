@@ -14,10 +14,11 @@
  *      over many swings, a score the browser computed differently) go to the team for review and stay off the
  *      board until approved.
  *   5. One verified email per player (6-digit code), with name, phone and ZIP kept for duplicate checks.
- *   5b. Each Sidenet sign-up is one person: homeowner or renter, verified email, phone, and for homeowners an
- *      address in the area Sidesuites serves. The drawing keeps one entry per phone number and per property.
+ *   5b. Each Sidenet sign-up is one person, entering one of two drawings, with a verified email and a phone. Sidesuite
+ *      entrants name the backyard they'd use (any property in the service area, theirs or not). One entry per phone.
  *   6. The prizes are NOT decided by score. Everyone who signs up and plays at least one round while the contest is
- *      open is entered once in a random drawing: homeowners for a free Sidesuite, renters for 6 months of free rent.
+ *      open is entered once in a random drawing: a free Sidesuite for a backyard of the winner's choice (the owner of
+ *      that property hosts it and shares the rent, under the Sidesuite Host Agreement), or 6 months of free rent.
  *      The score and the leaderboards are for fun. The drawing runs here after the contest closes (game_draw), with a
  *      random seed that is saved with the list it drew from, so the team can show how each name was picked.
  */
@@ -41,10 +42,10 @@ const GAME = {
   reviewAbove: { net: 250, catch: 60 },        // any score above this gets a look from the team first. Set it from playtests:
                                                // just above the best scores real people get.
   // The drawings. Each pool is drawn once, after the contest closes: a winner and this many alternates, in order.
-  prizes: { owner: 'A Sidesuite installed in the winner\'s backyard', renter: '6 months of free rent in a Sidesuite' },
+  prizes: { owner: 'A Sidesuite installed in a backyard of the winner\'s choice', renter: '6 months of free rent in a Sidesuite' },
   alternates: 10,
 };
-// Where Sidesuites builds: homeowners must enter an address in one of these (from Check My Lot's answer).
+// Where Sidesuites builds (from Check My Lot's answer). The winner of the Sidesuite must place it in one of these.
 // Broward County (every city in it), the City of Miami, and unincorporated Miami-Dade.
 function serviceArea_(county, slug, name, likelihood) {
   if (likelihood === 'Outside service area') return 'No';
@@ -117,18 +118,19 @@ function publicPlayer_(r) {
   return { name: r.Name, handle: r.Handle, best: Number(r.Best) || 0, rounds: Number(r.Rounds) || 0, status: r.Status || 'ok', player: Number(r.Player),
     role: roleOf_(r), entered: !!r.Entered, area: r['In service area'] || '', member: Number(r.Member) || undefined };
 }
-function roleOf_(r) { return r.Role || (r.Homeowner === 'Yes' ? 'owner' : r.Homeowner === 'No' ? 'renter' : ''); }
+function roleOf_(r) { return r.Role || (r.Homeowner === 'No' ? 'renter' : r.Homeowner ? 'owner' : ''); }
 function gameJoin_(token, d) {
   const email = playerOf_(token); if (!email) return { ok: false, auth: false, error: 'Please log in again.' };
   const role = d.role === 'owner' ? 'owner' : d.role === 'renter' ? 'renter' : '';
   const name = String(d.name || '').trim().slice(0, 80), zip = String(d.zip || '').replace(/\D/g, '').slice(0, 5);
   const address = String(d.address || '').trim().slice(0, 160), move = String(d.move || '').slice(0, 40);
   const phone = String(d.phone || '').replace(/[^\d+]/g, '').slice(0, 20), handle = String(d.handle || '').replace(/[^\w.@-]/g, '').slice(0, 30);
-  if (!role) return { ok: false, error: 'Choose homeowner or renter.' };
+  if (!role) return { ok: false, error: 'Choose which drawing to enter.' };
+  const owns = ['Mine', 'Family', 'Friend', 'Not sure'].indexOf(d.owns) >= 0 ? d.owns : '';
   if (!name || zip.length !== 5 || phone.replace(/\D/g, '').length < 10) return { ok: false, error: 'Name, phone and ZIP code are needed.' };
-  if (role === 'owner' && address.length < 6) return { ok: false, error: 'Enter the address where you\'d like your Sidesuite.' };
+  if (role === 'owner' && address.length < 6) return { ok: false, error: 'Enter the address where you\'d put the Sidesuite.' };
   if (!areaZip_(zip)) return { ok: false, error: role === 'owner'
-    ? 'Sidesuites builds in Broward County, the City of Miami and unincorporated Miami-Dade, so the address needs to be in one of those.'
+    ? 'Sidesuites builds in Broward County, the City of Miami and unincorporated Miami-Dade, so the backyard needs to be in one of those.'
     : 'Sidesuites are in Broward County, the City of Miami and unincorporated Miami-Dade. Enter a ZIP code there where you\'d like to rent.' };
   if (!d.agree) return { ok: false, error: 'Please agree to the official rules.' };
   let out, lock = LockService.getScriptLock(); lock.waitLock(10000);
@@ -137,14 +139,14 @@ function gameJoin_(token, d) {
     if (p.r) return { ok: true, player: publicPlayer_(p.r) };
     const n = Number(PropertiesService.getScriptProperties().getProperty('LAST_IGUANA') || 0) + 1;
     PropertiesService.getScriptProperties().setProperty('LAST_IGUANA', String(n));
-    append_('Iguana players', { Joined: new Date().toISOString(), Player: n, Email: email, Name: name, Handle: handle, Phone: phone, ZIP: zip, Homeowner: role === 'owner' ? 'Yes' : 'No',
+    append_('Iguana players', { Joined: new Date().toISOString(), Player: n, Email: email, Name: name, Handle: handle, Phone: phone, ZIP: zip, Homeowner: role === 'owner' ? (owns || 'Not sure') : 'No',
       Updates: d.updates ? 'Yes' : 'No', Agreed: new Date().toISOString(), Status: 'ok', Rounds: 0, Best: '', Updated: new Date(), Address: role === 'owner' ? address : '',
       Role: role, 'In service area': role === 'owner' ? 'Not checked' : 'Yes', Move: move, 'Supports ADUs': d.support ? 'Yes' : '' });
     out = { ok: true, player: { name: name, handle: handle, best: 0, rounds: 0, status: 'ok', player: n, role: role, entered: false } };
   } finally { lock.releaseLock(); }
   // the same person becomes a Sidenet member (homeowner or renter profile), after the game's lock is let go
   try {
-    const m = sidenetJoin_({ role: role, name: name, email: email, phone: phone, zip: zip, address: role === 'owner' ? address : '', owns: role === 'owner' ? 'Yes' : '',
+    const m = sidenetJoin_({ role: role, name: name, email: email, phone: phone, zip: zip, address: role === 'owner' ? address : '', owns: role === 'owner' ? (owns || 'Not sure') : '',
       updates: d.updates ? 'Yes' : 'No', move: move, page: 'Patio Wars', stage: 'Patio Wars sign-up' });
     if (m && m.member) {
       out.player.member = m.member;
@@ -363,17 +365,18 @@ function gameAdmin_(team) {
     replays: Object.keys(bestRound).map(k => roundOut_(bestRound[k])) };
 }
 // ---------------------------------------------------------------- the drawings
-// Who is in a pool: signed up with that role, played at least one round while the contest was open, not disqualified,
-// and for homeowners an address that isn't known to be outside the service area. One entry per phone number and, for
-// homeowners, per property (the earliest entry stays): a second account for the same person or yard doesn't add a chance.
+// Who is in a pool: signed up for that drawing, played at least one round while the contest was open, and not
+// disqualified. One entry per phone number (the earliest stays): a second account for the same person adds no chance.
+// The backyard given at sign-up doesn't decide entry: the winner names a qualifying one, owned by them or by a host
+// who signs the Sidesuite Host Agreement, or the prize goes to the next name drawn.
 function entrants_(all, pool) {
-  const seenPhone = {}, seenPlace = {};
-  return all.filter(r => roleOf_(r) === pool && r.Entered && r.Status !== 'disqualified' && (pool !== 'owner' || r['In service area'] !== 'No'))
+  const seenPhone = {};
+  return all.filter(r => roleOf_(r) === pool && r.Entered && r.Status !== 'disqualified')
     .sort((a, b) => String(a.Entered).localeCompare(String(b.Entered)) || (Number(a.Player) - Number(b.Player)))
     .filter(r => {
-      const ph = String(r.Phone || '').replace(/\D/g, '').slice(-10), place = pool === 'owner' ? String(r.Address || '').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
-      if ((ph && seenPhone[ph]) || (place && seenPlace[place])) return false;
-      if (ph) seenPhone[ph] = 1; if (place) seenPlace[place] = 1; return true;
+      const ph = String(r.Phone || '').replace(/\D/g, '').slice(-10);
+      if (ph && seenPhone[ph]) return false;
+      if (ph) seenPhone[ph] = 1; return true;
     });
 }
 function hex_(bytes) { return bytes.map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
