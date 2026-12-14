@@ -291,8 +291,8 @@
       var at = function () { return aim != null ? aim : Math.round(row.scrollLeft / (row.clientWidth || 1)); };
       var go = function (d) {
         var i = Math.max(0, Math.min(pics.length - 1, at() + d)), cw = row.clientWidth || 1;
-        // already there (a press at either end): nothing will scroll, so there is no aim to clear later
-        if (Math.abs(row.scrollLeft - i * cw) < 2) { clearTimeout(settle); aim = null; sync(); return; }
+        // a press at either end with no step under way: nothing will scroll, so there is no aim to clear later
+        if (aim == null && i === Math.round(row.scrollLeft / cw)) { sync(); return; }
         aim = i; sync();
         clearTimeout(settle); settle = setTimeout(function () { aim = null; sync(); }, 900);
         row.scrollTo({ left: i * cw, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -304,6 +304,8 @@
       };
       Array.prototype.forEach.call(bs, function (b) { b.addEventListener('click', function () { go(+b.dataset.dir); }); });
       row.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } });
+      // the visitor's own swipe, drag or wheel takes over from any press still on its way
+      ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { row.addEventListener(ev, function () { aim = null; }, { passive: true }); });
       row.addEventListener('scroll', function () {
         clearTimeout(settle);
         settle = setTimeout(function () { aim = null; sync(); }, 140);
