@@ -27,7 +27,9 @@
 const GAME = {
   game: 'net',                                 // which game the contest runs on: 'net' (Patio Wars, /iguanas/)
                                                // or 'catch' (Lluvia de Iguanas, /iguanas/catch/). The other one is practice only.
-  opens: '',                                   // ISO date-time; '' = rounds count from today. e.g. '2027-01-05T00:00:00-05:00'
+  opens: '',                                   // ISO date-time when rounds start entering people, e.g. '2027-01-05T00:00:00-05:00'.
+                                               // '' = not open yet: people can sign up and play, but nobody is entered
+                                               // until a date is set here (after the official rules are filed with FDACS).
   closes: '2027-01-31T23:59:59-05:00',         // last moment a round can START and still count (11:59 pm ET)
   startsPerHour: 40,                           // rounds one player can start in an hour
   board: 50,                                   // rows on the public leaderboard
@@ -112,7 +114,7 @@ function gameLogin_(email, code) {
   if (c.code !== code) { c.tries++; if (c.tries >= 5) cache.remove(key); else cache.put(key, JSON.stringify(c), 600); Utilities.sleep(300); return { ok: false, error: 'code' }; }
   cache.remove(key);
   const p = playerRow_(email);
-  return { ok: true, token: playerToken_(email), player: p.r ? publicPlayer_(p.r) : null };
+  return { ok: true, token: playerToken_(email), player: p.r ? publicPlayer_(p.r) : null, contest: contestState_() };
 }
 function publicPlayer_(r) {
   return { name: r.Name, handle: r.Handle, best: Number(r.Best) || 0, rounds: Number(r.Rounds) || 0, status: r.Status || 'ok', player: Number(r.Player),
@@ -142,7 +144,7 @@ function gameJoin_(token, d) {
     append_('Iguana players', { Joined: new Date().toISOString(), Player: n, Email: email, Name: name, Handle: handle, Phone: phone, ZIP: zip, Homeowner: role === 'owner' ? (owns || 'Not sure') : 'No',
       Updates: d.updates ? 'Yes' : 'No', Agreed: new Date().toISOString(), Status: 'ok', Rounds: 0, Best: '', Updated: new Date(), Address: role === 'owner' ? address : '',
       Role: role, 'In service area': role === 'owner' ? 'Not checked' : 'Yes', Move: move, 'Supports ADUs': d.support ? 'Yes' : '' });
-    out = { ok: true, player: { name: name, handle: handle, best: 0, rounds: 0, status: 'ok', player: n, role: role, entered: false } };
+    out = { ok: true, contest: contestState_(), player: { name: name, handle: handle, best: 0, rounds: 0, status: 'ok', player: n, role: role, entered: false } };
   } finally { lock.releaseLock(); }
   // the same person becomes a Sidenet member (homeowner or renter profile), after the game's lock is let go
   try {
@@ -196,7 +198,7 @@ function gameMe_(token) {
 // ---------------------------------------------------------------- rounds
 function contestState_(at) {
   at = at || Date.now();
-  if (GAME.opens && at < Date.parse(GAME.opens)) return 'soon';
+  if (!GAME.opens || at < Date.parse(GAME.opens)) return 'soon';
   return at <= Date.parse(GAME.closes) ? 'open' : 'closed';
 }
 function gameStart_(token, game, mode) {

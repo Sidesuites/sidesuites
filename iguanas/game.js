@@ -331,6 +331,10 @@
   // The yard check: Check My Lot runs on the player's address in a hidden frame and tells this page its rating.
   // It decides nothing in the game; it tells the player (and the team) whether their yard could take a Sidesuite.
   var lotStep = $('#lotStep');
+  function enterNote() {
+    return contest === 'soon' ? ' The drawing hasn\'t opened yet. Once it opens, play one round and you\'re in. We\'ll email you when it starts.'
+      : contest === 'closed' ? ' The drawing has closed.' : ' Play one round to enter the drawing.';
+  }
   function checkYard(address) {
     [emailForm, codeForm, joinForm].forEach(function (x) { x.hidden = true; }); lotStep.hidden = false;
     var out = $('[data-lot]', lotStep), done = false, frame = document.createElement('iframe');
@@ -341,7 +345,7 @@
       if (done) return; done = true; window.removeEventListener('message', onMsg); setTimeout(function () { frame.remove(); }, 1000);
       var L = row && row.Likelihood, county = row && row.County || '', slug = row && row.Slug || '', area = row && (row.Jurisdiction || row.City) || '';
       var outside = L === 'Outside service area' || (county || slug) && !(/broward/i.test(county) || slug === 'miami' || slug === 'unincorporated-miami-dade');
-      var play = ' Play one round to enter the drawing.';
+      var play = enterNote();
       out.textContent = outside ? 'That address looks outside the area we build in (Broward County, the City of Miami and unincorporated Miami-Dade), so it can\'t take the Sidesuite. You can still enter: if you win, you pick a backyard in the area.'
         : L === 'Highly likely' ? 'Good news: that yard looks like a strong fit for a Sidesuite.' + play
         : L === 'Likely' ? 'That yard could take a Sidesuite, with a few things to confirm. If you\'re drawn, we\'ll check it with you and the owner.' + play
@@ -359,7 +363,7 @@
   $$('[data-signin]').forEach(function (b) { b.addEventListener('click', openSign); });
   function signOut() { token = null; player = null; store.set('iguana-token', null); paintAccount(); loadBoard(); }
   function paintAccount() {
-    var who = player ? 'Playing as ' + (player.handle ? '@' + player.handle : player.name) + (player.best ? ' · best ' + player.best : '') + (player.entered ? ' · in the drawing' : ' · play one round to enter') : FINAL ? 'Final round for ' + FINAL : api ? 'Not signed up: rounds are practice.' : 'Practice mode.';
+    var who = player ? 'Playing as ' + (player.handle ? '@' + player.handle : player.name) + (player.best ? ' · best ' + player.best : '') + (player.entered ? ' · in the drawing' : contest === 'soon' ? ' · the drawing opens soon' : ' · play one round to enter') : FINAL ? 'Final round for ' + FINAL : api ? 'Not signed up: rounds are practice.' : 'Practice mode.';
     $('[data-who]').textContent = who;
     $$('[data-signin]').forEach(function (b) { b.hidden = !!player || !api || !!FINAL; });
     $$('[data-daily]').forEach(function (b) { b.hidden = !player || !api || !!FINAL || !NET; });
@@ -385,7 +389,7 @@
     api.post('game_login', { email: pendingEmail, code: codeForm.code.value }).then(function (r) {
       busyForm(codeForm, false);
       if (!r.ok) return msg(codeForm, 'That code didn\'t work. Check it, or go back for a new one.');
-      token = r.token; store.set('iguana-token', token); player = r.player;
+      token = r.token; store.set('iguana-token', token); player = r.player; contest = r.contest || contest;
       if (player) { sheet.close(); paintAccount(); loadBoard(); } else step(joinForm);
     }, function () { busyForm(codeForm, false); msg(codeForm, 'No connection. Try again.'); });
   });
@@ -405,10 +409,10 @@
       busyForm(f, false);
       if (r.auth === false) { signOut(); return step(emailForm); }
       if (!r.ok) return msg(f, r.error || 'Something went wrong. Try again.');
-      player = r.player; paintAccount(); loadBoard();
+      player = r.player; contest = r.contest || contest; paintAccount(); loadBoard();
       if (role === 'owner') return checkYard(addr + (f.zip.value ? ' ' + f.zip.value : ''));
       [emailForm, codeForm, joinForm].forEach(function (x) { x.hidden = true; }); lotStep.hidden = false; $('[data-lot-link]', lotStep).hidden = true;
-      $('[data-lot]', lotStep).textContent = 'Your Sidenet renter account is ready. Play one round to enter the drawing for 6 months of free rent in a Sidesuite.';
+      $('[data-lot]', lotStep).textContent = 'Your Sidenet account is ready.' + enterNote();
     }, function () { busyForm(f, false); msg(f, 'No connection. Try again.'); });
   });
   if (api && token && !FINAL) api.post('game_me', { token: token }).then(function (r) {

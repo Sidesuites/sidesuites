@@ -68,7 +68,7 @@ differ, honest rounds get flagged. After changing the game's rules, copy the fil
 
 Contest settings are at the top of `Game.gs` (`GAME`): when rounds start and stop counting (`opens`, `closes`), rounds
 per hour, and the automated-play checks. **Before launch:** set `opens` to the launch date once the official rules are
-filed (until then every round counts), and set `reviewAbove` just above the best scores from playtesting, so any
+filed. Until it is set, people can sign up and play, but nobody is entered in the drawing, and set `reviewAbove` just above the best scores from playtesting, so any
 score higher than real people reach is watched by the team before it goes on the board.
 
 How a score is protected: the browser never sends a score the server believes. It sends the round's taps; the server

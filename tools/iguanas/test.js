@@ -105,6 +105,9 @@ function round(token, play, wait = 46, extra = {}) {
 }
 const human = seed => bot(seed, 30, 9, rnd);
 
+const a0 = round(ana, human);
+ok(a0.status === 'practice' && !a0.entered && !call({ action: 'game_me', token: ana }).player.entered && call({ action: 'game_me', token: ana }).contest === 'soon', 'until a start date is set, rounds are practice and nobody is entered');
+vm.runInContext("GAME.opens = '2026-12-15T00:00:00-05:00'", ctx);
 const a1 = round(ana, human); if (a1.status !== 'ok') console.log(a1);
 ok(a1.ok && a1.status === 'ok' && a1.score === Core.run(a1._st.seed, a1._p.taps).score, 'an honest round counts with the server\'s own score (' + a1.score + ')');
 ok(a1.rank === 1, 'and it goes on the board at #1');
