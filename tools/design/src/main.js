@@ -27,7 +27,7 @@ const t = (k, ...a) => { const v = (STR[LANG] && STR[LANG][k] != null) ? STR[LAN
 function parse(s) {
   let v = String(s || '').replace(/^#/, '').trim().toLowerCase();
   try { v = decodeURIComponent(v); } catch (e) { /* keep it as it is */ }
-  const m = /^(?:cw|colorway-?)([1-5])$/.exec(v);
+  const m = /^(?:cw|colorway-?)([1-9]|1[0-2])$/.exec(v);
   if (m) { const p = PRESETS[+m[1] - 1]; return { walls: p.walls, door: p.door, roof: p.roof, awning: p.awning }; }
   const ids = v.split('-');
   if (ids.length !== 4 || !ids.every(id => BY_ID[id])) return null;
@@ -448,10 +448,12 @@ let no3d = false, fellBack = false;
 function paintFallback() {
   if (!fellBack) return;
   const p = presetOf(state) || nearestPreset(state), fb = $('#fallback');
-  const src = '/img/colorways/colorway-' + p.n + '-front-';
-  $('source', fb).srcset = src + '960.webp 960w, ' + src + '1440.webp 1440w, ' + src + '2000.webp 2000w';
+  // colorways 1 to 5 have their front photograph up to 2000px (CW-2), 6 to 12 up to 1440px (CW-3)
+  const src = '/img/colorways/colorway-' + p.n + '-front-', ws = p.n <= 5 ? [960, 1440, 2000] : [960, 1440];
+  const set = ext => ws.map(w => src + w + '.' + ext + ' ' + w + 'w').join(', ');
+  $('source', fb).srcset = set('webp');
   const img = $('img', fb);
-  img.srcset = src + '960.jpg 960w, ' + src + '1440.jpg 1440w, ' + src + '2000.jpg 2000w'; img.src = src + '960.jpg';
+  img.srcset = set('jpg'); img.src = src + '960.jpg';
   img.alt = t('photo_alt', p.n);
   $('p', fb).textContent = t('no3d', p.n);
 }

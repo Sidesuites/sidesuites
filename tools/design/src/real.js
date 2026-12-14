@@ -24,7 +24,7 @@
 // The render it starts from: the colorway itself when the design is one; else the colorway with the same walls (the
 // walls are most of the picture, so the yard and the light stay the same while the door, roof and awning change); for
 // red walls, which no render has, the one whose walls are nearest without being lighter.
-import { PRESETS, PART_IDS } from './data.js';
+import { BASES, PART_IDS } from './data.js';
 
 export const ANGLES = ['front', 'aerial', 'back'];
 const V = () => document.documentElement.dataset.v || '1';
@@ -39,13 +39,13 @@ function loadTable() {
 }
 
 export function baseFor(s) {
-  const exact = PRESETS.find(p => PART_IDS.every(id => p[id] === s[id]));
+  const exact = BASES.find(p => PART_IDS.every(id => p[id] === s[id]));
   if (exact) return exact.n;
-  const same = PRESETS.find(p => p.walls === s.walls);
+  const same = BASES.find(p => p.walls === s.walls);
   if (same) return same.n;
   const look = table.look.front.walls, t = look[s.walls];
-  let best = PRESETS[0].n, bd = Infinity;
-  PRESETS.forEach(p => {
+  let best = BASES[0].n, bd = Infinity;
+  BASES.forEach(p => {
     const a = look[p.walls], up = Math.max(0, t[0] - a[0]);     // lightening a darker render washes it out
     const d = (a[0] - t[0]) ** 2 + (a[1] - t[1]) ** 2 + (a[2] - t[2]) ** 2 + 2 * up * up;
     if (d < bd) { bd = d; best = p.n; }
@@ -91,7 +91,7 @@ function prepare(n, angle, w) {
     const wts = parts.map(() => new Float32Array(M)), wl = parts.map(() => null), sd = src.data;
     // how much of each pixel is the part (all of it inside; its share at the edge), apart from how lit it is
     const shr = parts.map(() => null);
-    const pre = PRESETS[n - 1], look = table.look[angle];
+    const pre = BASES[n - 1], look = table.look[angle];
     const srcLook = parts.map(p => look[p][pre[p]]);
     const strong = srcLook.map(sl => Math.hypot(sl[1], sl[2]) / sl[0] > 0.06);
     const matted = parts.map(p => p === 'awning' || p === 'door');

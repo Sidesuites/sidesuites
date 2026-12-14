@@ -22,14 +22,16 @@ the CW-1 tool. Mustard's roof (Sierra Tan) is a stand-in, as in CW-2.
 The wood-look sections, the black window frames and the charcoal fascia are the same in every colorway and are
 not offered.
 
-The five presets are the CW-2 colorways, the same as the images in `img/colorways/`.
+The twelve presets are the colorways of the photographs in `img/colorways/`: 1 to 5 from CW-2, 6 to 12 added with
+CW-3 (Dec 2026). The photo-real view repaints one of the five CW-2 renders (`BASES` in `src/data.js`), because only
+those have part masks; colorways 6 to 12 are repainted from the closest of the five, as any other mix is.
 
 ## Files
 
 - `src/data.js`: colours, parts, presets, every string (English and Spanish), the small house drawing.
 - `src/viewer.js`: the three.js scene: model, lights, ground, orbit (drag, wheel and pinch zoom, double-click to
   fly), views, colour changes, picking.
-- `src/main.js`: the page: the panel, the state in the address (`#walls-door-roof-awning`, or `#cw1` to `#cw5`),
+- `src/main.js`: the page: the panel, the state in the address (`#walls-door-roof-awning`, or `#cw1` to `#cw12`),
   share and save, language, the photo-real view and its button, the fallback picture.
 - `src/real.js`: the photo-real view ("Make it photo-real", at the end of the colours): one of the 15 colorway
   renders repainted in the visitor's colours in the browser, from the front corner, from above or from the back
@@ -59,7 +61,9 @@ After a change, raise the `?v=` number on `app.js`, `design.css` and `unit.json`
 
 `tools/colorways/make_images.py` makes the site sizes of the 15 colorway pictures (5 colorways x front, aerial,
 back) from the CW-2 finals. They are renders, not photographs, and every page that shows one labels it
-"Sidesuites render" on the picture.
+"Sidesuites render" on the picture. `tools/colorways/make_cw3.py` makes the sizes of the CW-3 photographs (more
+angles of colorways 1 to 5, and colorways 6 to 12, whose front-corner photograph is the fallback picture here when a
+browser has no 3D), and `tools/colorways/photos_page.py` writes them into the Photos page and the home's photo row.
 
 `tools/colorways/make_masks.py` makes what the photo-real view needs from the same finals: a mask per render
 (`img/colorways/masks/cw{n}-{angle}.png`, one grayscale strip per part, stacked) and `design/real.json` (what each

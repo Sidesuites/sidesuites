@@ -26,14 +26,23 @@ export const PARTS = [
 ];
 export const PART_IDS = PARTS.map(p => p.id);
 
-// The five colorways of the photographs (CW-2), in its order.
+// The colorways of the photographs: 1 to 5 from design basis CW-2, 6 to 12 added with CW-3, each in its order.
 export const PRESETS = [
   { n: 1, walls: 'blue',       door: 'terracotta', roof: 'white',   awning: 'mustard' },
   { n: 2, walls: 'white',      door: 'red',        roof: 'red',     awning: 'red' },
   { n: 3, walls: 'green',      door: 'mustard',    roof: 'green',   awning: 'white' },
   { n: 4, walls: 'terracotta', door: 'blue',       roof: 'blue',    awning: 'blue' },
-  { n: 5, walls: 'mustard',    door: 'white',      roof: 'mustard', awning: 'green' }
+  { n: 5, walls: 'mustard',    door: 'white',      roof: 'mustard', awning: 'green' },
+  { n: 6, walls: 'white',      door: 'blue',       roof: 'blue',    awning: 'blue' },
+  { n: 7, walls: 'green',      door: 'terracotta', roof: 'white',   awning: 'terracotta' },
+  { n: 8, walls: 'blue',       door: 'mustard',    roof: 'blue',    awning: 'white' },
+  { n: 9, walls: 'white',      door: 'mustard',    roof: 'white',   awning: 'mustard' },
+  { n: 10, walls: 'terracotta', door: 'green',     roof: 'green',   awning: 'green' },
+  { n: 11, walls: 'red',       door: 'white',      roof: 'white',   awning: 'white' },
+  { n: 12, walls: 'mustard',   door: 'blue',       roof: 'blue',    awning: 'blue' }
 ];
+// The photo view repaints one of the five colorway renders it has masks for (design basis CW-2).
+export const BASES = PRESETS.filter(p => p.n <= 5);
 export const DEFAULT = PRESETS[0];
 
 // The colors parts that never change are drawn in (the mini house and the photo-free fallback use them too).
@@ -87,7 +96,7 @@ export const STR = {
     loading: 'Loading the 3D model', load_fail: 'The 3D model did not load. Check the connection and reload the page.',
     no3d: n => 'No 3D in this browser. Here is Colorway ' + n + ', the closest to your colors: a Sidesuites render.',
     lede_no3d: 'Pick a color for the walls, the front door, the roof and the grill awning. The picture shows them on our photo-real render of The Marcos.',
-    lede_fallback: 'Pick a color for the walls, the front door, the roof and the grill awning. The picture shows the closest of our five colorways.',
+    lede_fallback: 'Pick a color for the walls, the front door, the roof and the grill awning. The picture shows the closest of our colorways.',
     stage_aria: '3D model',
     tip_change_mouse: 'Click to change', tip_change_touch: 'Tap to change',
     tip_fixed: 'Same on all Sidesuites',
@@ -158,7 +167,7 @@ export const STR = {
     loading: 'Cargando el modelo 3D', load_fail: 'El modelo 3D no cargó. Revisa la conexión y vuelve a cargar la página.',
     no3d: n => 'Sin 3D en este navegador. Esta es la Combinación ' + n + ', la más parecida a tus colores: un render de Sidesuites.',
     lede_no3d: 'Elige un color para las paredes, la puerta principal, el techo y el toldo de la parrilla. La imagen los muestra en nuestro render fotorrealista de The Marcos.',
-    lede_fallback: 'Elige un color para las paredes, la puerta principal, el techo y el toldo de la parrilla. La imagen muestra la más parecida de nuestras cinco combinaciones.',
+    lede_fallback: 'Elige un color para las paredes, la puerta principal, el techo y el toldo de la parrilla. La imagen muestra la más parecida de nuestras combinaciones.',
     stage_aria: 'Modelo 3D',
     tip_change_mouse: 'Haz clic para cambiar', tip_change_touch: 'Toca para cambiar',
     tip_fixed: 'Igual en todas las Sidesuites',
