@@ -59,6 +59,8 @@ VIEW = {
     'drone':  dict(en='From above', es='Desde arriba', en_alt='from above, over the entry corner', es_alt='desde arriba, sobre la esquina de la entrada', group='above', shows=['walls', 'door', 'roof', 'awning']),
 }
 # the photographs made in late-afternoon light (tools/colorways: the CW-3 prompts)
+# the photographs where the awning is out of sight (the alt text leaves it out)
+NO_AWN = {'colorway-11-drone'}
 GOLD = {(2, 'lawn'), (4, 'lawn'), (6, 'lawn'), (8, 'lawn'), (10, 'lawn'), (12, 'lawn'), (3, 'rear'), (7, 'rear'), (11, 'rear'), (9, 'back')}
 UI = {'colorway': dict(en='Colorway', es='Combinación'), 'gold': dict(en='Golden hour', es='Hora dorada'),
       'walls': dict(en='Walls', es='Paredes'), 'door': dict(en='Front door', es='Puerta'),
@@ -121,7 +123,7 @@ def alt_en(it):
     if 'walls' in shows: parts.append(f"{COL[a]['en'].lower()} walls")
     if 'door' in shows: parts.append(f"a {COL[d]['en'].lower()} front door")
     if 'roof' in shows: parts.append(f"a {COL[r]['roof']['en'].lower()} roof")
-    if 'awning' in shows: parts.append(f"a{'n' if COL[w]['awn']['en'][0] in 'AEIOU' else ''} {COL[w]['awn']['en'].lower()} awning")
+    if 'awning' in shows and it['id'] not in NO_AWN: parts.append(f"a{'n' if COL[w]['awn']['en'][0] in 'AEIOU' else ''} {COL[w]['awn']['en'].lower()} awning")
     words = parts[0] if len(parts) == 1 else ', '.join(parts[:-1]) + ' and ' + parts[-1]
     gold = ', at golden hour' if it['gold'] else ''
     return f"Colorway {it['n']}, {VIEW[it['v']]['en_alt']}{gold}: a Sidesuites ADU with {words}. A Sidesuites render."
@@ -134,7 +136,7 @@ def alt_es(it):
     if 'walls' in shows: parts.append('paredes ' + COL[a]['es_walls'])
     if 'door' in shows: parts.append('una puerta principal ' + COL[d]['es_door'])
     if 'roof' in shows: parts.append('un techo ' + COL[r]['roof']['es'])
-    if 'awning' in shows: parts.append('un toldo ' + COL[w]['awn']['es'])
+    if 'awning' in shows and it['id'] not in NO_AWN: parts.append('un toldo ' + COL[w]['awn']['es'])
     words = parts[0] if len(parts) == 1 else ', '.join(parts[:-1]) + ' y ' + parts[-1]
     gold = ', a la hora dorada' if it['gold'] else ''
     return f"Combinación {it['n']}, {VIEW[it['v']]['es_alt']}{gold}: una ADU Sidesuites con {words}. Render de Sidesuites."
@@ -203,7 +205,8 @@ def rail_tile(it):
     lab = f"Colorway {it['n']}"
     return (f'<li><a class="rail-ph" href="/photos/#{it["id"]}">{picture(it, "(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw", cls=f' data-alt-es="{alt_es(it)}"')}'
             f'<span class="rail-lab"><span class="rail-sw" aria-hidden="true" style="--w:{COL[CW[it["n"]][0]]["hex"]};--d:{COL[CW[it["n"]][1]]["hex"]};--a:{COL[CW[it["n"]][3]]["awn"]["hex"]}"></span>'
-            f'<span data-cw="{it["n"]}">{lab}</span></span></a></li>')
+            f'<span data-cw="{it["n"]}">{lab}</span></span>'
+            f'<span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></a></li>')
 
 
 def og(items):
@@ -234,7 +237,7 @@ def main():
     data = {'cw': {str(n): list(v) for n, v in CW.items()}, 'col': COL,
             'view': {k: dict(en=v['en'], es=v['es'], es_alt=v['es_alt']) for k, v in VIEW.items()},
             'group': {k: v['group'] for k, v in VIEW.items()}, 'shows': {k: v['shows'] for k, v in VIEW.items()},
-            'ui': UI, 'sizes': SIZES}
+            'ui': UI, 'sizes': SIZES, 'noawn': sorted(NO_AWN)}
 
     p = os.path.join(ROOT, 'photos', 'index.html')
     t = open(p, encoding='utf-8').read()
@@ -243,7 +246,7 @@ def main():
     t = re.sub(r'(<script id="phData" type="application/json">).*?(</script>)',
                lambda m: m.group(1) + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + m.group(2), t, flags=re.S)
     t = re.sub(r'(<span class="ph-n">)\d+(</span>)', lambda m: f'{m.group(1)}{count}{m.group(2)}', t)
-    t = re.sub(r'\b\d+ photographs of the Sidesuites ADU', f'{count} photographs of the Sidesuites ADU', t)
+    t = re.sub(r'\b\d+ Sidesuites renders of the Marcos', f'{count} Sidesuites renders of the Marcos', t)
     open(p, 'w', encoding='utf-8').write(t)
 
     h = os.path.join(ROOT, 'index.html')

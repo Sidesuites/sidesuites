@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Photos · Sidesuites</title>
-<meta name="description" content="113 photographs of the Sidesuites ADU in twelve colorways: the front door, the grill station, the back and from above.">
+<meta name="description" content="113 Sidesuites renders of the Marcos in twelve colorways: the front door, the grill station, the back and from above.">
 <link rel="canonical" href="https://sidesuites.com/photos/">
 <meta name="color-scheme" content="light dark">
 <script>document.documentElement.classList.add('js');/* iOS Safari shows :active press states only when a touch listener exists */document.addEventListener('touchstart',function(){},{passive:true})</script>
@@ -14,18 +14,18 @@
 <meta property="og:site_name" content="Sidesuites">
 <meta property="og:url" content="https://sidesuites.com/photos/">
 <meta property="og:title" content="Photos · Sidesuites">
-<meta property="og:description" content="113 photographs of the Sidesuites ADU in twelve colorways: the front door, the grill station, the back and from above.">
+<meta property="og:description" content="113 Sidesuites renders of the Marcos in twelve colorways: the front door, the grill station, the back and from above.">
 <meta property="og:image" content="https://sidesuites.com/img/colorways/photos-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Four photographs of the Sidesuites ADU in four colorways: from the front corner, from above, at the front door and from the lawn. Sidesuites renders.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Photos · Sidesuites">
-<meta name="twitter:description" content="113 photographs of the Sidesuites ADU in twelve colorways: the front door, the grill station, the back and from above.">
+<meta name="twitter:description" content="113 Sidesuites renders of the Marcos in twelve colorways: the front door, the grill station, the back and from above.">
 <meta name="twitter:image" content="https://sidesuites.com/img/colorways/photos-og.jpg">
 <meta name="twitter:image:alt" content="Four photographs of the Sidesuites ADU in four colorways: from the front corner, from above, at the front door and from the lawn. Sidesuites renders.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"CollectionPage","name":"Photos · Sidesuites","url":"https://sidesuites.com/photos/","description":"113 photographs of the Sidesuites ADU in twelve colorways: the front door, the grill station, the back and from above.","isPartOf":{"@type":"WebSite","name":"Sidesuites","url":"https://sidesuites.com/"}}
+{"@context":"https://schema.org","@type":"CollectionPage","name":"Photos · Sidesuites","url":"https://sidesuites.com/photos/","description":"113 Sidesuites renders of the Marcos in twelve colorways: the front door, the grill station, the back and from above.","isPartOf":{"@type":"WebSite","name":"Sidesuites","url":"https://sidesuites.com/"}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap">
@@ -66,7 +66,7 @@ p{margin:0}
 .p-bar{position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top,0px));z-index:20;background:var(--paper);
   border-block:1px solid var(--line)}
 .p-bar-in{display:grid;gap:8px;padding-block:10px}
-.p-row{display:flex;align-items:center;gap:8px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+.p-row{display:flex;align-items:center;gap:8px;min-width:0;overflow-x:auto;padding-block:6px;margin-block:-6px;overscroll-behavior-x:contain;scrollbar-width:none;
   margin-inline:calc(-1 * var(--gut-l)) calc(-1 * var(--gut-r));padding-inline:var(--gut-l) var(--gut-r);scroll-padding-inline:var(--gut-l)}
 .p-row::-webkit-scrollbar{display:none}
 .p-lab{flex:none;width:5.6rem;font-size:.8125rem;font-weight:600;color:var(--muted)}
@@ -87,7 +87,9 @@ p{margin:0}
 
 /* ---------- THE GRID: 2, 3 or 4 columns of 2752:1536 tiles; every few rows a tile twice the size ---------- */
 .p-gal{padding-bottom:var(--pad)}
-.p-count{margin:clamp(1rem,2vw,1.4rem) 0 clamp(.75rem,1.4vw,1rem);font-size:.875rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.p-meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.15rem 1.25rem;
+  margin:clamp(1rem,2vw,1.4rem) 0 clamp(.75rem,1.4vw,1rem)}
+.p-count{margin:0;font-size:.875rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .p-gw{container-type:inline-size}
 /* a row is exactly one tile high: the column width (container width less the gaps, over the columns) times 1536/2752 */
 .p-grid{--n:2;--g:6px;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--g);
@@ -112,7 +114,7 @@ p{margin:0}
 .ph:focus-visible .ph-lab{opacity:1;transform:none}
 .p-empty{padding:2.5rem 0;color:var(--text-2);font-size:1.0625rem}
 .p-reset{margin-left:.35rem;padding:0;border:0;background:none;color:var(--link);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;min-height:44px}
-.p-note{margin-top:clamp(1.25rem,2.4vw,1.75rem);font-size:.8125rem;color:var(--muted)}
+.p-note{margin:0;font-size:.8125rem;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.ph img,.ph-lab,.chip{transition:none}.ph:hover img{transform:none}}
 
 /* ---------- THE VIEWER: a dark sheet, the photograph as large as fits, the colorway under it ---------- */
@@ -243,7 +245,10 @@ html.lb-open{overflow:hidden}
       </div>
     </div>
     <div class="wrap">
-      <p class="p-count" id="phCount" aria-live="polite"><span class="ph-n">113</span> <span data-i18n="ph_photos">photos</span></p>
+      <div class="p-meta">
+        <p class="p-count" id="phCount" aria-live="polite"><span class="ph-n">113</span> <span data-i18n="ph_photos">photos</span></p>
+        <p class="p-note" data-i18n="ph_note">Every photo here is a Sidesuites render of the Marcos.</p>
+      </div>
       <div class="p-gw">
         <ul class="p-grid" id="phGrid">
           <!-- tiles:start -->
@@ -299,7 +304,7 @@ html.lb-open{overflow:hidden}
           <li data-id="colorway-2-back" data-cw="2" data-v="back"><a class="ph" href="/img/colorways/colorway-2-back-1440.webp"><picture><source type="image/webp" srcset="/img/colorways/colorway-2-back-640.webp 640w, /img/colorways/colorway-2-back-960.webp 960w, /img/colorways/colorway-2-back-1440.webp 1440w" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw"><img src="/img/colorways/colorway-2-back-960.jpg" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw" width="960" height="536" loading="lazy" decoding="async" alt="Colorway 2, the back corner on the A/C side: a Sidesuites ADU with white walls. A Sidesuites render."></picture><span class="ph-lab" aria-hidden="true">Colorway 2 · Back corner, A/C side</span></a></li>
           <li data-id="colorway-12-side" data-cw="12" data-v="side"><a class="ph" href="/img/colorways/colorway-12-side-1440.webp"><picture><source type="image/webp" srcset="/img/colorways/colorway-12-side-640.webp 640w, /img/colorways/colorway-12-side-960.webp 960w, /img/colorways/colorway-12-side-1440.webp 1440w" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw"><img src="/img/colorways/colorway-12-side-960.jpg" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw" width="960" height="536" loading="lazy" decoding="async" alt="Colorway 12, the grill side, straight on: a Sidesuites ADU with mustard walls and an aqua awning. A Sidesuites render."></picture><span class="ph-lab" aria-hidden="true">Colorway 12 · Grill side</span></a></li>
           <li data-id="colorway-5-front" data-cw="5" data-v="front"><a class="ph" href="/img/colorways/colorway-5-front-1440.webp"><picture><source type="image/webp" srcset="/img/colorways/colorway-5-front-640.webp 640w, /img/colorways/colorway-5-front-960.webp 960w, /img/colorways/colorway-5-front-1440.webp 1440w" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw"><img src="/img/colorways/colorway-5-front-960.jpg" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw" width="960" height="536" loading="lazy" decoding="async" alt="Colorway 5, from the front corner: a Sidesuites ADU with mustard walls, a white front door and a sage awning. A Sidesuites render."></picture><span class="ph-lab" aria-hidden="true">Colorway 5 · Front corner</span></a></li>
-          <li data-id="colorway-11-drone" data-cw="11" data-v="drone"><a class="ph" href="/img/colorways/colorway-11-drone-1440.webp"><picture><source type="image/webp" srcset="/img/colorways/colorway-11-drone-640.webp 640w, /img/colorways/colorway-11-drone-960.webp 960w, /img/colorways/colorway-11-drone-1440.webp 1440w" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw"><img src="/img/colorways/colorway-11-drone-960.jpg" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw" width="960" height="536" loading="lazy" decoding="async" alt="Colorway 11, from above, over the entry corner: a Sidesuites ADU with red walls, a white front door, a bone white roof and a white awning. A Sidesuites render."></picture><span class="ph-lab" aria-hidden="true">Colorway 11 · From above</span></a></li>
+          <li data-id="colorway-11-drone" data-cw="11" data-v="drone"><a class="ph" href="/img/colorways/colorway-11-drone-1440.webp"><picture><source type="image/webp" srcset="/img/colorways/colorway-11-drone-640.webp 640w, /img/colorways/colorway-11-drone-960.webp 960w, /img/colorways/colorway-11-drone-1440.webp 1440w" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw"><img src="/img/colorways/colorway-11-drone-960.jpg" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw" width="960" height="536" loading="lazy" decoding="async" alt="Colorway 11, from above, over the entry corner: a Sidesuites ADU with red walls, a white front door and a bone white roof. A Sidesuites render."></picture><span class="ph-lab" aria-hidden="true">Colorway 11 · From above</span></a></li>
           <li data-id="colorway-1-side" data-cw="1" data-v="side"><a class="ph" href="/img/colorways/colorway-1-side-1440.webp"><picture><source type="image/webp" srcset="/img/colorways/colorway-1-side-640.webp 640w, /img/colorways/colorway-1-side-960.webp 960w, /img/colorways/colorway-1-side-1440.webp 1440w" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw"><img src="/img/colorways/colorway-1-side-960.jpg" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw" width="960" height="536" loading="lazy" decoding="async" alt="Colorway 1, the grill side, straight on: a Sidesuites ADU with light blue walls and a yellow awning. A Sidesuites render."></picture><span class="ph-lab" aria-hidden="true">Colorway 1 · Grill side</span></a></li>
           <li data-id="colorway-9-door" data-cw="9" data-v="door"><a class="ph" href="/img/colorways/colorway-9-door-1440.webp"><picture><source type="image/webp" srcset="/img/colorways/colorway-9-door-640.webp 640w, /img/colorways/colorway-9-door-960.webp 960w, /img/colorways/colorway-9-door-1440.webp 1440w" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw"><img src="/img/colorways/colorway-9-door-960.jpg" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw" width="960" height="536" loading="lazy" decoding="async" alt="Colorway 9, the front door up close: a Sidesuites ADU with white walls and a mustard front door. A Sidesuites render."></picture><span class="ph-lab" aria-hidden="true">Colorway 9 · Front door</span></a></li>
           <li data-id="colorway-12-rear" data-cw="12" data-v="rear"><a class="ph" href="/img/colorways/colorway-12-rear-1440.webp"><picture><source type="image/webp" srcset="/img/colorways/colorway-12-rear-640.webp 640w, /img/colorways/colorway-12-rear-960.webp 960w, /img/colorways/colorway-12-rear-1440.webp 1440w" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw"><img src="/img/colorways/colorway-12-rear-960.jpg" sizes="(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw" width="960" height="536" loading="lazy" decoding="async" alt="Colorway 12, the back corner on the grill side: a Sidesuites ADU with mustard walls and an aqua awning. A Sidesuites render."></picture><span class="ph-lab" aria-hidden="true">Colorway 12 · Back corner, grill side</span></a></li>
@@ -364,7 +369,6 @@ html.lb-open{overflow:hidden}
         </ul>
       </div>
       <p class="p-empty" id="phEmpty" hidden><span data-i18n="ph_empty">No photos of this mix yet.</span> <button type="button" class="p-reset" id="phReset" data-i18n="ph_reset">Show every view</button></p>
-      <p class="p-note" data-i18n="ph_note">Every photo here is a Sidesuites render of the Marcos.</p>
     </div>
   </section>
 
@@ -385,12 +389,13 @@ html.lb-open{overflow:hidden}
     <div class="lb-foot">
       <div class="lb-cap">
         <h2 class="lb-title" id="lbTitle"></h2>
+        <p class="sr-only" id="lbLive" aria-live="polite"></p>
         <ul class="lb-parts" id="lbParts"></ul>
       </div>
       <a class="btn btn-primary btn-sm lb-go" id="lbGo" href="/design/"><span data-i18n="lb_go">Design this colorway</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
     </div>
   </dialog>
-  <script id="phData" type="application/json">{"cw":{"1":["blue","terracotta","white","mustard"],"2":["white","red","red","red"],"3":["green","mustard","green","white"],"4":["terracotta","blue","blue","blue"],"5":["mustard","white","mustard","green"],"6":["white","blue","blue","blue"],"7":["green","terracotta","white","terracotta"],"8":["blue","mustard","blue","white"],"9":["white","mustard","white","mustard"],"10":["terracotta","green","green","green"],"11":["red","white","white","white"],"12":["mustard","blue","blue","blue"]},"col":{"blue":{"en":"Light blue","es":"Azul claro","es_walls":"azul claro","es_door":"azul claro","hex":"#CDDFEB","roof":{"en":"Slate Blue","es":"azul pizarra","hex":"#5A8090"},"awn":{"en":"Aqua","es":"aguamarina","no":"314153","hex":"#60B9C4"}},"green":{"en":"Light green","es":"Verde claro","es_walls":"verde claro","es_door":"verde claro","hex":"#CBE0CB","roof":{"en":"Patina Green","es":"verde pátina","hex":"#7C9C70"},"awn":{"en":"Sage","es":"verde salvia","no":"338775","hex":"#869B8C"}},"terracotta":{"en":"Terracotta","es":"Terracota","es_walls":"terracota","es_door":"terracota","hex":"#A6491A","roof":{"en":"Terra Cotta","es":"terracota","hex":"#8F4235"},"awn":{"en":"Brick","es":"ladrillo","no":"338777","hex":"#8D413F"}},"white":{"en":"White","es":"Blanco","es_walls":"blancas","es_door":"blanca","hex":"#F1EDE2","roof":{"en":"Bone White","es":"blanco hueso","hex":"#E4E6E2"},"awn":{"en":"White","es":"blanco","no":"314910","hex":"#E3E3E3"}},"mustard":{"en":"Mustard","es":"Mostaza","es_walls":"mostaza","es_door":"mostaza","hex":"#C08A17","roof":{"en":"Sierra Tan","es":"color tostado","hex":"#A38F78"},"awn":{"en":"Yellow","es":"amarillo","no":"338779","hex":"#DCBA43"}},"red":{"en":"Red","es":"Rojo","es_walls":"rojas","es_door":"roja","hex":"#B5332A","roof":{"en":"Deep Red","es":"rojo intenso","hex":"#A42A36"},"awn":{"en":"Red","es":"rojo","no":"314001","hex":"#B42730"}}},"view":{"front":{"en":"Front corner","es":"Esquina del frente","es_alt":"desde la esquina del frente"},"entry":{"en":"Entry end","es":"Frente de la entrada","es_alt":"el frente de la entrada"},"door":{"en":"Front door","es":"Puerta principal","es_alt":"la puerta principal de cerca"},"side":{"en":"Grill side","es":"Lado de la parrilla","es_alt":"el lado de la parrilla"},"grill":{"en":"Grill station","es":"Estación de parrilla","es_alt":"la estación de parrilla bajo el toldo"},"lawn":{"en":"From the lawn","es":"Desde el césped","es_alt":"el lado de la parrilla desde el césped"},"rear":{"en":"Back corner, grill side","es":"Esquina trasera, lado de la parrilla","es_alt":"la esquina trasera del lado de la parrilla"},"back":{"en":"Back corner, A/C side","es":"Esquina trasera, lado del A/C","es_alt":"la esquina trasera del lado del A/C"},"aerial":{"en":"From above","es":"Desde arriba","es_alt":"desde arriba"},"drone":{"en":"From above","es":"Desde arriba","es_alt":"desde arriba, sobre la esquina de la entrada"}},"group":{"front":"front","entry":"front","door":"front","side":"grill","grill":"grill","lawn":"grill","rear":"back","back":"back","aerial":"above","drone":"above"},"shows":{"front":["walls","door","awning"],"entry":["walls","door","awning"],"door":["walls","door"],"side":["walls","awning"],"grill":["walls","awning"],"lawn":["walls","awning"],"rear":["walls","awning"],"back":["walls"],"aerial":["walls","door","roof","awning"],"drone":["walls","door","roof","awning"]},"ui":{"colorway":{"en":"Colorway","es":"Combinación"},"gold":{"en":"Golden hour","es":"Hora dorada"},"walls":{"en":"Walls","es":"Paredes"},"door":{"en":"Front door","es":"Puerta"},"roof":{"en":"Roof","es":"Techo"},"awning":{"en":"Awning","es":"Toldo"}},"sizes":{"tile":"(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw","big":"(min-width: 1440px) 670px, (min-width: 1200px) 47vw, (min-width: 700px) 64vw, 100vw","lb":"(min-width: 1000px) 86vw, 100vw"}}</script>
+  <script id="phData" type="application/json">{"cw":{"1":["blue","terracotta","white","mustard"],"2":["white","red","red","red"],"3":["green","mustard","green","white"],"4":["terracotta","blue","blue","blue"],"5":["mustard","white","mustard","green"],"6":["white","blue","blue","blue"],"7":["green","terracotta","white","terracotta"],"8":["blue","mustard","blue","white"],"9":["white","mustard","white","mustard"],"10":["terracotta","green","green","green"],"11":["red","white","white","white"],"12":["mustard","blue","blue","blue"]},"col":{"blue":{"en":"Light blue","es":"Azul claro","es_walls":"azul claro","es_door":"azul claro","hex":"#CDDFEB","roof":{"en":"Slate Blue","es":"azul pizarra","hex":"#5A8090"},"awn":{"en":"Aqua","es":"aguamarina","no":"314153","hex":"#60B9C4"}},"green":{"en":"Light green","es":"Verde claro","es_walls":"verde claro","es_door":"verde claro","hex":"#CBE0CB","roof":{"en":"Patina Green","es":"verde pátina","hex":"#7C9C70"},"awn":{"en":"Sage","es":"verde salvia","no":"338775","hex":"#869B8C"}},"terracotta":{"en":"Terracotta","es":"Terracota","es_walls":"terracota","es_door":"terracota","hex":"#A6491A","roof":{"en":"Terra Cotta","es":"terracota","hex":"#8F4235"},"awn":{"en":"Brick","es":"ladrillo","no":"338777","hex":"#8D413F"}},"white":{"en":"White","es":"Blanco","es_walls":"blancas","es_door":"blanca","hex":"#F1EDE2","roof":{"en":"Bone White","es":"blanco hueso","hex":"#E4E6E2"},"awn":{"en":"White","es":"blanco","no":"314910","hex":"#E3E3E3"}},"mustard":{"en":"Mustard","es":"Mostaza","es_walls":"mostaza","es_door":"mostaza","hex":"#C08A17","roof":{"en":"Sierra Tan","es":"color tostado","hex":"#A38F78"},"awn":{"en":"Yellow","es":"amarillo","no":"338779","hex":"#DCBA43"}},"red":{"en":"Red","es":"Rojo","es_walls":"rojas","es_door":"roja","hex":"#B5332A","roof":{"en":"Deep Red","es":"rojo intenso","hex":"#A42A36"},"awn":{"en":"Red","es":"rojo","no":"314001","hex":"#B42730"}}},"view":{"front":{"en":"Front corner","es":"Esquina del frente","es_alt":"desde la esquina del frente"},"entry":{"en":"Entry end","es":"Frente de la entrada","es_alt":"el frente de la entrada"},"door":{"en":"Front door","es":"Puerta principal","es_alt":"la puerta principal de cerca"},"side":{"en":"Grill side","es":"Lado de la parrilla","es_alt":"el lado de la parrilla"},"grill":{"en":"Grill station","es":"Estación de parrilla","es_alt":"la estación de parrilla bajo el toldo"},"lawn":{"en":"From the lawn","es":"Desde el césped","es_alt":"el lado de la parrilla desde el césped"},"rear":{"en":"Back corner, grill side","es":"Esquina trasera, lado de la parrilla","es_alt":"la esquina trasera del lado de la parrilla"},"back":{"en":"Back corner, A/C side","es":"Esquina trasera, lado del A/C","es_alt":"la esquina trasera del lado del A/C"},"aerial":{"en":"From above","es":"Desde arriba","es_alt":"desde arriba"},"drone":{"en":"From above","es":"Desde arriba","es_alt":"desde arriba, sobre la esquina de la entrada"}},"group":{"front":"front","entry":"front","door":"front","side":"grill","grill":"grill","lawn":"grill","rear":"back","back":"back","aerial":"above","drone":"above"},"shows":{"front":["walls","door","awning"],"entry":["walls","door","awning"],"door":["walls","door"],"side":["walls","awning"],"grill":["walls","awning"],"lawn":["walls","awning"],"rear":["walls","awning"],"back":["walls"],"aerial":["walls","door","roof","awning"],"drone":["walls","door","roof","awning"]},"ui":{"colorway":{"en":"Colorway","es":"Combinación"},"gold":{"en":"Golden hour","es":"Hora dorada"},"walls":{"en":"Walls","es":"Paredes"},"door":{"en":"Front door","es":"Puerta"},"roof":{"en":"Roof","es":"Techo"},"awning":{"en":"Awning","es":"Toldo"}},"sizes":{"tile":"(min-width: 1440px) 330px, (min-width: 1200px) 23vw, (min-width: 700px) 31vw, 48vw","big":"(min-width: 1440px) 670px, (min-width: 1200px) 47vw, (min-width: 700px) 64vw, 100vw","lb":"(min-width: 1000px) 86vw, 100vw"},"noawn":["colorway-11-drone"]}</script>
 
   <!-- CLOSING CARD: walnut, the brand's two shapes; pick the colors, then the lot -->
   <section class="closing" aria-labelledby="cta-h">
@@ -565,7 +570,7 @@ function altOf(li){
   if(s.indexOf('walls')>=0) w.push('paredes '+D.col[p.walls].es_walls);
   if(s.indexOf('door')>=0) w.push('una puerta principal '+D.col[p.door].es_door);
   if(s.indexOf('roof')>=0) w.push('un techo '+D.col[p.roof].roof.es);
-  if(s.indexOf('awning')>=0) w.push('un toldo '+D.col[p.awning].awn.es);
+  if(s.indexOf('awning')>=0 && (D.noawn||[]).indexOf(li.getAttribute('data-id'))<0) w.push('un toldo '+D.col[p.awning].awn.es);
   var list=w.length>1 ? w.slice(0,-1).join(', ')+' y '+w[w.length-1] : w[0];
   return 'Combinación '+n+', '+D.view[v].es_alt+(li.hasAttribute('data-gold')?', a la hora dorada':'')+': una ADU Sidesuites con '+list+'. Render de Sidesuites.';
 }
@@ -580,6 +585,7 @@ function relabel(){
     b.setAttribute('aria-label', LANG==='es' ? 'Combinación '+n+': paredes '+w.es_walls+', puerta '+d.es_door
                                              : 'Colorway '+n+': '+w.en.toLowerCase()+' walls, '+d.en.toLowerCase()+' door');
   });
+  countWord();
   if(lb.open) show(cur, true);
 }
 
@@ -594,12 +600,15 @@ function apply(push){
   vis=[];
   tiles.forEach(function(li){ var ok=passes(li); li.hidden=!ok; if(ok) vis.push(li); });
   countEl.textContent=vis.length;
+  countWord();
   emptyEl.hidden=vis.length>0;
   cwChips.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-cw')===F.cw ? 'true' : 'false'); });
   gChips.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-g')===F.g ? 'true' : 'false'); });
   layout();
   if(push!==false) setHash(F.cw==='all' ? '' : '#cw'+F.cw);
 }
+/* the word after the count: one photo, two photos */
+function countWord(){ var w=$('#phCount [data-i18n]'); if(w) w.textContent=vis.length===1 ? (LANG==='es'?'foto':'photo') : (LANG==='es'?'fotos':'photos'); }
 function setHash(h){ try{ history.replaceState(null, '', location.pathname+location.search+h); }catch(e){} }
 /* every few rows one tile takes two columns and two rows, on the left, then on the right. A big tile only starts a
    block that the following tiles fill exactly, so the grid never has holes and keeps the reading order. */
@@ -627,7 +636,8 @@ $('#phReset').addEventListener('click', function(){ F.g='all'; apply(); var c=$(
 
 /* ---------- the viewer ---------- */
 var lb=$('#lb'), lbImg=$('#lbImg'), lbFig=$('#lbFig'), lbTitle=$('#lbTitle'), lbParts=$('#lbParts'), lbCount=$('#lbCount'),
-    lbGo=$('#lbGo'), lbPrev=$('#lbPrev'), lbNext=$('#lbNext'), lbStage=$('#lbStage'), cur=0, opener=null, canDialog=typeof lb.showModal==='function';
+    lbGo=$('#lbGo'), lbPrev=$('#lbPrev'), lbNext=$('#lbNext'), lbStage=$('#lbStage'), lbLive=$('#lbLive'), cur=0, opener=null,
+    lbOpenedAt=0, canDialog=typeof lb.showModal==='function';
 function big(id, w){ return '/img/colorways/'+id+'-'+w+'.webp'; }
 function show(i, quiet){
   if(!vis.length) return;
@@ -653,22 +663,23 @@ function show(i, quiet){
   }).join('');
   lbGo.href='/design/#cw'+n;
   var one=vis.length<2; lbPrev.disabled=one; lbNext.disabled=one;
-  setHash('#'+id);
+  setHash((F.cw==='all' ? '#' : '#cw'+F.cw+'/')+id);
   /* the neighbours start loading, so the next swipe is instant */
-  [1,-1].forEach(function(d){ var o=vis[(cur+d+vis.length)%vis.length]; if(o){ var im=new Image(); im.src=big(o.getAttribute('data-id'), innerWidth>1000 ? 1440 : 960); } });
+  [1,-1].forEach(function(d){ var o=vis[(cur+d+vis.length)%vis.length]; if(o){ var oid=o.getAttribute('data-id'), im=new Image(); im.sizes=D.sizes.lb; im.srcset=big(oid,960)+' 960w, '+big(oid,1440)+' 1440w'; } });
 }
 function openAt(li){
   var i=vis.indexOf(li); if(i<0) return;
   opener=li.querySelector('.ph');
   root.classList.add('lb-open');
   lb.showModal();
+  lbOpenedAt=performance.now(); sx=null;
   show(i);
   $('#lbClose').focus();
 }
 function close(){ if(lb.open) lb.close(); }
 lb.addEventListener('close', function(){
   root.classList.remove('lb-open');
-  lbImg.removeAttribute('src'); lbImg.removeAttribute('srcset'); lbFig.style.backgroundImage='';
+  lbImg.removeAttribute('src'); lbImg.removeAttribute('srcset'); lbFig.style.backgroundImage=''; lbLive.textContent='';
   setHash(F.cw==='all' ? '' : '#cw'+F.cw);
   if(opener){ var o=vis[cur] ? vis[cur].querySelector('.ph') : opener; (o||opener).focus(); }
 });
@@ -679,30 +690,42 @@ if(canDialog){
   });
 }
 $('#lbClose').addEventListener('click', close);
-lbPrev.addEventListener('click', function(){ show(cur-1); });
-lbNext.addEventListener('click', function(){ show(cur+1); });
+function step(d){ show(cur+d); lbLive.textContent=lbTitle.textContent+', '+lbCount.textContent; }
+lbPrev.addEventListener('click', function(){ step(-1); });
+lbNext.addEventListener('click', function(){ step(1); });
 lb.addEventListener('keydown', function(e){
-  if(e.key==='ArrowLeft'){ e.preventDefault(); show(cur-1); }
-  else if(e.key==='ArrowRight'){ e.preventDefault(); show(cur+1); }
+  if(e.key==='ArrowLeft'){ e.preventDefault(); step(-1); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); step(1); }
 });
 /* a click on the dark around the photograph closes; a swipe sideways moves */
 var sx=null, sy=0, st=0;
-lbStage.addEventListener('pointerdown', function(e){ if(e.isPrimary){ sx=e.clientX; sy=e.clientY; st=e.timeStamp; } });
-lbStage.addEventListener('pointerup', function(e){
+/* the tap closes on its click, so that click cannot fall through to the tile under it and open it again */
+var tapClose=false;
+lb.addEventListener('pointerdown', function(e){ tapClose=false; if(e.isPrimary && !e.target.closest('button,a')){ sx=e.clientX; sy=e.clientY; st=e.timeStamp; } });
+lb.addEventListener('pointerup', function(e){
   if(sx===null) return;
   var dx=e.clientX-sx, dy=e.clientY-sy; sx=null;
-  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3){ show(cur+(dx<0 ? 1 : -1)); return; }
-  if(Math.abs(dx)<6 && Math.abs(dy)<6 && e.target===lbStage) close();
+  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.3){ step(dx<0 ? 1 : -1); return; }
+  tapClose=Math.abs(dx)<6 && Math.abs(dy)<6 && (e.target===lbStage || e.target===lb) && performance.now()-lbOpenedAt>400;
 });
-lbStage.addEventListener('pointercancel', function(){ sx=null; });
+lb.addEventListener('click', function(e){ if(tapClose && (e.target===lbStage || e.target===lb)){ tapClose=false; e.preventDefault(); close(); } });
+lb.addEventListener('pointercancel', function(){ sx=null; });
 
-/* a link to one colorway (#cw7) filters; a link to one photograph (#colorway-7-drone) opens it */
+/* a link to one colorway (#cw7) filters; a link to one photograph (#colorway-7-drone, or #cw7/colorway-7-drone
+   with its filter) opens it */
+function showChip(n){
+  var c=$('.chip[data-cw="'+n+'"]'); if(!c) return;
+  var row=c.parentNode, cr=c.getBoundingClientRect(), rr=row.getBoundingClientRect();
+  if(cr.left<rr.left || cr.right>rr.right) row.scrollLeft+=cr.left-rr.left-(rr.width-cr.width)/2;
+}
 function fromHash(){
-  var h=location.hash.slice(1), m=/^cw([1-9]|1[0-2])$/.exec(h);
-  if(m && $('.chip[data-cw="'+m[1]+'"]')){ F.cw=m[1]; apply(false); return; }
+  var h=location.hash.slice(1), m=/^cw([1-9]|1[0-2])(?:\/(colorway-\d+-[a-z]+))?$/.exec(h), id=h;
+  if(m && $('.chip[data-cw="'+m[1]+'"]')){ F.cw=m[1]; id=m[2]||''; }
   apply(false);
-  if(/^colorway-\d+-[a-z]+$/.test(h) && canDialog){
-    var li=tiles.filter(function(t){ return t.getAttribute('data-id')===h; })[0];
+  if(F.cw!=='all') showChip(F.cw);
+  if(/^colorway-\d+-[a-z]+$/.test(id) && canDialog){
+    var li=tiles.filter(function(t){ return t.getAttribute('data-id')===id; })[0];
+    if(li && !passes(li)){ F.cw='all'; F.g='all'; apply(false); }
     if(li){ openAt(li); }
   }
 }

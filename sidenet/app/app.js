@@ -256,7 +256,7 @@
       '<p class="rent-sub" style="margin-top:1.5rem;font-size:.875rem">Prices show your first year with the $200 Sidenet perk. Owners set rent, and every rent on Sidenet, plus utilities, stays at or under the lower of 30% of income at 80% of area median and HUD\u2019s typical rent for its ZIP code. Stars are owner ratings from past renters.</p>';
   }
   // the exterior pictures of the sample homes are the colorway renders (Sidesuites renders), and labelled so
-  function isRender(u) { return /\/img\/colorways\//.test(u.photo || ''); }
+  function isRender(u) { return /\/img\/(colorways|interiors)\//.test(u.photo || ''); }
   function renderTag(u) { return isRender(u) ? '<span class="render-chip">Sidesuites render</span>' : ''; }
   function homeSheet(id) {
     var u = SN.unit(id), done = SN.requested(id), rent = SN.rentFor(u), c = SN.cap(u), owner = SN.member(u.ownerId), revs = SN.reviewsOf(owner.id).slice(0, 2);

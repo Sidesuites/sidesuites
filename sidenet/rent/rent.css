@@ -102,6 +102,7 @@ main { min-height: calc(100vh - 64px - 140px); }
 .card p { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
 .card .render-tag { top: 8px; bottom: auto; margin: 0; color: rgba(255,255,255,.82); font-size: .625rem; }   /* a <p> in the card: its own type, not the caption's; over the sky, as the narrow card puts the steps at its foot */
 .card .render-tag.render-tag--tr { left: auto; right: 7px; }   /* the card seen from above: its top left is the white fence, its top right the dark hedge */
+.card .render-tag.render-tag--light { text-shadow: 0 0 1px rgba(0,0,0,.7), 0 0 6px rgba(0,0,0,.5); }   /* over a white ceiling: a little more shadow, so it still reads */
 .mapteaser { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .mapteaser h2, .mapteaser .band-sub { text-align: left; margin-left: 0; }
 .mapteaser .mini { aspect-ratio: 1 / 1.05; }
