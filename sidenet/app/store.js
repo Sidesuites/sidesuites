@@ -4,10 +4,10 @@
    bodies of these functions with calls to the real backend (database + Stripe Connect); the screens stay the same.
 
    Money rules (from the Sidenet Plan, Dec 6 2026):
-   - The Sidenet perk: $200 off rent each month for a renter's first 12 months in a Sidesuite, one perk per home,
+   - The Sidenet perk: $200 off rent each month for a renter's first 12 months in a Sidesuites home, one perk per home,
      paid by Sidesuites, so the owner still receives full rent.
    - Money flows renter -> Sidenet -> owner. Sidenet keeps its network fee from the owner's side.
-   - NETWORK_FEE is a placeholder until the founder sets the fee.
+   - NETWORK_FEE is not set yet (the founder has not decided it), so it is null: the app shows no fee and takes none.
 
    Affordability rule (Dec 7 2026): rent plus utilities stays at or under the lower of
    (a) 30% of income at 80% of area median for the county and bedroom count (HUD income limits), and
@@ -21,9 +21,9 @@
    Rewards (Dec 7 2026): 1 Sidenet point per $1 of rent paid on time (value of a point: to be set by the founder).
    Invites: $100 off the inviter's next rent when someone they invited signs a Sidenet lease. Paid by Sidesuites,
    like the perk, so the owner still gets full rent.
-   Owner invites (Dec 7 2026): when an owner invites someone who then has a Sidesuite installed (final inspection
+   Owner invites (Dec 7 2026): when an owner invites someone who then has a Sidesuites ADU installed (final inspection
    passed), the inviter gets $1,000 cash and 12 months with no Sidenet fee, paid by Sidesuites. The reward is for the
-   Sidesuite sale only: it does not depend on the new owner listing, renting or financing through Sidenet (Florida
+   Sidesuites sale only: it does not depend on the new owner listing, renting or financing through Sidenet (Florida
    ch. 475 bars paying unlicensed people for finding renters; RESPA bars paying for loan referrals). Free years from
    more than one install run back to back. A W-9 is collected before the first payout; 1099-MISC at $2,000 a year.
    Credit: renters can opt in to have on-time rent reported to the credit bureaus (through a reporting partner).
@@ -31,10 +31,10 @@
    Ratings: renters and owners rate each other, 1 to 5 stars with a comment, once they have shared a paid month.
    Reviews are double-blind (Airbnb style): a review shows once the other person has reviewed back, or after 14 days. */
 (function () {
-  var NETWORK_FEE = 0.03;           // placeholder: 3% of rent, charged to the owner
+  var NETWORK_FEE = null;           // not set yet: a share of rent, charged to the owner. Null shows and takes no fee.
   var PERK = 200, PERK_MONTHS = 12;
   var INVITE_REWARD = 100, POINTS_PER_DOLLAR = 1;
-  var OWNER_INVITE = { cash: 1000, months: 12 };   // per invited owner whose Sidesuite is installed
+  var OWNER_INVITE = { cash: 1000, months: 12 };   // per invited owner whose Sidesuites ADU is installed
   var NOW = '2026-12';                             // this month in the preview
   var KEY = 'sidenet.preview.v6';
   var WAIT_MILES = 3, WAIT_DAYS = 180;             // "renters near you": within 3 miles, signed up in the last 6 months
@@ -62,14 +62,14 @@
       // allows: unincorporated Miami-Dade and Miami Gardens need 400+ sq ft (the Marcos); Miramar and Pompano Beach
       // allow the Cesar. Rents sit under each home's cap (80% of area median and HUD's typical rent for the ZIP).
       units: {
-        u1: { id: 'u1', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Westchester', zip: '33155', rent: 1850, ownerId: 'o1', renterId: 'r1', photo: '/img/home/interior-marcos-living-720.webp', label: 'Unit B', lease: { signed: '2026-10-14' }, utilities: { included: true, estimate: 0 } },
-        u2: { id: 'u2', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33029', rent: 1575, ownerId: 'o1', renterId: null, photo: '/img/home/interior-cesar-dining-720.webp', label: 'Backyard studio', available: 'Feb 1', utilities: { included: false, estimate: 95, what: 'FPL electric' } },
-        u3: { id: 'u3', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Palmetto Estates', zip: '33157', rent: 1795, ownerId: 'x1', renterId: null, photo: '/img/home/sidesuites-door-960.webp', label: 'Garden door', available: 'Now', utilities: { included: true, estimate: 0 } },
-        u4: { id: 'u4', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Pompano Beach', zip: '33064', rent: 1495, ownerId: 'x2', renterId: null, photo: '/img/home/sidesuites-angle-blue-960.webp', label: 'Blue door', available: 'Mar 1', utilities: { included: true, estimate: 0 } },
-        u5: { id: 'u5', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Olympia Heights', zip: '33165', rent: 1850, ownerId: 'x3', renterId: null, photo: '/img/home/sidesuites-angle-red-960.webp', label: 'Red door', available: 'Now', utilities: { included: false, estimate: 110, what: 'FPL electric and water' } },
-        u6: { id: 'u6', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33027', rent: 1450, ownerId: 'x4', renterId: null, photo: '/img/home/sidesuites-angle-yellow-960.webp', label: 'Yellow door', available: 'Feb 15', utilities: { included: false, estimate: 85, what: 'FPL electric' } },
-        u7: { id: 'u7', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Kendall', zip: '33176', rent: 1895, ownerId: 'x5', renterId: null, photo: '/img/home/sidesuites-yard-960.webp', label: 'Pool side', available: 'Now', utilities: { included: true, estimate: 0 } },
-        u8: { id: 'u8', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Miami Gardens', zip: '33056', rent: 1690, ownerId: 'x6', renterId: null, photo: '/img/home/sidesuites-aerial-960.webp', label: 'Corner lot', available: 'Jan 15', utilities: { included: false, estimate: 105, what: 'FPL electric and water' } }
+        u1: { id: 'u1', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Westchester', zip: '33155', rent: 1850, ownerId: 'o1', renterId: 'r1', photo: '/img/interiors/marcos-kitchen-960.webp', label: 'Unit B', lease: { signed: '2026-10-14' }, utilities: { included: true, estimate: 0 } },
+        u2: { id: 'u2', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33029', rent: 1575, ownerId: 'o1', renterId: null, photo: '/img/interiors/cesar-japanese-960.webp', label: 'Backyard studio', available: 'Feb 1', utilities: { included: false, estimate: 95, what: 'FPL electric' } },
+        u3: { id: 'u3', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Palmetto Estates', zip: '33157', rent: 1795, ownerId: 'x1', renterId: null, photo: '/img/colorways/colorway-3-door-960.webp', label: 'Garden door', available: 'Now', utilities: { included: true, estimate: 0 }, more: [{ src: '/img/colorways/colorway-3-grill-960.webp', alt: 'A Sidesuites ADU with light green walls and a white awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-3-side-960.webp', alt: 'A Sidesuites ADU with light green walls and a white awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-3-lawn-960.webp', alt: 'A Sidesuites ADU with light green walls and a white awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-3-rear-960.webp', alt: 'A Sidesuites ADU with light green walls and a white awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-3-back-960.webp', alt: 'A Sidesuites ADU with light green walls. A Sidesuites render.' }] },
+        u4: { id: 'u4', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Pompano Beach', zip: '33064', rent: 1495, ownerId: 'x2', renterId: null, photo: '/img/interiors/cesar-cabin-960.webp', label: 'Garden studio', available: 'Mar 1', utilities: { included: true, estimate: 0 } },
+        u5: { id: 'u5', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Olympia Heights', zip: '33165', rent: 1850, ownerId: 'x3', renterId: null, photo: '/img/colorways/colorway-2-door-960.webp', label: 'Red door', available: 'Now', utilities: { included: false, estimate: 110, what: 'FPL electric and water' }, more: [{ src: '/img/colorways/colorway-2-drone-960.webp', alt: 'A Sidesuites ADU with white walls, a red front door, a deep red roof and a red awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-2-side-960.webp', alt: 'A Sidesuites ADU with white walls and a red awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-2-lawn-960.webp', alt: 'A Sidesuites ADU with white walls and a red awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-2-rear-960.webp', alt: 'A Sidesuites ADU with white walls and a red awning. A Sidesuites render.' }] },
+        u6: { id: 'u6', model: 'The Cesar', kind: 'Studio', sqft: 352, area: 'Miramar', zip: '33027', rent: 1450, ownerId: 'x4', renterId: null, photo: '/img/interiors/cesar-classic-960.webp', label: 'Patio studio', available: 'Feb 15', utilities: { included: false, estimate: 85, what: 'FPL electric' } },
+        u7: { id: 'u7', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Kendall', zip: '33176', rent: 1895, ownerId: 'x5', renterId: null, photo: '/img/colorways/colorway-6-entry-960.webp', label: 'Pool side', available: 'Now', utilities: { included: true, estimate: 0 }, more: [{ src: '/img/colorways/colorway-6-grill-960.webp', alt: 'A Sidesuites ADU with white walls and an aqua awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-6-side-960.webp', alt: 'A Sidesuites ADU with white walls and an aqua awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-6-lawn-960.webp', alt: 'A Sidesuites ADU with white walls and an aqua awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-6-rear-960.webp', alt: 'A Sidesuites ADU with white walls and an aqua awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-6-back-960.webp', alt: 'A Sidesuites ADU with white walls. A Sidesuites render.' }] },
+        u8: { id: 'u8', model: 'The Marcos', kind: 'One bedroom', sqft: 407, area: 'Miami Gardens', zip: '33056', rent: 1690, ownerId: 'x6', renterId: null, photo: '/img/colorways/colorway-10-front-960.webp', label: 'Corner lot', available: 'Jan 15', utilities: { included: false, estimate: 105, what: 'FPL electric and water' }, more: [{ src: '/img/colorways/colorway-10-entry-960.webp', alt: 'A Sidesuites ADU with terracotta walls, a light green front door and a sage awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-10-grill-960.webp', alt: 'A Sidesuites ADU with terracotta walls and a sage awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-10-side-960.webp', alt: 'A Sidesuites ADU with terracotta walls and a sage awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-10-lawn-960.webp', alt: 'A Sidesuites ADU with terracotta walls and a sage awning. A Sidesuites render.' }, { src: '/img/colorways/colorway-10-back-960.webp', alt: 'A Sidesuites ADU with terracotta walls. A Sidesuites render.' }] }
       },
       payments: [
         { id: 'p1', unitId: 'u1', renterId: 'r1', period: '2026-11', rent: 1850, perk: 200, invite: 0, method: 'Bank account', paidAt: '2026-11-10', due: '2026-11-14', points: 1850 },
@@ -115,7 +115,14 @@
     };
   }
   var db;
-  function load() { try { db = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { db = seed(); } }
+  function load() {
+    try { db = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { db = seed(); }
+    // a saved preview keeps its own state, but each sample home's picture and name always come from the seed, so a
+    // picture that has been replaced on the site (the colorway renders replaced the first photos in Dec 2026) never
+    // shows broken or under an old name, and a saved preview gets the listing's other photos (more) too
+    var s = seed();
+    if (db && db.units) Object.keys(s.units).forEach(function (id) { if (db.units[id]) { db.units[id].photo = s.units[id].photo; db.units[id].more = s.units[id].more; db.units[id].label = s.units[id].label; } });
+  }
   var ready = Promise.all([
     fetch('/sidenet/app/ami-limits.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { AMI = j; }).catch(function () { AMI = null; }),
     fetch('/sidenet/app/zips.json').then(function (r) { return r.json(); }).then(function (j) { ZIPS = j.zips; }).catch(function () { ZIPS = null; })
@@ -163,7 +170,7 @@
     var income = incomeAt(c, p.amiPercent, persons);
     var byIncome = Math.floor(income * p.rentShareOfIncome / 12);
     var z = zipRent(String(unit.zip), beds, key);
-    var floored = !!(z && p.zipFloor && z.rent < p.zipFloor);           // HUD's ZIP rent too low to cover a Sidesuite: not used
+    var floored = !!(z && p.zipFloor && z.rent < p.zipFloor);           // HUD's ZIP rent too low to cover a Sidesuites home: not used
     var gross = z && !floored ? Math.min(byIncome, z.rent) : byIncome;  // rent + utilities may not exceed this
     var util = unit.utilities && !unit.utilities.included ? (unit.utilities.estimate || 0) : 0;
     return { cap: gross - util, gross: gross, byIncome: byIncome, byZip: z ? z.rent : null, limit: z && !floored && z.rent < byIncome ? 'zip' : 'income', floored: floored, floor: p.zipFloor || null, zip: String(unit.zip), zipFy: z ? z.fy : null,
@@ -227,7 +234,7 @@
     return { unit: unit, period: period, due: dueDate(unit, period), rent: rent, perk: perk, invite: invite, inviteCount: credits.length, total: rent - perk - invite, perkMonth: perk ? renter.perkUsed + 1 : null, perkLeft: perkLeft, capped: rent < unit.rent };
   }
   function addMonths(period, n) { var y = +period.slice(0, 4), m = +period.slice(5, 7) - 1 + n; return (y + Math.floor(m / 12)) + '-' + String(m % 12 + 1).padStart(2, '0'); }
-  // fee-free months an owner has earned from invites: 12 per installed Sidesuite, starting the month after it was
+  // fee-free months an owner has earned from invites: 12 per installed Sidesuites ADU, starting the month after it was
   // installed, run back to back when they overlap
   function freeWindow(owner) {
     var done = ((owner && owner.invites) || []).filter(function (i) { return i.status === 'installed'; }).sort(function (a, b) { return a.installed < b.installed ? -1 : 1; });
@@ -238,8 +245,8 @@
   }
   function ownerSplit(rent, owner, period) {
     var w = freeWindow(owner), p = period || NOW, free = !!(w && p >= w.from && p <= w.to);
-    var fee = free ? 0 : Math.round(rent * NETWORK_FEE);
-    return { rent: rent, fee: fee, net: rent - fee, rate: NETWORK_FEE, free: free, freeTo: free ? w.to : null, saved: free ? Math.round(rent * NETWORK_FEE) : 0 };
+    var rate = NETWORK_FEE || 0, fee = free ? 0 : Math.round(rent * rate);
+    return { rent: rent, fee: fee, net: rent - fee, rate: NETWORK_FEE, free: free, freeTo: free ? w.to : null, saved: free ? Math.round(rent * rate) : 0 };
   }
   function ownerOf(unitId) { return db.units[unitId] && db.members[db.units[unitId].ownerId]; }
 
@@ -317,7 +324,7 @@
     activity: function () {
       var me = window.SN.me(), mine = function (unitId) { return db.units[unitId] && db.units[unitId].ownerId === me.id; }, ev = [];
       db.payments.forEach(function (p) { if (mine(p.unitId)) ev.push({ kind: 'pay', at: p.paidAt, title: db.members[p.renterId].name.split(' ')[0] + ' paid ' + LONGM[+p.period.slice(5, 7) - 1] + ' rent', amount: ownerSplit(p.rent, me, p.period).net, sub: onTime(p) ? 'On time · ' + p.method : p.method }); });
-      (me.invites || []).forEach(function (i) { if (i.paid) ev.push({ kind: 'reward', at: i.paid, title: 'Invite reward: ' + i.name.split(' ')[0] + '\u2019s Sidesuite is installed', amount: OWNER_INVITE.cash, sub: OWNER_INVITE.months + ' months with no Sidenet fee' }); });
+      (me.invites || []).forEach(function (i) { if (i.paid) ev.push({ kind: 'reward', at: i.paid, title: 'Invite reward: ' + i.name.split(' ')[0] + '\u2019s Sidesuites ADU is installed', amount: OWNER_INVITE.cash, sub: OWNER_INVITE.months + ' months with no Sidenet fee' }); });
       db.reviews.forEach(function (v) { if (v.toId === me.id && visible(v)) ev.push({ kind: 'review', at: v.at, title: v.fromName + ' rated you ' + v.stars + ' stars', sub: v.text }); });
       db.repairs.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'repair', at: q.createdAt, title: 'Repair request: ' + q.area, sub: q.text }); });
       db.requests.forEach(function (q) { if (mine(q.unitId)) ev.push({ kind: 'request', at: q.at.slice(0, 10), title: 'A renter asked about ' + db.units[q.unitId].model + ' · ' + db.units[q.unitId].label, sub: 'Sidenet member · see Messages' }); });

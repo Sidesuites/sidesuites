@@ -1,10 +1,11 @@
-/* Sidenet owner returns: what a Sidesuite costs, what it earns, and when the owner's money comes back.
+/* Sidenet owner returns: what a Sidesuites ADU costs, what it earns, and when the owner's money comes back.
    One script for both places it lives: the public page (/sidenet/owner/returns/) and the owner app (#/returns).
 
    The math, month by month from the day the loan closes:
    - Loan = (all-in cost - cash from pocket) + closing costs, fixed payment over the term.
    - Loan payments start right away; rent starts after the build months. Those payments are part of what the owner puts in.
-   - Each rent month: rent - empty weeks - Sidenet fee - property tax - insurance - upkeep - utilities (if included) - loan payment.
+   - Each rent month: rent - empty weeks - property tax - insurance - upkeep - utilities (if included) - loan payment.
+     (The Sidenet fee is not set yet, so fee is 0 and no fee line shows; a fee above 0 adds the line back.)
    - Rent grows by rentGrowth and costs by costGrowth once a year. The loan payment stays fixed.
    - "Money back" = the first month the running total of everything paid and earned is back to zero.
    - "Counting the loan paid down" adds the principal paid, which is the owner's equity.
@@ -21,7 +22,7 @@
     cesar: { name: 'The Cesar', kind: 'studio', beds: 0, price: 89999, cost: 125000, util: 95 },
     marcos: { name: 'The Marcos', kind: 'one bedroom', beds: 1, price: 99999, cost: 140000, util: 110 }
   };
-  var BASE = { zip: '', model: 'marcos', county: 'miami-dade', cost: 140000, cash: 10000, rate: 8.5, term: 20, closing: 2, build: 4, taxPct: 1.4, insurance: 1200, upkeep: 100, vacancy: 5, fee: 3, utilIncluded: false, util: 110, rentGrowth: 2, costGrowth: 3 };
+  var BASE = { zip: '', model: 'marcos', county: 'miami-dade', cost: 140000, cash: 10000, rate: 8.5, term: 20, closing: 2, build: 4, taxPct: 1.4, insurance: 1200, upkeep: 100, vacancy: 5, fee: 0, utilIncluded: false, util: 110, rentGrowth: 2, costGrowth: 3 };
 
   function typicalRent(county, model, utilIncluded, util) {
     var gross = FMR[county][MODELS[model].beds];
@@ -49,14 +50,14 @@
   }
   // Same rule as the app's capFor (sidenet/app/store.js): rent + utilities <= the lower of 30% of income at the
   // policy's % of median and, when a ZIP code is given, HUD's typical rent for that ZIP code (only where that is at least
-  // policy.zipFloor: below it, HUD's ZIP rent would not cover a new Sidesuite, so the income limit alone applies).
+  // policy.zipFloor: below it, HUD's ZIP rent would not cover a new Sidesuites ADU, so the income limit alone applies).
   function capGross(ami, county, beds, zip) {
     if (!ami) return null;
     var c = ami.counties[county], p = ami.policy, persons = p.personsByBedrooms[String(beds)], pct = p.amiPercent;
     var at = function (n) { var i = Math.min(8, Math.max(1, n)) - 1; return pct === 50 ? c.vli50[i] : pct === 80 ? c.li80[i] : c.vli50[i] * pct / 50; };
     var lo = Math.floor(persons), hi = Math.ceil(persons), income = lo === hi ? at(lo) : (at(lo) + at(hi)) / 2;
     var byIncome = Math.floor(income * p.rentShareOfIncome / 12), z = p.zipLimit ? zipRent(ami, zip, beds) : null;
-    var floored = !!(z && p.zipFloor && z.rent < p.zipFloor);   // HUD's ZIP rent too low to cover a Sidesuite: not used
+    var floored = !!(z && p.zipFloor && z.rent < p.zipFloor);   // HUD's ZIP rent too low to cover a Sidesuites ADU: not used
     return { gross: z && !floored ? Math.min(byIncome, z.rent) : byIncome, byIncome: byIncome, byZip: z ? z.rent : null, limit: z && !floored && z.rent < byIncome ? 'zip' : 'income', floored: floored, zip: z ? String(zip) : null, zipFy: z ? z.fy : null, pct: pct, fy: c.fiscalYear };
   }
 
@@ -167,7 +168,7 @@
     el.innerHTML =
       '<div class="rc-grid">' +
       '<form class="rc-in" aria-label="Your numbers" onsubmit="return false">' +
-        (presets.length ? '<label class="rc-pick"><span>Start from</span><select name="preset"><option value="">A new Sidesuite</option>' + presets.map(function (p, i) { return '<option value="' + i + '">' + esc(p.label) + '</option>'; }).join('') + '</select></label>' : '') +
+        (presets.length ? '<label class="rc-pick"><span>Start from</span><select name="preset"><option value="">A new Sidesuites ADU</option>' + presets.map(function (p, i) { return '<option value="' + i + '">' + esc(p.label) + '</option>'; }).join('') + '</select></label>' : '') +
         '<label class="rc-pick rc-zip"><span>Your ZIP code <small>(optional)</small></span><input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33155" value="' + esc(state.zip || '') + '"></label>' +
         '<p class="rc-demand" data-demand hidden aria-live="polite"></p>' +
         seg('model', 'Model', [['cesar', 'The Cesar <small>Studio</small>'], ['marcos', 'The Marcos <small>1 bedroom</small>']], state.model) +
@@ -221,7 +222,7 @@
     function paint() {
       var o = read(), L = limits(o);
       rentInput.max = Math.floor(L.max / 5) * 5;
-      if (+rentInput.value > +rentInput.max) { rentInput.value = rentInput.max; o.rent = +rentInput.max; }
+      if (o.rent > +rentInput.max) { rentInput.value = rentInput.max; o.rent = +rentInput.max; }   // the browser clamps the slider itself, so compare the rent read before
       form.elements.cash.max = Math.max(60000, o.cost);
       el.querySelector('[data-util-wrap]').hidden = !o.utilIncluded;
       form.querySelectorAll('input[type=range]').forEach(function (x) {
@@ -240,7 +241,7 @@
       var m1 = R.month1, keep = m1.profit, back = dur(R.beCash), backEq = dur(R.beEq), y5 = R.at(5), y10 = R.at(10), m = MODELS[o.model];
       var put = R.mostIn > R.cashIn + 1 ? R.mostIn : R.cashIn;
       el.querySelector('[data-hero]').innerHTML = keep >= 0
-        ? '<div class="k">You keep each month, year one</div><div class="v num">' + usd(keep) + '</div><p>After the loan payment, property tax, insurance, upkeep, empty weeks and the Sidenet fee. That’s <b>' + usd(R.years[0].profit) + '</b> in your first year, on <b>' + usd(put) + '</b> from your pocket.</p>'
+        ? '<div class="k">You keep each month, year one</div><div class="v num">' + usd(keep) + '</div><p>After the loan payment, property tax, insurance, upkeep' + (o.fee ? ', empty weeks and the Sidenet fee' : ' and empty weeks') + '. That’s <b>' + usd(R.years[0].profit) + '</b> in your first year, on <b>' + usd(put) + '</b> from your pocket.</p>'
         : '<div class="k">You add each month, year one</div><div class="v num neg">' + usd(-keep) + '</div><p>At this rent the costs are higher than the rent for now. A rent closer to the typical <b>' + usd(L.fmr - L.util) + '</b>, a longer loan or more cash up front turns it around. Rent rises each year and the loan payment doesn’t, so it gets better with time.</p>';
       el.querySelector('[data-tiles]').innerHTML =
         tile('Your money back', back || 'Not in ' + R.horizon + ' years', back ? 'after the renter moves in. You put in ' + usd(R.cashIn) + ': ' + usd(Math.min(o.cash, o.cost)) + ' cash' + (o.build && R.loan ? ' + ' + o.build + ' loan payment' + (o.build > 1 ? 's' : '') + ' while it’s built' : '') + '.' + (R.mostIn > R.cashIn + 1 ? ' The early months add ' + usd(R.mostIn - R.cashIn) + ' more.' : '') : 'At this rent the cash never comes back. Try a higher rent or a longer loan.') +
@@ -260,7 +261,8 @@
     function bar(box, m1, o) {
       var parts = [['Loan payment', m1.loan], ['Property tax', m1.tax], ['Insurance', m1.insurance], ['Upkeep and repairs', m1.upkeep]];
       if (o.utilIncluded) parts.push(['Utilities', m1.util]);
-      parts.push(['Empty weeks (' + F.pct(o.vacancy) + ')', m1.empty], ['Sidenet fee (' + o.fee + '%)', m1.fee]);
+      parts.push(['Empty weeks (' + F.pct(o.vacancy) + ')', m1.empty]);
+      if (o.fee) parts.push(['Sidenet fee (' + o.fee + '%)', m1.fee]);
       var cost = parts.reduce(function (s, p) { return s + p[1]; }, 0), keep = m1.rent - cost, total = Math.max(m1.rent, cost);
       var segs = parts.map(function (p) { return '<i style="flex-grow:' + (p[1] / total).toFixed(4) + '" title="' + esc(p[0]) + ' ' + usd(p[1]) + '"></i>'; }).join('') + (keep > 0 ? '<i class="keep" style="flex-grow:' + (keep / total).toFixed(4) + '" title="You keep ' + usd(keep) + '"></i>' : '');
       box.innerHTML = '<div class="rc-bar" role="img" aria-label="Of ' + usd(m1.rent) + ' rent, ' + parts.map(function (p) { return p[0] + ' ' + usd(p[1]); }).join(', ') + (keep >= 0 ? ', you keep ' + usd(keep) : '; costs are ' + usd(-keep) + ' more than the rent') + '.">' + segs + '</div>' +
@@ -273,7 +275,7 @@
     function nice(v) { var p = Math.pow(10, Math.floor(Math.log10(Math.max(1, Math.abs(v))))), d = v / p; return (d <= 1 ? 1 : d <= 2 ? 2 : d <= 2.5 ? 2.5 : d <= 5 ? 5 : 10) * p; }
     var span = '10';
     function chart(box, R) {
-      var W = Math.max(280, box.clientWidth || 600), H = Math.round(Math.min(300, Math.max(210, W * 0.42)));
+      var W = Math.max(220, box.clientWidth || 600), H = Math.round(Math.min(300, Math.max(210, W * 0.42)));
       var yrs = span === 'all' ? R.horizon : 10;
       var pad = { l: 52, r: 14, t: 14, b: 28 }, pts = R.series.filter(function (p) { return p.year <= yrs; });
       var lo = Math.min(0, Math.min.apply(null, pts.map(function (p) { return p.cash; }))), hi = Math.max(0, Math.max.apply(null, pts.map(function (p) { return p.equity; })));
@@ -281,7 +283,7 @@
       var X = function (y) { return pad.l + y / yrs * (W - pad.l - pad.r); }, Y = function (v) { return pad.t + (y1 - v) / (y1 - y0 || 1) * (H - pad.t - pad.b); };
       var grid = '', k = function (v) { return v === 0 ? '$0' : (v < 0 ? '−' : '') + '$' + Math.abs(v / 1000).toLocaleString('en-US') + 'k'; };
       for (var v = y0; v <= y1 + 1; v += step) grid += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="' + (Math.abs(v) < 1 ? 'zero' : 'g') + '"/><text x="' + (pad.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + k(v) + '</text>';
-      var xt = '', every = yrs <= 10 ? (W < 420 ? 2 : 1) : (W < 420 ? 10 : 5);
+      var xt = '', every = yrs <= 10 ? (W < 300 ? 5 : W < 420 ? 2 : 1) : (W < 420 ? 10 : 5);
       for (var yr = 0; yr <= yrs; yr += every) xt += '<text x="' + X(yr) + '" y="' + (H - 8) + '" text-anchor="middle">' + (yr ? 'Yr ' + yr : 'Move-in') + '</text>';
       var path = function (key) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p.year).toFixed(1) + ' ' + Y(p[key]).toFixed(1); }).join(''); };
       var marks = '';
@@ -327,16 +329,16 @@
       var cap = L.cap;
       var items = [
         ['The cost', usd(o.cost) + ' all in: ' + m.name + ' (' + usd(m.price) + '), installation, architect, permits, impact fees and the contractor. Sidesuites quotes $115,000–$150,000 depending on the lot.'],
-        ['The loan', 'You pay ' + usd(Math.min(o.cash, o.cost)) + '. The loan covers the other ' + usd(Math.max(0, o.cost - o.cash)) + (o.closing ? ' plus ' + usd(R.closingCost) + ' of closing costs (' + F.pct(o.closing) + ')' : '') + ': ' + usd(R.loan) + ' at ' + F.pct(o.rate) + ' for ' + o.term + ' years, ' + usd(R.payment) + ' a month. Payments start about a month after closing, so you make about ' + o.build + ' while the Sidesuite is built and permitted. Sidesuites’ lending partner RenoFi lends on your home’s value after the Sidesuite is built; its ADU loans run about 8.5%–11% (2026). A HELOC (7.5%–9.5%) can cost less if you have equity.'],
-        ['The rent', 'Typical rent for a ' + m.kind + ' in ' + L.fmrWhere + ' is ' + usd(L.fmr) + ' a month with utilities (HUD Fair Market Rent, FY' + FMR.fy + (cap && cap.byZip ? ', by ZIP code' : '') + ').' + (cap ? ' Sidenet keeps rent plus utilities at or under ' + usd(cap.gross) + ' so renters can afford it: ' + (cap.floored ? '' : 'the lower of ') + '30% of income at ' + cap.pct + '% of the area median (' + usd(cap.byIncome) + ', HUD FY' + cap.fy + ')' + (cap.byZip ? (cap.floored ? '. HUD’s typical rent for ' + cap.zip + ' (' + usd(cap.byZip) + ') is too low to cover a new Sidesuite, so only the income limit applies there' : ' and HUD’s typical rent for ' + cap.zip + ' (' + usd(cap.byZip) + ')') : ' and, once you enter your ZIP code, HUD’s typical rent there') + '.' : '') + ' The renter’s $200 perk is paid by Sidesuites, not you.'],
+        ['The loan', 'You pay ' + usd(Math.min(o.cash, o.cost)) + '. The loan covers the other ' + usd(Math.max(0, o.cost - o.cash)) + (o.closing ? ' plus ' + usd(R.closingCost) + ' of closing costs (' + F.pct(o.closing) + ')' : '') + ': ' + usd(R.loan) + ' at ' + F.pct(o.rate) + ' for ' + o.term + ' years, ' + usd(R.payment) + ' a month. Payments start about a month after closing, so you make about ' + o.build + ' while the Sidesuites ADU is built and permitted. Sidesuites’ lending partner RenoFi lends on your home’s value after the Sidesuites ADU is built; its ADU loans run about 8.5%–11% (2026). A HELOC (7.5%–9.5%) can cost less if you have equity.'],
+        ['The rent', 'Typical rent for a ' + m.kind + ' in ' + L.fmrWhere + ' is ' + usd(L.fmr) + ' a month with utilities (HUD Fair Market Rent, FY' + FMR.fy + (cap && cap.byZip ? ', by ZIP code' : '') + ').' + (cap ? ' Sidenet keeps rent plus utilities at or under ' + usd(cap.gross) + ' so renters can afford it: ' + (cap.floored ? '' : 'the lower of ') + '30% of income at ' + cap.pct + '% of the area median (' + usd(cap.byIncome) + ', HUD FY' + cap.fy + ')' + (cap.byZip ? (cap.floored ? '. HUD’s typical rent for ' + cap.zip + ' (' + usd(cap.byZip) + ') is too low to cover a new Sidesuites ADU, so only the income limit applies there' : ' and HUD’s typical rent for ' + cap.zip + ' (' + usd(cap.byZip) + ')') : ' and, once you enter your ZIP code, HUD’s typical rent there') + '.' : '') + ' The renter’s $200 perk is paid by Sidesuites, not you.'],
         ['Empty weeks', F.pct(o.vacancy) + ' of the rent, about ' + Math.round(o.vacancy / 100 * 365) + ' days a year between renters. Sidenet members waiting near you help keep this low.'],
-        ['Property tax', F.pct(o.taxPct) + ' of the cost a year: ' + usd(o.cost * o.taxPct / 100) + '. The county adds the Sidesuite to your home’s value at about 60%–80% of what it cost, and Miami-Dade and Broward rates run about 17–22 mills ($17–$22 per $1,000). Your homestead exemption still covers your house; the Sidesuite is taxed at the full rate.'],
-        ['Insurance', usd(o.insurance) + ' a year to add the Sidesuite to your policy and cover it as a rental. Florida premiums vary more than anything else here, so get a quote. Homes built to the Florida hurricane code usually earn wind discounts.'],
+        ['Property tax', F.pct(o.taxPct) + ' of the cost a year: ' + usd(o.cost * o.taxPct / 100) + '. The county adds the Sidesuites ADU to your home’s value at about 60%–80% of what it cost, and Miami-Dade and Broward rates run about 17–22 mills ($17–$22 per $1,000). Your homestead exemption still covers your house; the Sidesuites ADU is taxed at the full rate.'],
+        ['Insurance', usd(o.insurance) + ' a year to add the Sidesuites ADU to your policy and cover it as a rental. Florida premiums vary more than anything else here, so get a quote. Homes built to the Florida hurricane code usually earn wind discounts.'],
         ['Upkeep', usd(o.upkeep) + ' a month set aside for repairs and, over the years, a new AC, water heater and appliances.'],
         ['Utilities', o.utilIncluded ? 'Included in the rent: you pay about ' + usd(o.util) + ' a month.' : 'The renter pays them (about ' + usd(o.util) + ' a month), so they’re not your cost. Sidenet subtracts them from the rent limit.'],
         ['Over time', 'Rent rises ' + F.pct(o.rentGrowth) + ' a year and costs ' + F.pct(o.costGrowth) + '. The loan payment never changes, which is why profit grows each year.'],
         ['Income tax', 'Not taken out above. The IRS lets you deduct the loan interest (' + usd(y1.interest) + ' in year one) and depreciation (the cost spread over 27.5 years: about ' + usd(R.depreciation) + ' a year), so year one shows about ' + (taxable >= 0 ? usd(taxable) + ' of taxable profit' : 'a ' + usd(-taxable) + ' loss') + ' on paper. Ask your tax preparer.'],
-        ['Not counted', 'What the Sidesuite adds to your home’s value. Appraisers usually count it, but we leave it out so the numbers stay conservative.']
+        ['Not counted', 'What the Sidesuites ADU adds to your home’s value. Appraisers usually count it, but we leave it out so the numbers stay conservative.']
       ];
       box.innerHTML = '<dl>' + items.map(function (i) { return '<div><dt>' + i[0] + '</dt><dd>' + i[1] + '</dd></div>'; }).join('') + '</dl><p class="rc-foot">Estimates to help you plan, not an offer of credit or a promise of rent. Your lender, insurer and the county set the real numbers.</p>';
     }
