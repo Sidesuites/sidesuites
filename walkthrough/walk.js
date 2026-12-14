@@ -98,6 +98,13 @@
     if (walk) walk.textContent = 'Walk there, or use the stick';
   }
 
+  /* a phone starts with the help card closed (walk.css hides it there unless the ? button opens it): the ? button shows as off */
+  if (window.matchMedia && matchMedia('(max-width:820px)').matches) {
+    var help = document.getElementById('help'), bHelp = document.getElementById('bHelp');
+    if (help) help.hidden = true;
+    if (bHelp) bHelp.setAttribute('aria-pressed', 'false');
+  }
+
   /* the areas are not named in the walkthrough: the engine's row of room buttons, its "you are in" line and the
      plan's room names are not shown (walk.css hides the first two; unit.json gives the rooms no names to draw) */
 
