@@ -260,8 +260,19 @@
   function renderTag(u) { return isRender(u) ? '<span class="render-chip">Sidesuites render</span>' : ''; }
   function homeSheet(id) {
     var u = SN.unit(id), done = SN.requested(id), rent = SN.rentFor(u), c = SN.cap(u), owner = SN.member(u.ownerId), revs = SN.reviewsOf(owner.id).slice(0, 2);
+    // the home's photos: its card's picture first, then the others of its colorway (store.js: more), swiped on a phone,
+    // stepped with the arrows or the arrow keys elsewhere
+    var pics = [{ src: u.photo, alt: u.model + ' in ' + u.area + (isRender(u) ? ', a Sidesuites render' : '') }].concat(u.more || []);
+    var many = pics.length > 1;
     var el = sheet(
-      '<div class="sheet-ph" style="margin:-1.5rem -1.5rem 1.25rem;aspect-ratio:16/10;overflow:hidden;border-radius:26px 26px 0 0"><img src="' + u.photo + '" alt="' + esc(u.model) + ' in ' + esc(u.area) + (isRender(u) ? ', a Sidesuites render' : '') + '" style="width:100%;height:100%;object-fit:cover">' + renderTag(u) + '</div>' +
+      '<div class="sheet-ph" style="margin:-1.5rem -1.5rem 1.25rem;aspect-ratio:16/10;overflow:hidden;border-radius:26px 26px 0 0">' +
+        '<div class="sheet-ph-row"' + (many ? ' tabindex="0" role="group" aria-label="' + pics.length + ' photos of this home"' : '') + '>' +
+        pics.map(function (p, i) { return '<img src="' + p.src + '" alt="' + esc(p.alt) + '"' + (i ? ' loading="lazy"' : '') + ' width="960" height="536">'; }).join('') + '</div>' +
+        renderTag(u) +
+        (many ? '<span class="sheet-ph-n" aria-hidden="true">1 / ' + pics.length + '</span>' +
+          '<button class="sheet-ph-b" type="button" data-dir="-1" aria-label="Previous photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>' +
+          '<button class="sheet-ph-b" type="button" data-dir="1" aria-label="Next photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' : '') +
+      '</div>' +
       '<h2 id="sheet-title">' + esc(u.model) + ' · ' + esc(u.area) + '</h2><p class="sub">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft · ' + (u.available === 'Now' ? 'Available now' : 'Available ' + esc(u.available)) + '</p>' +
       '<div class="split"><span>Rent</span><b class="num">' + usd(rent) + '/mo</b></div>' +
       '<div class="split"><span>Sidenet perk, first 12 months</span><b class="num plus">−' + usd(SN.PERK) + '</b></div>' +
@@ -272,6 +283,18 @@
       revs.map(reviewHtml).join('') +
       '<p class="rent-sub" style="margin:1.25rem 0">Furnished. Its own door, kitchen and bath. Pay at the panel by the door, by bank or with Apple Pay.</p>' +
       '<button class="btn btn-primary btn-wide" type="button" data-act="request" data-id="' + id + '"' + (done ? ' disabled' : '') + '>' + (done ? 'Request sent' : 'Request to rent') + '</button>');
+    if (many) {
+      var row = el.querySelector('.sheet-ph-row'), count = el.querySelector('.sheet-ph-n'), bs = el.querySelectorAll('.sheet-ph-b');
+      var at = function () { return Math.round(row.scrollLeft / (row.clientWidth || 1)); };
+      var go = function (d) {
+        var i = Math.max(0, Math.min(pics.length - 1, at() + d));
+        row.scrollTo({ left: i * row.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      };
+      var sync = function () { var i = at(); count.textContent = (i + 1) + ' / ' + pics.length; bs[0].disabled = i === 0; bs[1].disabled = i === pics.length - 1; };
+      Array.prototype.forEach.call(bs, function (b) { b.addEventListener('click', function () { go(+b.dataset.dir); }); });
+      row.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } });
+      row.addEventListener('scroll', sync, { passive: true }); sync();
+    }
     el.querySelector('[data-act="request"]').addEventListener('click', function (e) {
       var b = e.currentTarget; b.disabled = true; b.textContent = 'Sending…';
       SN.requestHome(id).then(function (tid) { b.textContent = 'Request sent'; closeSheet(); location.hash = '#/messages/' + tid; toast('Request sent. Keep talking here.'); });

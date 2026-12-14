@@ -63,7 +63,7 @@ After a change, raise the `?v=` number on `app.js`, `design.css` and `unit.json`
 back) from the CW-2 finals. They are renders, not photographs, and every page that shows one labels it
 "Sidesuites render" on the picture. `tools/colorways/make_cw3.py` makes the sizes of the CW-3 photographs (more
 angles of colorways 1 to 5, and colorways 6 to 12, whose front-corner photograph is the fallback picture here when a
-browser has no 3D), and `tools/colorways/photos_page.py` writes them into the Photos page and the home's photo row.
+browser has no 3D), and they appear on the site's pages, the home's colorway row and the Sidenet app (there is no public photo gallery).
 
 `tools/colorways/make_masks.py` makes what the photo-real view needs from the same finals: a mask per render
 (`img/colorways/masks/cw{n}-{angle}.png`, one grayscale strip per part, stacked) and `design/real.json` (what each
