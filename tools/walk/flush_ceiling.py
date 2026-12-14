@@ -3,8 +3,8 @@
 1. The flat strip of ceiling between the two curves sat 2.25 in below the top of the curved felt, with a small lip at
    each side, so it read as a dropped ceiling. It goes up to the top of the curve: one flush surface. The tops of the
    walls under it go up with it, and so do the ceiling lights and smoke alarms (and the lights' entries).
-2. The kitchen's wall above the tile, where the vent is, is drywall again (felt stays on the ceiling): its triangles
-   move to a batch of their own with the drywall material. The new batch reuses the vertices; only its index list is
+2. The kitchen's wall above the tile, where the vent is, is felt like the wall beside it: its triangles move to a batch
+   of their own with the felt's texture laid flat on the wall (in inches, grooves level, as on the other felt walls). The new batch reuses the vertices; only its index list is
    added at the end of the geometry."""
 import json,base64,struct,sys
 root,u=sys.argv[1],sys.argv[2]
@@ -29,7 +29,7 @@ for L in U['lights']:
   if not L['ext'] and L['n']==[0,0,-1] and abs(L['pos'][2]-104.75)<0.01: L['pos'][2]=round(L['pos'][2]+D/INCH,2)
 for zn in U['zones']:
   if abs(zn['box'][5]-105.75)<0.01: zn['box'][5]=108
-# 2. the wall above the kitchen tile back to drywall
+# 2. the wall above the kitchen tile: felt
 ck=[b for b in U['batches'] if b['mat']=='ceil_felt' and b['zone']=='kit'][0]
 xs=[struct.unpack_from('<f',B,ck['pos']+12*i)[0] for i in range(ck['nv'])]
 XW=max(xs)                              # the wall above the tile: every triangle of the batch in its plane
@@ -59,9 +59,9 @@ def put(blob):
 nb=dict(ck)
 nb['pos']=put(B[ck['pos']:ck['pos']+12*nv])
 nb['nrm']=put(b''.join(struct.pack('<3f',*n) for n in N))
-nb['uv']=put(B[ck['uv']:ck['uv']+8*nv])
+nb['uv']=put(b''.join(struct.pack('<2f',p[2]/INCH,p[1]/INCH) for p in P))
 nb['uv2']=put(b''.join(struct.pack('<2f',*t) for t in T))
-nb.update(mat='ceil',ni=len(wall),idx=put(struct.pack('<%dI'%len(wall),*wall)))
+nb.update(mat='felt',ni=len(wall),idx=put(struct.pack('<%dI'%len(wall),*wall)))
 U['batches'].insert(U['batches'].index(ck)+1,nb)
 G['n']=len(B); U['geoBytes']=len(B); G['b64']=base64.b64encode(bytes(B)).decode()
 json.dump(G,open(gp,'w'),separators=(',',':')); json.dump(U,open(up,'w'),separators=(',',':'))
