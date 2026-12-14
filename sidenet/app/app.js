@@ -290,9 +290,12 @@
       var aim = null, settle = 0;
       var at = function () { return aim != null ? aim : Math.round(row.scrollLeft / (row.clientWidth || 1)); };
       var go = function (d) {
-        var i = Math.max(0, Math.min(pics.length - 1, at() + d));
+        var i = Math.max(0, Math.min(pics.length - 1, at() + d)), cw = row.clientWidth || 1;
+        // already there (a press at either end): nothing will scroll, so there is no aim to clear later
+        if (Math.abs(row.scrollLeft - i * cw) < 2) { clearTimeout(settle); aim = null; sync(); return; }
         aim = i; sync();
-        row.scrollTo({ left: i * row.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        clearTimeout(settle); settle = setTimeout(function () { aim = null; sync(); }, 900);
+        row.scrollTo({ left: i * cw, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       };
       var sync = function () {
         var i = at(), end = [i === 0, i === pics.length - 1];

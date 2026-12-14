@@ -190,6 +190,8 @@ button.row:hover,a.row:hover{background:var(--surface-2)}
   .sheet{width:100%;border-radius:22px 22px 0 0;padding:1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));animation-name:up}
   .sheet-ph{margin:-1.25rem -1.25rem 1.25rem;border-radius:22px 22px 0 0}
   .grabber{display:block;width:40px;height:5px;border-radius:9px;background:var(--surface-3);margin:-.35rem auto .9rem}
+  /* a listing sheet opens on its photo: the grabber sits on the photo, so the photo meets the sheet's top corners */
+  .sheet:has(.sheet-ph) .grabber{position:absolute;z-index:3;left:50%;top:8px;margin:0 0 0 -20px;background:rgba(255,255,255,.8);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 }
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
