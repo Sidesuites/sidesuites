@@ -4298,7 +4298,7 @@ float kLocal = pow( uLvl.z / max( kLv.x * uLvl.x + kLv.y * uLvl.y, 1e-6 ), uFx.w
 float kNV = saturate( dot( normal, normalize( vViewPosition ) ) );
 float kF = 0.04 + 0.96 * pow( 1.0 - kNV, 5.0 );
 kF = 2.0 * kF / ( 1.0 + kF );
-gl_FragColor = vec4( reflectedLight.indirectSpecular * ( kF / max( 0.04 + 0.96 * pow( 1.0 - kNV, 5.0 ), 1e-3 ) ) * uFx.z * uWB * kLocal, 1.0 - ( 1.0 - kF ) * 0.94 );
+gl_FragColor = vec4( ( reflectedLight.indirectSpecular * ( kF / max( 0.04 + 0.96 * pow( 1.0 - kNV, 5.0 ), 1e-3 ) ) + vec3( 0.78, 0.87, 0.86 ) * 0.10 ) * uFx.z * uWB * kLocal, 1.0 - ( 1.0 - kF ) * 0.78 );
 #else
 outgoingLight *= uFx.z * uWB * kLocal;
 #include <opaque_fragment>
