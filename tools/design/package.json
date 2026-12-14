@@ -1,0 +1,13 @@
+{
+  "name": "sidesuites-design-tool",
+  "private": true,
+  "description": "Builds design/app.js, the 3D colorway tool at /design/, from src/.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --legal-comments=eof --outfile=../../design/app.js",
+    "watch": "esbuild src/main.js --bundle --format=iife --target=es2019 --sourcemap --watch --outfile=../../design/app.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.187.0"
+  }
+}

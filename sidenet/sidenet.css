@@ -95,9 +95,15 @@ section.hero{border-top:0;padding-block:clamp(3rem,7vw,6rem) clamp(4rem,8vw,7rem
 .panel:hover .ring::after{animation-duration:1.6s}
 
 /* ------------------------------------------------ photos */
-.photo{border-radius:var(--r-lg);overflow:hidden;background:var(--surface);aspect-ratio:4/3}
+.photo{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--surface);aspect-ratio:4/3}
 .photo img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
 .photo:hover img{transform:scale(1.025)}
+.photo img.cw-front{object-position:62% 50%}   /* a 4:3 crop of a 16:9 front render: the whole unit, its steps included */
+/* the colorway renders are Sidesuites renders, and say so in a quiet credit on the picture (as site.css's .render-tag):
+   small light type with a soft shadow, no box, at the lower left (every render has the door end and its steps at the right) */
+.render-tag{position:absolute;left:12px;bottom:10px;z-index:2;margin:0;max-width:calc(100% - 24px);color:rgba(255,255,255,.82);font:500 .6875rem/1.3 var(--font);letter-spacing:.01em;text-shadow:0 0 1px rgba(0,0,0,.55),0 1px 5px rgba(0,0,0,.5);pointer-events:none}
+@media (max-width:639.98px){.render-tag{left:10px;bottom:8px;max-width:calc(100% - 20px);font-size:.625rem}}
+.render-tag--sm{left:8px;bottom:6px;font-size:.625rem}
 
 /* ------------------------------------------------ lists of facts */
 .facts{list-style:none;padding:0;margin:2rem 0 0;display:grid;gap:0}

@@ -17,15 +17,15 @@
 <meta property="og:url" content="https://sidesuites.com/">
 <meta property="og:title" content="Sidesuites · Neighbors with benefits">
 <meta property="og:description" content="Mid-century modern backyard homes from $89,999, finished. Building in Miami-Dade & Broward. Side home. Side neighbor. Side income.">
-<meta property="og:image" content="https://sidesuites.com/img/sidesuites-og.jpg">
+<meta property="og:image" content="https://sidesuites.com/img/sidesuites-og-cw.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: wood siding, a terracotta roof and a butter-yellow door, with stepping stones across the lawn and palms all around.">
+<meta property="og:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a backyard: light green walls with wood-look panels, a mustard front door with wood steps, and a white awning over the grill. A Sidesuites render.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sidesuites · Neighbors with benefits">
 <meta name="twitter:description" content="Mid-century modern backyard homes from $89,999, finished. Building in Miami-Dade & Broward.">
-<meta name="twitter:image" content="https://sidesuites.com/img/sidesuites-og.jpg">
-<meta name="twitter:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a Florida backyard: wood siding, a terracotta roof and a butter-yellow door, with stepping stones across the lawn and palms all around.">
+<meta name="twitter:image" content="https://sidesuites.com/img/sidesuites-og-cw.jpg">
+<meta name="twitter:image:alt" content="The Sidesuites logo, the lines Neighbors with benefits and Mid-century modern homes, and five color swatches on a walnut panel, beside a Sidesuites ADU in a backyard: light green walls with wood-look panels, a mustard front door with wood steps, and a white awning over the grill. A Sidesuites render.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -35,7 +35,7 @@
   "alternateName": "Sidesuites",
   "url": "https://sidesuites.com/",
   "logo": "https://sidesuites.com/img/apple-touch-icon.png",
-  "image": "https://sidesuites.com/img/sidesuites-og.jpg",
+  "image": "https://sidesuites.com/img/sidesuites-og-cw.jpg",
   "slogan": "Neighbors with benefits.",
   "description": "Sidesuites builds mid-century modern backyard homes from $89,999, finished with appliances included, 15 weeks from order to installed: The Cesar, a 352 sq ft studio, at $89,999, and The Marcos, a 407 sq ft home with 1 bedroom, 1 bath and a full kitchen, at $99,999. Building in Miami-Dade and Broward counties, Florida.",
   "email": "contact@sidesuites.com",
@@ -60,7 +60,7 @@
       "@type": "Product",
       "name": "Sidesuites",
       "description": "Mid-century modern backyard homes in two layouts: The Cesar, a 352 sq ft studio, and The Marcos, a 407 sq ft one-bedroom.",
-      "image": "https://sidesuites.com/img/home/sidesuites-door-1500.jpg",
+      "image": "https://sidesuites.com/img/colorways/colorway-3-front-1440.jpg",
       "brand": { "@type": "Brand", "name": "Sidesuites" }
     },
     "offers": [
@@ -111,11 +111,13 @@
    home), the concrete band (what's it for), white (in your backyard, how it works), the navy band under the roof-line
    slope (walkthrough + plan), white (price, lending with its brand-blue circle panel), concrete (FAQ), white (waitlist,
    the walnut closing card), the navy footer.
-   Walnut is the offer: the hero's title box and the closing card open on the same two actions (Check my lot, Join the
-   waitlist); the hero adds "Walk through" to the walkthrough, the card "Book a free call".
-   Photographs: the owner's (the yard in the hero; the house from a front corner in its three door colours in "the home",
-   swapped by the door-colour chips; the aerial render of a Suite behind a two-story home in "in your backyard"; the
-   door close-up as the walkthrough's outside poster). Nothing on a scrim.
+   Walnut is the offer: the hero's title box holds one action for each audience (homeowners: Check my lot; renters:
+   Join the Sidenet; on phones the renters' comes first, the top bar carrying Check my lot), the closing card Check my
+   lot and Join the waitlist, with "Book a free call".
+   Pictures: the owner's colorway renders of the one-bedroom (Sidesuites renders, so each frame carries a small
+   "Sidesuites render" tag): colorway 3 from its front corner in the hero, colorway 5 from above in "in your
+   backyard". "The home" holds Design one itself, the 3D color picker (/design/?embed=1) for the whole house. Nothing on
+   a scrim.
    ===================================================================== */
 :root{
   --tag-bg:var(--paper-2); --tag-ink:var(--ink);
@@ -150,14 +152,20 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .hero-frame{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r-lg);background:var(--walnut);
   display:flex;flex-direction:column;min-height:calc(100svh - var(--nav-h) - 2 * var(--hero-mat))}
 .hero-media{position:relative;margin:0;flex:1 1 auto;min-height:240px;overflow:hidden;background:#6F8A63}
-/* phones: the photograph may give 40px more (to 200), so the box's three stacked actions fit the first screen at 390 x 844
-   (English: the whole frame, as before the third action; Spanish, with its note: all three actions) */
+/* phones: the photograph gives 40px (to 200), so the box's first action clears the fold on short screens (below) */
 @media (max-width:639.98px){.hero-media{min-height:200px}}
-/* 8px less than 150: the slogan's top room (below) keeps the first two actions above the fold at 375 x 667 (the third starts
-   under it) and all three at 360 x 740. Spanish's longer lines take 22px more off the photo for the same result */
+/* 8px less than 150 on screens up to 740px tall (a phone's Safari window with its bars: 390 x 664, 430 x 739), so the
+   first action, the renters' (above), clears the fold with room to spare. Spanish's longer lines take 22px more off the photo */
 @media (max-width:639.98px) and (max-height:740px){.hero-media{min-height:142px}html[lang="es"] .hero-media{min-height:120px}}
-@media (max-width:639.98px) and (max-height:600px){.hero-media{min-height:128px}html[lang="es"] .hero-media{min-height:108px}}   /* a 320 x 568: the primary action clears the fold (Spanish's longer lines take 20px off the photo) */
-.hero-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 55%}
+/* the same short phones: the photo's strip puts the pale grill slab under the credit's lower-left spot, so it reads at the
+   top right instead, over the trees */
+@media (max-width:639.98px) and (max-height:740px){.hero-media .render-tag{top:8px;bottom:auto;left:auto;right:14px}}
+/* the shortest phone windows (an iPhone SE's Safari window is 375 x 553 with its bars): a shorter photo and tighter rooms
+   in the box, so the first action still clears the fold (Spanish's longer lines take 10px more off the photo) */
+@media (max-width:639.98px) and (max-height:600px){
+  .hero-media{min-height:100px}html[lang="es"] .hero-media{min-height:90px}
+}
+.hero-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%}
 /* the title box: .on-walnut paints it and remaps the text roles; never a scrim. Its width is set (a size container),
    so the slogan and the price scale with it. --disp: "Side" + the widest word ("neighbor") in its pill measures 6.16em
    (at 33px) to 6.52em (at 76px) in Newsreader, so 1/6.6 of the box keeps 9.6px or more to spare at every width
@@ -175,13 +183,14 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
      corners blend the photo with the navy ground, not with a walnut or green backing (no grey arc over the bright sky) */
   .hero-frame,.hero-media{background:transparent}
   .hero-media{position:absolute;inset:0;min-height:0}
-  .hero-media img{object-position:0% 60%}
+  .hero-media img{object-position:74% 58%}
   /* lower left, 16px in from the frame, over the lawn and the house's far end; the door stays clear.
      Its corners are concentric with the frame's: 24px less the 16px inset */
   .hero-copy{flex:none;width:clamp(400px,36vw,520px);
     border-radius:calc(var(--r-lg) - var(--hero-inset));padding:clamp(1.75rem,2.9vw,2.75rem);box-shadow:0 30px 60px -30px rgba(15,10,6,.55)}
   /* Spanish: a slightly wider floor keeps the two outline actions on one row from 1024 (their row needs 363px) */
   html[lang="es"] .hero-copy{width:clamp(436px,36vw,520px)}
+  .hero-media .render-tag{left:auto;right:clamp(10px,1.4vw,16px)}   /* the box holds the lower left; the door is clear of the corner here */
 }
 .slogan{margin:0;padding-top:.2em;min-width:0;line-height:1.22;letter-spacing:-.025em;white-space:nowrap;font-weight:400;color:var(--ink);
   font-size:clamp(2.1rem,calc((100vw - 2 * var(--gut) - 3rem) / 6.6),4.5rem)}
@@ -245,17 +254,28 @@ html:not(.js) .bubble-sizer>span+span{display:none}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:clamp(1.4rem,2.6vw,2rem)}
 .hero-ctas .btn{flex:1 1 auto}
 /* two audiences, one main action each: homeowners "Check my lot" (the door yellow), renters, below a hairline, "Join
-   the Sidenet" (the plaster fill). "Walk through" and "Join the waitlist" live in the top bar (the menu on a phone). */
+   the Sidenet" (the plaster fill). "Walk through" and "Join the waitlist" live in the top bar (the menu on a phone).
+   Phones (under 640px) swap them: the top bar's own yellow "Check my lot" is always on screen there, and the box is too
+   tall for both actions to clear the fold (on a 390 x 664 Safari screen the second ended 80px under it), so the
+   renters' action comes first and the homeowners' follows below the hairline. The script moves the block itself
+   (not CSS order), so reading and focus order match the screen; without the script the box keeps homeowners first. */
 .hero-note{margin-top:.85rem;font-size:.9375rem;color:var(--muted)}
-/* who each action is for: homeowners (above), renters (Sidenet, below a hairline) */
 /* the top bar has room for "Walk through" beside the waitlist from 1200px; under 900px it sits in the menu */
 @media (min-width:900px) and (max-width:1199.98px){.nav-walk{display:none}}
 .hero-q{margin:clamp(1.2rem,2.2vw,1.6rem) 0 0;font-size:.9375rem;font-weight:600;color:var(--text-2)}
 .hero-q + .hero-ctas{margin-top:.6rem}
-.hero-rent{margin-top:clamp(1.2rem,2.2vw,1.6rem);border-top:1px solid var(--line);display:grid;gap:.6rem}
-.hero-rent .hero-q{margin-top:clamp(1.2rem,2.2vw,1.6rem)}
+.hero-rent{display:grid;gap:.6rem}
+/* the hairline sits on whichever audience comes second: homeowners first from 640px, renters first on phones (below) */
+.hero-aud + .hero-aud{margin-top:clamp(1.2rem,2.2vw,1.6rem);border-top:1px solid var(--line)}
 .hero-rent .btn{width:100%}
 .hero-note:empty{display:none}
+/* the shortest phone windows (with the shorter photo above): tighter rooms in the box */
+@media (max-width:639.98px) and (max-height:600px){
+  .hero-copy{padding-top:1.1rem}
+  .hero-price{margin-top:.9rem;padding-top:.8rem}
+  .hero-q{margin-top:.75rem}
+  .hero-aud + .hero-aud{margin-top:.75rem}
+}
 @media (max-width:379.98px){.hero-ctas{display:grid;grid-template-columns:minmax(0,1fr)}.hero-ctas .btn{width:100%}}
 /* the entrance, once on load: the photograph settles from 1.04, the box rises 12px; under Reduce Motion it simply stands */
 @media (prefers-reduced-motion:no-preference){
@@ -291,7 +311,7 @@ html:not(.js) .bubble-sizer>span+span{display:none}
   .proof-list li:last-child{grid-column:1/-1}}
 @media (max-width:359.98px){.proof-list{grid-template-columns:minmax(0,1fr)}.proof-list li{border-left:0!important;padding-left:0!important}.proof-list li:nth-child(n+2){border-top:1px solid var(--line)}.proof-list li:last-child{grid-column:auto}}
 
-/* ---------- THE HOME: statement split, the door colours (the product moment), three facts ---------- */
+/* ---------- THE HOME: statement split, the colorways (the product moment), three facts ---------- */
 /* side by side, the lead starts on the heading's top line, as the guides' title block does (with a label above the heading,
    the lead drops by the label's line and its margin), so the right column never rides above the heading */
 .stmt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.25rem 24px;align-items:start;margin-bottom:clamp(2.5rem,5vw,4rem)}
@@ -301,82 +321,22 @@ html:not(.js) .bubble-sizer>span+span{display:none}
 .stmt h2{max-width:none}
 .stmt-body .lead{font-size:var(--t-lead)}
 @media (max-width:899.98px){.stmt>div:first-child,.stmt-body{grid-column:1/-1}.stmt:has(>div:first-child>.eyebrow) .stmt-body{padding-top:0}}
-/* the door colours: the same house from the same front corner in one large frame (its long side shows the depth), and its three door colours beside it (the only
-   colourways: the wood, the terracotta roof and the concrete plinth are fixed). Each chip is the door in miniature, its
-   paint sampled from the photographs and its five frosted lites, standing over its name. The chips are native radios
-   in a fieldset (one tab stop, arrow keys), so a choice swaps the photograph with a short cross-fade (instant under
-   Reduce Motion) and the caption follows it. The house stands in the same place in all three photographs, so only the
-   door and its garden change. The chips and the caption sit on a concrete card, like a paint-sample card: from 1024px
-   the frame is on columns 1-8 and the card on 9-12 at the frame's height (the label at the top, the doors in the
-   middle, the caption at the foot); then the card runs under the frame. Without JS the yellow view stands alone. */
-.door-pick{margin:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;column-gap:24px}
-.door-pick::before{content:"";grid-column:9/-1;grid-row:1/span 2;border-radius:var(--r-lg);background:var(--paper-2)}
-.door-frame{grid-column:1/span 8;grid-row:1/span 2;position:relative;aspect-ratio:4/3;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2)}
-/* only the incoming view fades in; the one before stays fully shown underneath, and a released view hides at once */
-.door-shot{position:absolute;inset:0;opacity:0;visibility:hidden}
-.door-shot.is-on{z-index:2;opacity:1;visibility:visible;transition:opacity .45s var(--ease-apple)}
-.door-shot.is-under{z-index:1;opacity:1;visibility:visible}
-.door-shot img{width:100%;height:100%;object-fit:cover}
-.door-opts{grid-column:9/-1;grid-row:1;min-width:0;margin:0;border:0;display:flex;flex-direction:column;
-  padding:clamp(1.5rem,2.3vw,2.25rem) clamp(1rem,1.9vw,1.75rem) 1.5rem}
-.door-opts legend{float:left;width:100%;margin:0;padding:0}
-.door-opts legend .eyebrow{margin:0 0 .85rem}
-.door-list{clear:both;margin-block:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.door-opt{--door:var(--paper);position:relative;display:grid;justify-items:center;align-content:start;gap:.85rem;min-width:0;padding:1.1rem .25rem .95rem;border-radius:var(--r);cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
-.door-opt[data-door="red"]{--door:#D94D3F}      /* the doors' paint, sampled from the photographs */
-.door-opt[data-door="yellow"]{--door:#EAC665}
-.door-opt[data-door="blue"]{--door:#035A7E}
-/* the radio covers its whole chip and name (one target, well over 44px), but only the chip shows */
-.door-in{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-@media (hover:hover){.door-opt:hover{background:var(--tint)}.door-opt:hover .door-name{color:var(--ink)}}   /* a name on the tint turns ink: 12.3:1 */
-.door-opt:active{background:var(--tint-2);transform:scale(.97);transition-duration:.09s}
-.door-opt:active .door-name{color:var(--ink)}
-.door-opt:has(.door-in:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
-.door-chip{width:clamp(44px,9.4vw - 40px,96px);aspect-ratio:.43;border-radius:2px;background:var(--door);position:relative;
-  box-shadow:inset 0 0 0 1px rgba(20,40,62,.16);outline:2px solid transparent;outline-offset:5px;transition:outline-color .15s var(--ease-apple)}
-/* its five frosted lites */
-.door-chip::before{content:"";position:absolute;left:17%;right:17%;top:12%;bottom:12%;
-  background:repeating-linear-gradient(to bottom,rgba(214,224,228,.78) 0 6.4%,transparent 6.4% 23.4%)}
-.door-in:checked + .door-chip{outline-color:var(--ink)}
-.door-name{font:400 clamp(1.125rem,1rem + .35vw,1.3125rem)/1.15 var(--font-display);letter-spacing:-.01em;color:var(--muted);text-align:center;overflow-wrap:anywhere;transition:color .15s var(--ease-apple)}
-.door-in:checked ~ .door-name{color:var(--ink);font-weight:500}
-html:not(.js) .door-opts{display:none}
-/* without JS only the yellow view stands: no empty card, the caption sits at the photograph's foot beside it */
-html:not(.js) .door-pick::before{display:none}
-html:not(.js) .door-pick figcaption{margin-inline:0;margin-bottom:0}
-/* the caption: a quiet line on a hairline at the card's foot */
-.door-pick figcaption{grid-column:9/-1;grid-row:2;margin:0 clamp(1rem,1.9vw,1.75rem) clamp(1.5rem,2.3vw,2.25rem);padding-top:1rem;border-top:1px solid var(--line);
-  font-size:var(--t-small);line-height:1.5;color:var(--text-2);text-wrap:pretty;display:grid}
-/* the three captions in one cell: the longest sets the height (any language, any width), only the shown one is visible */
-.door-cap{grid-area:1/1;visibility:hidden}
-.door-cap.is-on{visibility:visible}
-/* at night the deep blue door sits 2.24:1 on the card: a lighter edge keeps every swatch a door, not a hole */
-@media (prefers-color-scheme:dark){.door-chip{box-shadow:inset 0 0 0 1px rgba(238,242,246,.34)}}
-@media (prefers-contrast:more){.door-chip{box-shadow:inset 0 0 0 1px rgba(20,40,62,.45)}}
-@media (prefers-contrast:more) and (prefers-color-scheme:dark){.door-chip{box-shadow:inset 0 0 0 1px rgba(238,242,246,.45)}}
-/* Windows High Contrast: the swatch is the content, so it keeps its paint and an edge; only the chosen door is ringed */
-@media (forced-colors:active){
-  .door-chip{forced-color-adjust:none;outline:0;box-shadow:inset 0 0 0 1px CanvasText}
-  .door-in:checked + .door-chip{outline:3px solid Highlight;outline-offset:5px}
-}
-/* portrait and phones: the frame across the content and the card under it, the doors beside the caption (a hairline
-   between them); on phones the caption goes under the doors */
-@media (max-width:1023.98px){
-  .door-pick{grid-template-rows:auto auto;row-gap:12px}
-  .door-frame{grid-column:1/-1;grid-row:1}
-  .door-pick::before{grid-column:1/-1;grid-row:2}
-  .door-opts{grid-column:1/span 7;grid-row:2;padding:1.5rem 0 1.25rem clamp(1.25rem,3vw,1.75rem)}
-  .door-pick figcaption{grid-column:8/-1;grid-row:2;align-self:center;margin:1.5rem clamp(1.25rem,3vw,1.75rem) 1.5rem 0;padding:0 0 0 1.5rem;border-top:0;border-left:1px solid var(--line)}
-}
-@media (max-width:639.98px){
-  .door-pick{grid-template-rows:auto auto auto;row-gap:0}
-  .door-pick::before{grid-row:2/span 2;margin-top:12px}
-  .door-opts{grid-column:1/-1;padding:calc(12px + 1.35rem) 1rem 1rem}
-  .door-opts legend{padding-left:.25rem}
-  .door-pick figcaption{grid-column:1/-1;grid-row:3;align-self:start;margin:0 1.25rem 1.35rem;padding:1rem 0 0;border-left:0;border-top:1px solid var(--line)}
-}
-@media (max-width:1023.98px){html:not(.js) .door-pick figcaption{grid-column:1/-1;grid-row:3;margin:1rem 0 0;padding:0;border:0}}
+/* Design one: the 3D color picker itself (/design/?embed=1, the same tool as /design/) in a frame across the content,
+   on the concrete of the card it replaced: the walls, the front door, the roof and the grill awning, six colors each,
+   on a model to spin around. The frame is made once the section nears the screen (the model is about 1.4 MB), so the
+   page above never waits for it; until it paints, the frame is plain concrete. Without JS it holds colorway 1's render,
+   which links to /design/. Its height: the screen under the bar less a margin, 560 to 760px (540 to 700px on a phone); the tool lays
+   itself out to what it gets (from 720px wide the model beside its panel, narrower the model over tabs). */
+.design-embed{position:relative;height:clamp(560px,calc(100svh - var(--nav-h) - 4rem),760px);border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);isolation:isolate}
+.design-embed iframe{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;border:0;background:var(--paper-2);color-scheme:normal}
+.design-poster{position:absolute;inset:0;display:block;color:inherit}
+.design-poster picture,.design-poster img{display:block;width:100%;height:100%}
+.design-poster img{object-fit:cover;object-position:60% 55%}
+.design-poster .btn{position:absolute;top:clamp(12px,1.6vw,20px);right:clamp(12px,1.6vw,20px)}
+.design-poster:focus-visible{outline-offset:-5px;border-radius:var(--r-lg)}   /* the frame clips anything outside it */
+@media (max-width:719.98px){.design-embed{height:clamp(540px,calc(100svh - var(--nav-h) - 2rem),700px)}}
+/* a phone on its side or a short window: the frame fits under the bar, the tool sets its panel beside the model */
+@media (orientation:landscape) and (max-height:620px){.design-embed{height:max(280px,calc(100svh - var(--nav-h) - 1.5rem))}}
 .facts{list-style:none;margin:clamp(2.5rem,5vw,3.75rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .facts li{border-top:1px solid var(--line-2);padding-top:1.25rem;display:grid;gap:.5rem;align-content:start;min-width:0;overflow-wrap:break-word}
 .facts b{font-family:var(--font-display);font-weight:400;font-size:clamp(2rem,1.5rem + 1.6vw,2.75rem);letter-spacing:var(--track-display);line-height:1.02;color:var(--ink)}
@@ -416,27 +376,57 @@ html:not(.js) .door-pick figcaption{margin-inline:0;margin-bottom:0}
 /* the narrowest phones: a step smaller, so one-word titles ("Downsize") stay whole */
 @media (max-width:359.98px){.use b{font-size:1.4rem}}
 
-/* ---------- IN YOUR BACKYARD: the aerial render, across the content in the hero frame's radius ----------
-   The words in the home's statement split above the photograph (the eyebrow and the heading on columns 1-7, the line
-   and the action on 8-12), nothing under it: the section ends on the photograph and "how it works" (white too) brings
-   the space after it. Portrait tablets and phones take a taller crop that keeps the main house's lit patio (about x 33-55%
-   of the render) and the Suite (x 64-83%, y 64-84%) in frame. From 1024px the frame keeps the content width (so the sizes
-   attribute stands) and the render's own shape where the screen allows (1280 x 714 at most); on a laptop screen it gives
-   up the dusk sky instead, so the heading and the whole photograph share one screen: its height is capped at the screen
-   under the bar less the heading block (18rem), never under 400px, and the crop holds the lit house and the Suite. */
+/* ---------- IN YOUR BACKYARD: colorway 5 from above, across the content in the hero frame's radius ----------
+   The words in the home's statement split above the picture (the eyebrow and the heading on columns 1-7, the line and
+   the action on 8-12), nothing under it: the section ends on the picture and "how it works" (white too) brings the
+   space after it. The unit runs from about x 23% to 80% and y 17% to 98% of the render (the far roof corner to the
+   wood steps). Phones and tablets crop 4:3, which keeps all of it. From 1024px the frame keeps the content width (so
+   the sizes attribute stands) and the render's own shape where the screen allows (1280 x 714 at most); on a short
+   screen its height is capped at the screen under the bar less 2rem (so it fits one screen), never under 440px, and the
+   crop is held low (92%): the frame shows at least 82% of the render's height whenever the window under the bar is
+   about 560px or taller, and then the far roof corner and the steps both stay in (measured 1280 x 800, 1366 x 768,
+   1366 x 657, 1440 x 900, 1920 x 1080). */
 .backyard{padding-bottom:0}
 .yard-cta{margin-top:clamp(1.5rem,2.4vw,2rem)}
-.yard-photo{margin:0;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);aspect-ratio:2000/1116}
+.yard-photo{position:relative;margin:0;border-radius:var(--r-lg);overflow:hidden;background:var(--paper-2);aspect-ratio:2000/1116}
 .yard-photo picture,.yard-photo img{display:block;width:100%;height:100%}
 .yard-photo img{object-fit:cover}
 @media (min-width:1024px){
   .yard-photo{aspect-ratio:auto;container-type:inline-size}
-  .yard-photo picture{height:min(55.8cqi,max(400px,calc(100svh - var(--nav-h) - 18rem)))}   /* 55.8cqi: the render's 2000:1116 */
-  .yard-photo img{object-position:50% 74%}
+  .yard-photo picture{height:min(55.8cqi,max(440px,calc(100svh - var(--nav-h) - 2rem)))}   /* 55.8cqi: the render's 2000:1116 */
+  .yard-photo img{object-position:50% 92%}   /* the far roof corner under the top edge, the wood steps above the foot */
 }
-@media (max-width:1023.98px){.yard-photo{aspect-ratio:4/3}.yard-photo img{object-position:58% 50%}}
-@media (max-width:639.98px){.yard-photo{aspect-ratio:1/1}.yard-photo img{object-position:70% 50%}}
+@media (max-width:1023.98px){.yard-photo{aspect-ratio:4/3}.yard-photo img{object-position:54% 50%}}
 @media (max-width:519.98px){.yard-cta{width:100%}}
+
+/* ============ GALLERY: a row of photographs of Sidesuites homes, no labels, that scrolls sideways ============
+   The heading on the left and "Design yours" on the right, on the content lines; the row runs edge to edge and snaps to
+   the content's left line. On a pointer two round buttons move it a screen at a time (the row scrolls by touch,
+   trackpad and keyboard too, so they are hidden from assistive tech). */
+.shots{padding-bottom:0}
+.shots-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.25rem 2rem;margin-bottom:clamp(1.5rem,3vw,2.25rem)}
+.shots-head h2{margin:0;font-size:var(--t-h2);color:var(--ink)}
+.shots-acts{display:flex;align-items:center;gap:12px}
+.shots-nav{display:none;gap:8px}
+@media (hover:hover) and (pointer:fine){.shots-nav{display:flex}}
+.shots-btn{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--field-line);background:transparent;color:var(--ink);cursor:pointer;
+  transition:background-color .15s var(--ease-apple),opacity .15s var(--ease-apple)}
+.shots-btn:hover{background:var(--tint)}
+.shots-btn:disabled{opacity:.35;cursor:default;background:transparent}
+.shots-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shots-rail{--edge:max(var(--gut-l),calc((100vw - var(--max)) / 2 + var(--gut-l)));list-style:none;margin:0;padding:6px var(--edge) 4px;margin-block:-6px 0;display:grid;grid-auto-flow:column;
+  grid-auto-columns:min(78vw,420px);gap:clamp(10px,1.2vw,16px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);scrollbar-width:none}
+.shots-rail::-webkit-scrollbar{display:none}
+@media (min-width:640px) and (max-width:1023.98px){.shots-rail{grid-auto-columns:46vw}}
+.shots-rail li{scroll-snap-align:start;min-width:0}
+.rail-ph{display:block;position:relative;aspect-ratio:2752/1536;border-radius:var(--r);overflow:hidden;background:var(--paper-2)}
+.rail-ph picture,.rail-ph img{display:block;width:100%;height:100%}
+.rail-ph img{object-fit:cover;transition:transform .6s var(--ease-enter)}
+@media (hover:hover){.rail-ph:hover img{transform:scale(1.035)}}
+.shots-rail:focus-visible{outline-offset:-3px}
+.rail-ph .render-tag{left:auto;right:12px;top:10px;bottom:auto}
+@media (max-width:519.98px){.shots-acts,.shots-all{width:100%}}
+@media (prefers-reduced-motion:reduce){.rail-ph img{transition:none}.rail-ph:hover img{transform:none}}
 
 /* ---------- HOW IT WORKS: four steps beside one navy frame that changes ---------- */
 .how-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:start}
@@ -760,8 +750,7 @@ html:not(.js) .furn-btn{display:none}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .use:active,.unit:active .btn,.faq-item summary:active,.door-opt:active{transform:none}
-  .door-shot.is-on{transition:none}
+  .use:active,.unit:active .btn,.faq-item summary:active{transform:none}
   .use .ck{transform:none}
   .faq-ic{transition:none}
   .hv{transition:opacity .2s linear}
@@ -805,22 +794,27 @@ html:not(.js) .furn-btn{display:none}
       <div class="hero-frame">
         <figure class="hero-media">
           <picture>
-            <source type="image/webp" srcset="/img/home/sidesuites-yard-640.webp 640w, /img/home/sidesuites-yard-960.webp 960w, /img/home/sidesuites-yard-1500.webp 1500w, /img/home/sidesuites-yard-1812.webp 1812w" sizes="(min-width: 1024px) and (min-aspect-ratio: 4/3) max(min(1280px, 100vw), min(1800px, calc((100vh - 100px) * 1.8))), (min-width: 1024px) min(1440px, 112vw), (min-width: 640px) 100vw, 130vw">
-            <img src="/img/home/sidesuites-yard-960.jpg" srcset="/img/home/sidesuites-yard-640.jpg 640w, /img/home/sidesuites-yard-960.jpg 960w, /img/home/sidesuites-yard-1500.jpg 1500w, /img/home/sidesuites-yard-1812.jpg 1812w" sizes="(min-width: 1024px) and (min-aspect-ratio: 4/3) max(min(1280px, 100vw), min(1800px, calc((100vh - 100px) * 1.8))), (min-width: 1024px) min(1440px, 112vw), (min-width: 640px) 100vw, 130vw" width="1812" height="1012" fetchpriority="high" decoding="async" alt="A Sidesuites ADU in a Florida backyard: wood siding, a terracotta roof and a butter-yellow door, with stepping stones across the lawn and palms all around" data-i18n-alt="alt_hero">
+            <source type="image/webp" srcset="/img/colorways/colorway-3-front-640.webp 640w, /img/colorways/colorway-3-front-960.webp 960w, /img/colorways/colorway-3-front-1440.webp 1440w, /img/colorways/colorway-3-front-2000.webp 2000w" sizes="(min-width: 1024px) and (min-aspect-ratio: 4/3) max(min(1280px, 100vw), min(1800px, calc((100vh - 100px) * 1.8))), (min-width: 1024px) min(1440px, 112vw), (min-width: 640px) 100vw, 130vw">
+            <img src="/img/colorways/colorway-3-front-960.jpg" srcset="/img/colorways/colorway-3-front-640.jpg 640w, /img/colorways/colorway-3-front-960.jpg 960w, /img/colorways/colorway-3-front-1440.jpg 1440w, /img/colorways/colorway-3-front-2000.jpg 2000w" sizes="(min-width: 1024px) and (min-aspect-ratio: 4/3) max(min(1280px, 100vw), min(1800px, calc((100vh - 100px) * 1.8))), (min-width: 1024px) min(1440px, 112vw), (min-width: 640px) 100vw, 130vw" width="2000" height="1116" fetchpriority="high" decoding="async" alt="A Sidesuites one-bedroom in a fenced backyard with palms: light green walls, a mustard front door in wood-look panels, a green standing seam roof and a white grill awning. A Sidesuites render." data-i18n-alt="alt_hero">
           </picture>
+          <p class="render-tag" data-i18n="render_tag">Sidesuites render</p>
         </figure>
         <div class="hero-copy on-walnut">
           <h1 class="slogan" id="heroTitle" lang="en"><span class="sr-only">Side home. Side neighbor. Side income. Side hustle. Sidesuites.</span><span class="slogan-vis" id="sloganVis" data-frame="home" aria-hidden="true"><span class="slogan-words" id="sloganWords"><span class="slogan-side">Side</span><span class="bubble" id="bubble" data-w="home"><span class="bubble-sizer"><span>home</span><span>neighbor</span><span>income</span><span>hustle</span></span><span class="bubble-pill" id="bubblePill"><span class="bw is-on" data-w="home">home</span><span class="bw" data-w="neighbor">neighbor</span><span class="bw" data-w="income">income</span><span class="bw" data-w="hustle">hustle</span></span></span></span><span class="slogan-logo" id="sloganLogo"><svg class="sl-mark" viewBox="0 0 205.4 168.5" focusable="false"><use href="#ss-mark"/></svg><svg class="sl-word" viewBox="0 0 639.6 100" focusable="false"><use href="#ss-wordmark"/></svg></span></span></h1>
           <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
           <p class="hero-price"><span class="price-line"><span class="price-from" data-i18n="price_from">Starting at</span> <span class="price-big">$89,999</span></span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
-          <p class="hero-q" data-i18n="q_owner">Are you a homeowner? See if your property qualifies.</p>
-          <div class="hero-ctas">
-            <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
+          <div class="hero-aud hero-own" id="heroOwn">
+            <p class="hero-q" data-i18n="q_owner">Are you a homeowner? See if your property qualifies.</p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
+            </div>
           </div>
-          <div class="hero-rent">
+          <div class="hero-aud hero-rent" id="heroRent">
             <p class="hero-q" data-i18n="q_renter">Are you a renter? Find a home in your budget.</p>
             <a class="btn btn-dark btn-lg" href="/sidenet/"><span data-i18n="cta_sidenet">Join the Sidenet</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
           </div>
+          <script>/* phones: the renters' block first, before the box paints (the script at the end keeps it in step on resize) */
+          (function(){ if(window.matchMedia && matchMedia('(max-width: 639.98px)').matches){ var r=document.getElementById('heroRent'), o=document.getElementById('heroOwn'); if(r && o) o.parentNode.insertBefore(r,o); } })();</script>
           <p class="hero-note" data-i18n="hero_note"></p>
         </div>
       </div>
@@ -841,7 +835,7 @@ html:not(.js) .furn-btn{display:none}
     </div>
   </section>
 
-  <!-- THE HOME: statement split, the door colours, facts -->
+  <!-- THE HOME: statement split, Design one (the 3D color picker), facts -->
   <section class="sec home" id="home" aria-labelledby="homeTitle">
     <div class="wrap">
       <div class="stmt reveal">
@@ -852,35 +846,18 @@ html:not(.js) .furn-btn{display:none}
           <p class="lead" data-i18n="stmt_p">A finished mid-century modern home for your backyard. The kitchen, the bath and the appliances come included; you bring the furniture.</p>
         </div>
       </div>
-      <!-- the door colours, the only colourways: the same house from the same front corner with a red, a yellow or a blue door (and its own
-           garden). The chips swap the photograph with a short cross-fade; the caption follows the choice. The red and blue
-           views wait in data- attributes until the frame comes into view (or the chips are reached), so only yellow loads. -->
-      <figure class="door-pick" id="doorPick">
-        <div class="door-frame">
-          <picture class="door-shot" data-door="red">
-            <source type="image/webp" data-srcset="/img/home/sidesuites-angle-red-640.webp 640w, /img/home/sidesuites-angle-red-960.webp 960w, /img/home/sidesuites-angle-red-1440.webp 1440w" sizes="(min-width: 1440px) 845px, (min-width: 1024px) 59vw, 100vw">
-            <img data-src="/img/home/sidesuites-angle-red-960.jpg" data-srcset="/img/home/sidesuites-angle-red-640.jpg 640w, /img/home/sidesuites-angle-red-960.jpg 960w, /img/home/sidesuites-angle-red-1440.jpg 1440w" sizes="(min-width: 1440px) 845px, (min-width: 1024px) 59vw, 100vw" width="1440" height="1075" loading="lazy" decoding="async" alt="A Sidesuites ADU seen from a front corner, so its long side shows: vertical wood boards, a terracotta roof, a red door with five glass panes, a window beside the door and a modern exterior light, on square pavers set in grass, with silver palms, agaves and a white garden wall" data-i18n-alt="alt_front_red">
+      <!-- Design one: the 3D color picker for the whole house, in a frame (/design/?embed=1, made by the script once the
+           section nears the screen). Without JS the frame holds colorway 1's render, which links to /design/. -->
+      <div class="design-embed" id="designEmbed">
+        <noscript><a class="design-poster" href="/design/">
+          <picture>
+            <source type="image/webp" srcset="/img/colorways/colorway-1-front-640.webp 640w, /img/colorways/colorway-1-front-960.webp 960w, /img/colorways/colorway-1-front-1440.webp 1440w, /img/colorways/colorway-1-front-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 720px) 89vw, 1260px">
+            <img src="/img/colorways/colorway-1-front-960.jpg" srcset="/img/colorways/colorway-1-front-640.jpg 640w, /img/colorways/colorway-1-front-960.jpg 960w, /img/colorways/colorway-1-front-1440.jpg 1440w, /img/colorways/colorway-1-front-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 720px) 89vw, 1260px" width="2000" height="1116" loading="lazy" decoding="async" alt="A Sidesuites one-bedroom in a fenced backyard with palms: light blue walls, a terracotta front door, a white standing seam roof and a yellow grill awning, with wood-look panels around the door. A Sidesuites render.">
           </picture>
-          <picture class="door-shot is-on" data-door="yellow">
-            <source type="image/webp" srcset="/img/home/sidesuites-angle-yellow-640.webp 640w, /img/home/sidesuites-angle-yellow-960.webp 960w, /img/home/sidesuites-angle-yellow-1440.webp 1440w" sizes="(min-width: 1440px) 845px, (min-width: 1024px) 59vw, 100vw">
-            <img src="/img/home/sidesuites-angle-yellow-960.jpg" srcset="/img/home/sidesuites-angle-yellow-640.jpg 640w, /img/home/sidesuites-angle-yellow-960.jpg 960w, /img/home/sidesuites-angle-yellow-1440.jpg 1440w" sizes="(min-width: 1440px) 845px, (min-width: 1024px) 59vw, 100vw" width="1440" height="1075" loading="lazy" decoding="async" alt="A Sidesuites ADU seen from a front corner, so its long side shows: vertical wood boards, a terracotta roof, a butter-yellow door with five glass panes, a window beside the door and a modern exterior light, on travertine paving, with crotons, royal palms and a white breeze-block wall" data-i18n-alt="alt_front_yellow">
-          </picture>
-          <picture class="door-shot" data-door="blue">
-            <source type="image/webp" data-srcset="/img/home/sidesuites-angle-blue-640.webp 640w, /img/home/sidesuites-angle-blue-960.webp 960w, /img/home/sidesuites-angle-blue-1440.webp 1440w" sizes="(min-width: 1440px) 845px, (min-width: 1024px) 59vw, 100vw">
-            <img data-src="/img/home/sidesuites-angle-blue-960.jpg" data-srcset="/img/home/sidesuites-angle-blue-640.jpg 640w, /img/home/sidesuites-angle-blue-960.jpg 960w, /img/home/sidesuites-angle-blue-1440.jpg 1440w" sizes="(min-width: 1440px) 845px, (min-width: 1024px) 59vw, 100vw" width="1440" height="1075" loading="lazy" decoding="async" alt="A Sidesuites ADU seen from a front corner, so its long side shows: vertical wood boards, a terracotta roof, a blue door with five glass panes, a window beside the door and a modern exterior light, in a garden of stone paths, potted plants, bougainvillea and palms" data-i18n-alt="alt_front_blue">
-          </picture>
-        </div>
-        <fieldset class="door-opts">
-          <legend><span class="eyebrow" data-i18n="door_label">Door color</span></legend>
-          <div class="door-list">
-            <label class="door-opt" data-door="red"><input class="door-in" type="radio" name="door" value="red" aria-labelledby="doorNameRed"><span class="door-chip" aria-hidden="true"></span><span class="door-name" id="doorNameRed" aria-hidden="true" data-i18n="door_red">Red</span></label>
-            <label class="door-opt" data-door="yellow"><input class="door-in" type="radio" name="door" value="yellow" checked aria-labelledby="doorNameYellow"><span class="door-chip" aria-hidden="true"></span><span class="door-name" id="doorNameYellow" aria-hidden="true" data-i18n="door_yellow">Yellow</span></label>
-            <label class="door-opt" data-door="blue"><input class="door-in" type="radio" name="door" value="blue" aria-labelledby="doorNameBlue"><span class="door-chip" aria-hidden="true"></span><span class="door-name" id="doorNameBlue" aria-hidden="true" data-i18n="door_blue">Blue</span></label>
-          </div>
-        </fieldset>
-        <!-- the three captions share one cell, so the longest sets its height and a choice never moves the doors -->
-        <figcaption id="doorCap"><span class="door-cap is-on" data-door="yellow" data-i18n="photo_cap">Wood siding, a terracotta roof and a <span class="nobr">butter-yellow</span> door</span><span class="door-cap" data-door="red" data-i18n="photo_cap_red">Wood siding, a terracotta roof and a red door</span><span class="door-cap" data-door="blue" data-i18n="photo_cap_blue">Wood siding, a terracotta roof and a blue door</span></figcaption>
-      </figure>
+          <span class="btn btn-primary"><span>Design one</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span>
+          <span class="render-tag" aria-hidden="true">Sidesuites render</span>
+        </a></noscript>
+      </div>
       <ul class="facts">
         <li class="c-orange"><b data-i18n="fact1_b">407 sq ft</b><span data-i18n="fact1_s">The Marcos: 1 bed, 1 bath, full kitchen.</span></li>
         <li class="c-blue"><b data-i18n="fact2_b">Mid-century Modern</b><span data-i18n="fact2_s">Minimal drywall. Warm, colorful finishes.</span></li>
@@ -908,8 +885,9 @@ html:not(.js) .furn-btn{display:none}
     </div>
   </section>
 
-  <!-- IN YOUR BACKYARD: the owner's aerial render, the Suite at the end of the lawn behind a two-story home. The words
-       sit above the photograph (nothing under it); the frame takes the content width and the hero frame's radius. -->
+  <!-- IN YOUR BACKYARD: colorway 5 from above (mustard walls, Sierra Tan roof, sage awning), a Sidesuites render in a
+       fenced yard. The words sit above the picture (nothing under it); the frame takes the content width
+       and the hero frame's radius. -->
   <section class="sec backyard" id="backyard" aria-labelledby="yardTitle">
     <div class="wrap">
       <div class="stmt reveal">
@@ -924,11 +902,46 @@ html:not(.js) .furn-btn{display:none}
       </div>
       <figure class="yard-photo">
         <picture>
-          <source type="image/webp" srcset="/img/home/sidesuites-aerial-640.webp 640w, /img/home/sidesuites-aerial-960.webp 960w, /img/home/sidesuites-aerial-1500.webp 1500w, /img/home/sidesuites-aerial-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) 120vw, calc(179vw - 86px)">
-          <img src="/img/home/sidesuites-aerial-1500.jpg" srcset="/img/home/sidesuites-aerial-640.jpg 640w, /img/home/sidesuites-aerial-960.jpg 960w, /img/home/sidesuites-aerial-1500.jpg 1500w, /img/home/sidesuites-aerial-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) 120vw, calc(179vw - 86px)" width="2000" height="1116" loading="lazy" decoding="async" alt="Aerial view of a Miami neighborhood at sunset: a two-story home with a terracotta tile roof, a patio and a pool, and across the backyard lawn, at the end of a stepping-stone path, a Sidesuites ADU with wood siding, a terracotta roof and lit windows, among palms." data-i18n-alt="alt_aerial">
+          <source type="image/webp" srcset="/img/colorways/colorway-5-aerial-640.webp 640w, /img/colorways/colorway-5-aerial-960.webp 960w, /img/colorways/colorway-5-aerial-1440.webp 1440w, /img/colorways/colorway-5-aerial-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) calc((100vw - 71px) * 1.34), calc((100vw - 48px) * 1.34)">
+          <img src="/img/colorways/colorway-5-aerial-1440.jpg" srcset="/img/colorways/colorway-5-aerial-640.jpg 640w, /img/colorways/colorway-5-aerial-960.jpg 960w, /img/colorways/colorway-5-aerial-1440.jpg 1440w, /img/colorways/colorway-5-aerial-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, (min-width: 1024px) 89vw, (min-width: 640px) calc((100vw - 71px) * 1.34), calc((100vw - 48px) * 1.34)" width="2000" height="1116" loading="lazy" decoding="async" alt="A Sidesuites one-bedroom at the side of a fenced backyard lawn with hedges and palms: mustard walls, a white front door, a tan standing seam roof and a sage awning over the outdoor kitchen. A Sidesuites render." data-i18n-alt="alt_aerial">
         </picture>
+        <p class="render-tag" data-i18n="render_tag">Sidesuites render</p>
       </figure>
     </div>
+  </section>
+
+  <!-- GALLERY: a few photographs of Sidesuites homes in a row that scrolls sideways, none shown elsewhere on the site.
+       No names or labels: the visitor makes their own colors in Design one (the button). -->
+  <section class="sec shots" id="gallery" aria-labelledby="shotsTitle">
+    <div class="wrap shots-head reveal">
+      <div>
+        <p class="eyebrow" data-i18n="shots_eyebrow">Gallery</p>
+        <h2 id="shotsTitle" data-i18n="shots_h2">Take a look around.</h2>
+      </div>
+      <div class="shots-acts">
+        <a class="btn btn-ghost shots-all" href="#home"><span data-i18n="shots_all">Design yours</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
+        <div class="shots-nav" aria-hidden="true">
+          <button type="button" class="shots-btn" data-dir="-1" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+          <button type="button" class="shots-btn" data-dir="1" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <ul class="shots-rail" id="shotsRail" aria-labelledby="shotsTitle" tabindex="0">
+      <!-- rail:start -->
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-1-drone-640.webp 640w, /img/colorways/colorway-1-drone-960.webp 960w, /img/colorways/colorway-1-drone-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-1-drone-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a terracotta front door, a bone white roof and a yellow awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal terracota, un techo blanco hueso y un toldo amarillo. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-7-door-640.webp 640w, /img/colorways/colorway-7-door-960.webp 960w, /img/colorways/colorway-7-door-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-7-door-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light green walls and a terracotta front door. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes verde claro y una puerta principal terracota. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-4-lawn-640.webp 640w, /img/colorways/colorway-4-lawn-960.webp 960w, /img/colorways/colorway-4-lawn-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-4-lawn-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with terracotta walls and an aqua awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes terracota y un toldo aguamarina. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-10-rear-640.webp 640w, /img/colorways/colorway-10-rear-960.webp 960w, /img/colorways/colorway-10-rear-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-10-rear-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with terracotta walls and a sage awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes terracota y un toldo verde salvia. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-2-grill-640.webp 640w, /img/colorways/colorway-2-grill-960.webp 960w, /img/colorways/colorway-2-grill-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-2-grill-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with white walls and a red awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes blancas y un toldo rojo. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-8-entry-640.webp 640w, /img/colorways/colorway-8-entry-960.webp 960w, /img/colorways/colorway-8-entry-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-8-entry-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a mustard front door and a white awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal mostaza y un toldo blanco. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-5-side-640.webp 640w, /img/colorways/colorway-5-side-960.webp 960w, /img/colorways/colorway-5-side-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-5-side-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with mustard walls and a sage awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes mostaza y un toldo verde salvia. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-11-back-640.webp 640w, /img/colorways/colorway-11-back-960.webp 960w, /img/colorways/colorway-11-back-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-11-back-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with red walls. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes rojas. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-3-drone-640.webp 640w, /img/colorways/colorway-3-drone-960.webp 960w, /img/colorways/colorway-3-drone-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-3-drone-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light green walls, a mustard front door, a patina green roof and a white awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes verde claro, una puerta principal mostaza, un techo verde pátina y un toldo blanco. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-9-door-640.webp 640w, /img/colorways/colorway-9-door-960.webp 960w, /img/colorways/colorway-9-door-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-9-door-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with white walls and a mustard front door. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes blancas y una puerta principal mostaza. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-6-drone-640.webp 640w, /img/colorways/colorway-6-drone-960.webp 960w, /img/colorways/colorway-6-drone-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-6-drone-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with white walls, a light blue front door, a slate blue roof and an aqua awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes blancas, una puerta principal azul claro, un techo azul pizarra y un toldo aguamarina. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+        <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-12-door-640.webp 640w, /img/colorways/colorway-12-door-960.webp 960w, /img/colorways/colorway-12-door-1440.webp 1440w" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw"><img src="/img/colorways/colorway-12-door-960.jpg" sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 78vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with mustard walls and a light blue front door. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes mostaza y una puerta principal azul claro. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+      <!-- rail:end -->
+    </ul>
   </section>
 
   <!-- HOW IT WORKS: 01-04 with a sticky visual -->
@@ -982,11 +995,11 @@ html:not(.js) .furn-btn{display:none}
             <div class="unit-media">
               <picture>
                 <source type="image/webp" srcset="/img/home/walk-studio-furnished-640.webp 640w, /img/home/walk-studio-furnished-960.webp 960w, /img/home/walk-studio-furnished-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
-                <img src="/img/home/walk-studio-furnished-960.jpg" srcset="/img/home/walk-studio-furnished-640.jpg 640w, /img/home/walk-studio-furnished-960.jpg 960w, /img/home/walk-studio-furnished-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="The Cesar furnished, at the kitchen end looking toward the front door: an oval dining table with four cane chairs on a round rug, a framed print on the walnut wall, the butter-yellow front door with a tall window beside it, and the kitchen along the right wall with its range, wood cabinets and stone backsplash" data-i18n-alt="alt_walk_studio_furn">
+                <img src="/img/home/walk-studio-furnished-960.jpg" srcset="/img/home/walk-studio-furnished-640.jpg 640w, /img/home/walk-studio-furnished-960.jpg 960w, /img/home/walk-studio-furnished-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="The Cesar furnished: an oval dining table with four cane chairs on a round rug, a framed print on the walnut wall, the butter-yellow front door with a tall window beside it, and the kitchen along the right wall with its range, wood cabinets and stone backsplash" data-i18n-alt="alt_walk_studio_furn">
               </picture>
               <picture class="empty-shot">
                 <source type="image/webp" data-srcset="/img/home/walk-studio-640.webp 640w, /img/home/walk-studio-960.webp 960w, /img/home/walk-studio-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
-                <img data-src="/img/home/walk-studio-960.jpg" data-srcset="/img/home/walk-studio-640.jpg 640w, /img/home/walk-studio-960.jpg 960w, /img/home/walk-studio-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" decoding="async" alt="Inside The Cesar, the Sidesuites studio, looking back from the far end: walnut lower walls, a pale wood floor, the bath behind a cream sliding barn door, and the kitchen beyond" data-i18n-alt="alt_walk_studio">
+                <img data-src="/img/home/walk-studio-960.jpg" data-srcset="/img/home/walk-studio-640.jpg 640w, /img/home/walk-studio-960.jpg 960w, /img/home/walk-studio-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" decoding="async" alt="Inside The Cesar, the Sidesuites studio: walnut lower walls, a pale wood floor, the bath behind a cream sliding barn door, and the kitchen beyond" data-i18n-alt="alt_walk_studio">
               </picture>
               <span class="unit-3d"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg><span data-i18n="walk_3d">3D walkthrough</span></span>
             </div>
@@ -1005,7 +1018,7 @@ html:not(.js) .furn-btn{display:none}
               </picture>
               <picture class="empty-shot">
                 <source type="image/webp" data-srcset="/img/home/walk-one-bedroom-640.webp 640w, /img/home/walk-one-bedroom-960.webp 960w, /img/home/walk-one-bedroom-1200.webp 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw">
-                <img data-src="/img/home/walk-one-bedroom-960.jpg" data-srcset="/img/home/walk-one-bedroom-640.jpg 640w, /img/home/walk-one-bedroom-960.jpg 960w, /img/home/walk-one-bedroom-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" decoding="async" alt="Inside The Marcos, the Sidesuites one-bedroom, looking from the bedroom through its open door down the hall toward the kitchen, walnut lower walls and a pale wood floor" data-i18n-alt="alt_walk_onebedroom">
+                <img data-src="/img/home/walk-one-bedroom-960.jpg" data-srcset="/img/home/walk-one-bedroom-640.jpg 640w, /img/home/walk-one-bedroom-960.jpg 960w, /img/home/walk-one-bedroom-1200.jpg 1200w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, 92vw" width="1200" height="750" decoding="async" alt="Inside The Marcos, the Sidesuites one-bedroom: the bedroom's open door, the hall and the kitchen, with walnut lower walls and a pale wood floor" data-i18n-alt="alt_walk_onebedroom">
               </picture>
               <span class="unit-3d"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg><span data-i18n="walk_3d">3D walkthrough</span></span>
             </div>
@@ -1045,13 +1058,13 @@ html:not(.js) .furn-btn{display:none}
                 <source media="(max-width: 719.98px)" type="image/webp" srcset="/img/home/sidesuites-plan-1bed-furnished-tall-480.webp 480w, /img/home/sidesuites-plan-1bed-furnished-tall-706.webp 706w" sizes="100vw" width="706" height="2000">
                 <source media="(max-width: 719.98px)" srcset="/img/home/sidesuites-plan-1bed-furnished-tall-480.jpg 480w, /img/home/sidesuites-plan-1bed-furnished-tall-706.jpg 706w" sizes="100vw" width="706" height="2000">
                 <source type="image/webp" srcset="/img/home/sidesuites-plan-1bed-furnished-1000.webp 1000w, /img/home/sidesuites-plan-1bed-furnished-1400.webp 1400w, /img/home/sidesuites-plan-1bed-furnished-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
-                <img src="/img/home/sidesuites-plan-1bed-furnished-1400.jpg" srcset="/img/home/sidesuites-plan-1bed-furnished-1000.jpg 1000w, /img/home/sidesuites-plan-1bed-furnished-1400.jpg 1400w, /img/home/sidesuites-plan-1bed-furnished-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Marcos, furnished, seen from above: a dining table for four on a red rug by the front door and the kitchen, the bath in the middle, a living room with a leather sofa, two round tables, a lounge chair and a plant, and at the far end a bedroom with a double bed, a lounge chair with its ottoman and a long wood cabinet." data-i18n-alt="alt_plan_a_furn" width="2000" height="706" loading="lazy" decoding="async">
+                <img src="/img/home/sidesuites-plan-1bed-furnished-1400.jpg" srcset="/img/home/sidesuites-plan-1bed-furnished-1000.jpg 1000w, /img/home/sidesuites-plan-1bed-furnished-1400.jpg 1400w, /img/home/sidesuites-plan-1bed-furnished-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Marcos, furnished: a dining table for four on a red rug by the front door and the kitchen, the bath in the middle, a living room with a leather sofa, two round tables, a lounge chair and a plant, and at the far end a bedroom with a double bed, a lounge chair with its ottoman and a long wood cabinet." data-i18n-alt="alt_plan_a_furn" width="2000" height="706" loading="lazy" decoding="async">
               </picture>
               <picture class="empty-shot">
                 <source media="(max-width: 719.98px)" type="image/webp" data-srcset="/img/home/sidesuites-plan-1bed-tall-480.webp 480w, /img/home/sidesuites-plan-1bed-tall-706.webp 706w" sizes="100vw" width="706" height="2000">
                 <source media="(max-width: 719.98px)" data-srcset="/img/home/sidesuites-plan-1bed-tall-480.jpg 480w, /img/home/sidesuites-plan-1bed-tall-706.jpg 706w" sizes="100vw" width="706" height="2000">
                 <source type="image/webp" data-srcset="/img/home/sidesuites-plan-1bed-1000.webp 1000w, /img/home/sidesuites-plan-1bed-1400.webp 1400w, /img/home/sidesuites-plan-1bed-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
-                <img data-src="/img/home/sidesuites-plan-1bed-1400.jpg" data-srcset="/img/home/sidesuites-plan-1bed-1000.jpg 1000w, /img/home/sidesuites-plan-1bed-1400.jpg 1400w, /img/home/sidesuites-plan-1bed-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Marcos, the one-bedroom, seen from above: the front door opens into the kitchen, the bath sits in the middle, then a living room, and a bedroom with its own door and windows at the far end. Walnut walls, stainless steel counters and butter-yellow doors." data-i18n-alt="alt_plan_a" width="2000" height="706" decoding="async">
+                <img data-src="/img/home/sidesuites-plan-1bed-1400.jpg" data-srcset="/img/home/sidesuites-plan-1bed-1000.jpg 1000w, /img/home/sidesuites-plan-1bed-1400.jpg 1400w, /img/home/sidesuites-plan-1bed-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Marcos, the one-bedroom: the front door opens into the kitchen, the bath sits in the middle, then a living room, and a bedroom with its own door and windows at the far end. Walnut walls, stainless steel counters and butter-yellow doors." data-i18n-alt="alt_plan_a" width="2000" height="706" decoding="async">
               </picture>
             </div>
           </figure>
@@ -1062,13 +1075,13 @@ html:not(.js) .furn-btn{display:none}
                 <source media="(max-width: 719.98px)" type="image/webp" srcset="/img/home/sidesuites-plan-open-furnished-tall-480.webp 480w, /img/home/sidesuites-plan-open-furnished-tall-796.webp 796w" sizes="100vw" width="796" height="2000">
                 <source media="(max-width: 719.98px)" srcset="/img/home/sidesuites-plan-open-furnished-tall-480.jpg 480w, /img/home/sidesuites-plan-open-furnished-tall-796.jpg 796w" sizes="100vw" width="796" height="2000">
                 <source type="image/webp" srcset="/img/home/sidesuites-plan-open-furnished-1000.webp 1000w, /img/home/sidesuites-plan-open-furnished-1400.webp 1400w, /img/home/sidesuites-plan-open-furnished-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
-                <img src="/img/home/sidesuites-plan-open-furnished-1400.jpg" srcset="/img/home/sidesuites-plan-open-furnished-1000.jpg 1000w, /img/home/sidesuites-plan-open-furnished-1400.jpg 1400w, /img/home/sidesuites-plan-open-furnished-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Cesar, furnished, seen from above: an oval dining table by the front door and the kitchen, the bath in the middle, and one open room with a green sofa and a leather armchair on a red rug, a single bed with a desk beside it by the far windows, and a low sideboard along the wall." data-i18n-alt="alt_plan_b_furn" width="2000" height="796" loading="lazy" decoding="async">
+                <img src="/img/home/sidesuites-plan-open-furnished-1400.jpg" srcset="/img/home/sidesuites-plan-open-furnished-1000.jpg 1000w, /img/home/sidesuites-plan-open-furnished-1400.jpg 1400w, /img/home/sidesuites-plan-open-furnished-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Cesar, furnished: an oval dining table by the front door and the kitchen, the bath in the middle, and one open room with a green sofa and a leather armchair on a red rug, a single bed with a desk beside it by the far windows, and a low sideboard along the wall." data-i18n-alt="alt_plan_b_furn" width="2000" height="796" loading="lazy" decoding="async">
               </picture>
               <picture class="empty-shot">
                 <source media="(max-width: 719.98px)" type="image/webp" data-srcset="/img/home/sidesuites-plan-open-tall-480.webp 480w, /img/home/sidesuites-plan-open-tall-796.webp 796w" sizes="100vw" width="796" height="2000">
                 <source media="(max-width: 719.98px)" data-srcset="/img/home/sidesuites-plan-open-tall-480.jpg 480w, /img/home/sidesuites-plan-open-tall-796.jpg 796w" sizes="100vw" width="796" height="2000">
                 <source type="image/webp" data-srcset="/img/home/sidesuites-plan-open-1000.webp 1000w, /img/home/sidesuites-plan-open-1400.webp 1400w, /img/home/sidesuites-plan-open-2000.webp 2000w" sizes="(min-width: 1440px) 1280px, 89vw">
-                <img data-src="/img/home/sidesuites-plan-open-1400.jpg" data-srcset="/img/home/sidesuites-plan-open-1000.jpg 1000w, /img/home/sidesuites-plan-open-1400.jpg 1400w, /img/home/sidesuites-plan-open-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Cesar, the studio, seen from above: the front door opens into the kitchen, the bath sits in the middle, and one open room runs to the windows at the far end. Walnut walls, stainless steel counters and butter-yellow doors." data-i18n-alt="alt_plan_b" width="2000" height="796" decoding="async">
+                <img data-src="/img/home/sidesuites-plan-open-1400.jpg" data-srcset="/img/home/sidesuites-plan-open-1000.jpg 1000w, /img/home/sidesuites-plan-open-1400.jpg 1400w, /img/home/sidesuites-plan-open-2000.jpg 2000w" sizes="(min-width: 1440px) 1280px, 89vw" alt="The floor plan of The Cesar, the studio: the front door opens into the kitchen, the bath sits in the middle, and one open room runs to the windows at the far end. Walnut walls, stainless steel counters and butter-yellow doors." data-i18n-alt="alt_plan_b" width="2000" height="796" decoding="async">
               </picture>
             </div>
           </figure>
@@ -1130,13 +1143,13 @@ html:not(.js) .furn-btn{display:none}
       <div class="lend-split">
         <div class="lend-media">
           <div class="lend-mock est-card">
-            <div class="mock-head"><span data-i18n="est_title">Your Sidesuite, all in</span><em data-i18n="est_tag">Estimate</em></div>
+            <div class="mock-head"><span data-i18n="est_title">Your Sidesuites ADU, all&nbsp;in</span><em data-i18n="est_tag">Estimate</em></div>
             <div class="est-sum">
               <b>$115,000<span class="est-dash">–</span><wbr>$150,000</b>
               <span data-i18n="est_varies">Estimated total. Varies by location.</span>
             </div>
             <ul class="est-list">
-              <li data-i18n="est_1">The Sidesuite</li>
+              <li data-i18n="est_1">The ADU</li>
               <li data-i18n="est_2">Installation</li>
               <li data-i18n="est_3">Architectural fees</li>
               <li data-i18n="est_4">Planning and permitting</li>
@@ -1148,11 +1161,11 @@ html:not(.js) .furn-btn{display:none}
         </div>
         <div class="lend-text">
           <p class="eyebrow" data-i18n="lend_eyebrow">Our financing partner</p>
-          <h2 id="lendTitle" data-i18n="lend_h2">Finance your Sidesuite with RenoFi.</h2>
-          <p class="lead" data-i18n="lend_lead">With RenoFi, your borrowing power can be based on what your home will be worth once the Sidesuite is built, not just the equity you have today, and you keep your first mortgage and its rate. No draws, no inspections: the money arrives at closing.</p>
+          <h2 id="lendTitle" data-i18n="lend_h2">Finance your Sidesuites ADU with RenoFi.</h2>
+          <p class="lead" data-i18n="lend_lead">With RenoFi, your borrowing power can be based on what your home will be worth once the Sidesuites ADU is built, not just the equity you have today, and you keep your first mortgage and its rate. No draws, no inspections: the money arrives at closing.</p>
           <ol class="lend-steps">
             <li><i class="n" aria-hidden="true">1</i><span data-i18n="l1">Fill out RenoFi’s short form and see what you can borrow.</span></li>
-            <li><i class="n" aria-hidden="true">2</i><span data-i18n="l2">Your RenoFi loan officer calls you and we send him the Sidesuite plans on your property.</span></li>
+            <li><i class="n" aria-hidden="true">2</i><span data-i18n="l2">Your RenoFi loan officer calls you and we send him the Sidesuites ADU plans for your property.</span></li>
             <li><i class="n" aria-hidden="true">3</i><span data-i18n="l3">An appraisal sets your home’s value after the build. The loan closes.</span></li>
           </ol>
           <div class="lend-ctas">
@@ -1198,7 +1211,7 @@ html:not(.js) .furn-btn{display:none}
         <details class="faq-item"><summary><span data-i18n="q2">What's billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until your site-plan quote says otherwise.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>15 weeks</strong> from order to installed.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q4">Where do you build?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a4">Miami-Dade and Broward counties today: Check My Lot covers every address in both. Orlando is next, then Jacksonville and Tampa.</p></div></details>
-        <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. RenoFi lends on your home’s value after the Sidesuite is built, up to $750,000, and you keep your first mortgage. The estimated total, all in (the Sidesuite, installation, architectural fees, planning and permitting, impact fees and GC fees), is <strong>$115,000–$150,000</strong> and varies by location. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. RenoFi lends on your home’s value after the Sidesuites ADU is built, up to $750,000, and you keep your first mortgage. The estimated total, all in (the Sidesuites ADU, installation, architectural fees, planning and permitting, impact fees and GC fees), is <strong>$115,000–$150,000</strong> and varies by location. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q6">Can I check whether my lot qualifies?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a6">Yes, for every address in Miami-Dade and Broward counties today. <a href="/check-my-lot/">Check My Lot</a> is free and instant: we check zoning, the lot and the city's rules, and rate both Sidesuites models, The&nbsp;Cesar and The&nbsp;Marcos, as Highly likely, Likely or Unlikely.</p></div></details>
       </div>
       <p class="faq-all"><a class="arrow-link" href="/faq/"><span data-i18n="faq_all">All questions</span><span class="al-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a></p>
@@ -1340,7 +1353,8 @@ const I18N = { en:{}, es:{
   doc_title:'Sidesuites · Vecinos con derechos', skip:'Saltar al contenido', brand_aria:'Sidesuites, inicio', nav_aria:'Principal', menu_aria:'Menú', foot_aria:'Pie de página',
   nav_home:'La casa', nav_price:'Precio', nav_lending:'Préstamos', nav_team:'Equipo', nav_guides:'Guías', nav_wait:'Únete a la lista', nav_walk:'Recórrela', nav_book:'Agenda una llamada', nav_cta:'Revisa mi lote',
   tagline:'Casa al lado. Vecino al lado. Ingreso extra.', kicker:'Vecinos con derechos.',
-  alt_hero:'Una ADU Sidesuites en un patio de Florida: revestimiento de madera, techo terracota y puerta amarillo mantequilla, con un camino de piedras sobre el césped y palmas alrededor',
+  alt_hero:'Una Sidesuites de un dormitorio en un patio cercado con palmas: paredes verde claro, una puerta principal mostaza entre paneles con aspecto de madera, un techo de junta alzada verde y un toldo de parrilla blanco. Render de Sidesuites.',
+  render_tag:'Render de Sidesuites',
   hero_mcm:'Casas de estilo moderno de mediados de siglo.',
   price_from:'Desde', price_cav:'+ costos de instalación que varían según la ubicación',
   cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', q_owner:'¿Tienes casa propia? Mira si tu propiedad califica.', q_renter:'¿Alquilas? Encuentra un hogar a tu alcance.', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
@@ -1351,19 +1365,13 @@ const I18N = { en:{}, es:{
   use_parents:'Mis padres', use_parents_s:'Puede aplicar un beneficio de impuestos', use_wfh:'Trabajo desde casa', use_wfh_s:'Una oficina al otro lado del patio',
   use_downsize:'Vive en menos espacio', use_downsize_s:'Múdate atrás, alquila la casa principal', use_guests:'Visitas', use_guests_s:'Una casa de huéspedes',
   use_default:'Sea para lo que sea, tu lote vale más con una ADU Sidesuites. '+CML+' te dice si cabe una en el tuyo. Gratis y al instante.',
+  shots_eyebrow:'Galería', shots_h2:'Echa un vistazo.', shots_all:'Diseña la tuya',
   yard_eyebrow:'En tu patio', yard_h2:'Va detrás de la casa que ya tienes.',
   yard_p:'Tu casa queda como está. Check My Lot revisa la zonificación, tu lote y las reglas de la ciudad.',
-  alt_aerial:'Vista aérea de un vecindario de Miami al atardecer: una casa de dos pisos con techo de tejas terracota, un patio y una piscina, y al otro lado del jardín, al final de un camino de piedras, una ADU Sidesuites con revestimiento de madera, techo terracota y ventanas iluminadas, entre palmeras.',
+  alt_aerial:'Una Sidesuites de un dormitorio a un lado del césped de un patio cercado con setos y palmas: paredes mostaza, una puerta principal blanca, un techo de junta alzada color tostado y un toldo verde salvia sobre la cocina exterior. Render de Sidesuites.',
   home_h2:'Casas modernas, terminadas y asequibles.',
   stmt_p:'Una casa mid-century modern terminada para tu patio. La cocina, el baño y los electrodomésticos vienen incluidos; tú traes los muebles.',
-  photo_cap:'Revestimiento de madera, techo terracota y puerta amarillo mantequilla',
-  photo_cap_red:'Revestimiento de madera, techo terracota y puerta roja',
-  photo_cap_blue:'Revestimiento de madera, techo terracota y puerta azul',
-  door_label:'Color de la puerta', door_red:'Rojo', door_yellow:'Amarillo', door_blue:'Azul',
-  alt_front_red:'Una ADU Sidesuites vista desde una esquina del frente, con su lado largo a la vista: tablas de madera verticales, un techo terracota, una puerta roja con cinco cristales, una ventana junto a la puerta y una luz exterior moderna, sobre losas cuadradas con césped entre ellas, con palmas plateadas, agaves y un muro blanco',
-  alt_front_yellow:'Una ADU Sidesuites vista desde una esquina del frente, con su lado largo a la vista: tablas de madera verticales, un techo terracota, una puerta amarillo mantequilla con cinco cristales, una ventana junto a la puerta y una luz exterior moderna, sobre piso de travertino, con crotos, palmas reales y un muro blanco de bloques calados',
-  alt_front_blue:'Una ADU Sidesuites vista desde una esquina del frente, con su lado largo a la vista: tablas de madera verticales, un techo terracota, una puerta azul con cinco cristales, una ventana junto a la puerta y una luz exterior moderna, en un jardín con senderos de piedra, plantas en macetas, buganvillas y palmeras',
-  alt_front:'El frente de una ADU Sidesuites: la puerta amarillo mantequilla con cinco cristales, una ventana junto a la puerta y una luz exterior moderna sobre el revestimiento de madera',
+  design_frame:'Diseña una: el selector de colores en 3D de la Sidesuites de un dormitorio',
   fact1_b:'407 pies²', fact1_s:'The Marcos: 1 habitación, 1 baño, cocina completa.', fact2_b:'Mid-century Modern', fact2_s:'Poco drywall. Acabados cálidos y coloridos.',
   fact3_b:'Lista para vivir', fact4_b:'15 semanas',
   fact6_b:'También 352 pies²', fact6_s:'The Cesar, un estudio: 11′ × 32′, para ciudades que limitan las casas de patio a 400 pies cuadrados o menos.',
@@ -1374,19 +1382,19 @@ const I18N = { en:{}, es:{
   line_onebedroom:'La habitación queda al fondo, detrás de la sala, con su propia puerta.',
   room_kit:'Cocina', room_bath:'Baño', room_liv:'Sala', room_bed:'Habitación',
   walk_in_studio:'Entra a The Cesar', walk_in_onebedroom:'Entra a The Marcos',
-  alt_walk_studio:'Dentro de The Cesar, el estudio de Sidesuites, mirando desde el fondo: paredes bajas de nogal, piso de madera clara, el baño tras una puerta corrediza crema y la cocina más allá',
-  alt_walk_onebedroom:'Dentro de The Marcos, el modelo de una habitación de Sidesuites, mirando desde la habitación por su puerta abierta hacia el pasillo y la cocina, con paredes bajas de nogal y piso de madera clara',
+  alt_walk_studio:'Dentro de The Cesar, el estudio de Sidesuites: paredes bajas de nogal, piso de madera clara, el baño tras una puerta corrediza crema y la cocina más allá',
+  alt_walk_onebedroom:'Dentro de The Marcos, el modelo de una habitación de Sidesuites: la puerta abierta de la habitación, el pasillo y la cocina, con paredes bajas de nogal y piso de madera clara',
   walk_hint:'Se abre en pantalla completa. Usa el ratón, las flechas o el dedo. Esc para cerrar.',
   walk_styles:'Para inspirarte, prueba un estilo interior popular con el botón Estilo. Los muebles son solo un ejemplo.',
   style_victorian:'Victoriano', style_midcentury:'Moderno de mediados de siglo', style_brutalist:'Brutalista', style_swedish:'Sueco', style_cabin:'Cabaña', style_japanese:'Japonés',
   furn_see:'Mírala amueblada', furn_hide:'Mírala vacía', furn_note:'Los muebles muestran lo que cabe. No están incluidos.', furn_on:'Vista amueblada activada.', furn_off:'Vista amueblada desactivada.', furn_fail:'Las imágenes sin muebles no cargaron. Inténtalo de nuevo.',
-  alt_walk_studio_furn:'The Cesar amueblada, en el lado de la cocina mirando hacia la puerta de entrada: una mesa de comedor ovalada con cuatro sillas de rejilla sobre una alfombra redonda, un cuadro en la pared de nogal, la puerta amarillo mantequilla con una ventana alta al lado y, a la derecha, la cocina con su estufa, gabinetes de madera y pared de piedra',
+  alt_walk_studio_furn:'The Cesar amueblada: una mesa de comedor ovalada con cuatro sillas de rejilla sobre una alfombra redonda, un cuadro en la pared de nogal, la puerta amarillo mantequilla con una ventana alta al lado y, a la derecha, la cocina con su estufa, gabinetes de madera y pared de piedra',
   alt_walk_onebedroom_furn:'The Marcos amueblada, en la sala: un sofá de cuero color caramelo bajo un cuadro abstracto, dos mesas redondas anaranjadas con una vela y libros sobre una alfombra terracota, una butaca estampada, una lámpara y una planta, y a la derecha la puerta abierta de la habitación con su cama al fondo',
-  alt_plan_a_furn:'El plano de The Marcos con muebles, visto desde arriba: una mesa de comedor para cuatro sobre una alfombra roja junto a la puerta y la cocina, el baño en el medio, una sala con un sofá de cuero, dos mesas redondas, una butaca y una planta, y al fondo una habitación con una cama doble, una butaca con su reposapiés y un mueble largo de madera.',
-  alt_plan_b_furn:'El plano de The Cesar con muebles, visto desde arriba: una mesa de comedor ovalada junto a la puerta y la cocina, el baño en el medio y un solo espacio abierto con un sofá verde y un sillón de cuero sobre una alfombra roja, una cama individual con un escritorio al lado, junto a las ventanas del fondo, y un aparador bajo a lo largo de la pared.',
+  alt_plan_a_furn:'El plano de The Marcos con muebles: una mesa de comedor para cuatro sobre una alfombra roja junto a la puerta y la cocina, el baño en el medio, una sala con un sofá de cuero, dos mesas redondas, una butaca y una planta, y al fondo una habitación con una cama doble, una butaca con su reposapiés y un mueble largo de madera.',
+  alt_plan_b_furn:'El plano de The Cesar con muebles: una mesa de comedor ovalada junto a la puerta y la cocina, el baño en el medio y un solo espacio abierto con un sofá verde y un sillón de cuero sobre una alfombra roja, una cama individual con un escritorio al lado, junto a las ventanas del fondo, y un aparador bajo a lo largo de la pared.',
   plan_eyebrow:'Planos', plan_h2:'Mejor construida. Al precio de todos.', plan_a:'The&nbsp;Marcos&nbsp;· Una&nbsp;habitación, 407&nbsp;pies²&nbsp;· $99,999', plan_b:'The&nbsp;Cesar&nbsp;· Estudio, 352&nbsp;pies²&nbsp;· $89,999',
-  alt_plan_a:'El plano de The Marcos, el modelo de una habitación, visto desde arriba: la puerta da a la cocina, el baño queda en el medio, luego la sala y una habitación con su propia puerta y ventanas al fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
-  alt_plan_b:'El plano de The Cesar, el estudio, visto desde arriba: la puerta da a la cocina, el baño queda en el medio y un solo espacio abierto llega hasta las ventanas del fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
+  alt_plan_a:'El plano de The Marcos, el modelo de una habitación: la puerta da a la cocina, el baño queda en el medio, luego la sala y una habitación con su propia puerta y ventanas al fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
+  alt_plan_b:'El plano de The Cesar, el estudio: la puerta da a la cocina, el baño queda en el medio y un solo espacio abierto llega hasta las ventanas del fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
   plan_note:'Puede adaptarse a la ADA.',
   how_eyebrow:'Cómo funciona', how_h2:'15 semanas del pedido a la instalación.',
   s1_b:'Check My Lot', s1_tag:'Gratis, al instante', s1_s:'Escribe tu dirección y recibe la respuesta al momento. Luego <a href="#reserve">envíanosla</a> y la confirmamos con un plano del sitio en 48 horas.',
@@ -1401,12 +1409,12 @@ const I18N = { en:{}, es:{
   eq1_b:'Tu casa', eq1_s:'The Cesar o The Marcos, terminada. Electrodomésticos incluidos; los muebles, no.', eq2_b:'Instalación', eq2_s:'Se cobra aparte. Varía según el lugar. Estimado alrededor de $30,000.',
   eq3_b:'Tu número', eq3_s:'Empieza con Check My Lot. Luego te cotizamos la instalación para tu lote, gratis.',
   eq3_note:'Antes de los costos propios de tu lote (permisos, preparación del terreno y conexiones), que detalla la cotización de tu plano.', price_foot:'La mayoría la financia.', see_how:'Mira cómo',
-  lend_eyebrow:'Nuestro socio de financiamiento', lend_h2:'Financia tu Sidesuite con RenoFi.',
-  lend_lead:'Con RenoFi, tu capacidad de préstamo puede basarse en lo que valdrá tu casa una vez construida la Sidesuite, no solo en el capital que tienes hoy, y conservas tu primera hipoteca y su tasa. Sin desembolsos por etapas ni inspecciones: el dinero llega al cierre.',
-  l1:'Llena el formulario corto de RenoFi y ve cuánto puedes pedir prestado.', l2:'Tu oficial de préstamos de RenoFi te llama y nosotros le enviamos los planos de la Sidesuite en tu propiedad.',
+  lend_eyebrow:'Nuestro socio de financiamiento', lend_h2:'Financia tu ADU Sidesuites con RenoFi.',
+  lend_lead:'Con RenoFi, tu capacidad de préstamo puede basarse en lo que valdrá tu casa una vez construida la ADU Sidesuites, no solo en el capital que tienes hoy, y conservas tu primera hipoteca y su tasa. Sin desembolsos por etapas ni inspecciones: el dinero llega al cierre.',
+  l1:'Llena el formulario corto de RenoFi y ve cuánto puedes pedir prestado.', l2:'Tu oficial de préstamos de RenoFi te llama y nosotros le enviamos los planos de la ADU Sidesuites en tu propiedad.',
   l3:'Una tasación fija el valor de tu casa después de la obra. El préstamo cierra.', lend_cta:'Ve cuánto puedo pedir', new_tab_sr:'(se abre en una pestaña nueva)',
-  est_title:'Tu Sidesuite, todo incluido', est_tag:'Estimado', est_varies:'Costo total estimado. Varía según la ubicación.',
-  est_1:'La Sidesuite', est_2:'Instalación', est_3:'Honorarios de arquitectura', est_4:'Planificación y permisos', est_5:'Tarifas de impacto', est_6:'Honorarios del contratista general', est_fin:'Financiado con',
+  est_title:'Tu ADU Sidesuites, todo&nbsp;incluido', est_tag:'Estimado', est_varies:'Costo total estimado. Varía según la ubicación.',
+  est_1:'La ADU', est_2:'Instalación', est_3:'Honorarios de arquitectura', est_4:'Planificación y permisos', est_5:'Tarifas de impacto', est_6:'Honorarios del contratista general', est_fin:'Financiado con',
   rf1:'En proyectos financiados con RenoFi', rf2:'Lo máximo que puedes pedir, sin refinanciar', rf3:'Del valor de tu casa después de la obra, según tasación', rf4_b:'Opciones', rf4:'Varios tipos de préstamo, para que elijas el que se ajusta a tu ADU y a tu presupuesto',
   off_label:'Tu oficial de préstamos', off_role:'Oficial de préstamos hipotecarios, RenoFi', off_cta:'Conoce a Jon', alt_jon:'Jon Hawes, oficial de préstamos de RenoFi',
   faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas',
@@ -1414,7 +1422,7 @@ const I18N = { en:{}, es:{
   q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu plano del sitio diga otra cosa.',
   q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>15 semanas</strong> del pedido a la instalación.',
   q4:'¿Dónde construyen?', a4:'Hoy en los condados de Miami-Dade y Broward: Check My Lot cubre todas las direcciones de ambos. Orlando sigue, luego Jacksonville y Tampa.',
-  q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. RenoFi presta según el valor de tu casa después de construir la Sidesuite, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido (la Sidesuite, la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general), es de <strong>$115,000–$150,000</strong> y varía según la ubicación. <a href="#lending">Ve cuánto puedes pedir</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí</a>.',
+  q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. RenoFi presta según el valor de tu casa después de construir la ADU Sidesuites, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido (la ADU Sidesuites, la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general), es de <strong>$115,000–$150,000</strong> y varía según la ubicación. <a href="#lending">Ve cuánto puedes pedir</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí</a>.',
   q6:'¿Puedo revisar si mi lote califica?', a6:'Sí, para todas las direcciones de los condados de Miami-Dade y Broward hoy. <a href="/check-my-lot/">Check My Lot</a> es gratis y al instante: revisamos la zonificación, el lote y las reglas de la ciudad, y calificamos ambos modelos de Sidesuites, The&nbsp;Cesar y The&nbsp;Marcos, como Highly likely, Likely o Unlikely (muy probable, probable o poco probable).',
   res_eyebrow:'Únete a la lista de espera', res_h2:'Entra a la lista. Recibe un plano del sitio.',
   res_lead:'Unirte es gratis. Envía tu dirección: la confirmamos con un plano del sitio y respondemos en 48 horas. ¿Quieres la respuesta ya? Check My Lot te la da al instante, aunque por ahora está en inglés. ¿Fuera de Miami-Dade y Broward? Envíala también y te avisamos cuando construyamos cerca de ti. Marca la casilla para reservar cuando pase.',
@@ -1439,7 +1447,7 @@ const I18N = { en:{}, es:{
 // English for JS-only strings (the static ones are read from the page itself)
 Object.assign(I18N.en, {
   doc_title:'Sidesuites · Neighbors with benefits',
-  photo_cap_red:'Wood siding, a terracotta roof and a red door', photo_cap_blue:'Wood siding, a terracotta roof and a blue door',
+  design_frame:'Design one: the 3D color picker for the Sidesuites one-bedroom',
   use_default:"Whatever it's for, your lot is worth more with a Sidesuites ADU on it. "+CML+" tells you if one fits on yours. Free and instant.",
   sheet_aria:'3D walkthrough',
   furn_on:'Furnished view on.', furn_off:'Furnished view off.', furn_fail:'The pictures without furniture did not load. Try again.',
@@ -1472,6 +1480,24 @@ function setLang(l, save=true){
   langHooks.forEach(fn => fn());
   if(save){ try{ localStorage.setItem('sidesuite-lang', LANG); }catch(e){} }
 }
+/* ---------------- the photo row: words in the language, the two buttons on a pointer ---------------- */
+(function(){
+  const rail=$('#shotsRail'); if(!rail) return;
+  const imgs=$$('#shotsRail img');
+  imgs.forEach(im => { im.dataset.altEn=im.alt; });
+  langHooks.push(() => {
+    imgs.forEach(im => { im.alt=LANG==='es' ? (im.dataset.altEs || im.dataset.altEn) : im.dataset.altEn; });
+  });
+  const btns=$$('.shots-btn');
+  const step=() => {
+    const li=rail.querySelector('li'), w=li ? li.getBoundingClientRect().width : 0, cs=getComputedStyle(rail), g=parseFloat(cs.columnGap)||0;
+    const inner=rail.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    return Math.max(1, Math.floor((inner+g)/(w+g)))*(w+g);
+  };
+  const sync=() => { btns[0].disabled=rail.scrollLeft<4; btns[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-4; };
+  btns.forEach(b => b.addEventListener('click', () => { rail.scrollBy({left:+b.dataset.dir*step(), behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }));
+  rail.addEventListener('scroll', sync, {passive:true}); addEventListener('resize', sync); sync();
+})();
 $$('.lang').forEach(lb => lb.addEventListener('click', () => setLang(LANG==='en'?'es':'en')));
 
 /* ---------------- mobile menu ---------------- */
@@ -1491,6 +1517,22 @@ nav.addEventListener('focusout', e => { if(e.relatedTarget && !nav.contains(e.re
 const wide = window.matchMedia('(min-width: 900px)');
 const onWide = () => { if(wide.matches) setMenu(false); };
 if(wide.addEventListener) wide.addEventListener('change', onWide); else if(wide.addListener) wide.addListener(onWide);
+
+/* the hero's two audiences: renters first on phones (the top bar's "Check my lot" is always on screen there), homeowners
+   first from 640px. The block itself moves, so reading and focus order follow the screen; focus inside it is kept. */
+(() => {
+  const own = $('#heroOwn'), rent = $('#heroRent'), phone = window.matchMedia('(max-width: 639.98px)');
+  if(!own || !rent) return;
+  const order = () => {
+    const first = phone.matches ? rent : own, second = first === rent ? own : rent;
+    if(first.nextElementSibling === second) return;
+    const f = document.activeElement, had = f && (own.contains(f) || rent.contains(f));
+    second.before(first);
+    if(had && document.activeElement !== f) f.focus({ preventScroll: true });
+  };
+  order();
+  if(phone.addEventListener) phone.addEventListener('change', order); else if(phone.addListener) phone.addListener(order);
+})();
 
 /* ---------------- the slogan: "Side" + a bubble that changes every 2 seconds, then the logo ----------------
    home → neighbor → income → hustle (2 s each) → the Sidesuites ADU lockup (2.6 s) → home… The h1's accessible
@@ -1686,47 +1728,38 @@ if('IntersectionObserver' in window){
   else { const rev = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); rev.unobserve(e.target); } }), {threshold:.12}); $$('.reveal').forEach(el => rev.observe(el)); }
 } else { $$('.reveal').forEach(el => el.classList.add('in')); }
 
-/* ---------------- the door colours: the chips swap the front view (a short cross-fade) and the caption ----------------
-   The chips are native radios, so the arrow keys and the one tab stop come from the browser. The view on top fades in
-   over the one before, which stays fully shown underneath until the fade ends; a view that has not loaded yet is
-   fetched first, so the frame never shows a gap. Under Reduce Motion the swap is instant. Only the yellow view is in
-   the markup's src; the other two load when the frame comes into view or the chips are reached. */
-const doorPick=$('#doorPick');
-if(doorPick){
-  const shots=$$('.door-shot',doorPick), caps=$$('.door-cap',doorPick);
-  let top=shots.find(v=>v.classList.contains('is-on')), base=top, want=null, doorT=0, primed=false;
-  // the other two views load once the frame comes into view, or as soon as the chips are pointed at or focused
-  const prime=()=>{ if(primed) return; primed=true;
-    shots.forEach(v=>{ $$('[data-srcset]',v).forEach(el=>{ el.srcset=el.dataset.srcset; el.removeAttribute('data-srcset'); });
-      const im=$('img',v); if(im.dataset.src){ im.loading='eager'; im.src=im.dataset.src; im.removeAttribute('data-src'); } }); };
-  if('IntersectionObserver' in window){ const pio=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ pio.disconnect(); prime(); } }); pio.observe($('.door-frame',doorPick)); }
-  else prime();
-  doorPick.addEventListener('pointerenter',prime,{once:true}); doorPick.addEventListener('focusin',prime,{once:true});
-  const settleDoor=()=>{ doorT=0; shots.forEach(v=>{ if(v!==top) v.classList.remove('is-under'); }); base=top; };
-  // the caption names the door in the photograph, so it changes when the photograph does (the chip shows the choice at once)
-  const reveal=(next,instant)=>{
-    if(want!==next || next===top) return;
-    clearTimeout(doorT);
-    if(top!==base) top.classList.remove('is-on');                                   // mid-fade: drop the half-shown view
-    else { base.classList.remove('is-on'); base.classList.add('is-under'); }        // the shown view waits underneath
-    if(instant) next.style.transition='none';
-    next.classList.remove('is-under'); next.classList.add('is-on'); top=next;
-    if(instant){ void getComputedStyle(next).opacity; next.style.transition=''; }
-    caps.forEach(c=>c.classList.toggle('is-on', c.dataset.door===next.dataset.door));
-    doorT=setTimeout(settleDoor, reduceMotion||instant ? 0 : 500);
+/* ---------------- Design one: the 3D color picker in its frame ----------------
+   The frame (/design/?embed=1) is made once the section nears the screen. The two pages talk by postMessage, on this
+   origin only: the tool says "hello" when it starts, and this page answers with its language and whether the frame
+   has been on screen (the tool's intro glide waits for that), and says them again when they change. */
+const dEmbed=$('#designEmbed');
+if(dEmbed){
+  let dFrame=null, dSeen=false;
+  const post=m=>{ if(dFrame && dFrame.contentWindow){ try{ dFrame.contentWindow.postMessage(Object.assign({source:'sidesuites-home'},m), location.origin); }catch(e){} } };
+  const mount=()=>{
+    if(dFrame) return;
+    dFrame=document.createElement('iframe');
+    dFrame.title=t('design_frame');
+    dFrame.setAttribute('allow','clipboard-write');
+    dFrame.src='/design/?embed=1&lang='+LANG;
+    dEmbed.appendChild(dFrame);
   };
-  const choose=(radio,instant)=>{
-    const next=shots.find(v=>v.dataset.door===radio.value); if(!next) return;
-    want=next; prime();
-    const img=$('img',next), go=()=>reveal(next,instant);
-    if(img.complete && img.naturalWidth) go();
-    else { img.loading='eager'; img.addEventListener('load',go,{once:true}); img.addEventListener('error',go,{once:true}); }
-  };
-  doorPick.addEventListener('change', e=>{ if(e.target.name==='door') choose(e.target,false); });
-  // a browser that restores form state (Back, or a reload in Firefox) can bring back another door than the markup's
-  // yellow: show that one at once, so the ringed chip, the photograph and the caption always agree
-  const syncDoor=()=>{ const r=$('.door-in:checked',doorPick), shown=want||top; if(r && r.value!==shown.dataset.door) choose(r,true); };
-  syncDoor(); window.addEventListener('pageshow',syncDoor);
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin || !dFrame || e.source!==dFrame.contentWindow || !e.data || e.data.source!=='sidesuites-design') return;
+    if(e.data.type==='hello'){ post({type:'lang',lang:LANG}); post({type:'visible',visible:dSeen}); }
+  });
+  langHooks.push(()=>{ if(dFrame){ dFrame.title=t('design_frame'); post({type:'lang',lang:LANG}); } });
+  if('IntersectionObserver' in window){
+    const near=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ near.disconnect(); mount(); } },{rootMargin:'700px 0px'});
+    // only after this page's own load: on a tall screen the section is in range at once, and the tool (its script and
+    // its 800 KB model) must not hold this page's load back
+    if(document.readyState==='complete') near.observe(dEmbed); else window.addEventListener('load',()=>near.observe(dEmbed),{once:true});
+    const seen=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ seen.disconnect(); dSeen=true; post({type:'visible',visible:true}); } },{threshold:.35});
+    seen.observe(dEmbed);
+  } else { dSeen=true; mount(); }
+  // a keyboard visitor's first Tab makes the frame too, so tabbing down the page enters the tool instead of skipping it
+  const onTab=e=>{ if(e.key==='Tab'){ document.removeEventListener('keydown',onTab,true); mount(); } };
+  document.addEventListener('keydown',onTab,true);
 }
 
 /* ---------------- how it works: the step at the middle of the screen lights its visual ----------------
