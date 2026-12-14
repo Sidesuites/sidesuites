@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patio Wars: drawings and review | Sidesuites team</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<script src="/js/team-api.js"></script>
+<script src="/iguanas/core.js"></script>
+<script src="/iguanas/render.js"></script>
+<script src="/iguanas/catch/core.js"></script>
+<script src="/iguanas/catch/render.js"></script>
+<style>
+body{margin:0;background:#F6F1E6;color:#291E17;font:15px/1.5 "Hanken Grotesk",Helvetica,Arial,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px}
+h1{font:500 34px/1.1 Newsreader,Georgia,serif;margin:0 0 4px}
+h2{font:500 24px/1.2 Newsreader,Georgia,serif;margin:28px 0 8px}
+.sub{color:#6B5B48;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #EEE6D6;text-align:left;vertical-align:top}
+th{background:#291E17;color:#EFD278;font-weight:600;font-size:13px}
+tr.fin td{background:#FFF7DA}
+.flag{color:#8A2A18;font-size:13px}
+button{font:inherit;border:0;border-radius:999px;padding:5px 12px;background:#291E17;color:#EFD278;cursor:pointer;margin:2px}
+button.ghost{background:none;color:#291E17;box-shadow:inset 0 0 0 1px #A89A82}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+#replay{position:sticky;top:16px;background:#fff;border-radius:12px;padding:12px}
+#replay canvas{width:270px;height:480px;display:block;margin:0 auto;border-radius:8px;background:#5DA544}
+.rinfo{font-size:13px;margin:8px 0 0}
+.empty{color:#6B5B48}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/team-login/">← Team login</a></p>
+  <h1>Patio Wars: drawings and review</h1>
+  <p class="sub" id="state">Loading…</p>
+  <div class="grid">
+    <div>
+      <h2>Held for review</h2>
+      <p class="sub">Rounds that looked automated. They're off the board until approved. Watch the replay before deciding.</p>
+      <div id="review"></div>
+      <h2>Leaderboard (top 100)</h2>
+      <p class="sub">"Same phone" means another account uses the same phone number: one person, one account.</p>
+      <div id="top"></div>
+      <h2>The drawings</h2>
+      <p class="sub">Everyone who signed up and played at least one round while the contest was open is in their pool once: the Sidesuite drawing or the free-rent drawing. One entry per phone number. The backyard given at sign-up doesn't decide entry: the Sidesuite winner names a qualifying backyard (theirs, or a host's who signs the Sidesuite Host Agreement). Each pool can be drawn once, after the contest closes. The first name is the winner; if the winner can't name a qualifying backyard within 60 days, breaks the rules or doesn't answer, go down the alternates in order and write what happened in the Outcome column of the <b>Iguana drawn</b> tab.</p>
+      <div id="draw"></div>
+      <h2>Demand</h2>
+      <p class="sub">Sign-ups by area, for cities and counties. Counts only: never share names or contact details.</p>
+      <div id="demand"></div>
+      <h2>Weekly top scores</h2>
+      <p class="sub">Bragging rights only: prizes are drawn at random, not by score.</p>
+      <div id="weekly"></div>
+    </div>
+    <aside id="replay"><canvas id="rc" width="540" height="960"></canvas><p class="rinfo" id="rinfo">Pick "Watch" on a round to replay it. Red dots are the player's taps.</p></aside>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, team = null;
+  try { team = sessionStorage.getItem('ss-team-token'); } catch (e) {}
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var when = function (v) { var d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  var data = null, rounds = {};
+  var GAMES = { net: { core: IguanaCore, art: IguanaArt, name: 'Patio Wars', page: '/iguanas/', finals: 'iguana-finals' },
+    catch: { core: CatchCore, art: CatchArt, name: 'Lluvia de Iguanas', page: '/iguanas/catch/', finals: 'iguana-catch-finals' } };
+  var game = function () { return GAMES[(data && data.game) || 'net']; };
+  if (!team) { $('state').innerHTML = 'Log in at <a href="/team-login/">team login</a> first, then open this page in the same tab.'; return; }
+
+  function load() {
+    SSTeam.post('game_admin', { team: team }).then(function (r) {
+      if (!r.ok) { $('state').innerHTML = r.auth === false ? 'Your login expired. <a href="/team-login/">Log in again</a>, then come back in the same tab.' : esc(r.error); return; }
+      data = r; rounds = {}; r.review.concat(r.replays).forEach(function (x) { rounds[x.round] = x; });
+      $('state').innerHTML = 'Contest game: <b>' + esc(game().name) + '</b>. Contest is <b>' + esc(r.contest) + '</b> (closes ' + when(r.closes) + ' ET). <a href="' + esc(r.sheet) + '" target="_blank">Open the Sheet</a>.';
+      $('review').innerHTML = r.review.length ? '<table><tr><th>Player</th><th>Score</th><th>Swings</th><th>Why</th><th>Played</th><th></th></tr>' + r.review.map(function (x) {
+        return '<tr><td>' + esc(x.email) + (x.mode === 'daily' ? '<br><span class="flag">today\'s yard</span>' : '') + '</td><td>' + x.score + '</td><td>' + esc(x.swings) + ' (' + esc(x.misses) + ' missed)</td><td class="flag">' + esc(x.flags) + '</td><td>' + when(x.received) +
+          '</td><td><button class="ghost" data-watch="' + esc(x.round) + '">Watch</button><button data-ok="' + esc(x.round) + '">Approve</button><button class="ghost" data-no="' + esc(x.round) + '">Reject</button></td></tr>';
+      }).join('') + '</table>' : '<p class="empty">Nothing to review.</p>';
+      var byEmail = {}; r.replays.forEach(function (x) { byEmail[String(x.email).toLowerCase()] = x; });
+      $('top').innerHTML = r.top.length ? '<table><tr><th>#</th><th>Name</th><th>Contact</th><th>ZIP</th><th>Signed up as</th><th>Score</th><th>Swings</th><th>Reached</th><th>Rounds</th><th></th></tr>' + r.top.map(function (x) {
+        var rp = byEmail[x.email];
+        return '<tr><td>' + x.rank + '</td><td>' + esc(x.name) + (x.handle ? '<br>@' + esc(x.handle) : '') + '</td><td>' + esc(x.email) + '<br>' + esc(x.phone) + (x.samePhone ? ' <span class="flag">same phone</span>' : '') +
+          '</td><td>' + esc(x.zip) + '</td><td>' + (x.role === 'renter' ? 'Free rent' : 'Sidesuite' + (x.homeowner && x.homeowner !== 'Yes' ? ' (property: ' + esc(x.homeowner) + ')' : '')) + (x.entered ? ' · <b>in the drawing</b>' : '') + (x.inArea === 'No' ? ' <span class="flag">outside area</span>' : '') + (x.address ? '<br>' + esc(x.address) : '') + (x.lot ? '<br><b>' + esc(x.lot) + '</b>' : '') + '</td><td><b>' + x.score + '</b></td><td>' + x.swings + '</td><td>' + when(x.at) + '</td><td>' + esc(x.rounds) +
+          '</td><td>' + (rp ? '<button class="ghost" data-watch="' + esc(rp.round) + '">Watch</button>' : '') + '<button class="ghost" data-dq="' + x.player + '">Disqualify</button></td></tr>';
+      }).join('') + '</table>' : '<p class="empty">No scores yet.</p>';
+      $('weekly').innerHTML = (r.weekly || []).length ? '<table><tr><th>Week</th><th>Place</th><th>Player</th><th>Contact</th><th>Score</th><th></th></tr>' + r.weekly.map(function (w) {
+        return w.top.map(function (x, i) { return '<tr' + (i === 0 ? ' class="fin"' : '') + '><td>' + (i === 0 ? esc(w.week) : '') + '</td><td>' + (i + 1) + '</td><td>' + esc(x.name) + (x.handle ? ' @' + esc(x.handle) : '') +
+          '</td><td>' + esc(x.email) + '<br>' + esc(x.phone) + '</td><td><b>' + x.score + '</b></td><td>' + (rounds[x.round] ? '<button class="ghost" data-watch="' + esc(x.round) + '">Watch</button>' : '') + '</td></tr>'; }).join('');
+      }).join('') + '</table>' : '<p class="empty">No counted rounds yet.</p>';
+      paintDraw(r); paintDemand(r.demand);
+    }, function () { $('state').textContent = 'Could not reach the server.'; });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.watch) { var x = rounds[b.dataset.watch]; replay(x.game, x.seed, typeof x.taps === 'string' ? JSON.parse(x.taps) : x.taps, x.email + ' · server score ' + x.score); }
+    if (b.dataset.ok || b.dataset.no) SSTeam.post('game_review', { team: team, round: b.dataset.ok || b.dataset.no, status: b.dataset.ok ? 'approved' : 'rejected' }).then(load);
+    if (b.dataset.dq && confirm('Take player ' + b.dataset.dq + ' off the board and out of the contest?')) SSTeam.post('game_player', { team: team, player: b.dataset.dq, status: 'disqualified' }).then(load);
+    if (b.dataset.final) { var s = seed(); location.href = game().page + '?final=' + encodeURIComponent(b.dataset.final) + '&seed=' + s; }
+    if (b.dataset.fwatch != null) { var f = list()[b.dataset.fwatch]; replay(f.game || 'net', f.seed, f.taps, 'Final · ' + f.who + ' · ' + f.score); }
+    if (b.id === 'newSeed' && confirm('Start a new finals yard? Rounds already played stay listed, but compare only rounds on the same yard.')) { localStorage.setItem('iguana-finals-seed', String(crypto.getRandomValues(new Uint32Array(1))[0])); finals(); }
+  });
+
+  // ---------------------------------------------------------------- drawings and demand
+  function paintDraw(r) {
+    var pools = [['owner', 'Sidesuite drawing'], ['renter', 'Free-rent drawing']];
+    $('draw').innerHTML = pools.map(function (p) {
+      var d = (r.drawings || []).filter(function (x) { return x.pool === p[0]; })[0];
+      var head = '<h3>' + p[1] + ': ' + esc(r.prizes[p[0]]) + '</h3>';
+      if (!d) return head + '<p>' + (r.pools[p[0]] || 0) + ' entries so far. ' + (r.contest === 'closed' ? '<button data-draw="' + p[0] + '">Draw the winner</button>' : 'The drawing opens after the contest closes.') + '</p>';
+      return head + '<p class="sub">Drawn ' + when(d.at) + ' ET from ' + esc(d.entrants) + ' entries. Seed <code>' + esc(d.seed) + '</code>, entry list hash <code>' + esc(String(d.hash).slice(0, 16)) + '…</code>.</p>' +
+        '<table><tr><th>Order</th><th>Name</th><th>Contact</th><th>' + (p[0] === 'owner' ? 'Backyard given at sign-up' : 'ZIP') + '</th><th>Outcome</th></tr>' + d.picks.map(function (x, i) {
+          return '<tr' + (i === 0 ? ' class="fin"' : '') + '><td>' + esc(x.order) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.email) + '<br>' + esc(x.phone) + '</td><td>' +
+            (p[0] === 'owner' ? esc(x.address) + '<br>' + esc(x.area) + (x.lot ? ' · <b>' + esc(x.lot) + '</b>' : '') : esc(x.zip)) + '</td><td>' + esc(x.outcome || '') + '</td></tr>';
+        }).join('') + '</table>';
+    }).join('');
+  }
+  function paintDemand(d) {
+    if (!d) return;
+    $('demand').innerHTML = '<p><b>' + d.owners + '</b> entered for the Sidesuite · <b>' + d.renters + '</b> for free rent · <b>' + d.supporters + '</b> asked to be counted as supporters of backyard homes.</p>' +
+      '<table><tr><th>Sidesuite entrants by backyard area</th><th>Signed up</th><th>Yard looks like a fit</th><th>Played</th></tr>' + d.areas.map(function (a) {
+        return '<tr><td>' + esc(a.area) + '</td><td>' + a.owners + '</td><td>' + a.fit + '</td><td>' + a.played + '</td></tr>'; }).join('') + '</table>' +
+      '<p></p><table><tr><th>Free-rent entrants by ZIP they want</th><th>People</th></tr>' + d.renterZips.map(function (z) { return '<tr><td>' + esc(z.zip) + '</td><td>' + z.renters + '</td></tr>'; }).join('') + '</table>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-draw]'); if (!b) return;
+    if (!confirm('Draw the ' + (b.dataset.draw === 'owner' ? 'Sidesuite' : 'free-rent') + ' winner now? Each drawing can only run once.')) return;
+    b.disabled = true; SSTeam.post('game_draw', { team: team, pool: b.dataset.draw }).then(function (r) { if (!r.ok) alert(r.error); load(); });
+  });
+
+  // ---------------------------------------------------------------- finals (kept for a tiebreak or an event; not used for the prizes)
+  function seed() { var s = localStorage.getItem('iguana-finals-seed'); if (!s) { s = String(crypto.getRandomValues(new Uint32Array(1))[0]); localStorage.setItem('iguana-finals-seed', s); } return Number(s); }
+  function list() { try { return JSON.parse(localStorage.getItem(game().finals) || '[]'); } catch (e) { return []; } }
+  function finals() {
+    if (!$('finals')) return;
+    var s = seed(); $('seed').textContent = 'Finals yard #' + s;
+    var who = data ? data.top.slice(0, data.finalists).map(function (x) { return x.handle ? '@' + x.handle : x.name; }) : [];
+    var played = list().map(function (f, i) { f.i = i; f.check = game().core.run(f.seed, f.taps).score; return f; }).filter(function (f) { return f.seed === s; })
+      .sort(function (a, b) { return (b.check - a.check) || (a.swings - b.swings); });
+    $('finals').innerHTML = '<p>' + who.map(function (n) { return '<button data-final="' + esc(n) + '">Play: ' + esc(n) + '</button>'; }).join(' ') + '</p>' +
+      (played.length ? '<table><tr><th>Place</th><th>Finalist</th><th>Score (re-checked)</th><th>' + (game().core === IguanaCore ? 'Swings' : 'Got away') + '</th><th>Played</th><th></th></tr>' + played.map(function (f, k) {
+        return '<tr><td>' + (k + 1) + '</td><td>' + esc(f.who) + '</td><td><b>' + f.check + '</b></td><td>' + f.swings + '</td><td>' + when(f.at) + '</td><td><button class="ghost" data-fwatch="' + f.i + '">Watch</button></td></tr>';
+      }).join('') + '</table>' : '<p class="empty">No final rounds played on this yard yet.</p>');
+  }
+
+  // ---------------------------------------------------------------- replay viewer
+  var rc = $('rc'), rx = rc.getContext('2d'), timer = null;
+  function replay(g, seedN, taps, label) {
+    clearInterval(timer);
+    var G = GAMES[g] || GAMES.net, C = G.core, net = G.core === IguanaCore;
+    var s = C.create(seedN), k = 0, marks = [], k2 = rc.width / C.W;
+    timer = setInterval(function () {
+      for (var n = 0; n < 2 && !s.over; n++) {   // 2x speed
+        var now = []; while (k < taps.length && taps[k][0] === s.tick) { now.push(taps[k].slice(1)); if (net) marks.push({ x: taps[k][1], y: taps[k][2], t: s.tick }); k++; }
+        C.step(s, now);
+      }
+      rx.setTransform(k2, 0, 0, k2, 0, 0); G.art.frame(rx, s, k2);
+      marks = marks.filter(function (m) { return s.tick - m.t < 30; });
+      marks.forEach(function (m) { rx.fillStyle = 'rgba(226,40,40,' + (1 - (s.tick - m.t) / 30) + ')'; rx.beginPath(); rx.arc(m.x, m.y, 5, 0, 7); rx.fill(); });
+      $('rinfo').textContent = label + ' · ' + Math.floor(s.tick / 60) + 's · score ' + s.res.score + ' · swings ' + s.res.swings;
+      if (s.over) clearInterval(timer);
+    }, 1000 / 60);
+  }
+  load();
+})();
+</script>
+</body>
+</html>

@@ -2700,6 +2700,8 @@ function wireCta(lead) {
 // Each customer lookup goes to the team list (tools/team-backend), once per address and result, never blocking the page.
 const loggedLookups = new Set();
 function logLookup(row) {
+  // a page that opened Check My Lot in a frame (the iguana game's sign-up) gets the rating too, same site only
+  try { if (window.parent !== window) parent.postMessage({ type: 'sidesuites-lot', row: row }, location.origin); } catch (e) {}
   if (!CUSTOMER || !window.SSTeam) return; const k = row.Address + '|' + row.Likelihood; if (loggedLookups.has(k)) return; loggedLookups.add(k);
   SSTeam.log('lookup', Object.assign({ Source: 'Check My Lot' }, row));
 }
@@ -2739,7 +2741,7 @@ function renderCustomer(res0) {
   custFig = fig ? { res, cap, w: 0, two: null } : null; drawCustFig();
   if (window.SNDemand && p.zip) SNDemand.fill($('cmlDemand'), p.zip); // renters looking near this lot (hidden when none or not connected)
   tsWidget = null; tsFailed = false; wireCta({ address: p.address || '', city: res.muni ? res.muni.name : '', zip: p.zip || '', folio: p.folio || '', result: summaryUses(U).replace(/<[^>]+>/g, '') });
-  logLookup({ Address: p.address || '', City: res.muni ? res.muni.name : '', ZIP: p.zip || '', Folio: p.folio || '', County: res.muni ? res.muni.county : '', Jurisdiction: res.muni ? res.muni.name : '', Likelihood: R, Detail: summaryUses(U).replace(/<[^>]+>/g, '') });
+  logLookup({ Address: p.address || '', City: res.muni ? res.muni.name : '', ZIP: p.zip || '', Folio: p.folio || '', County: res.muni ? res.muni.county : '', Jurisdiction: res.muni ? res.muni.name : '', Likelihood: R, Detail: summaryUses(U).replace(/<[^>]+>/g, ''), Slug: res.muni ? res.muni.slug : '' });
   announce(`Result for ${p.address || 'this property'}: to rent out, ${Rr}; for family and guests, ${Rf}.`);
 }
 // The lot picture in Check My Lot's result, shaped to the space it gets (HIG layout: adapt to the width, not the lot):

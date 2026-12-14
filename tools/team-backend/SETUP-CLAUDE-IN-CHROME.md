@@ -1,3 +1,41 @@
+# Update the backend for Patio Wars (December 2026)
+
+The backend is already deployed. This adds the game (accounts, rounds, the drawings) and keeps the same Web app URL.
+Paste the box into Claude in Chrome, in Chrome signed in to Google as contact@sidesuites.com.
+
+```text
+Update the Sidesuites team backend, a Google Apps Script project, in this browser. Work only in the Google account
+contact@sidesuites.com. At each step marked ME, stop and hand control to me; don't type a password or click Allow on a
+Google permission screen yourself. Don't change Script properties.
+
+1. Open https://script.google.com, check the account in the top right is contact@sidesuites.com, and open the project
+   "Sidesuites team backend".
+
+2. For each file below: open the link in a new tab, select all the text (Cmd+A, or Ctrl+A on Windows) and copy it.
+   In the Apps Script editor open the file with that name (if it doesn't exist, click + next to Files > Script and
+   give it the name, without ".gs"), select everything in it, paste so the copied text replaces it all, and save (Cmd+S).
+   - Code:      https://raw.githubusercontent.com/Sidesuites/sidesuites/refs/heads/claude/charming-hypatia-96lmfy/tools/team-backend/Code.gs
+   - GameCore:  https://raw.githubusercontent.com/Sidesuites/sidesuites/refs/heads/claude/charming-hypatia-96lmfy/tools/team-backend/GameCore.gs
+   - CatchCore: https://raw.githubusercontent.com/Sidesuites/sidesuites/refs/heads/claude/charming-hypatia-96lmfy/tools/team-backend/CatchCore.gs
+   - Game:      https://raw.githubusercontent.com/Sidesuites/sidesuites/refs/heads/claude/charming-hypatia-96lmfy/tools/team-backend/Game.gs
+   Check each one after saving: Code ends with "function setup()" near the bottom; Game starts with
+   "/**" and has the line "function gameDraw_(team, pool)"; GameCore and CatchCore each start with "/*".
+
+3. Pick "setup" in the function menu next to Run, and click Run. ME if Google asks for authorization.
+   The Execution log must show a line "Sheet: https://docs.google.com/spreadsheets/...".
+
+4. Deploy > Manage deployments > the pencil icon on the existing web app deployment > Version: New version >
+   Description: "Patio Wars" > Deploy. Do NOT create a new deployment: the URL must stay the same.
+
+5. Check: open https://script.google.com/macros/s/AKfycbwfoI4szdKcfluHg_zXDuQNqZHfJM1e8tUkpSI1Y0KC_nxstsu9r9ljqTbCX_CYYtiEug/exec
+   in a new tab. It must show {"ok":true,"service":"sidesuites-team"}. Then open the Sheet link from step 3. It must
+   have the tabs Iguana players, Iguana rounds, Iguana drawings and Iguana drawn.
+
+6. Tell me what you did, and anything that went differently from these steps.
+```
+
+---
+
 # Set up the team backend with Claude in Chrome
 
 Paste everything in the box below into Claude in Chrome, in a Chrome window signed in to Google as
