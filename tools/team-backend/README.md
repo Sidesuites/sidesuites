@@ -59,7 +59,7 @@ Adding it to the deployed script, once:
 
 1. In the Apps Script editor, paste the new `Code.gs` over the old one.
 2. **+ (Add a file) → Script**, name it `GameCore`, and paste `GameCore.gs`. Do the same for `CatchCore` (`CatchCore.gs`) and `Game` (`Game.gs`).
-3. Run `setup` once. It adds the **Iguana players** and **Iguana rounds** tabs.
+3. Run `setup` once. It adds the **Iguana players**, **Iguana rounds**, **Iguana drawings** and **Iguana drawn** tabs, and the new columns.
 4. **Deploy → Manage deployments → Edit → Version: New version → Deploy.** The URL stays the same.
 
 `GameCore.gs` and `CatchCore.gs` must always be exact copies of `iguanas/core.js` and `iguanas/catch/core.js`: the server replays each round with it, so if the two
@@ -75,8 +75,20 @@ How a score is protected: the browser never sends a score the server believes. I
 replays the round from the seed it handed out and keeps its own score. Each round id counts once, only a player's
 newest round can be sent, and it must arrive 45–60 seconds after it started by the server's clock. Rounds that look
 automated go to the review list at `/iguanas/admin/`, where the team watches the replay and approves or rejects it.
-The board breaks ties by fewer swings, then by who got there first, so it never shows two players tied. The top 5
-then play a supervised final round on one device, all on the same yard.
+The board breaks ties by fewer swings, then by who got there first, so it never shows two players tied.
+
+### The prizes are a drawing, not a high score
+
+Signing up for the game creates a Sidenet account, as a **homeowner** (the address for the Sidesuite, which must be in
+Broward County, the City of Miami or unincorporated Miami-Dade, checked with Check My Lot) or a **renter** (the ZIP where
+they want to rent). Playing one round while the contest is open enters them once (`Entered` in **Iguana players**).
+Scores and boards are for fun.
+
+After `closes`, the team opens `/iguanas/admin/` and presses **Draw** for each pool (`game_draw`). Each pool draws
+once: a winner and `GAME.alternates` alternates, in order, from one entry per phone number and per property, leaving
+out disqualified players and homeowners known to be outside the area. The seed and a hash of the entry list are saved
+in **Iguana drawings**; the names drawn, in order, in **Iguana drawn**, where the team writes each Outcome (qualified,
+yard doesn't qualify, no answer...). The same page shows demand by area and renter ZIP for cities and counties.
 
 ## Notes
 

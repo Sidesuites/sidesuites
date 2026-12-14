@@ -1,6 +1,6 @@
 /**
  * The iguana games: Patio Wars (sidesuites.com/iguanas/) and Lluvia de Iguanas (/iguanas/catch/).
- * Accounts, rounds, leaderboard and finals. One of the two runs the contest (GAME.game below).
+ * Accounts, rounds, leaderboards and the prize drawings. One of the two runs the contest (GAME.game below).
  *
  * Why a score can't be faked:
  *   1. The browser never reports a score. It sends the round's tap or move log; this script replays the round with
@@ -14,8 +14,12 @@
  *      over many swings, a score the browser computed differently) go to the team for review and stay off the
  *      board until approved.
  *   5. One verified email per player (6-digit code), with name, phone and ZIP kept for duplicate checks.
- *   6. One winner: rank = score, then fewer swings, then whoever got there first. And the prize is decided by
- *      a live final round played by the top finalists, so even a perfect bot can't win the Sidesuite.
+ *   5b. Each Sidenet sign-up is one person: homeowner or renter, verified email, phone, and for homeowners an
+ *      address in the area Sidesuites serves. The drawing keeps one entry per phone number and per property.
+ *   6. The prizes are NOT decided by score. Everyone who signs up and plays at least one round while the contest is
+ *      open is entered once in a random drawing: homeowners for a free Sidesuite, renters for 6 months of free rent.
+ *      The score and the leaderboards are for fun. The drawing runs here after the contest closes (game_draw), with a
+ *      random seed that is saved with the list it drew from, so the team can show how each name was picked.
  */
 
 // ---------------------------------------------------------------- contest settings (edit here)
@@ -36,7 +40,21 @@ const GAME = {
   perfectSwings: 45,                           // this many swings with no miss at all
   reviewAbove: { net: 250, catch: 60 },        // any score above this gets a look from the team first. Set it from playtests:
                                                // just above the best scores real people get.
+  // The drawings. Each pool is drawn once, after the contest closes: a winner and this many alternates, in order.
+  prizes: { owner: 'A Sidesuite installed in the winner\'s backyard', renter: '6 months of free rent in a Sidesuite' },
+  alternates: 10,
 };
+// Where Sidesuites builds: homeowners must enter an address in one of these (from Check My Lot's answer).
+// Broward County (every city in it), the City of Miami, and unincorporated Miami-Dade.
+function serviceArea_(county, slug, name, likelihood) {
+  if (likelihood === 'Outside service area') return 'No';
+  if (/^broward$/i.test(String(county || '')) || /broward/i.test(String(slug || ''))) return 'Yes';
+  if (slug === 'miami' || slug === 'unincorporated-miami-dade') return 'Yes';
+  if (/^(Miami \(City\)|City of Miami|Miami)$/i.test(String(name || '').trim()) || /^Unincorporated Miami-Dade/i.test(String(name || ''))) return 'Yes';
+  return county || slug || name ? 'No' : 'Not checked';
+}
+// ZIP codes in Miami-Dade and Broward (the ZIP_CENTERS list in Code.gs): the first check, before the yard check.
+function areaZip_(zip) { return typeof ZIP_CENTERS !== 'undefined' && Object.prototype.hasOwnProperty.call(ZIP_CENTERS, zip); }
 // The two Sheet tabs, 'Iguana players' and 'Iguana rounds', are listed in SHEETS in Code.gs.
 
 // The rules of each game (GameCore.gs and CatchCore.gs, copies of iguanas/core.js and iguanas/catch/core.js).
@@ -49,12 +67,13 @@ function gameAction_(b) {
     case 'game_join': if (b.botcheck) return { ok: false, error: 'bot' }; return gameJoin_(b.token, b.data || {});
     case 'game_me': return gameMe_(b.token);
     case 'game_start': return gameStart_(b.token, b.game, b.mode);
-    case 'game_lot': return gameLot_(b.token, b.address, b.likelihood, b.folio);
+    case 'game_lot': return gameLot_(b.token, b.address, b.likelihood, b.folio, { county: b.county, slug: b.slug, name: b.area });
     case 'game_submit': return gameSubmit_(b.token, b.round, b.taps, b.score, b.trusted);
     case 'game_board': return gameBoard_(b.token);
     case 'game_admin': return gameAdmin_(b.team);
     case 'game_review': return gameReview_(b.team, b.round, b.status);
     case 'game_player': return gamePlayerStatus_(b.team, b.player, b.status);
+    case 'game_draw': return gameDraw_(b.team, b.pool);
   }
   return null;
 }
@@ -95,37 +114,60 @@ function gameLogin_(email, code) {
   return { ok: true, token: playerToken_(email), player: p.r ? publicPlayer_(p.r) : null };
 }
 function publicPlayer_(r) {
-  return { name: r.Name, handle: r.Handle, best: Number(r.Best) || 0, rounds: Number(r.Rounds) || 0, status: r.Status || 'ok', player: Number(r.Player) };
+  return { name: r.Name, handle: r.Handle, best: Number(r.Best) || 0, rounds: Number(r.Rounds) || 0, status: r.Status || 'ok', player: Number(r.Player),
+    role: roleOf_(r), entered: !!r.Entered, area: r['In service area'] || '', member: Number(r.Member) || undefined };
 }
+function roleOf_(r) { return r.Role || (r.Homeowner === 'Yes' ? 'owner' : r.Homeowner === 'No' ? 'renter' : ''); }
 function gameJoin_(token, d) {
   const email = playerOf_(token); if (!email) return { ok: false, auth: false, error: 'Please log in again.' };
+  const role = d.role === 'owner' ? 'owner' : d.role === 'renter' ? 'renter' : '';
   const name = String(d.name || '').trim().slice(0, 80), zip = String(d.zip || '').replace(/\D/g, '').slice(0, 5);
-  const address = String(d.address || '').trim().slice(0, 160);
+  const address = String(d.address || '').trim().slice(0, 160), move = String(d.move || '').slice(0, 40);
   const phone = String(d.phone || '').replace(/[^\d+]/g, '').slice(0, 20), handle = String(d.handle || '').replace(/[^\w.@-]/g, '').slice(0, 30);
+  if (!role) return { ok: false, error: 'Choose homeowner or renter.' };
   if (!name || zip.length !== 5 || phone.replace(/\D/g, '').length < 10) return { ok: false, error: 'Name, phone and ZIP code are needed.' };
+  if (role === 'owner' && address.length < 6) return { ok: false, error: 'Enter the address where you\'d like your Sidesuite.' };
+  if (!areaZip_(zip)) return { ok: false, error: role === 'owner'
+    ? 'Sidesuites builds in Broward County, the City of Miami and unincorporated Miami-Dade, so the address needs to be in one of those.'
+    : 'Sidesuites are in Broward County, the City of Miami and unincorporated Miami-Dade. Enter a ZIP code there where you\'d like to rent.' };
   if (!d.agree) return { ok: false, error: 'Please agree to the official rules.' };
-  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  let out, lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const p = playerRow_(email);
     if (p.r) return { ok: true, player: publicPlayer_(p.r) };
     const n = Number(PropertiesService.getScriptProperties().getProperty('LAST_IGUANA') || 0) + 1;
     PropertiesService.getScriptProperties().setProperty('LAST_IGUANA', String(n));
-    append_('Iguana players', { Joined: new Date().toISOString(), Player: n, Email: email, Name: name, Handle: handle, Phone: phone, ZIP: zip, Homeowner: d.homeowner ? 'Yes' : 'No',
-      Updates: d.updates ? 'Yes' : 'No', Agreed: new Date().toISOString(), Status: 'ok', Rounds: 0, Best: '', Updated: new Date(), Address: address });
-    return { ok: true, player: { name: name, handle: handle, best: 0, rounds: 0, status: 'ok', player: n } };
+    append_('Iguana players', { Joined: new Date().toISOString(), Player: n, Email: email, Name: name, Handle: handle, Phone: phone, ZIP: zip, Homeowner: role === 'owner' ? 'Yes' : 'No',
+      Updates: d.updates ? 'Yes' : 'No', Agreed: new Date().toISOString(), Status: 'ok', Rounds: 0, Best: '', Updated: new Date(), Address: role === 'owner' ? address : '',
+      Role: role, 'In service area': role === 'owner' ? 'Not checked' : 'Yes', Move: move, 'Supports ADUs': d.support ? 'Yes' : '' });
+    out = { ok: true, player: { name: name, handle: handle, best: 0, rounds: 0, status: 'ok', player: n, role: role, entered: false } };
   } finally { lock.releaseLock(); }
+  // the same person becomes a Sidenet member (homeowner or renter profile), after the game's lock is let go
+  try {
+    const m = sidenetJoin_({ role: role, name: name, email: email, phone: phone, zip: zip, address: role === 'owner' ? address : '', owns: role === 'owner' ? 'Yes' : '',
+      updates: d.updates ? 'Yes' : 'No', move: move, page: 'Patio Wars', stage: 'Patio Wars sign-up' });
+    if (m && m.member) {
+      out.player.member = m.member;
+      const lk = LockService.getScriptLock(); lk.waitLock(10000);
+      try { const q = playerRow_(email); if (q.r) writePlayer_(q, { Member: m.member }); } finally { lk.releaseLock(); }
+    }
+  } catch (e) { /* the game account stands even if the Sidenet row couldn't be written; the team can add it */ }
+  return out;
 }
 // The yard check's rating from Check My Lot (run in the player's browser at sign-up). It's the player's own report:
 // the team checks the winner's yard again before awarding the prize.
 const LOT_RATINGS = ['Highly likely', 'Likely', 'Unlikely', 'Outside service area', 'Address not found', 'Not checked'];
-function gameLot_(token, address, likelihood, folio) {
+function gameLot_(token, address, likelihood, folio, where) {
   const email = playerOf_(token); if (!email) return { ok: false, auth: false };
   if (LOT_RATINGS.indexOf(likelihood) < 0) return { ok: false, error: 'rating' };
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const p = playerRow_(email); if (!p.r) return { ok: false, error: 'join' };
-    writePlayer_(p, { Address: clean_(String(address || '').slice(0, 160)), 'Lot check': likelihood, Folio: clean_(String(folio || '').slice(0, 30)), Updated: new Date() });
-    return { ok: true };
+    where = where || {};
+    const inArea = serviceArea_(String(where.county || '').slice(0, 40), String(where.slug || '').slice(0, 60), String(where.name || '').slice(0, 80), likelihood);
+    writePlayer_(p, { Address: clean_(String(address || '').slice(0, 160)), 'Lot check': likelihood, Folio: clean_(String(folio || '').slice(0, 30)),
+      Area: clean_(String(where.name || where.county || '').slice(0, 80)), 'In service area': inArea, Updated: new Date() });
+    return { ok: true, inArea: inArea };
   } finally { lock.releaseLock(); }
 }
 // Dates in Eastern Time, kept as labels ('Day 2026-12-20', 'Week of 2026-12-14', the week named by its Monday) so the
@@ -223,12 +265,13 @@ function gameSubmit_(token, round, taps, browserScore, trusted) {
         Taps: JSON.stringify(taps) });
     }
     const set = { Rounds: (Number(p.r.Rounds) || 0) + 1, Updated: new Date() };
+    const enters = counts && !p.r.Entered; if (enters) set.Entered = new Date(r.at).toISOString();   // one played round = in the drawing
     if (status === 'ok' && better) Object.assign(set, { Best: res.score, 'Best swings': res.swings, 'Best at': new Date(now).toISOString(), 'Best round': round });
     if (status === 'ok' && weekBetter && res.score > 0) Object.assign(set, { Week: week, 'Week best': res.score, 'Week swings': res.swings, 'Week at': new Date(now).toISOString() });
     writePlayer_(p, set);
     if (status === 'ok' && (better || weekBetter)) cache.remove(boardKey_());
     const out = { ok: true, score: res.score, result: { catches: res.catches, golds: res.golds, neighbors: res.neighbors, tails: res.tails, swings: res.swings, escaped: res.escaped, hits: res.hits },
-      status: status, best: set.Best != null ? set.Best : best, newBest: status === 'ok' && better };
+      status: status, best: set.Best != null ? set.Best : best, newBest: status === 'ok' && better, entered: !!(p.r.Entered || enters), newlyEntered: enters, role: roleOf_(p.r) };
     out.rank = rankOf_(email);
     return out;
   } finally { lock.releaseLock(); }
@@ -247,9 +290,11 @@ function dailySubmit_(p, r, round, res, flags, taps, browserScore, secs, game) {
     Golds: res.golds, Neighbors: res.neighbors, Tails: res.tails, Swings: res.swings, Misses: res.misses, Status: status, Flags: flags.join('; '), Seed: String(r.seed),
     Started: new Date(r.at).toISOString(), Seconds: Math.round(secs * 10) / 10, 'Browser score': browserScore, Taps: JSON.stringify(taps) });
   const set = { Rounds: (Number(p.r.Rounds) || 0) + 1, Updated: new Date() };
+  const enters = p.r.Status !== 'disqualified' && contestState_(r.at) === 'open' && !p.r.Entered; if (enters) set.Entered = new Date(r.at).toISOString();
   if (status === 'ok') Object.assign(set, { Day: r.day, 'Day score': res.score, 'Day swings': res.swings, 'Day at': new Date().toISOString() });
   writePlayer_(p, set); CacheService.getScriptCache().remove(boardKey_());
-  const out = { ok: true, mode: 'daily', score: res.score, status: status, result: { catches: res.catches, golds: res.golds, swings: res.swings } };
+  const out = { ok: true, mode: 'daily', score: res.score, status: status, result: { catches: res.catches, golds: res.golds, swings: res.swings },
+    entered: !!(p.r.Entered || enters), newlyEntered: enters, role: roleOf_(p.r) };
   if (status === 'ok') { const i = rankedBy_('day').findIndex(x => String(x.Email).toLowerCase() === String(p.r.Email).toLowerCase()); out.dayRank = i < 0 ? null : i + 1; }
   return out;
 }
@@ -294,7 +339,8 @@ function gameBoard_(token) {
 function gameAdmin_(team) {
   if (!check_(team)) return { ok: false, auth: false, error: 'Please log in again.' };
   const players = ranked_(), byEmail = {};
-  cols_('Iguana players', ['Player', 'Email', 'Name', 'Handle', 'Phone', 'ZIP', 'Homeowner', 'Status', 'Rounds', 'Best', 'Address', 'Lot check']).forEach(r => { byEmail[String(r.Email).toLowerCase()] = r; });
+  const all = cols_('Iguana players', ['Player', 'Email', 'Name', 'Handle', 'Phone', 'ZIP', 'Homeowner', 'Status', 'Rounds', 'Best', 'Address', 'Lot check', 'Role', 'Area', 'In service area', 'Entered', 'Member', 'Supports ADUs', 'Move']);
+  all.forEach(r => { byEmail[String(r.Email).toLowerCase()] = r; });
   const phones = {}; Object.keys(byEmail).forEach(e => { const ph = String(byEmail[e].Phone).replace(/\D/g, '').slice(-10); if (ph) (phones[ph] = phones[ph] || []).push(e); });
   const rounds = rows_('Iguana rounds').filter(r => r.Status === 'review' || r.Status === 'ok' || r.Status === 'approved');
   const contestRounds = rounds.filter(r => r.Mode !== 'daily');
@@ -310,10 +356,75 @@ function gameAdmin_(team) {
     .slice(0, GAME.weeklyWinners).map(r => { const x = byEmail[String(r.Email).toLowerCase()] || {}; return { name: x.Name, handle: x.Handle, email: r.Email, phone: x.Phone, score: Number(r.Score), round: r.Round }; }) }));
   return { ok: true, sheet: ss_().getUrl(), game: GAME.game, finalists: GAME.finalists, contest: contestState_(), closes: GAME.closes,
     top: players.slice(0, 100).map((r, i) => { const e = String(r.Email).toLowerCase(), x = byEmail[e] || {}, ph = String(x.Phone || '').replace(/\D/g, '').slice(-10);
-      return { rank: i + 1, player: r.Player, name: r.Name, handle: r.Handle, email: e, phone: x.Phone, zip: x.ZIP, homeowner: x.Homeowner, rounds: r.Rounds, address: x.Address, lot: x['Lot check'],
+      return { rank: i + 1, player: r.Player, name: r.Name, handle: r.Handle, email: e, phone: x.Phone, zip: x.ZIP, homeowner: x.Homeowner, role: roleOf_(x), entered: !!x.Entered, inArea: x['In service area'], rounds: r.Rounds, address: x.Address, lot: x['Lot check'],
         score: Number(r.Best), swings: Number(r['Best swings']), at: r['Best at'], samePhone: (phones[ph] || []).length > 1 }; }),
     review: rounds.filter(r => r.Status === 'review').map(roundOut_), weekly: weekly,
+    pools: { owner: entrants_(all, 'owner').length, renter: entrants_(all, 'renter').length }, prizes: GAME.prizes, drawings: drawings_(), demand: demand_(all),
     replays: Object.keys(bestRound).map(k => roundOut_(bestRound[k])) };
+}
+// ---------------------------------------------------------------- the drawings
+// Who is in a pool: signed up with that role, played at least one round while the contest was open, not disqualified,
+// and for homeowners an address that isn't known to be outside the service area. One entry per phone number and, for
+// homeowners, per property (the earliest entry stays): a second account for the same person or yard doesn't add a chance.
+function entrants_(all, pool) {
+  const seenPhone = {}, seenPlace = {};
+  return all.filter(r => roleOf_(r) === pool && r.Entered && r.Status !== 'disqualified' && (pool !== 'owner' || r['In service area'] !== 'No'))
+    .sort((a, b) => String(a.Entered).localeCompare(String(b.Entered)) || (Number(a.Player) - Number(b.Player)))
+    .filter(r => {
+      const ph = String(r.Phone || '').replace(/\D/g, '').slice(-10), place = pool === 'owner' ? String(r.Address || '').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+      if ((ph && seenPhone[ph]) || (place && seenPlace[place])) return false;
+      if (ph) seenPhone[ph] = 1; if (place) seenPlace[place] = 1; return true;
+    });
+}
+function hex_(bytes) { return bytes.map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
+// Draw a pool: the winner and GAME.alternates alternates, in order. Only once per pool, and only after the contest closes.
+// The seed is random (two UUIDs). The order follows from the seed and the sorted list of entrant numbers alone:
+// number i of the stream is HMAC-SHA256(seed, i), and a shuffle (Fisher-Yates) uses it. Both are saved, so the same
+// draw can be checked later from the Sheet.
+function gameDraw_(team, pool) {
+  if (!check_(team)) return { ok: false, auth: false, error: 'Please log in again.' };
+  if (pool !== 'owner' && pool !== 'renter') return { ok: false, error: 'pool' };
+  if (contestState_() !== 'closed') return { ok: false, error: 'The drawing can only run after the contest closes (' + GAME.closes + ').' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (rows_('Iguana drawings').some(r => r.Pool === pool)) return { ok: false, error: 'This pool was already drawn. Use the alternates, in order, if the winner doesn\'t qualify.' };
+    const all = cols_('Iguana players', ['Player', 'Email', 'Name', 'Phone', 'ZIP', 'Status', 'Address', 'Lot check', 'Role', 'Homeowner', 'Area', 'In service area', 'Entered']);
+    const list = entrants_(all, pool).sort((a, b) => Number(a.Player) - Number(b.Player));
+    if (!list.length) return { ok: false, error: 'Nobody is in this pool.' };
+    const ids = list.map(r => Number(r.Player)).join(',');
+    const seed = Utilities.getUuid() + Utilities.getUuid();
+    const picks = drawOrder_(seed, list.length, Math.min(list.length, 1 + GAME.alternates)).map(i => list[i]);
+    const id = 'D-' + pool + '-' + Utilities.formatDate(new Date(), 'America/New_York', 'yyyyMMdd-HHmmss');
+    append_('Iguana drawings', { Drawing: id, Pool: pool, Prize: GAME.prizes[pool], Entrants: list.length,
+      'Entrants hash': hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, ids)), Seed: seed, Picked: picks.map(r => r.Player).join(','), By: 'team login' });
+    picks.forEach((r, i) => append_('Iguana drawn', { Drawing: id, Pool: pool, Order: i === 0 ? 'Winner' : 'Alternate ' + i, Player: r.Player, Name: r.Name, Email: r.Email,
+      Phone: r.Phone, Address: r.Address, ZIP: r.ZIP, Area: r.Area, 'Lot check': r['Lot check'], Entered: r.Entered, Outcome: '' }));
+    return { ok: true, drawing: id, entrants: list.length, drawings: drawings_() };
+  } finally { lock.releaseLock(); }
+}
+function drawOrder_(seed, n, k) {
+  let i = 0; const key = Utilities.newBlob(seed).getBytes();
+  const next = () => { const b = Utilities.computeHmacSha256Signature(Utilities.newBlob(String(i++)).getBytes(), key); return (((b[0] & 255) << 24) | ((b[1] & 255) << 16) | ((b[2] & 255) << 8) | (b[3] & 255)) >>> 0; };
+  const below = m => { const lim = 4294967296 - (4294967296 % m); let x; do { x = next(); } while (x >= lim); return x % m; };   // no bias
+  const a = []; for (let j = 0; j < n; j++) a.push(j);
+  for (let j = 0; j < k; j++) { const t = j + below(n - j), x = a[j]; a[j] = a[t]; a[t] = x; }
+  return a.slice(0, k);
+}
+function drawings_() {
+  const drawn = rows_('Iguana drawn');
+  return rows_('Iguana drawings').map(d => ({ drawing: d.Drawing, pool: d.Pool, prize: d.Prize, entrants: d.Entrants, at: d.Received, seed: d.Seed, hash: d['Entrants hash'],
+    picks: drawn.filter(x => x.Drawing === d.Drawing).map(x => ({ order: x.Order, player: x.Player, name: x.Name, email: x.Email, phone: x.Phone, address: x.Address, zip: x.ZIP,
+      area: x.Area, lot: x['Lot check'], outcome: x.Outcome })) }));
+}
+// Demand, for cities and counties: sign-ups by role and area. Counts only.
+function demand_(all) {
+  const owners = all.filter(r => roleOf_(r) === 'owner'), renters = all.filter(r => roleOf_(r) === 'renter'), byArea = {}, byZip = {};
+  owners.forEach(r => { const a = r['In service area'] === 'No' ? 'Outside the service area' : (r.Area || 'Yard not checked yet'), o = byArea[a] = byArea[a] || { owners: 0, fit: 0, played: 0 };
+    o.owners++; if (r['Lot check'] === 'Highly likely' || r['Lot check'] === 'Likely') o.fit++; if (r.Entered) o.played++; });
+  renters.forEach(r => { const z = String(r.ZIP || ''); byZip[z] = (byZip[z] || 0) + 1; });
+  return { owners: owners.length, renters: renters.length, supporters: all.filter(r => r['Supports ADUs'] === 'Yes').length,
+    areas: Object.keys(byArea).map(a => Object.assign({ area: a }, byArea[a])).sort((a, b) => b.owners - a.owners),
+    renterZips: Object.keys(byZip).map(z => ({ zip: z, renters: byZip[z] })).sort((a, b) => b.renters - a.renters).slice(0, 40) };
 }
 function roundOut_(r) {
   return { game: r.Game || 'net', mode: r.Mode || 'contest', round: r.Round, player: r.Player, email: r.Email, score: Number(r.Score), catches: r.Catches, golds: r.Golds, swings: r.Swings, misses: r.Misses,

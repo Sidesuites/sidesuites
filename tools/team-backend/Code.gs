@@ -39,13 +39,18 @@ const SHEETS = {
   // held for review, with the seed and tap log so the team can replay them.
   'Iguana players': ['Joined', 'Player', 'Email', 'Name', 'Handle', 'Phone', 'ZIP', 'Homeowner', 'Updates', 'Agreed', 'Status',
     'Rounds', 'Best', 'Best swings', 'Best at', 'Best round', 'Updated',
-    'Address', 'Lot check', 'Folio', 'Week', 'Week best', 'Week swings', 'Week at', 'Day', 'Day score', 'Day swings', 'Day at'],
+    'Address', 'Lot check', 'Folio', 'Week', 'Week best', 'Week swings', 'Week at', 'Day', 'Day score', 'Day swings', 'Day at',
+    'Role', 'Area', 'In service area', 'Entered', 'Member', 'Move', 'Supports ADUs'],
   'Iguana rounds': ['Received', 'Round', 'Player', 'Email', 'Score', 'Catches', 'Golds', 'Neighbors', 'Tails', 'Swings', 'Misses',
     'Status', 'Flags', 'Seed', 'Started', 'Seconds', 'Browser score', 'Taps', 'Game', 'Mode', 'Week'],
+  // The prize drawings (Game.gs, game_draw). One row per drawing, and one row per name drawn, in order: the first is the
+  // winner, the rest are alternates if the winner doesn't qualify or doesn't answer. The team fills in Outcome.
+  'Iguana drawings': ['Received', 'Drawing', 'Pool', 'Prize', 'Entrants', 'Entrants hash', 'Seed', 'Picked', 'By'],
+  'Iguana drawn': ['Received', 'Drawing', 'Pool', 'Order', 'Player', 'Name', 'Email', 'Phone', 'Address', 'ZIP', 'Area', 'Lot check', 'Entered', 'Outcome'],
 };
 // The Sheet is opened once per request. The tab and header check runs on setup and then at most every 6 hours,
 // so a busy sign-up day doesn't spend its time re-reading headers.
-const SCHEMA = 'schema-6';   // bump when SHEETS changes (Game.gs adds the iguana game tabs)
+const SCHEMA = 'schema-7';   // bump when SHEETS changes (Game.gs adds the iguana game tabs)
 let BOOK_ = null;
 function ss_(force) {
   if (BOOK_ && !force) return BOOK_;

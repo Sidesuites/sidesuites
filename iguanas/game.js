@@ -6,7 +6,7 @@
   // Which game this page runs: set by the page before this script (iguanas/catch/ sets Iguana Rain), else the net game.
   var G = window.IGUANA_GAME || { kind: 'net', core: IguanaCore, art: IguanaArt, name: 'Patio Wars', finals: 'iguana-finals' };
   var C = G.core, A = IguanaArt, ART = G.art, NET = G.kind === 'net', W = C.W, H = C.H, STEP_MS = 1000 / C.FPS;
-  var $ = function (q, el) { return (el || document).querySelector(q); }, $$ = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
+  var $ = function (q, el) { return (el || document).querySelector(q); }, $$ = function (q, el) { return Array.prototype.slice.call((el || document).querySelectorAll(q)); };
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
   var api = window.SSTeam && SSTeam.configured() ? SSTeam : null;
   var params = new URLSearchParams(location.search), FINAL = params.get('final'), FINAL_SEED = Number(params.get('seed')) >>> 0;
@@ -192,19 +192,21 @@
     }
     if (!round) {
       var lb = Number(store.get('iguana-practice-best') || 0); if (res.score > lb) store.set('iguana-practice-best', String(res.score));
-      return over(mine, { text: practiceNote || (player || !api ? 'Practice round.' : 'Practice round. Sign up so your rounds go on the leaderboard.'), cls: '' });
+      return over(mine, { text: practiceNote || (player || !api ? 'Practice round.' : 'Practice round. Sign up and play one round to enter the drawing.'), cls: '' });
     }
     setBusy(true);
     api.post('game_submit', { token: token, game: G.kind, round: round, taps: taps, score: res.score, trusted: untrusted === 0 }).then(function (r) {
       setBusy(false);
       if (!r.ok) return over(mine, { text: r.error || 'This round didn\'t count.', cls: 'warn' });
-      if (player) { player.best = r.best; }
+      if (player) { player.best = r.best; if (r.entered) player.entered = true; paintAccount(); }
+      var prize = r.role === 'renter' ? '6 months of free rent in a Sidesuite' : 'a free Sidesuite';
       var rank = r.rank ? ' You\'re #' + r.rank + ' on the board.' : '';
       var st = r.mode === 'daily' ? (r.status === 'ok' ? { text: 'Today\'s yard: ' + r.score + (r.dayRank ? '. You\'re #' + r.dayRank + ' today.' : '.') + ' A new yard comes at midnight ET.', cls: 'good' } : { text: 'Today\'s yard: held for a quick check by the team.', cls: 'warn' })
         : r.status === 'review' ? { text: 'Counted, and held for a quick check by the team before it goes on the board.', cls: 'warn' }
         : r.status === 'practice' ? { text: contest === 'soon' ? 'Practice round: the contest hasn\'t started yet.' : 'Practice round: the contest has closed.', cls: '' }
         : r.newBest ? { text: 'New personal best!' + rank, cls: 'good' }
         : { text: 'Counted. Your best is ' + r.best + '.' + rank, cls: '' };
+      if (r.newlyEntered) st = { text: 'You\'re in the drawing for ' + prize + '! Winners are drawn at random after January 31. Keep playing for the leaderboard.', cls: 'good' };
       over({ score: r.score, result: res }, st);
       loadBoard();
     }, function () { setBusy(false); over(mine, { text: 'We couldn\'t reach the server, so this round didn\'t count.', cls: 'warn' }); });
@@ -310,9 +312,9 @@
     ol.innerHTML = list.length ? list.map(function (x) {
       return '<li class="' + (you === x.rank ? 'me ' : '') + (tab === 'all' && x.rank <= 5 || tab === 'week' && x.rank <= 3 ? 'top' : '') + '"><span class="r">' + x.rank + '</span><span>' + esc(x.name) + '</span><span class="s">' + x.score + '</span></li>';
     }).join('') : '<li class="empty">' + (tab === 'day' ? 'Nobody has played today\'s yard yet.' : tab === 'week' ? 'No scores this week yet.' : 'No scores yet. Be the first.') + '</li>';
-    $('[data-you]').textContent = you ? 'You\'re #' + you + (tab === 'day' ? ' today.' : tab === 'week' ? ' this week.' + (you <= 3 ? ' That\'s a prize spot.' : '') : '.' + (you <= 5 ? ' That\'s a finalist spot.' : '')) : '';
+    $('[data-you]').textContent = you ? 'You\'re #' + you + (tab === 'day' ? ' today.' : tab === 'week' ? ' this week.' : '.') : '';
     $('[data-tabnote]').textContent = tab === 'day' ? 'Everyone plays the same yard today, one try each. It resets at midnight ET and doesn\'t count toward the Sidesuite.'
-      : tab === 'week' ? 'Best round this week (Monday to Sunday, ET). The top 3 each week win Sidesuites merch.' : 'Best single round per player. The top 5 play a live final round for the Sidesuite.';
+      : tab === 'week' ? 'Best round this week (Monday to Sunday, ET).' : 'Best single round per player.';
   }
   function loadBoard() {
     var ol = $('#board');
@@ -332,18 +334,20 @@
   function checkYard(address) {
     [emailForm, codeForm, joinForm].forEach(function (x) { x.hidden = true; }); lotStep.hidden = false;
     var out = $('[data-lot]', lotStep), done = false, frame = document.createElement('iframe');
-    out.textContent = 'Checking whether your yard fits a Sidesuite…'; $('[data-lot-link]', lotStep).href = '/check-my-lot/?address=' + encodeURIComponent(address);
+    out.textContent = 'Checking whether your yard fits a Sidesuite…'; $('[data-lot-link]', lotStep).hidden = false; $('[data-lot-link]', lotStep).href = '/check-my-lot/?address=' + encodeURIComponent(address);
     frame.src = '/check-my-lot/?address=' + encodeURIComponent(address); frame.title = 'Check My Lot'; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
     frame.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;border:0';
     function finish(row) {
       if (done) return; done = true; window.removeEventListener('message', onMsg); setTimeout(function () { frame.remove(); }, 1000);
-      var L = row && row.Likelihood;
-      out.textContent = L === 'Highly likely' ? 'Good news: your yard looks like a strong fit for a Sidesuite. You could win one.'
-        : L === 'Likely' ? 'Your yard could take a Sidesuite, with a few things to confirm. If you win, we\'ll check it with you.'
-        : L === 'Unlikely' ? 'Your yard doesn\'t look like it can take a Sidesuite today, so it may not qualify for the prize. You can still play and climb the board.'
-        : L === 'Outside service area' ? 'That address is outside the area we serve, so it may not qualify for the prize. You can still play.'
-        : 'We couldn\'t check that address automatically. You can still play; if you win, we\'ll check your yard with you.';
-      api.post('game_lot', { token: token, address: address, likelihood: L || 'Not checked', folio: row && row.Folio || '' }).catch(function () {});
+      var L = row && row.Likelihood, county = row && row.County || '', slug = row && row.Slug || '', area = row && (row.Jurisdiction || row.City) || '';
+      var outside = L === 'Outside service area' || (county || slug) && !(/broward/i.test(county) || slug === 'miami' || slug === 'unincorporated-miami-dade');
+      var play = ' Play one round to enter the drawing.';
+      out.textContent = outside ? 'That address looks outside the area we build in (Broward County, the City of Miami and unincorporated Miami-Dade), so it can\'t win the Sidesuite. You can still play for fun, or sign up as a renter instead.'
+        : L === 'Highly likely' ? 'Good news: your yard looks like a strong fit for a Sidesuite.' + play
+        : L === 'Likely' ? 'Your yard could take a Sidesuite, with a few things to confirm. If you\'re drawn, we\'ll check it with you.' + play
+        : L === 'Unlikely' ? 'Your yard doesn\'t look like it can take a Sidesuite today. If you\'re drawn and the yard doesn\'t qualify, the prize goes to the next name drawn. You can still enter.' + play
+        : 'We couldn\'t check that address automatically. If you\'re drawn, we\'ll check your yard with you.' + play;
+      api.post('game_lot', { token: token, address: address, likelihood: L || 'Not checked', folio: row && row.Folio || '', county: county, slug: slug, area: area }).catch(function () {});
     }
     function onMsg(e) { if (e.origin === location.origin && e.data && e.data.type === 'sidesuites-lot') finish(e.data.row); }
     window.addEventListener('message', onMsg); document.body.appendChild(frame);
@@ -355,7 +359,7 @@
   $$('[data-signin]').forEach(function (b) { b.addEventListener('click', openSign); });
   function signOut() { token = null; player = null; store.set('iguana-token', null); paintAccount(); loadBoard(); }
   function paintAccount() {
-    var who = player ? 'Playing as ' + (player.handle ? '@' + player.handle : player.name) + (player.best ? ' · best ' + player.best : '') : FINAL ? 'Final round for ' + FINAL : api ? 'Not signed up: rounds are practice.' : 'Practice mode.';
+    var who = player ? 'Playing as ' + (player.handle ? '@' + player.handle : player.name) + (player.best ? ' · best ' + player.best : '') + (player.entered ? ' · in the drawing' : ' · play one round to enter') : FINAL ? 'Final round for ' + FINAL : api ? 'Not signed up: rounds are practice.' : 'Practice mode.';
     $('[data-who]').textContent = who;
     $$('[data-signin]').forEach(function (b) { b.hidden = !!player || !api || !!FINAL; });
     $$('[data-daily]').forEach(function (b) { b.hidden = !player || !api || !!FINAL || !NET; });
@@ -385,16 +389,26 @@
       if (player) { sheet.close(); paintAccount(); loadBoard(); } else step(joinForm);
     }, function () { busyForm(codeForm, false); msg(codeForm, 'No connection. Try again.'); });
   });
+  function roleFields() {
+    var role = (joinForm.querySelector('input[name=role]:checked') || {}).value || 'owner';
+    $$('[data-for]', joinForm).forEach(function (n) { n.hidden = n.getAttribute('data-for') !== role; });
+    joinForm.address.required = role === 'owner';
+  }
+  $$('input[name=role]', joinForm).forEach(function (x) { x.addEventListener('change', roleFields); }); roleFields();
   joinForm.addEventListener('submit', function (e) {
     e.preventDefault(); var f = joinForm; busyForm(f, true);
-    var addr = f.address.value.trim();
-    api.post('game_join', { token: token, botcheck: f.botcheck.value, data: { name: f.name.value, phone: f.phone.value, zip: f.zip.value, handle: f.handle.value.replace(/^@/, ''),
-      address: addr, homeowner: f.homeowner.checked, updates: f.updates.checked, agree: f.agree.checked } }).then(function (r) {
+    var role = (f.querySelector('input[name=role]:checked') || {}).value || '', addr = role === 'owner' ? f.address.value.trim() : '';
+    if (!role) { busyForm(f, false); return msg(f, 'Choose homeowner or renter.'); }
+    if (role === 'owner' && addr.length < 6) { busyForm(f, false); return msg(f, 'Enter the address where you\'d like your Sidesuite.'); }
+    api.post('game_join', { token: token, botcheck: f.botcheck.value, data: { role: role, name: f.name.value, phone: f.phone.value, zip: f.zip.value, handle: f.handle.value.replace(/^@/, ''),
+      address: addr, move: role === 'renter' ? f.move.value : '', support: f.support.checked, updates: f.updates.checked, agree: f.agree.checked } }).then(function (r) {
       busyForm(f, false);
       if (r.auth === false) { signOut(); return step(emailForm); }
       if (!r.ok) return msg(f, r.error || 'Something went wrong. Try again.');
       player = r.player; paintAccount(); loadBoard();
-      if (addr) checkYard(addr + (f.zip.value ? ' ' + f.zip.value : '')); else sheet.close();
+      if (role === 'owner') return checkYard(addr + (f.zip.value ? ' ' + f.zip.value : ''));
+      [emailForm, codeForm, joinForm].forEach(function (x) { x.hidden = true; }); lotStep.hidden = false; $('[data-lot-link]', lotStep).hidden = true;
+      $('[data-lot]', lotStep).textContent = 'Your Sidenet renter account is ready. Play one round to enter the drawing for 6 months of free rent in a Sidesuite.';
     }, function () { busyForm(f, false); msg(f, 'No connection. Try again.'); });
   });
   if (api && token && !FINAL) api.post('game_me', { token: token }).then(function (r) {

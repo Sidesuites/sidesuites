@@ -91,7 +91,7 @@ button{font:inherit;cursor:pointer}
 .f{display:flex;flex-direction:column;gap:12px}
 .f label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
 .f label span{font-weight:400;color:#7A6A55}
-.f input:not([type=checkbox]){font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1.5px solid #CDBF9F;background:#fff;color:var(--ink)}
+.f input:not([type=checkbox]):not([type=radio]){font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1.5px solid #CDBF9F;background:#fff;color:var(--ink)}
 .f .check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400}
 .f .check input{width:20px;height:20px;margin:2px 0 0;flex:none}
 .f .link{background:none;border:0;color:var(--ink);text-decoration:underline;align-self:flex-start;padding:0}
@@ -103,3 +103,16 @@ button{font:inherit;cursor:pointer}
 .tabs button{border:0;border-radius:999px;padding:7px 12px;min-height:36px;background:rgba(239,210,120,.12);color:var(--cream);font-weight:600;font-size:14px}
 .tabs button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
 .lot{font-size:17px;font-weight:600;margin:4px 0}
+
+/* sign-up: homeowner or renter */
+.roles { border: 0; padding: 0; margin: 0 0 4px; display: grid; gap: 8px; }
+.roles legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.role { display: grid !important; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid rgba(0,0,0,.15); border-radius: 12px; cursor: pointer; }
+.role input { grid-row: span 2; margin: 0; width: 18px; height: 18px; }
+.role span { grid-column: 2; font-size: .85em; opacity: .75; }
+.role:has(input:checked) { border-color: currentColor; background: rgba(240, 200, 90, .18); }
+.f select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1.5px solid rgba(0,0,0,.15); background: #fff; width: 100%; }
+.role input { appearance: auto; -webkit-appearance: radio; accent-color: #291E17; background: none; padding: 0; border: 0; }
+.f label > span[data-for] { font-weight: 600; color: inherit; }
+.f select { color: var(--ink); font-size: 16px; height: 46px; }
+.sheet, .sheet select, .role input { color-scheme: light; }

@@ -41,7 +41,7 @@ class FakeDate extends Date { constructor(...a) { a.length ? super(...a) : super
 function Sheet(name) { this.name = name; this.d = []; }
 Sheet.prototype = {
   getLastRow() { return this.d.length; }, getLastColumn() { return this.d.reduce((m, r) => Math.max(m, r.length), 0); },
-  appendRow(v) { this.d.push(v.slice()); }, setFrozenRows() {},
+  appendRow(v) { this.d.push(v.slice()); }, setFrozenRows() {}, getDataRange() { return this.getRange(1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); },
   getRange(r, c, nr = 1, nc = 1) { const sh = this; return {
     getValues() { const o = []; for (let i = 0; i < nr; i++) { const row = []; for (let j = 0; j < nc; j++) row.push(((sh.d[r - 1 + i] || [])[c - 1 + j]) ?? ''); o.push(row); } return o; },
     setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { sh.d[r - 1 + i] = sh.d[r - 1 + i] || []; sh.d[r - 1 + i][c - 1 + j] = x; })); return this; },
@@ -63,8 +63,9 @@ const ctx = {
   Utilities: {
     base64EncodeWebSafe: s => Buffer.from(typeof s === 'string' ? s : Buffer.from(s.map(b => b & 255))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_'),
     base64DecodeWebSafe: s => [...Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64')],
-    newBlob: b => ({ getDataAsString: () => Buffer.from(b).toString('utf8') }),
-    computeHmacSha256Signature: (v, k) => [...crypto.createHmac('sha256', k).update(v).digest()].map(x => x > 127 ? x - 256 : x),
+    newBlob: b => ({ getDataAsString: () => Buffer.from(b).toString('utf8'), getBytes: () => [...Buffer.from(b)].map(x => x > 127 ? x - 256 : x) }),
+    computeHmacSha256Signature: (v, k) => { const B = x => typeof x === 'string' ? x : Buffer.from(x.map(y => y & 255)); return [...crypto.createHmac('sha256', B(k)).update(B(v)).digest()].map(x => x > 127 ? x - 256 : x); },
+    computeDigest: (alg, v) => [...crypto.createHash('sha256').update(v).digest()].map(x => x > 127 ? x - 256 : x), DigestAlgorithm: { SHA_256: 'sha256' },
     getUuid: () => crypto.randomUUID(), sleep() {},
     formatDate: (d, tz, f) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(d).map(x => [x.type, x.value]));
       return f === 'u' ? String(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) + 1) : p.year + '-' + p.month + '-' + p.day; }
@@ -75,15 +76,24 @@ vm.createContext(ctx);
 const call = b => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(b) } }).t);
 ctx.ss_(true);
 
-function signUp(email, name, phone) {
+function signUp(email, name, phone, role = 'owner', address = '1 Main St', zip = '33133') {
   assert.ok(call({ action: 'game_code', email }).ok);
   const code = mail[mail.length - 1].subject.match(/\d{6}/)[0];
   ok(!call({ action: 'game_login', email, code: '000000' }).ok, 'a wrong code is refused (' + email + ')');
   const l = call({ action: 'game_login', email, code }); assert.ok(l.ok && l.player === null);
-  const j = call({ action: 'game_join', token: l.token, data: { name, phone, zip: '33133', homeowner: true, agree: true } }); assert.ok(j.ok, JSON.stringify(j));
+  const j = call({ action: 'game_join', token: l.token, data: { name, phone, zip, role, address: role === 'owner' ? address : '', agree: true } }); assert.ok(j.ok, JSON.stringify(j));
   return l.token;
 }
-const ana = signUp('ana@example.com', 'Ana Perez', '305-555-0101'), bo = signUp('bo@example.com', 'Bo Diaz', '305-555-0102');
+const ana = signUp('ana@example.com', 'Ana Perez', '305-555-0101'), bo = signUp('bo@example.com', 'Bo Diaz', '305-555-0102', 'owner', '2 Main St');
+// ---- signing up: a Sidenet homeowner or renter, in the area Sidesuites serves
+function freshToken(email) { call({ action: 'game_code', email }); const code = mail[mail.length - 1].subject.match(/\d{6}/)[0]; return call({ action: 'game_login', email, code }).token; }
+const zz = freshToken('zz@example.com');
+ok(/homeowner or renter/.test(call({ action: 'game_join', token: zz, data: { name: 'Z Z', phone: '3055550199', zip: '33133', agree: true } }).error), 'sign-up needs homeowner or renter');
+ok(/address/.test(call({ action: 'game_join', token: zz, data: { role: 'owner', name: 'Z Z', phone: '3055550199', zip: '33133', agree: true } }).error), 'a homeowner must give the address for the Sidesuite');
+ok(/Broward County, the City of Miami and unincorporated Miami-Dade/.test(call({ action: 'game_join', token: zz, data: { role: 'owner', name: 'Z Z', phone: '3055550199', zip: '32801', address: '1 Orange Ave', agree: true } }).error), 'an address outside Miami-Dade and Broward is refused');
+const sn = ctx.rows_('SideNet');
+ok(sn.some(r => r.Email === 'ana@example.com' && r.Role === 'owner' && r.Page === 'Patio Wars' && r.Address === '1 Main St') && ctx.rows_('Iguana players')[0].Member == sn[0].Member && sn[0].Member, 'signing up makes a Sidenet homeowner profile, linked to the player');
+ok(!call({ action: 'game_me', token: ana }).player.entered, 'signing up alone doesn\'t enter the drawing');
 ok(!call({ action: 'game_start', token: 'x.y' }).ok, 'a forged account token is refused');
 const forgedToken = Buffer.from('iguana|ana@example.com').toString('base64') + '.AAAA';
 ok(call({ action: 'game_start', token: forgedToken }).auth === false, 'a token with a made-up signature is refused');
@@ -186,6 +196,20 @@ ok(!bd.week.some(r => r.name === 'Ana P.'), 'and does not count toward the weekl
 NOW += 864e5;
 ok(call({ action: 'game_start', token: ana, mode: 'daily' }).ok && call({ action: 'game_board' }).day.length === 0, 'the next day has a new yard and an empty daily board');
 ok(call({ action: 'game_lot', token: ana, likelihood: 'Highly likely', address: '1 Main St' }).ok && !call({ action: 'game_lot', token: ana, likelihood: '<b>x</b>' }).ok, 'the yard check result is saved, and only known ratings are accepted');
+ok(call({ action: 'game_lot', token: ana, likelihood: 'Likely', address: '1 Main St', county: 'Miami-Dade', slug: 'miami', area: 'Miami (City)' }).inArea === 'Yes'
+  && call({ action: 'game_lot', token: ana, likelihood: 'Likely', address: '1 Main St', county: 'Broward', slug: 'fort-lauderdale', area: 'Fort Lauderdale' }).inArea === 'Yes'
+  && call({ action: 'game_lot', token: ana, likelihood: 'Likely', address: '1 Main St', county: 'Miami-Dade', slug: 'unincorporated-miami-dade', area: 'Unincorporated Miami-Dade' }).inArea === 'Yes', 'the City of Miami, Broward and unincorporated Miami-Dade are in the service area');
+ok(call({ action: 'game_me', token: ana }).player.entered, 'one played round enters the drawing');
+// more entrants: a renter; a second account with Ana's phone; a homeowner in a Miami-Dade city Sidesuites doesn't serve; one who never plays
+const dee = signUp('dee@example.com', 'Dee Ruiz', '954-555-0104', 'renter', '', '33301'), eve = signUp('eve@example.com', 'Eve Perez', '305-555-0101', 'owner', '9 Bay Rd');
+const fay = signUp('fay@example.com', 'Fay Gil', '305-555-0106', 'owner', '5 Ocean Dr', '33180');
+ok(ctx.rows_('SideNet').some(r => r.Email === 'dee@example.com' && r.Role === 'renter' && r.ZIP == '33301'), 'a renter signs up with the ZIP where they want to rent, and gets a Sidenet renter profile');
+ok(call({ action: 'game_lot', token: fay, likelihood: 'Likely', address: '5 Ocean Dr', county: 'Miami-Dade', slug: 'aventura', area: 'Aventura' }).inArea === 'No', 'a Miami-Dade city Sidesuites doesn\'t serve is outside the area');
+[dee, eve, fay].forEach(t => { NOW += 3600e3; round(t, human); });
+ok(/after the contest closes/.test(call({ action: 'game_draw', team: 't', pool: 'owner' }).error), 'the drawing can\'t run while the contest is open');
+const ad = call({ action: 'game_admin', team: 't' });
+ok(ad.pools.owner === 1 && ad.pools.renter === 1, 'the homeowner pool holds one entry per phone and leaves out yards outside the area, and nobody who never played (' + JSON.stringify(ad.pools) + ')');
+ok(ad.demand.owners >= 4 && ad.demand.renters === 1 && ad.demand.renterZips[0].zip == '33301', 'the team sees demand by area and renter ZIP');
 
 // ---- Lluvia de Iguanas (catch and dodge), with the contest switched to it
 // a person-like player: heads for the lowest iguana, a little late and a little off, and sidesteps close coconuts sometimes
@@ -228,5 +252,14 @@ vm.runInContext("GAME.game = 'net'", ctx);
 NOW = Date.parse('2027-02-01T08:00:00-05:00');
 const late = round(ana, human);
 ok(late.status === 'practice' && !late.newBest, 'rounds started after the contest closes are practice only');
+vm.runInContext('check_ = t => t === "t"', ctx);
+ok(call({ action: 'game_draw', team: 'nope', pool: 'owner' }).auth === false, 'only the team can run the drawing');
+const dr1 = call({ action: 'game_draw', team: 't', pool: 'owner' }), dr2 = call({ action: 'game_draw', team: 't', pool: 'renter' });
+const dw = dr2.drawings.find(d => d.pool === 'owner'), rw = dr2.drawings.find(d => d.pool === 'renter');
+ok(dr1.ok && dw.picks[0].order === 'Winner' && dw.picks[0].email === 'ana@example.com' && rw.picks[0].email === 'dee@example.com', 'after the close the team draws a winner from each pool');
+ok(!call({ action: 'game_draw', team: 't', pool: 'owner' }).ok, 'each pool is drawn once: no re-draws');
+ok(JSON.stringify(ctx.drawOrder_(dw.seed, 50, 11)) === JSON.stringify(ctx.drawOrder_(dw.seed, 50, 11)) && new Set(ctx.drawOrder_('abc', 50, 50)).size === 50, 'the order follows from the saved seed alone, and never picks a name twice');
+const hits = new Array(5).fill(0); for (let i = 0; i < 5000; i++) hits[ctx.drawOrder_('s' + i, 5, 1)[0]]++;
+ok(hits.every(h => h > 880 && h < 1120), 'every entrant has the same chance (' + hits.join(', ') + ' wins in 5000 draws of 5)');
 
 console.log('\n' + pass + ' checks passed');

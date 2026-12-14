@@ -2423,7 +2423,7 @@ function renderCustomer(res0) {
   </div>`;
   custFig = fig ? { res, cap, w: 0, two: null } : null; drawCustFig();
   tsWidget = null; tsFailed = false; wireCta({ address: p.address || '', city: res.muni ? res.muni.name : '', zip: p.zip || '', folio: p.folio || '', result: summaryUses(U).replace(/<[^>]+>/g, '') });
-  logLookup({ Address: p.address || '', City: res.muni ? res.muni.name : '', ZIP: p.zip || '', Folio: p.folio || '', County: res.muni ? res.muni.county : '', Jurisdiction: res.muni ? res.muni.name : '', Likelihood: R, Detail: summaryUses(U).replace(/<[^>]+>/g, '') });
+  logLookup({ Address: p.address || '', City: res.muni ? res.muni.name : '', ZIP: p.zip || '', Folio: p.folio || '', County: res.muni ? res.muni.county : '', Jurisdiction: res.muni ? res.muni.name : '', Likelihood: R, Detail: summaryUses(U).replace(/<[^>]+>/g, ''), Slug: res.muni ? res.muni.slug : '' });
   announce(`Result for ${p.address || 'this property'}: to rent out, ${Rr}; for family and guests, ${Rf}.`);
 }
 // The lot picture in Check My Lot's result, shaped to the space it gets (HIG layout: adapt to the width, not the lot):

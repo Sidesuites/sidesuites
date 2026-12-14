@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Lluvia de Iguanas | Catch the iguanas, dodge the coconuts</title>
-<meta name="description" content="Iguanas are falling out of the mango tree. Catch them in your net and dodge the coconuts. Play on your phone or computer; the best round wins a Sidesuite backyard home.">
+<meta name="description" content="Iguanas are falling out of the mango tree. Catch them in your net and dodge the coconuts. Play on your phone or computer.">
 <link rel="canonical" href="https://sidesuites.com/iguanas/catch/">
 <meta name="theme-color" content="#291E17">
 <meta name="color-scheme" content="dark">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sidesuites.com/iguanas/catch/">
 <meta property="og:title" content="Lluvia de Iguanas">
-<meta property="og:description" content="Gentrify iguanas, not people. Catch the falling iguanas; the best round wins a Sidesuite.">
+<meta property="og:description" content="Gentrify iguanas, not people. Catch the falling iguanas and dodge the coconuts.">
 <meta property="og:image" content="https://sidesuites.com/img/sidesuites-og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
   <aside class="side side-l" aria-label="How to play">
     <a class="logo" href="/"><img src="/img/brand/sidesuites-wordmark.svg" alt="Sidesuites"></a>
     <h1>Lluvia <em>de Iguanas</em></h1>
-    <p class="lede">It's raining iguanas. Catch them in your net before they take over the yard, and don't take a coconut to the head. The best single round wins a free Sidesuite, installed in your backyard.</p>
+    <p class="lede">It's raining iguanas. Catch them in your net before they take over the yard, and don't take a coconut to the head. A bonus game: the drawing for the Sidesuite runs on <a href="/iguanas/">Patio Wars</a>.</p>
     <table class="points">
       <tr><td>Iguana</td><td>+1</td></tr>
       <tr><td>Gold iguana <span>rare, fast</span></td><td>+5</td></tr>
@@ -46,7 +46,7 @@
       <li><b>Mangoes</b> make the net sticky, so you move slowly for a second.</li>
       <li><b>It speeds up,</b> and the last 10 seconds it pours.</li>
     </ul>
-    <p class="fine">Space or Enter to play. Rounds last up to 45 seconds; only your best one counts. Contest closes January 31, 2027 at 11:59 pm ET. <a href="/iguanas/rules/">Official rules</a>.</p>
+    <p class="fine">Space or Enter to play. Rounds last up to 45 seconds. <a href="/iguanas/rules/">Official rules</a>.</p>
   </aside>
 
   <main class="stage" id="stage">
@@ -56,11 +56,11 @@
       <div class="card">
         <p class="kicker">Sidesuites presents</p>
         <h2>Lluvia <em>de Iguanas</em></h2>
-        <p>Catch the falling iguanas. Dodge the coconuts. The best round wins a free Sidesuite.</p>
+        <p>Catch the falling iguanas. Dodge the coconuts.</p>
         <button class="btn btn-big" type="button" data-play>Play</button>
         <p class="who" data-who></p>
         <div class="row-btns">
-          <button class="btn btn-ghost" type="button" data-signin hidden>Sign up to compete</button>
+          <button class="btn btn-ghost" type="button" data-signin hidden>Sign up to enter the drawing</button>
           <button class="btn btn-ghost only-sm" type="button" data-open-board>Leaderboard</button>
           <button class="btn btn-ghost only-sm" type="button" data-open-help>How to play</button>
         </div>
@@ -78,7 +78,7 @@
           <button class="btn btn-ghost" type="button" data-share>Share</button>
         </div>
         <div class="row-btns">
-          <button class="btn btn-ghost" type="button" data-signin hidden>Sign up so your rounds count</button>
+          <button class="btn btn-ghost" type="button" data-signin hidden>Sign up to enter the drawing</button>
           <button class="btn btn-ghost only-sm" type="button" data-open-board>Leaderboard</button>
         </div>
         <p class="endcard"><img src="/img/brand/sidesuites-wordmark.svg" alt="Sidesuites"> Neighbors with benefits. <a href="/">sidesuites.com</a></p>
@@ -96,7 +96,7 @@
     </div>
     <p class="board-you" data-you></p>
     <ol class="board" id="board"><li class="empty">Loading…</li></ol>
-    <p class="fine">Best round per player. Ties go to fewer iguanas that got away, then to whoever got there first. Every score is checked by replaying the round on our server. The top 5 play a live final round for the Sidesuite.</p>
+    <p class="fine">Best round per player. Ties go to fewer iguanas that got away, then to whoever got there first. Every score is checked by replaying the round on our server.</p>
     <div class="acct" data-acct></div>
   </aside>
 </div>
@@ -108,8 +108,8 @@
 
 <dialog class="sheet" id="signSheet" aria-labelledby="signTitle">
   <form method="dialog"><button class="x" aria-label="Close">×</button></form>
-  <h2 id="signTitle">Sign up to compete</h2>
-  <p class="sub">Anyone can play. Signing up puts your best round on the leaderboard and in the contest.</p>
+  <h2 id="signTitle">Sign up to enter the drawing</h2>
+  <p class="sub">It's free. Create your Sidenet account, play one round, and you're in: homeowners for a free Sidesuite, renters for 6 months of free rent in one. Winners are drawn at random, so your score doesn't matter.</p>
 
   <form id="emailForm" class="f">
     <label>Email <input type="email" name="email" autocomplete="email" required maxlength="200"></label>
@@ -126,17 +126,23 @@
   </form>
 
   <form id="joinForm" class="f" hidden>
+    <fieldset class="roles"><legend>I'm signing up as a</legend>
+      <label class="role"><input type="radio" name="role" value="owner" required> <b>Homeowner</b> <span>Win a free Sidesuite in your backyard</span></label>
+      <label class="role"><input type="radio" name="role" value="renter"> <b>Renter</b> <span>Win 6 months of free rent in a Sidesuite</span></label>
+    </fieldset>
     <label>Full name <input name="name" autocomplete="name" required maxlength="80"></label>
     <label>Phone <input name="phone" type="tel" autocomplete="tel" required maxlength="20"></label>
-    <label>ZIP code <input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required></label>
+    <label data-for="owner" hidden>Address for your Sidesuite <span>(Broward County, the City of Miami or unincorporated Miami-Dade)</span> <input name="address" autocomplete="street-address" maxlength="160" placeholder="123 SW 8th St, Miami"></label>
+    <label><span data-for="owner">ZIP code</span><span data-for="renter" hidden>ZIP code where you'd like to rent</span> <input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required></label>
+    <label data-for="renter" hidden>When would you like to move? <select name="move"><option value="">Choose one</option><option>Within 3 months</option><option>In 3 to 6 months</option><option>In 6 to 12 months</option><option>Just looking</option></select></label>
     <label>Instagram or TikTok handle <span>(optional, shown on the board)</span> <input name="handle" maxlength="30" autocomplete="off"></label>
-    <label class="check"><input type="checkbox" name="homeowner"> I own a home with a backyard</label>
-    <label class="check"><input type="checkbox" name="updates"> Send me Sidesuites updates (not required to play)</label>
+    <label class="check"><input type="checkbox" name="support"> Count me as a supporter when Sidesuites asks my city or county to allow more backyard homes <span>(optional)</span></label>
+    <label class="check"><input type="checkbox" name="updates"> Send me Sidesuites and Sidenet updates <span>(optional)</span></label>
     <label class="check"><input type="checkbox" name="agree" required> I'm 18 or older and agree to the <a href="/iguanas/rules/" target="_blank">official rules</a></label>
     <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn" type="submit">Join the contest</button>
+    <button class="btn" type="submit">Create my Sidenet account</button>
     <p class="msg" data-msg></p>
-    <p class="fine">The leaderboard shows your handle, or your first name and last initial. Never your full name, email or phone.</p>
+    <p class="fine">This creates your free Sidenet account. The leaderboard shows your handle, or your first name and last initial. Never your full name, address, email or phone.</p>
   </form>
 </dialog>
 </body>
