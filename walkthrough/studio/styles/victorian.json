@@ -141,15 +141,7 @@
    "id": "victorian_wingback",
    "type": "victorian_chair_wingback",
    "x": 367.55,
-   "y": 118.85,
-   "z": 0,
-   "rot": 270
-  },
-  {
-   "id": "victorian_floor_lamp",
-   "type": "victorian_lamp_floor",
-   "x": 344,
-   "y": 126,
+   "y": 117.5,
    "z": 0,
    "rot": 0
   },
