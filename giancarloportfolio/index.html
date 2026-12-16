@@ -79,6 +79,7 @@ nav.top li a:hover{opacity:1;text-decoration:none;color:var(--accent)}
 /* Hero */
 .hero{padding-block:88px 0;text-align:center}
 .hero .lede{margin:22px auto 0}
+.hero .owner{margin:18px auto 0;max-width:46ch;font-weight:600;font-size:17px}
 .hero .cta{margin-top:26px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap;font-size:19px}
 .hero .cta a::after{content:" \203A";font-size:1.1em}
 .hero-art{margin:56px auto 0;max-width:860px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
@@ -276,6 +277,7 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
     <p class="eyebrow">Portfolio &nbsp;·&nbsp; Co-Founder &amp; COO, Sailed Homes &nbsp;·&nbsp; Co-Founder, Sidesuites</p>
     <h1 class="h-hero">Giancarlo Arguello Mainardi</h1>
     <p class="lede" style="max-width:54ch">I was born in Texas and grew up in Honduras, where both sides of my family ran businesses. My mother's side is European; my father's is Cuban and Nicaraguan. I work in Spanish and English, and I carry a habit from each place: the European insistence on doing things cleanly, the American instinct to outwork the problem, and the Latin American knowledge of what it means to have nothing.</p>
+    <p class="owner">Everything on this page was built, handled, directed or managed by me, or is still in progress under me.</p>
     <div class="cta">
       <a href="#hardware">The hardware</a>
       <a href="#field">The deployments</a>
@@ -385,13 +387,36 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
       </div>
     </div>
 
+    <style>
+    details.test{margin-top:96px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+    details.test>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;align-items:stretch}
+    details.test>summary::-webkit-details-marker{display:none}
+    details.test>summary img{width:100%;height:100%;object-fit:cover}
+    details.test .tz{padding:28px}
+    details.test .tz .n{font-family:var(--display);font-size:clamp(34px,4.6vw,48px);font-weight:600;letter-spacing:-.02em;line-height:1}
+    details.test .tz .go{display:inline-block;margin-top:18px;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:15px}
+    details.test[open] .tz .go::after{content:" · close"}
+    details.test .body{padding:8px 28px 40px}
+    @media (max-width:860px){details.test>summary{grid-template-columns:minmax(0,1fr)}}
+    </style>
+    <details class="test" id="loadtest">
+      <summary>
+        <img src="img/load-test.jpg" width="1800" height="636" alt="Four-frame sequence of the load test: a foam-insulated steel Kapsul with IBC water tanks on its roof, then the roof collapsing">
+        <div class="tz">
+          <p class="eyebrow accent" style="margin-bottom:8px">Destructive load test · October 29, 2025</p>
+          <div class="n">6,234 lb</div>
+          <p style="margin-top:10px">One bare steel roof span, no concrete, carried twice the wet concrete it will ever hold before it failed. I calculated the stages and ran it, filling the tanks from the fire hose of the training academy next door.</p>
+          <span class="go">Go through the test</span>
+        </div>
+      </summary>
+      <div class="body">
     <div class="row">
       <figure>
         <div class="frame"><img src="img/load-test.jpg" width="1800" height="636" alt="Four-frame sequence of a load test: a foam-insulated steel Kapsul with IBC water tanks lifted onto its roof by a crane, then the roof deflecting and collapsing"></div>
         <figcaption>Destructive load test, October 29, 2025. Four 275-gallon (1,041 L) IBC water tanks on the weakest 8 ft × 8 ft (2.44 m × 2.44 m) span, deliberately avoiding the arches. I calculated the load stages and ran the test, filling the tanks from the fire hose and ladder truck of our neighbor, a fire training academy, to simulate the pressure of a concrete pour.</figcaption>
       </figure>
       <div>
-        <h3 class="h-sub">Tested to failure</h3>
+        <h3 class="h-sub">The stages</h3>
         <div class="copy">
           <p>Eight 24-gauge Aluzinc panels seamed into a Kapsul, 3 in (76 mm) of foam, no concrete, tested outdoors after heavy rain. The roof span carried 6,234 lb (2,828 kg) before it collapsed at the center: 97.4 psf (4.66 kPa). A 6 in (150 mm) reinforced concrete slab over the same span weighs about 3,200 lb (1,450 kg), or 50 psf (2.39 kPa). The form holds twice the wet concrete it will ever have to hold, before any concrete contributes.</p>
           <p>No deformation or cracking was visible before failure. With factory-grade foam and a dry floor, the expected failure load is 6,500–7,000 lb (2,950–3,175 kg).</p>
@@ -407,7 +432,7 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
       </div>
     </div>
 
-    <div style="margin:-24px 0 96px">
+    <div style="margin:56px 0 72px">
       <h3 class="h-min">Load test report: the figures</h3>
       <p class="small muted" style="margin:6px 0 18px;max-width:65ch">From my report on the October 29, 2025 test. I set the load stages, placed the tanks and ran the fill.</p>
       <style>.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}.figs figure{min-width:0}.figs .frame{background:#fff;padding:10px}</style>
@@ -447,7 +472,7 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
       </div>
     </div>
 
-    <div class="gallery" style="margin-top:72px">
+    <div class="gallery two" style="margin-top:56px">
       <figure>
         <div class="frame contain" style="background:#fff"><img src="img/fea.jpg" width="1187" height="485" alt="ANSYS static structural deformation plot of three seamed arch panels"></div>
         <figcaption>ANSYS total-deformation plot, three seamed panels. FOS 1.6 at 100 psf.</figcaption>
@@ -456,11 +481,9 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
         <div class="frame"><img src="img/arch-factory.jpg" width="1069" height="628" alt="A worker walking under a full-size galvanized steel arch in a factory"></div>
         <figcaption>First full-scale arch, inside the panel-forming plant.</figcaption>
       </figure>
-      <figure>
-        <div class="frame"><img src="img/interior-photos.jpg" width="1497" height="651" alt="Four photographs of built-in white cabinetry installed inside steel Kapsuls at the factory"></div>
-        <figcaption>Built-in cabinetry fastened through the panel flaps, on the factory floor.</figcaption>
-      </figure>
     </div>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -493,10 +516,7 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
     </div>
 
     <div class="row" style="margin-top:72px">
-      <figure>
-        <div class="frame"><img src="img/kitchen-photo.jpg" width="608" height="810" alt="A person standing in a kitchen Kapsul at the factory, with light-wood cabinets and the corrugated steel ceiling arch above"></div>
-        <figcaption>A 6 ft (1.83 m) person in the kitchen Kapsul. The arch is there; the cabinetry hides it.</figcaption>
-      </figure>
+      <div id="walkvideo-slot"></div>
       <div>
         <h3 class="h-sub">Plug-and-play MEP</h3>
         <div class="copy">
@@ -624,29 +644,6 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
           <p>A single-standing version of the Freedom Point one-bedroom. The steel shell's curves stay inside, where the walls meet the ceiling, hidden behind ordinary 2x6 stud walls, one stud in every shell-top valley, standing on the slab's edge beams and carrying 2x6 rafters nested in the valleys at 9 ft 0 in (2.74 m). One roof plane slopes 0.66:12 toward Side A with 6 in (152 mm) overhangs; from the street it reads as a flat roof.</p>
           <p>Closed-cell foam in the valleys, sheathing, factory-painted fiber-cement with a joint board at every 8 ft (2.44 m) seam. The roof ships installed on every section with a 12 in (305 mm) slot left open over each joint: the site crew seams the ribs through it, then closes the deck, the polyiso and the membrane. One 9,000 Btu/h ducted heat pump above the bath pod serves the whole unit, connected and charged at the plant. Everything is specified to Miami-Dade's High-Velocity Hurricane Zone.</p>
         </div>
-      </div>
-    </div>
-
-    <div class="row flip" style="margin-top:80px">
-      <figure>
-        <div class="frame white pad"><img src="img/dd6-exploded.jpg" width="1226" height="1600" alt="Exploded axonometric of the Sidesuites one-bedroom: TPO membrane, polyiso, deck strips, plywood deck, rafters, fiber-cement skins, stick-framed walls, spray foam, corrugated steel shell, floor and interior fit-out, slab on grade"></div>
-        <figcaption>Sheet G-001, Design Development issue 6, November 7, 2026. Eleven layers from membrane to slab.</figcaption>
-      </figure>
-      <div>
-        <h3 class="h-sub">Eleven layers</h3>
-        <table class="layers">
-          <tr><th>1 · Roof</th><td>60-mil TPO membrane, fully adhered, Miami-Dade NOA system; 0.66:12 single slope</td></tr>
-          <tr><th>2 · Insulation</th><td>3½ in (89 mm) foil-faced polyiso, R-22.8, plus ¼ in (6 mm) cover board</td></tr>
-          <tr><th>3 · Joint strips</th><td>12 in (305 mm) deck strips over every section joint, closed on site after seaming</td></tr>
-          <tr><th>4 · Deck</th><td>19/32 in (15 mm) APA plywood, 8d ring-shank nailing per FBC 2322 (HVHZ)</td></tr>
-          <tr><th>5 · Rafters</th><td>2x6 at 12 in (305 mm) o.c., one in every shell-top valley, H2.5A ties</td></tr>
-          <tr><th>6 · Skins</th><td>5/16 in (8 mm) factory-painted fiber-cement panel on WRB and sheathing</td></tr>
-          <tr><th>7 · Walls</th><td>2x6 SYP studs in every valley, borate-treated; framed facades with impact door and glazing</td></tr>
-          <tr><th>8 · Foam</th><td>1½ in (38 mm) ccSPF in the wall valleys (R-10); 3 in (76 mm) in the floor</td></tr>
-          <tr><th>9 · Shell</th><td>24 ga G60 corrugated steel, 12 in (305 mm) panels, 4½ in (114 mm) ribs, 8 ft (2.44 m) sections</td></tr>
-          <tr><th>10 · Fit-out</th><td>Steel floor panels, OSB, LVP; kitchen run, appliance strip, 60 × 90 in (1.52 × 2.29 m) bath pod</td></tr>
-          <tr><th>11 · Slab</th><td>4 in (102 mm) slab on grade with 12 × 16 in (305 × 406 mm) edge beams. The only concrete on site.</td></tr>
-        </table>
       </div>
     </div>
 
