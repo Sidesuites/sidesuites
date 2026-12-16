@@ -259,9 +259,9 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
       <li><a href="#about">About</a></li>
       <li><a href="#research">Media Lab</a></li>
       <li><a href="#deck">Deck</a></li>
+      <li><a href="#shop">Hands on</a></li>
       <li><a href="#hardware">Hardware</a></li>
       <li><a href="#field">Awards</a></li>
-      <li><a href="#shop">Hands on</a></li>
       <li><a href="#sidesuites">Sidesuites</a></li>
       <li><a href="#media">Media</a></li>
       <li><a href="#process">Process</a></li>
@@ -490,7 +490,56 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
   </div>
 </section>
 
-<section class="band" id="hardware">
+<!-- ================= HANDS ON ================= -->
+<style>
+.shopv{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:end}
+@media (max-width:860px){.shopv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.shopv figure:first-child{grid-column:1/-1}}
+.shopv video{width:100%;display:block;border-radius:18px;background:#1d1d1f}
+.shopv .wide video{aspect-ratio:16/9;object-fit:cover}
+.shopv .tall video{aspect-ratio:9/16;object-fit:cover}
+.shopp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:22px}
+@media (max-width:860px){.shopp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shopp .frame img{aspect-ratio:3/4;object-fit:cover}
+</style>
+<section class="band" id="shop">
+  <div class="wrap center">
+    <p class="eyebrow accent">Hands on</p>
+    <h2 class="h-sec">Built, sprayed and tested by hand.</h2>
+    <p class="lede" style="margin-top:18px">The prototypes don't come from a vendor. I seam the Kapsuls, spray the foam, calculate and run the load tests, and build the furniture that has to fit the arch.</p>
+  </div>
+  <div class="wrap-wide" style="margin-top:48px">
+    <div class="shopv">
+      <figure class="wide"><video src="video/shop/seam.mp4" poster="video/shop/seam.jpg" controls playsinline preload="none"></video><figcaption>Seaming Kapsul panels together on the factory floor.</figcaption></figure>
+      <figure class="tall"><video src="video/shop/foam.mp4" poster="video/shop/foam.jpg" controls playsinline preload="none"></video><figcaption>Spraying closed-cell foam into the ribs.</figcaption></figure>
+      <figure class="tall"><video src="video/shop/loadtest.mp4" poster="video/shop/loadtest.jpg" controls playsinline preload="none"></video><figcaption>The October 2025 load test, from the fill to the failure.</figcaption></figure>
+    </div>
+    <div class="shopp">
+      <figure><div class="frame"><img src="img/shop/loading.jpg" width="953" height="1600" alt="Giancarlo walking past a flatbed truck loaded with two foam-insulated Kapsuls" loading="lazy"></div><figcaption>Loading foamed Kapsuls onto the flatbed.</figcaption></figure>
+      <figure><div class="frame"><img src="img/shop/calc.jpg" width="1200" height="1600" alt="Handwritten load calculation on graph paper: 30 psf times 38 ft 8 in equals 1,160 lb, minus the IBC tank and plywood, 750 lb of water, times a 1.75 factor of safety, 78 gallons in four increments, with a plan of the 9 ft 8 in by 4 ft bay" loading="lazy"></div><figcaption>My working for a gravity test: 30 psf over the 9 ft 8 in × 4 ft bay, minus the tank and plywood, a 1.75 factor of safety, filled in four equal increments.</figcaption></figure>
+      <figure><div class="frame"><img src="img/shop/firetruck.jpg" width="1051" height="1443" alt="Giancarlo standing on top of a fire training academy's ladder truck under a cloudy sky" loading="lazy"></div><figcaption>On the neighboring fire academy's ladder truck, about to fill the tanks.</figcaption></figure>
+      <figure><div class="frame"><img src="img/shop/furniture-1.jpg" width="1200" height="1600" alt="White shelving cabinets with plywood side panels cut in a curve to follow the Kapsul arch, in the workshop" loading="lazy"></div><figcaption>Curved furniture test: side panels cut to the arch so built-ins sit flush against the shell.</figcaption></figure>
+      <figure><div class="frame"><img src="img/shop/furniture-2.jpg" width="1200" height="1600" alt="The curved cabinet mock-up from above, white interiors with plywood edges and a clamp" loading="lazy"></div><figcaption>The same mock-up from above, clamped while it dries.</figcaption></figure>
+    </div>
+
+    <style>
+    .story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+    @media (max-width:860px){.story{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .story .frame img,.story video{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+    .story video{border-radius:20px;background:#1d1d1f}
+    </style>
+    <h3 class="h-sub" style="margin-top:72px">How it started</h3>
+    <div class="story">
+      <figure><div class="frame"><img src="img/story/texas.jpg" width="1200" height="1600" alt="The panel-forming machine on its trailer in a wooded yard in Texas, with a steel coil mounted at the back" loading="lazy"></div><figcaption>The panel machine we drove to Texas to get.</figcaption></figure>
+      <figure><video src="video/story/texas-load.mp4" poster="video/story/texas-load.jpg" controls playsinline preload="none"></video><figcaption>Loading it onto the flatbed in Texas.</figcaption></figure>
+      <figure><video src="video/story/factory-pull.mp4" poster="video/story/factory-pull.jpg" controls playsinline preload="none"></video><figcaption>Pulling it into our first factory.</figcaption></figure>
+      <figure><div class="frame"><img src="img/story/wife.jpg" width="1200" height="1600" alt="Giancarlo and his now-wife smiling beside the orange panel machine and a freshly seamed steel arch" loading="lazy"></div><figcaption>Showing my now-wife how easy it is to print a single panel. Then she did it, perfectly.</figcaption></figure>
+      <figure><div class="frame"><img src="img/story/dad.jpg" width="1200" height="1600" alt="Giancarlo and his father in front of a gray pickup with a red bow, outside a dealership" loading="lazy"></div><figcaption>My dad and me with the truck we finally leased to haul the units.</figcaption></figure>
+      <figure><div class="frame"><img src="img/story/truck.jpg" width="1200" height="900" alt="Side view of the gray Chevrolet Silverado 2500 HD" loading="lazy"></div><figcaption>The units are light enough for a pickup: no CDL, no oversize or overweight permits. Anyone with a license and a truck can deliver one (me!).</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="hardware">
   <div class="wrap center">
     <p class="eyebrow accent">The hardware</p>
     <h2 class="h-sec">The Kapsul.</h2>
@@ -745,54 +794,6 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
   </div>
 </section>
 
-<!-- ================= HANDS ON ================= -->
-<style>
-.shopv{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:end}
-@media (max-width:860px){.shopv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.shopv figure:first-child{grid-column:1/-1}}
-.shopv video{width:100%;display:block;border-radius:18px;background:#1d1d1f}
-.shopv .wide video{aspect-ratio:16/9;object-fit:cover}
-.shopv .tall video{aspect-ratio:9/16;object-fit:cover}
-.shopp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:22px}
-@media (max-width:860px){.shopp{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.shopp .frame img{aspect-ratio:3/4;object-fit:cover}
-</style>
-<section class="band" id="shop">
-  <div class="wrap center">
-    <p class="eyebrow accent">Hands on</p>
-    <h2 class="h-sec">Built, sprayed and tested by hand.</h2>
-    <p class="lede" style="margin-top:18px">The prototypes don't come from a vendor. I seam the Kapsuls, spray the foam, calculate and run the load tests, and build the furniture that has to fit the arch.</p>
-  </div>
-  <div class="wrap-wide" style="margin-top:48px">
-    <div class="shopv">
-      <figure class="wide"><video src="video/shop/seam.mp4" poster="video/shop/seam.jpg" controls playsinline preload="none"></video><figcaption>Seaming Kapsul panels together on the factory floor.</figcaption></figure>
-      <figure class="tall"><video src="video/shop/foam.mp4" poster="video/shop/foam.jpg" controls playsinline preload="none"></video><figcaption>Spraying closed-cell foam into the ribs.</figcaption></figure>
-      <figure class="tall"><video src="video/shop/loadtest.mp4" poster="video/shop/loadtest.jpg" controls playsinline preload="none"></video><figcaption>The October 2025 load test, from the fill to the failure.</figcaption></figure>
-    </div>
-    <div class="shopp">
-      <figure><div class="frame"><img src="img/shop/loading.jpg" width="953" height="1600" alt="Giancarlo walking past a flatbed truck loaded with two foam-insulated Kapsuls" loading="lazy"></div><figcaption>Loading foamed Kapsuls onto the flatbed.</figcaption></figure>
-      <figure><div class="frame"><img src="img/shop/calc.jpg" width="1200" height="1600" alt="Handwritten load calculation on graph paper: 30 psf times 38 ft 8 in equals 1,160 lb, minus the IBC tank and plywood, 750 lb of water, times a 1.75 factor of safety, 78 gallons in four increments, with a plan of the 9 ft 8 in by 4 ft bay" loading="lazy"></div><figcaption>My working for a gravity test: 30 psf over the 9 ft 8 in × 4 ft bay, minus the tank and plywood, a 1.75 factor of safety, filled in four equal increments.</figcaption></figure>
-      <figure><div class="frame"><img src="img/shop/firetruck.jpg" width="1051" height="1443" alt="Giancarlo standing on top of a fire training academy's ladder truck under a cloudy sky" loading="lazy"></div><figcaption>On the neighboring fire academy's ladder truck, about to fill the tanks.</figcaption></figure>
-      <figure><div class="frame"><img src="img/shop/furniture-1.jpg" width="1200" height="1600" alt="White shelving cabinets with plywood side panels cut in a curve to follow the Kapsul arch, in the workshop" loading="lazy"></div><figcaption>Curved furniture test: side panels cut to the arch so built-ins sit flush against the shell.</figcaption></figure>
-      <figure><div class="frame"><img src="img/shop/furniture-2.jpg" width="1200" height="1600" alt="The curved cabinet mock-up from above, white interiors with plywood edges and a clamp" loading="lazy"></div><figcaption>The same mock-up from above, clamped while it dries.</figcaption></figure>
-    </div>
-
-    <style>
-    .story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
-    @media (max-width:860px){.story{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    .story .frame img,.story video{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-    .story video{border-radius:20px;background:#1d1d1f}
-    </style>
-    <h3 class="h-sub" style="margin-top:72px">How it started</h3>
-    <div class="story">
-      <figure><div class="frame"><img src="img/story/texas.jpg" width="1200" height="1600" alt="The panel-forming machine on its trailer in a wooded yard in Texas, with a steel coil mounted at the back" loading="lazy"></div><figcaption>The panel machine we drove to Texas to get.</figcaption></figure>
-      <figure><video src="video/story/texas-load.mp4" poster="video/story/texas-load.jpg" controls playsinline preload="none"></video><figcaption>Loading it onto the flatbed in Texas.</figcaption></figure>
-      <figure><video src="video/story/factory-pull.mp4" poster="video/story/factory-pull.jpg" controls playsinline preload="none"></video><figcaption>Pulling it into our first factory.</figcaption></figure>
-      <figure><div class="frame"><img src="img/story/wife.jpg" width="1200" height="1600" alt="Giancarlo and his now-wife smiling beside the orange panel machine and a freshly seamed steel arch" loading="lazy"></div><figcaption>Showing my now-wife how easy it is to print a single panel. Then she did it, perfectly.</figcaption></figure>
-      <figure><div class="frame"><img src="img/story/dad.jpg" width="1200" height="1600" alt="Giancarlo and his father in front of a gray pickup with a red bow, outside a dealership" loading="lazy"></div><figcaption>My dad and me with the truck we finally leased to haul the units.</figcaption></figure>
-      <figure><div class="frame"><img src="img/story/truck.jpg" width="1200" height="900" alt="Side view of the gray Chevrolet Silverado 2500 HD" loading="lazy"></div><figcaption>The units are light enough for a pickup: no CDL, no oversize or overweight permits. Anyone with a license and a truck can deliver one (me!).</figcaption></figure>
-    </div>
-  </div>
-</section>
 
 <!-- ================= SIDESUITES ================= -->
 <section class="band alt" id="sidesuites">
