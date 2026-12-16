@@ -260,10 +260,10 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
       <li><a href="#research">Media Lab</a></li>
       <li><a href="#deck">Deck</a></li>
       <li><a href="#shop">Hands on</a></li>
-      <li><a href="#hardware">Hardware</a></li>
-      <li><a href="#field">Awards</a></li>
       <li><a href="#sidesuites">Sidesuites</a></li>
       <li><a href="#media">Media</a></li>
+      <li><a href="#hardware">Hardware</a></li>
+      <li><a href="#field">Awards</a></li>
       <li><a href="#process">Process</a></li>
       <li><a href="#report">Study</a></li>
     </ul>
@@ -539,7 +539,121 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
   </div>
 </section>
 
-<section class="band alt" id="hardware">
+<!-- ================= SIDESUITES ================= -->
+<section class="band alt" id="sidesuites">
+  <div class="wrap center">
+    <p class="eyebrow accent">Ready to launch · Sidesuites</p>
+    <h2 class="h-sec">The Kapsul.</h2>
+    <p class="lede" style="margin-top:18px">The Sidesuites website I've been building, and some of the tools behind it: the 3D walkthrough, the exploded price and Check My Lot. Live at <a href="https://sidesuites.com">sidesuites.com</a>.</p>
+  </div>
+
+  <div class="wrap-wide" style="margin-top:56px">
+    <div class="walk">
+      <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>sidesuites.com · Walk through it</span></div><img src="img/web/web-walkthrough.webp" width="1400" height="1556" alt="The walkthrough section of sidesuites.com: The Cesar studio and The Marcos one-bedroom as 3D interior previews, each with a Walk into button and its price" loading="lazy"></div></figure>
+      <div>
+        <h3 class="h-sub">The 3D walkthrough</h3>
+        <div class="copy" style="margin-top:12px">
+          <p>A browser tool I built so a homeowner can walk into either model before paying anything: drag to look, tap the floor to walk, open the doors. The kitchen, bath and finishes are the real specification; furniture shows what fits, with interior styles to switch between.</p>
+        </div>
+        <div class="btnrow"><a class="btn" href="walkthrough/index.html">Open the walkthrough</a><a class="btn ghost" href="https://sidesuites.com/walkthrough/one-bedroom/">On sidesuites.com</a></div>
+      </div>
+    </div>
+
+    <div style="margin-top:80px">
+      <div class="row" style="margin-bottom:80px">
+        <figure><a href="explorer/index.html"><div class="frame"><img src="img/explorer.jpg" width="1400" height="900" alt="The Single-Standing Unit Explorer: a 3D model of the one-bedroom beside cost cards and an itemized bill of materials" loading="lazy"></div></a></figure>
+        <div>
+          <h3 class="h-sub">Explode it. Price it.</h3>
+          <div class="copy" style="margin-top:12px">
+            <p>I built this to move freely through the unit and see every layer of it. Our cost spreadsheet could tell me what a part cost, not where it went. Here you click any item and it shows exactly where it sits, how many there are across the whole unit, for both the efficiency and the one-bedroom, with the two-bedroom to come. Nothing like it existed, so I made it.</p>
+            <p>The one-bedroom, with its new front window, comes to <b>$68,860 in materials</b> with tax and contingency, and about <b>$88,400 all-in</b> with plant labor, the GC crew and fees, before impact fees.</p>
+          </div>
+          <div class="btnrow"><a class="btn" href="explorer/index.html">Open the unit explorer</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row flip" style="margin-top:80px">
+      <figure><a href="https://sidesuites.com/check-my-lot/"><div class="frame"><img src="img/checkmylot.jpg" width="1400" height="820" alt="The Check My Lot page on sidesuites.com: an address form beside the three checks, zoning, lot size and city rules" loading="lazy"></div></a></figure>
+      <div>
+        <h3 class="h-sub">Check My Lot</h3>
+        <div class="copy" style="margin-top:12px">
+          <p>Type any address in Miami-Dade or Broward and it tells you in seconds whether a Sidesuites fits: the zoning, the lot and its setbacks, and the city's own rules.</p>
+          <p>I know you may not be from Miami, so try this one: <b>4520 SW 62nd Ct, Miami, FL 33155</b>.</p>
+        </div>
+        <div class="btnrow"><a class="btn" href="https://sidesuites.com/check-my-lot/">Check a lot</a></div>
+      </div>
+    </div>
+
+
+  </div>
+</section>
+
+<!-- ================= SIDESUITES IN PUBLIC ================= -->
+<style>
+.vids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+@media (max-width:900px){.vids{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vids video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#1d1d1f;display:block}
+.vids figcaption b{display:block;color:#f5f5f7;font-weight:600;font-size:16px;margin-bottom:2px}
+.shots{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.shots{grid-template-columns:minmax(0,1fr)}}
+.browser{border-radius:14px;overflow:hidden;background:#1d1d1f;border:1px solid #424245}
+.browser .bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid #424245}
+.browser .bar i{width:10px;height:10px;border-radius:50%;background:#424245;display:block}
+.browser .bar span{margin-left:10px;font-size:12.5px;color:#a1a1a6;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.browser img{width:100%;display:block}
+.phone{border-radius:28px;overflow:hidden;border:6px solid #1d1d1f;max-width:300px;margin:0 auto;background:#1d1d1f}
+.phone img{width:100%;display:block}
+.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+@media (max-width:860px){.strip{grid-template-columns:minmax(0,1fr)}}
+.walk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
+@media (max-width:860px){.walk{grid-template-columns:minmax(0,1fr);gap:24px}}
+.sub-h{margin-top:88px}
+</style>
+<section class="band ink" id="media">
+  <div class="wrap center">
+    <p class="eyebrow accent">Sidesuites · In public</p>
+    <h2 class="h-sec">Sidesuites in public.</h2>
+    <p class="lede" style="margin-top:18px">My Sidesuites social media work, the website and Sidenet.</p>
+  </div>
+
+  <div class="wrap-wide" style="margin-top:56px">
+    <h3 class="h-sub">Launch videos</h3>
+    <p class="small muted" style="margin:8px 0 22px;max-width:65ch">A short-form series for the January–February 2027 launch in Miami-Dade and Broward. Tap each one to play it with sound.</p>
+    <div class="vids">
+      <figure><video src="video/day1.mp4" poster="video/day1.jpg" controls playsinline preload="none"></video><figcaption><b>Day 1</b>Fixing the housing crisis, starting where it's worst: South Florida.</figcaption></figure>
+      <figure><video src="video/part1.mp4" poster="video/part1.jpg" controls playsinline preload="none"></video><figcaption><b>Part 1 · Be the developer</b>You already own the land. Stop growing grass.</figcaption></figure>
+      <figure><video src="video/part2.mp4" poster="video/part2.jpg" controls playsinline preload="none"></video><figcaption><b>Part 2 · Who rents it</b>The renters behind the backyard home.</figcaption></figure>
+      <figure><video src="video/notclose.mp4" poster="video/notclose.jpg" controls playsinline preload="none"></video><figcaption><b>Not that close</b>Keep your family close. Not that close.</figcaption></figure>
+    </div>
+
+
+    <h3 class="h-sub sub-h">sidesuites.com</h3>
+    <p class="small muted" style="margin:8px 0 22px;max-width:65ch">Designed and built by me with AI tools. Live at <a href="https://sidesuites.com">sidesuites.com</a>.</p>
+    <div class="shots">
+      <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>sidesuites.com</span></div><img src="img/web/site-home.webp" width="1400" height="875" alt="sidesuites.com home page: a brown-and-mustard backyard home on a lawn, the price starting at $89,999 and the Check my lot button" loading="lazy"></div><figcaption>Home: the unit, the price, Check my lot.</figcaption></figure>
+      <figure><div class="phone"><img src="img/web/site-home-m.webp" width="780" height="1688" alt="sidesuites.com on a phone" loading="lazy"></div><figcaption class="center">On a phone.</figcaption></figure>
+    </div>
+    <h3 class="h-sub sub-h">Sidenet</h3>
+    <div class="copy" style="margin:12px 0 26px;max-width:68ch">
+      <p>The platform I'm building to connect homeowners with renters, and renters with homeowners. Most people here still don't know what an ADU is, so it works in three steps:</p>
+      <ol style="padding-left:22px;line-height:1.7;margin:10px 0">
+        <li><b>Educate.</b> Show what an ADU is, and prove the demand by showing homeowners they can actually rent one out.</li>
+        <li><b>Qualify.</b> Check whether one fits your lot, with the <a href="https://sidesuites.com/check-my-lot/">Check My Lot</a> tool I built.</li>
+        <li><b>Finance.</b> Today through our partnership with RenoFi. Next, through Web3, which is what I want to build at MIT: capital for real-world assets is close to unlimited.</li>
+      </ol>
+      <p>Sidenet also handles the money. Rent paid inside the unit, through an NFC device I want to build with MIT, goes to a Sidenet rental pool and is split among its holders. In the first test runs the only holder may be the homeowner who took a RenoFi loan to build in the backyard; over time, it opens to other holders.</p>
+      <p>Renters who sign up get $200 off rent every month for the first year. Live at <a href="https://sidesuites.com/sidenet/">sidesuites.com/sidenet</a>.</p>
+      <div class="btnrow"><a class="btn" href="https://sidesuites.com/check-my-lot/">Check a lot</a><a class="btn ghost" href="https://sidesuites.com/sidenet/">Open Sidenet</a></div>
+    </div>
+    <div class="shots">
+      <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>sidesuites.com/sidenet</span></div><img src="img/web/sidenet-home.webp" width="1400" height="875" alt="Sidenet home page: Rent homes in your budget, finally, with Sign up free and Log in buttons above a photo of a backyard home" loading="lazy"></div><figcaption>"Rent homes in your budget, finally."</figcaption></figure>
+      <figure><div class="phone"><img src="img/web/sidenet-m.webp" width="780" height="1688" alt="Sidenet on a phone" loading="lazy"></div><figcaption class="center">On a phone.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="hardware">
   <div class="wrap center">
     <p class="eyebrow accent">The hardware</p>
     <h2 class="h-sec">The Kapsul.</h2>
@@ -795,151 +909,7 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
 </section>
 
 
-<!-- ================= SIDESUITES ================= -->
-<section class="band alt" id="sidesuites">
-  <div class="wrap center">
-    <p class="eyebrow accent">Ready to launch · Sidesuites</p>
-    <h2 class="h-sec">The Kapsul, sold one at a time.</h2>
-    <p class="lede" style="margin-top:18px">One of the Sidesuites I've been working on, and everything I built around it: the walkthrough with its interior styles, the tools behind it, and the website. Live at <a href="https://sidesuites.com">sidesuites.com</a>.</p>
-  </div>
 
-  <div class="wrap-wide" style="margin-top:56px">
-    <div class="walk">
-      <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>sidesuites.com · Walk through it</span></div><img src="img/web/web-walkthrough.webp" width="1400" height="1556" alt="The walkthrough section of sidesuites.com: The Cesar studio and The Marcos one-bedroom as 3D interior previews, each with a Walk into button and its price" loading="lazy"></div></figure>
-      <div>
-        <h3 class="h-sub">The 3D walkthrough</h3>
-        <div class="copy" style="margin-top:12px">
-          <p>A browser tool I built so a homeowner can walk into either model before paying anything: drag to look, tap the floor to walk, open the doors. The kitchen, bath and finishes are the real specification; furniture shows what fits, with interior styles to switch between.</p>
-        </div>
-        <div class="btnrow"><a class="btn" href="walkthrough/index.html">Open the walkthrough</a><a class="btn ghost" href="https://sidesuites.com/walkthrough/one-bedroom/">On sidesuites.com</a></div>
-      </div>
-    </div>
-
-    <div style="margin-top:80px">
-      <div class="row" style="margin-bottom:80px">
-        <figure><a href="explorer/index.html"><div class="frame"><img src="img/explorer.jpg" width="1400" height="900" alt="The Single-Standing Unit Explorer: a 3D model of the one-bedroom beside cost cards and an itemized bill of materials" loading="lazy"></div></a></figure>
-        <div>
-          <h3 class="h-sub">Explode it. Price it.</h3>
-          <div class="copy" style="margin-top:12px">
-            <p>I built this to move freely through the unit and see every layer of it. Our cost spreadsheet could tell me what a part cost, not where it went. Here you click any item and it shows exactly where it sits, how many there are across the whole unit, for both the efficiency and the one-bedroom, with the two-bedroom to come. Nothing like it existed, so I made it.</p>
-            <p>The one-bedroom, with its new front window, comes to <b>$68,860 in materials</b> with tax and contingency, and about <b>$88,400 all-in</b> with plant labor, the GC crew and fees, before impact fees.</p>
-          </div>
-          <div class="btnrow"><a class="btn" href="explorer/index.html">Open the unit explorer</a></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="row flip" style="margin-top:80px">
-      <figure><a href="https://sidesuites.com/check-my-lot/"><div class="frame"><img src="img/checkmylot.jpg" width="1400" height="820" alt="The Check My Lot page on sidesuites.com: an address form beside the three checks, zoning, lot size and city rules" loading="lazy"></div></a></figure>
-      <div>
-        <h3 class="h-sub">Check My Lot</h3>
-        <div class="copy" style="margin-top:12px">
-          <p>Type any address in Miami-Dade or Broward and it tells you in seconds whether a Sidesuites fits: the zoning, the lot and its setbacks, and the city's own rules.</p>
-          <p>I know you may not be from Miami, so try this one: <b>4520 SW 62nd Ct, Miami, FL 33155</b>.</p>
-        </div>
-        <div class="btnrow"><a class="btn" href="https://sidesuites.com/check-my-lot/">Check a lot</a></div>
-      </div>
-    </div>
-
-    <div class="models" style="margin-top:80px">
-      <div class="model">
-        <div class="n">The Cesar</div>
-        <div class="p">$89,999<span>+ installation</span></div>
-        <ul>
-          <li>Studio · 352 sq ft (32.7 m²) · 11 × 32 ft (3.35 × 9.75 m)</li>
-          <li>One open room past the bath; full kitchen</li>
-          <li>For cities that cap backyard homes at 400 sq ft (37 m²) or less; meets FHFC's 350 sq ft minimum</li>
-        </ul>
-      </div>
-      <div class="model">
-        <div class="n">The Marcos</div>
-        <div class="p">$99,999<span>+ installation</span></div>
-        <ul>
-          <li>1 bed · 1 bath · 407 sq ft (37.8 m²) · 11 × 37 ft (3.35 × 11.28 m) plus a 3 ft (0.91 m) porch</li>
-          <li>Five 8 ft sections: kitchen and entry, wet section, living, bedroom, porch</li>
-          <li>Plan basis: the Freedom Point Type B apartment, so one plan serves both businesses</li>
-        </ul>
-      </div>
-    </div>
-    <p class="small muted" style="margin-top:14px">Installed and permitted in Miami-Dade, impact fees included, a Sidesuites runs about $115,000–150,000 all-in. $999 reserves a place in line and locks the price. Miami-Dade and Broward now; Orlando next.</p>
-
-    <h3 class="h-sub" style="margin-top:72px">Twelve colorways</h3>
-    <p class="small muted" style="margin:8px 0 18px;max-width:65ch">Walls, door, roof and awning each pick from a mid-century palette. The vertical breaks on the exterior are where the sections join; the joint boards hide the seams.</p>
-    <div class="colorways">
-      <figure><div class="frame"><img src="img/ss-drone-blue.webp" width="1440" height="810" alt="Sidesuites with light blue walls, terracotta door, bone white roof and a yellow awning, from above"></div></figure>
-      <figure><div class="frame"><img src="img/ss-door-green.webp" width="1440" height="810" alt="Sidesuites with light green walls and a terracotta front door"></div></figure>
-      <figure><div class="frame"><img src="img/ss-lawn.webp" width="1440" height="810" alt="Sidesuites with terracotta walls and an aqua awning on a lawn"></div></figure>
-      <figure><div class="frame"><img src="img/ss-grill.webp" width="1440" height="810" alt="Sidesuites with white walls and a red awning over the outdoor grill"></div></figure>
-      <figure><div class="frame"><img src="img/ss-drone-white.webp" width="1440" height="810" alt="Sidesuites with white walls, a light blue door, slate blue roof and an aqua awning, from above"></div></figure>
-      <figure><div class="frame"><img src="img/ss-door-mustard.webp" width="1440" height="810" alt="Sidesuites with mustard walls and a light blue front door"></div></figure>
-    </div>
-
-  </div>
-</section>
-
-<!-- ================= SIDESUITES IN PUBLIC ================= -->
-<style>
-.vids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-@media (max-width:900px){.vids{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.vids video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#1d1d1f;display:block}
-.vids figcaption b{display:block;color:#f5f5f7;font-weight:600;font-size:16px;margin-bottom:2px}
-.shots{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:22px;align-items:start}
-@media (max-width:860px){.shots{grid-template-columns:minmax(0,1fr)}}
-.browser{border-radius:14px;overflow:hidden;background:#1d1d1f;border:1px solid #424245}
-.browser .bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid #424245}
-.browser .bar i{width:10px;height:10px;border-radius:50%;background:#424245;display:block}
-.browser .bar span{margin-left:10px;font-size:12.5px;color:#a1a1a6;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.browser img{width:100%;display:block}
-.phone{border-radius:28px;overflow:hidden;border:6px solid #1d1d1f;max-width:300px;margin:0 auto;background:#1d1d1f}
-.phone img{width:100%;display:block}
-.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
-@media (max-width:860px){.strip{grid-template-columns:minmax(0,1fr)}}
-.walk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
-@media (max-width:860px){.walk{grid-template-columns:minmax(0,1fr);gap:24px}}
-.sub-h{margin-top:88px}
-</style>
-<section class="band ink" id="media">
-  <div class="wrap center">
-    <p class="eyebrow accent">Sidesuites · In public</p>
-    <h2 class="h-sec">Sidesuites in public.</h2>
-    <p class="lede" style="margin-top:18px">My Sidesuites social media work, the website and Sidenet.</p>
-  </div>
-
-  <div class="wrap-wide" style="margin-top:56px">
-    <h3 class="h-sub">Launch videos</h3>
-    <p class="small muted" style="margin:8px 0 22px;max-width:65ch">A short-form series for the January–February 2027 launch in Miami-Dade and Broward. Tap each one to play it with sound.</p>
-    <div class="vids">
-      <figure><video src="video/day1.mp4" poster="video/day1.jpg" controls playsinline preload="none"></video><figcaption><b>Day 1</b>Fixing the housing crisis, starting where it's worst: South Florida.</figcaption></figure>
-      <figure><video src="video/part1.mp4" poster="video/part1.jpg" controls playsinline preload="none"></video><figcaption><b>Part 1 · Be the developer</b>You already own the land. Stop growing grass.</figcaption></figure>
-      <figure><video src="video/part2.mp4" poster="video/part2.jpg" controls playsinline preload="none"></video><figcaption><b>Part 2 · Who rents it</b>The renters behind the backyard home.</figcaption></figure>
-      <figure><video src="video/notclose.mp4" poster="video/notclose.jpg" controls playsinline preload="none"></video><figcaption><b>Not that close</b>Keep your family close. Not that close.</figcaption></figure>
-    </div>
-
-
-    <h3 class="h-sub sub-h">sidesuites.com</h3>
-    <p class="small muted" style="margin:8px 0 22px;max-width:65ch">Designed and built by me with AI tools. Live at <a href="https://sidesuites.com">sidesuites.com</a>.</p>
-    <div class="shots">
-      <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>sidesuites.com</span></div><img src="img/web/site-home.webp" width="1400" height="875" alt="sidesuites.com home page: a brown-and-mustard backyard home on a lawn, the price starting at $89,999 and the Check my lot button" loading="lazy"></div><figcaption>Home: the unit, the price, Check my lot.</figcaption></figure>
-      <figure><div class="phone"><img src="img/web/site-home-m.webp" width="780" height="1688" alt="sidesuites.com on a phone" loading="lazy"></div><figcaption class="center">On a phone.</figcaption></figure>
-    </div>
-    <h3 class="h-sub sub-h">Sidenet</h3>
-    <div class="copy" style="margin:12px 0 26px;max-width:68ch">
-      <p>The platform I'm building to connect homeowners with renters, and renters with homeowners. Most people here still don't know what an ADU is, so it works in three steps:</p>
-      <ol style="padding-left:22px;line-height:1.7;margin:10px 0">
-        <li><b>Educate.</b> Show what an ADU is, and prove the demand by showing homeowners they can actually rent one out.</li>
-        <li><b>Qualify.</b> Check whether one fits your lot, with the <a href="https://sidesuites.com/check-my-lot/">Check My Lot</a> tool I built.</li>
-        <li><b>Finance.</b> Today through our partnership with RenoFi. Next, through Web3, which is what I want to build at MIT: capital for real-world assets is close to unlimited.</li>
-      </ol>
-      <p>Sidenet also handles the money. Rent paid inside the unit, through an NFC device I want to build with MIT, goes to a Sidenet rental pool and is split among its holders. In the first test runs the only holder may be the homeowner who took a RenoFi loan to build in the backyard; over time, it opens to other holders.</p>
-      <p>Renters who sign up get $200 off rent every month for the first year. Live at <a href="https://sidesuites.com/sidenet/">sidesuites.com/sidenet</a>.</p>
-      <div class="btnrow"><a class="btn" href="https://sidesuites.com/check-my-lot/">Check a lot</a><a class="btn ghost" href="https://sidesuites.com/sidenet/">Open Sidenet</a></div>
-    </div>
-    <div class="shots">
-      <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>sidesuites.com/sidenet</span></div><img src="img/web/sidenet-home.webp" width="1400" height="875" alt="Sidenet home page: Rent homes in your budget, finally, with Sign up free and Log in buttons above a photo of a backyard home" loading="lazy"></div><figcaption>"Rent homes in your budget, finally."</figcaption></figure>
-      <figure><div class="phone"><img src="img/web/sidenet-m.webp" width="780" height="1688" alt="Sidenet on a phone" loading="lazy"></div><figcaption class="center">On a phone.</figcaption></figure>
-    </div>
-  </div>
-</section>
 
 <!-- ================= CONSTRUCTION SYSTEM DECK ================= -->
 <style>
