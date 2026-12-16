@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Bedroom 3D Walkthrough DD-9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  /* one dark instrument panel floating over the room; warm oak accent taken from the floor */
+  --ink: #101315;
+  --panel: rgba(16, 19, 21, 0.74);
+  --line: rgba(255, 255, 255, 0.15);
+  --text: #f4f0e7;
+  --muted: #b9b3a6;
+  --accent: #d6a86c;
+  --accent-ink: #23190d;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --label: "Barlow Condensed", "Arial Narrow", "Barlow", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #0b0c0d; color: var(--text); font: 400 14px/1.4 var(--body); overflow: hidden; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+#app { position: relative; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#view { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+#view.drag { cursor: grabbing; }
+body.locked #view { cursor: none; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.2) 100%); }
+#cross { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border: 1.5px solid rgba(255,255,255,0.9); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); pointer-events: none; display: none; }
+body.locked #cross { display: block; }
+
+.panel { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#title { left: 16px; top: 16px; padding: 12px 16px 12px; max-width: min(360px, calc(100% - 32px)); }
+#title .brand { font: 600 12px/1 var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+#title h1 { margin: 5px 0 2px; font: 600 26px/1.05 var(--label); letter-spacing: 0.01em; text-wrap: balance; }
+#title .sub { margin: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+#title .here { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+#title .here b { color: var(--text); font-weight: 600; }
+
+#side { right: 16px; top: 16px; width: min(330px, 40vw); padding: 8px; }
+#plan { display: block; width: 100%; border-radius: 6px; cursor: pointer; background: #1b1f22; }
+#side .cap { display: flex; justify-content: space-between; gap: 8px; margin: 6px 2px 0; font: 500 11px/1.2 var(--label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+#legend { margin: 8px 2px 2px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 12px; color: var(--muted); }
+#legend span { display: inline-flex; align-items: center; gap: 6px; }
+#legend i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); border: 1.5px solid #fff; }
+#legend p { margin: 2px 0 0; flex-basis: 100%; }
+
+#bar { left: 16px; right: 16px; bottom: 16px; width: fit-content; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; padding: 8px 10px; }
+.grp { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.grp + .grp { padding-left: 14px; border-left: 1px solid var(--line); }
+button { font: 500 13.5px/1 var(--body); color: var(--text); background: rgba(255,255,255,0.07); border: 1px solid var(--line); border-radius: 7px; padding: 9px 12px; cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+button:hover { background: rgba(255,255,255,0.15); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+#rooms button.here { border-color: var(--accent); color: var(--accent); }
+
+#help { left: 16px; bottom: 84px; padding: 11px 14px; max-width: 300px; font-size: 13px; color: var(--muted); }
+#help ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+#help b { color: var(--text); font-weight: 600; }
+#tip, #flash { position: absolute; pointer-events: none; padding: 6px 10px; border-radius: 6px; background: rgba(16,19,21,0.9); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
+#tip { left: 0; top: 0; }
+#flash { left: 50%; top: 20%; transform: translateX(-50%); }
+
+#markers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.mk { position: absolute; left: 0; top: 0; --c: #2fbf71; will-change: transform; }
+.mk.sw { --c: #4c9aff; } .mk.lt { --c: #f2a900; } .mk.sm { --c: #ff6b57; } .mk.pn { --c: #a78bfa; }
+.mk i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+.mk span { position: absolute; left: 12px; top: -11px; padding: 3px 7px; border-radius: 5px; background: rgba(16,19,21,0.86); border: 1px solid var(--line); font: 500 12px/1.3 var(--body); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mk.far span { display: none; }
+.mk.occ i { background: transparent; border-color: var(--c); opacity: 0.75; box-shadow: none; }
+
+#stick { position: absolute; left: 18px; bottom: 96px; width: 112px; height: 112px; border-radius: 50%; background: rgba(16,19,21,0.45); border: 1px solid var(--line); touch-action: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,0.75); pointer-events: none; }
+
+#load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: #0b0c0d; transition: opacity 0.6s; }
+#load.done { opacity: 0; pointer-events: none; }
+#load p { margin: 0; max-width: 80vw; text-align: center; font: 500 13px/1.5 var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+#load .track { width: 220px; height: 3px; background: rgba(255,255,255,0.14); border-radius: 2px; overflow: hidden; }
+#loadbar { height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0.03); transition: transform 0.25s; }
+
+@media (max-width: 760px) {
+  #title { padding: 9px 12px; left: 10px; top: 10px; max-width: 46vw; }
+  #title h1 { font-size: 20px; }
+  #title .sub { font-size: 12px; }
+  #side { right: 10px; top: 10px; width: 46vw; padding: 6px; }
+  #side .cap { display: none; }
+  #bar { left: 10px; right: 10px; bottom: 10px; gap: 6px 8px; padding: 6px; }
+  .grp + .grp { padding-left: 0; border-left: 0; }
+  button { padding: 8px 9px; font-size: 13px; }
+  #help { left: 10px; bottom: auto; top: 128px; max-width: 46vw; font-size: 12px; }
+  #stick { bottom: 132px; left: 12px; }
+}
+@media (pointer: coarse) and (min-width: 761px) { #help { bottom: 224px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="view" tabindex="0" aria-label="Walkthrough of the unit. Drag to look, click where you want to go to walk there."></canvas>
+  <div id="vig"></div>
+  <div id="cross"></div>
+  <div id="markers" hidden></div>
+
+  <header id="title" class="panel">
+    <div class="brand">Sailed Homes · DD-9</div>
+    <h1 id="unit">One-Bedroom</h1>
+    <p class="sub" id="sub">11'-0&quot; × 37'-0&quot; interior · 407 SF</p>
+    <p class="here">You are in the <b id="room">kitchen</b></p>
+  </header>
+
+  <aside id="side" class="panel">
+    <canvas id="plan" aria-label="Plan of the unit. Click a spot to walk there."></canvas>
+    <div class="cap"><span>Plan · Side B at top</span><span>Click to walk</span></div>
+    <div id="legend" hidden>
+      <span style="--c:#2fbf71"><i></i>Outlet</span>
+      <span style="--c:#4c9aff"><i></i>Switch</span>
+      <span style="--c:#f2a900"><i></i>Light</span>
+      <span style="--c:#ff6b57"><i></i>Smoke alarm</span>
+      <span style="--c:#a78bfa"><i></i>Panel, thermostat</span>
+      <p>Heights are to the center of the box, above the finished floor. Hollow rings are behind a wall.</p>
+    </div>
+  </aside>
+
+  <div id="help" class="panel">
+    <ul>
+      <li><b>Drag</b> to look around.</li>
+      <li><b>Click where you want to go</b> to walk there, or use the arrow keys or W A S D.</li>
+      <li><b>Click a door</b> to open or close it.</li>
+    </ul>
+  </div>
+
+  <div id="stick" hidden><div id="knob"></div></div>
+
+  <nav id="bar" class="panel" aria-label="Walkthrough controls">
+    <div class="grp" id="rooms"></div>
+    <div class="grp">
+      <button type="button" id="bTour" aria-pressed="false">Guided tour</button>
+    </div>
+    <div class="grp">
+      <button type="button" id="bDay" aria-pressed="true">Daylight</button>
+      <button type="button" id="bLights" aria-pressed="true">Lights</button>
+      <button type="button" id="bElec" aria-pressed="false">Outlets and switches</button>
+    </div>
+    <div class="grp">
+      <button type="button" id="bLook" aria-pressed="false">Mouse look</button>
+      <button type="button" id="bFull">Full screen</button>
+      <button type="button" id="bHelp" aria-pressed="true">Controls</button>
+    </div>
+  </nav>
+
+  <div id="tip" hidden></div>
+  <div id="flash" hidden></div>
+
+  <div id="load">
+    <p id="loadmsg">Sailed Homes · One-Bedroom</p>
+    <div class="track"><div id="loadbar"></div></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
