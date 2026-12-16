@@ -8,8 +8,15 @@
   var C = G.core, A = IguanaArt, ART = G.art, NET = G.kind === 'net', W = C.W, H = C.H, STEP_MS = 1000 / C.FPS;
   var $ = function (q, el) { return (el || document).querySelector(q); }, $$ = function (q, el) { return Array.prototype.slice.call((el || document).querySelectorAll(q)); };
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-  var api = window.SSTeam && SSTeam.configured() ? SSTeam : null;
   var params = new URLSearchParams(location.search), FINAL = params.get('final'), FINAL_SEED = Number(params.get('seed')) >>> 0;
+  // ?embed: a play-only copy for other pages (the portfolio): no sign-up, no leaderboard, nothing sent anywhere.
+  var EMBED = params.has('embed') || document.documentElement.hasAttribute('data-embed');
+  var api = !EMBED && window.SSTeam && SSTeam.configured() ? SSTeam : null;
+  if (EMBED) {
+    document.documentElement.classList.add('embed');
+    $$('[data-embed-text]').forEach(function (el) { el.innerHTML = el.getAttribute('data-embed-text'); });
+    $$('a').forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+  }
 
   var canvas = $('#field'), ctx = canvas.getContext('2d'), stage = $('#stage'), scale = 1, dpr = 1;
   var token = store.get('iguana-token'), player = null, contest = 'open';
@@ -192,6 +199,7 @@
     }
     if (!round) {
       var lb = Number(store.get('iguana-practice-best') || 0); if (res.score > lb) store.set('iguana-practice-best', String(res.score));
+      if (EMBED) return over(mine, { html: 'Want to play for real? Sign up at <a href="https://sidesuites.com/iguanas/" target="_blank" rel="noopener">sidesuites.com/iguanas</a> for a chance at a free Sidesuite.', cls: '' });
       return over(mine, { text: practiceNote || (player || !api ? 'Practice round.' : 'Practice round. Sign up and play one round to enter the drawing.'), cls: '' });
     }
     setBusy(true);
@@ -220,7 +228,7 @@
     if (x.boss) bits.push('beat the boss'); if (x.coconut) bits.push('gold coconut'); if (x.maxStreak >= 5) bits.push('best combo ' + x.maxStreak);
     if (!NET) bits.push(x.hits >= C.HEARTS ? 'out of hearts at 0:' + ('0' + Math.floor(x.ticks / C.FPS)).slice(-2) : 'made it to the end');
     $('[data-score]').textContent = r.score; $('[data-detail]').textContent = bits.join(' · ');
-    var s = $('[data-status]'); s.textContent = status.text; s.className = 'status ' + (status.cls || '');
+    var s = $('[data-status]'); if (status.html) s.innerHTML = status.html; else s.textContent = status.text; s.className = 'status ' + (status.cls || '');
     sim = C.create(rand()); show('overScreen'); paintAccount();
     setTimeout(function () { var b = $('#overScreen [data-play]'); if (b && !document.querySelector('dialog[open]')) b.focus({ preventScroll: true }); }, 50);
   }
@@ -289,7 +297,7 @@
     return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
   }
   $('[data-share]').addEventListener('click', function () {
-    var score = last ? last.score : 0, text = 'I scored ' + score + ' catching iguanas in ' + G.name + '. The best round wins a free Sidesuite.', url = location.origin === 'https://sidesuites.com' ? location.href.split(/[?#]/)[0] : 'https://sidesuites.com/iguanas/';
+    var score = last ? last.score : 0, text = 'I scored ' + score + ' catching iguanas in ' + G.name + '. Play one round to enter the drawing for a free Sidesuite.', url = location.origin === 'https://sidesuites.com' ? location.href.split(/[?#]/)[0] : 'https://sidesuites.com/iguanas/';
     shareCard(score).then(function (blob) {
       var file = blob && window.File ? new File([blob], 'iguanas-' + score + '.png', { type: 'image/png' }) : null;
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text + ' ' + url });

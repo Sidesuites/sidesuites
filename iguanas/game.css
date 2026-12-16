@@ -26,6 +26,12 @@ button{font:inherit;cursor:pointer}
   .only-sm{display:none!important}
 }
 
+/* ?embed (the portfolio): how-to | yard, no leaderboard or sign-up */
+.embed .side-r,.embed [data-open-board],.embed [data-signin],.embed [data-daily],.embed [data-who]{display:none!important}
+@media (min-width:900px) and (min-height:560px){
+  .embed .app{grid-template-columns:minmax(240px,380px) auto;justify-content:center}
+}
+
 .logo img{height:22px;filter:brightness(0) invert(1) sepia(.3)}
 .side-l h1{font-size:clamp(34px,3.4vw,52px)}
 .lede{color:var(--cream);margin:0;font-size:17px}
@@ -48,6 +54,7 @@ button{font:inherit;cursor:pointer}
 .big-score{font:600 76px/1 var(--serif);margin:4px 0!important;font-variant-numeric:tabular-nums}
 .detail{color:#5B4C3D;font-size:14px}
 .status{font-size:15px;font-weight:600;padding:8px 10px;border-radius:10px;background:#F1E6C8}
+.status a{color:inherit}
 .status.good{background:#DCEFD2;color:#1D5A35}
 .status.warn{background:#F8E0C9;color:#8A3A18}
 .who{font-size:14px;color:#5B4C3D}
