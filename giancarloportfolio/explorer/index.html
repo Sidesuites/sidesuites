@@ -1,7 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Single-Standing Unit Explorer</title>
-<meta name="claude:search" content="An interactive 3D model and cost table for the Sailed Homes single-standing units. Rotate, explode or walk inside the model, click a part to see its cost line, edit quantities and prices, and download the workbook. The Colors button opens a second view of the One-bedroom standing in a backyard, where you walk around it and change the colors of the walls, door, roof and awning. Light page with a 3D pane beside a spreadsheet-like table; also called a unit configurator or cost explorer.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a 3D model pane on the left and a spreadsheet-like cost table on the right; they stack at phone width. */
@@ -717,7 +715,7 @@ function persist() {
 function setStatus(t, cls) { const s = $('status'); s.textContent = t; s.className = 'status ' + (cls || ''); }
 async function connectStore() {
   try {
-    db = window.claude && window.claude.use ? await window.claude.use('db') : null;
+    db = null;
   } catch (e) { db = null; }
   if (!db) { setStatus('Edits kept in this browser', 'warn'); return; }
   docRef = db.doc('state/edits-dd11');
@@ -739,8 +737,7 @@ function patchCell(xml, addr, value) {
   return xml.replace(re, `<c r="${addr}"${attrs}><v>${value}</v></c>`);
 }
 async function downloadExcel() {
-  const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-  if (!dl) { toast('Downloads are not available in this view — open the artifact in claude.ai to save the workbook.'); return; }
+  const dl = { save: async ({ filename, data }) => { const u = URL.createObjectURL(data); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } };
   const btn = $('dl'); btn.disabled = true;
   try {
     const zip = await JSZip.loadAsync(b64ToBytes(DATA.xlsx.b64));
