@@ -80,6 +80,8 @@ nav.top li a:hover{opacity:1;text-decoration:none;color:var(--accent)}
 .hero{padding-block:88px 0;text-align:center}
 .hero .me{width:132px;height:132px;border-radius:50%;object-fit:cover;margin:0 auto 22px;display:block;box-shadow:var(--shadow)}
 .hero .lede{margin:22px auto 0}
+.hero-contact{list-style:none;padding:0;margin:14px auto 26px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;font-size:15px;color:var(--muted)}
+.hero-contact li{white-space:nowrap}
 .hero .owner{margin:18px auto 0;max-width:46ch;font-weight:600;font-size:17px}
 .hero .cta{margin-top:26px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap;font-size:19px}
 .hero .cta a::after{content:" \203A";font-size:1.1em}
@@ -277,6 +279,12 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
   <div class="wrap">
     <img class="me" src="img/giancarlo.jpg" width="320" height="320" alt="Giancarlo Arguello Mainardi">
     <p class="eyebrow">Portfolio &nbsp;·&nbsp; Co-Founder &amp; COO, Sailed Homes &nbsp;·&nbsp; Co-Founder, Sidesuites</p>
+    <ul class="hero-contact">
+      <li><a href="mailto:giancarloarguello@gmail.com">giancarloarguello@gmail.com</a></li>
+      <li>Sailed Homes: <a href="mailto:contact@sailedhomes.com">contact@sailedhomes.com</a></li>
+      <li>Sidesuites: <a href="mailto:contact@sidesuites.com">contact@sidesuites.com</a></li>
+      <li>Miami, Florida</li>
+    </ul>
     <h1 class="h-hero">Giancarlo Arguello Mainardi</h1>
     <p class="lede" style="max-width:54ch">I was born in Texas and grew up in Honduras, where both sides of my family ran businesses. My mother's side is Italian and Swiss; my father's is Cuban and Nicaraguan. I work in Spanish and English, and I carry a habit from each place: the European insistence on doing things cleanly, the American instinct to outwork the problem, and the Latin American knowledge of what it means to have nothing.</p>
     <p class="owner">Everything on this page my father and I built together. I handled, directed or managed every part of it, much of it is still in progress, and I did it with the help of the AI tools available today.</p>
@@ -338,8 +346,8 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
 </section>
 
 <section class="band" id="about">
-  <div class="wrap-wide">
-    <div class="about">
+  <div class="wrap">
+    <div class="about" style="grid-template-columns:minmax(0,1fr)">
       <div>
         <p class="eyebrow accent">About</p>
         <h2 class="h-sec">Giancarlo Arguello Mainardi</h2>
@@ -349,17 +357,6 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
           <p>Sailed Homes grew out of my dad's passion for affordable housing, which he carried through his family's venture. When I graduated, I wanted to build something with him, the way he once built with his own family. He said yes. I wanted to help him, I wanted him to help me, and I knew we would make an incredible partnership.</p>
         </div>
       </div>
-      <div>
-        <h3 class="h-min">Reach me</h3>
-        <div class="contact">
-          <div><span>Email</span><br><code>giancarloarguello@gmail.com</code></div>
-          <div><span>Sailed Homes</span><br><a href="https://sailedhomes.com">sailedhomes.com</a> &nbsp;·&nbsp; <code>contact@sailedhomes.com</code></div>
-          <div><span>Sidesuites</span><br><a href="https://sidesuites.com">sidesuites.com</a> &nbsp;·&nbsp; <code>contact@sidesuites.com</code></div>
-          <div><span>Base</span><br>Miami, Florida</div>
-        </div>
-        <h3 class="h-min" style="margin-top:28px">Source documents</h3>
-        <p class="small muted" style="margin-top:8px">Sailed Homes Feasibility Report · Sailed Homes ADU Feasibility Study (Industrializing the Backyard) · Protocol white paper v3 · Sailed Homes System Approvals · Kapsul Load Test Report, Oct 29, 2025 · All State Engineering sealed load test report, Feb 25, 2026 · ANSYS Simulation Report, July 14, 2023 · Single-Standing One-Bedroom Plan Set DD-6 V2 and Render Brief, Nov 7, 2026 · FHFC applications and credit underwriting correspondence, 2025–26 · sidesuites.com.</p>
-      </div>
     </div>
   </div>
 </section>
@@ -368,22 +365,22 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
   <div class="wrap center">
     <p class="eyebrow accent">Research direction</p>
     <h2 class="h-sec">What the Media Lab adds to the loop.</h2>
-    <p class="lede" style="margin-top:18px">Each layer has a home at MIT. The research engine sits above all three and instruments them.</p>
+    <p class="lede" style="margin-top:18px">Three groups at MIT, one for each part of what I'm building: the city, the money and the structure.</p>
   </div>
   <div class="wrap-wide" style="margin-top:44px">
     <div class="labs">
       <div class="lab">
-        <div class="k">Home base · Layer 3</div>
+        <div class="k">My home lab · the city</div>
         <div class="t">City Science</div>
         <div class="d">High-density, dynamic urban living and the macro narrative of city transformation. The FHFC projects and the first Sidesuites backyards become instrumented testbeds: occupancy, energy and cost data from real buildings feeding the next unit design.</div>
       </div>
       <div class="lab">
-        <div class="k">Protocol rigor · Layer 2</div>
+        <div class="k">The money</div>
         <div class="t">Digital Currency Initiative</div>
         <div class="d">Institutional scrutiny of the trustless yield engine: pool mechanics under vacancy, the yield floor, the Reg CF / Reg S rail and whether a micro-mortgage can be made both compliant and liquid.</div>
       </div>
       <div class="lab">
-        <div class="k">Structural rigor · Layer 1</div>
+        <div class="k">The structure</div>
         <div class="t">Digital Structures / CEE</div>
         <div class="d">Formwork as a designed structural object: optimizing the arch panel, the foam layer and the envelope around it together, and turning the destructive and sealed tests into validated models.</div>
       </div>
@@ -394,7 +391,7 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
   <details class="more"><summary>The protocol, in development: rent in, yield out ›</summary>
 
   <div class="wrap center">
-    <p class="eyebrow accent">Layer 2 · Software &amp; protocol</p>
+    <p class="eyebrow accent">Software &amp; protocol</p>
     <h2 class="h-sec">Rent in. Yield out. Reorder on the same event.</h2>
     <p class="lede" style="margin-top:18px">The Sidesuites Protocol bridges Web2 rent collection to Web3 settlement on Base, with USDC as the only unit of account. It is a security token, not a utility token.</p>
   </div>
@@ -1057,7 +1054,13 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
 
 <!-- ================= RESEARCH AT MIT ================= -->
 
-<!-- ================= ABOUT ================= -->
+
+<section class="band tight" id="sources">
+  <div class="wrap">
+    <h3 class="h-min">Source documents</h3>
+    <p class="small muted" style="margin-top:8px;max-width:none">Sailed Homes Feasibility Report · Sailed Homes ADU Feasibility Study (Industrializing the Backyard) · Protocol white paper v3 · Sailed Homes System Approvals · Kapsul Load Test Report, Oct 29, 2025 · All State Engineering sealed load test report, Feb 25, 2026 · ANSYS Simulation Report, July 14, 2023 · Single-Standing One-Bedroom Plan Set DD-6 V2 and Render Brief, Nov 7, 2026 · FHFC applications and credit underwriting correspondence, 2025–26 · sidesuites.com.</p>
+  </div>
+</section>
 
 </main>
 <footer>
