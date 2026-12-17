@@ -315,31 +315,31 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
   </div>
 </section>
 
-<section class="band alt" id="books">
-<style>.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px;margin-top:16px}.books figure{min-width:0}.books img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:var(--shadow);background:var(--bg-alt)}.books figcaption{font-size:13px;margin-top:8px;line-height:1.35}.books figcaption b{display:block;color:var(--fg);font-weight:600}.shelf{margin-top:44px}</style>
+<!-- ================= WHAT I'M BUILDING ================= -->
+<style>
+.intro{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:56px;align-items:center}
+.intro .copy p + p{margin-top:14px}
+.intro figure{max-width:340px;margin:0 auto;width:100%}
+.intro video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:20px;background:#1d1d1f;display:block;box-shadow:var(--shadow)}
+@media (max-width:860px){.intro{grid-template-columns:minmax(0,1fr);gap:32px}.intro figure{max-width:300px}}
+</style>
+<section class="band alt" id="building">
   <div class="wrap-wide">
-    <h3 class="h-sub">What I've been reading</h3>
-    <p class="small muted" style="margin-top:8px;max-width:65ch">The books behind this application: why smart cities, why the protocol, and why the Media Lab.</p>
-    <div class="shelf"><h4 class="h-min">Cities and urban science</h4><p class="small muted" style="margin-top:4px">The questions City Science asks: how cities sense, govern and rebuild themselves.</p><div class="books">
-      <figure><img src="img/books/dream-states.jpg" alt="Cover of Dream States by John Lorinc" loading="lazy"><figcaption><b>Dream States</b>John Lorinc</figcaption></figure>
-      <figure><img src="img/books/inside-smart-cities.jpg" alt="Cover of Inside Smart Cities by Karvonen, Cugurullo, Caprotti" loading="lazy"><figcaption><b>Inside Smart Cities</b>Karvonen, Cugurullo, Caprotti</figcaption></figure>
-      <figure><img src="img/books/urban-code.jpg" alt="Cover of Urban Code by Mikoleit, Pürckhauer" loading="lazy"><figcaption><b>Urban Code</b>Mikoleit, Pürckhauer</figcaption></figure>
-    </div></div>
-    <div class="shelf"><h4 class="h-min">Protocols, tokens and the network</h4><p class="small muted" style="margin-top:4px">Why the financing layer is a protocol, and what it takes to make it lawful.</p><div class="books">
-      <figure><img src="img/books/network-state.jpg" alt="Cover of The Network State by Balaji Srinivasan" loading="lazy"><figcaption><b>The Network State</b>Balaji Srinivasan</figcaption></figure>
-      <figure><img src="img/books/sovereign.jpg" alt="Cover of The Sovereign Individual by Davidson, Rees-Mogg" loading="lazy"><figcaption><b>The Sovereign Individual</b>Davidson, Rees-Mogg</figcaption></figure>
-      <figure><img src="img/books/token-economy.jpg" alt="Cover of Token Economy by Shermin Voshmgir" loading="lazy"><figcaption><b>Token Economy</b>Shermin Voshmgir</figcaption></figure>
-      <figure><img src="img/books/web3.jpg" alt="Cover of Web3 by Alex Tapscott" loading="lazy"><figcaption><b>Web3</b>Alex Tapscott</figcaption></figure>
-      <figure><img src="img/books/mastering-web3.jpg" alt="Cover of Mastering Web3 & Crypto by Nitin Kumar" loading="lazy"><figcaption><b>Mastering Web3 & Crypto</b>Nitin Kumar</figcaption></figure>
-      <figure><img src="img/books/bitcoins-blockchains.jpg" alt="Cover of The Basics of Bitcoins and Blockchains by Antony Lewis" loading="lazy"><figcaption><b>The Basics of Bitcoins and Blockchains</b>Antony Lewis</figcaption></figure>
-      <figure><img src="img/books/algorand.jpg" alt="Cover of Algorand Simplified by Bailey Barney" loading="lazy"><figcaption><b>Algorand Simplified</b>Bailey Barney</figcaption></figure>
-      <figure><img src="img/books/blockchains-law.jpg" alt="Cover of Blockchains, Smart Contracts, and the Law by Steven A. Wright" loading="lazy"><figcaption><b>Blockchains, Smart Contracts, and the Law</b>Steven A. Wright</figcaption></figure>
-    </div></div>
-    <div class="shelf"><h4 class="h-min">Learning how to learn</h4><p class="small muted" style="margin-top:4px">How I get through all of it while running the companies.</p><div class="books">
-      <figure><img src="img/books/speed-reading.jpg" alt="Cover of Speed Reading by Kam Knight" loading="lazy"><figcaption><b>Speed Reading</b>Kam Knight</figcaption></figure>
-      <figure><img src="img/books/80-20.jpg" alt="Cover of The 80-20 Learner by Peter Hollins" loading="lazy"><figcaption><b>The 80-20 Learner</b>Peter Hollins</figcaption></figure>
-      <figure><img src="img/books/learn-einstein.jpg" alt="Cover of Learn Like Einstein by Peter Hollins" loading="lazy"><figcaption><b>Learn Like Einstein</b>Peter Hollins</figcaption></figure>
-    </div></div>
+    <div class="intro">
+      <div>
+        <p class="eyebrow accent">What I'm building</p>
+        <h2 class="h-sec">Prefab, answered in concrete.</h2>
+        <div class="copy" style="margin-top:18px">
+          <p>Prefab housing keeps failing on three things: the stigma that it's disposable, demand too uneven to keep a factory running, and logistics. Our answer is the Kapsul, permanent finished formwork made in our factory and filled with concrete on site, so every home becomes a monolithic tunnel-form structure. That makes it one of the most rigid systems in construction, built to stand up to hurricanes, floods and fire, and stackable.</p>
+          <p>The same system builds backyard homes and single-family through Sidesuites, and multifamily, student housing, schools and hospitals through Sailed Homes, so no single market can idle the line. Each production line makes up to 2,000 units a year with a small crew, and the units are light enough to ride in a pickup truck. That lets us run small, decentralized factories near the need instead of one giant plant far from it.</p>
+          <p>What I want to research next is how much more rigid our composite wall is than conventional tunnel form. I also want to make the unit smart, from tenants paying rent with a tap on an NFC point to each unit's rents and sales helping fund the next ones. And I want to work out where the factories should go, the basis of America HIRES, my proposal to the U.S. International Development Finance Corporation. Construction depends on immigrant workers more than almost any other U.S. industry, so the question is, what if they could work for the U.S. from home?</p>
+        </div>
+      </div>
+      <figure id="assemble" style="scroll-margin-top:80px">
+        <video src="video/walkthrough.mp4" poster="video/walkthrough.jpg" controls playsinline preload="none"></video>
+        <figcaption>The model unit for the Fannie Lou Hamer Commons project. My dad and I assembled it ourselves; the furniture was built by our neighbors at Build Out Co.</figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 
@@ -784,11 +784,6 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
     <p class="lede" style="margin-top:18px">Each production line has a maximum capacity of 2,000 units a year. We have two: one is up and running, and the second machine is being worked on.</p>
   </div>
   <div class="wrap-wide" style="margin-top:48px">
-    <figure id="assemble" style="margin:0 auto;max-width:420px;scroll-margin-top:80px">
-      <video src="video/walkthrough.mp4" poster="video/walkthrough.jpg" controls playsinline preload="none" style="width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:20px;background:#1d1d1f;display:block"></video>
-      <figcaption>The model unit for the Fannie Lou Hamer Commons project. My dad and I assembled it ourselves; the furniture was built by our neighbors at Build Out Co.</figcaption>
-    </figure>
-
     <figure style="margin:72px auto 0;max-width:560px">
       <div class="frame"><img src="img/factory-kapsul.jpg" width="1200" height="1600" alt="A bare corrugated steel Kapsul with a plywood floor on the factory floor, a second Kapsul behind it and the panel-forming line at left" loading="lazy" style="aspect-ratio:3/4;object-fit:cover"></div><figcaption>A bare Kapsul with its floor deck, on the factory floor. The panel line is at left.</figcaption>
     </figure>
@@ -1014,6 +1009,34 @@ model-viewer{width:100%;height:100%;display:block;--poster-color:transparent}
 
 <!-- ================= RESEARCH AT MIT ================= -->
 
+
+<section class="band alt" id="books">
+<style>.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px;margin-top:16px}.books figure{min-width:0}.books img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:var(--shadow);background:var(--bg-alt)}.books figcaption{font-size:13px;margin-top:8px;line-height:1.35}.books figcaption b{display:block;color:var(--fg);font-weight:600}.shelf{margin-top:44px}</style>
+  <div class="wrap-wide">
+    <h3 class="h-sub">What I've been reading</h3>
+    <p class="small muted" style="margin-top:8px;max-width:65ch">The books behind this application: why smart cities, why the protocol, and why the Media Lab.</p>
+    <div class="shelf"><h4 class="h-min">Cities and urban science</h4><p class="small muted" style="margin-top:4px">The questions City Science asks: how cities sense, govern and rebuild themselves.</p><div class="books">
+      <figure><img src="img/books/dream-states.jpg" alt="Cover of Dream States by John Lorinc" loading="lazy"><figcaption><b>Dream States</b>John Lorinc</figcaption></figure>
+      <figure><img src="img/books/inside-smart-cities.jpg" alt="Cover of Inside Smart Cities by Karvonen, Cugurullo, Caprotti" loading="lazy"><figcaption><b>Inside Smart Cities</b>Karvonen, Cugurullo, Caprotti</figcaption></figure>
+      <figure><img src="img/books/urban-code.jpg" alt="Cover of Urban Code by Mikoleit, Pürckhauer" loading="lazy"><figcaption><b>Urban Code</b>Mikoleit, Pürckhauer</figcaption></figure>
+    </div></div>
+    <div class="shelf"><h4 class="h-min">Protocols, tokens and the network</h4><p class="small muted" style="margin-top:4px">Why the financing layer is a protocol, and what it takes to make it lawful.</p><div class="books">
+      <figure><img src="img/books/network-state.jpg" alt="Cover of The Network State by Balaji Srinivasan" loading="lazy"><figcaption><b>The Network State</b>Balaji Srinivasan</figcaption></figure>
+      <figure><img src="img/books/sovereign.jpg" alt="Cover of The Sovereign Individual by Davidson, Rees-Mogg" loading="lazy"><figcaption><b>The Sovereign Individual</b>Davidson, Rees-Mogg</figcaption></figure>
+      <figure><img src="img/books/token-economy.jpg" alt="Cover of Token Economy by Shermin Voshmgir" loading="lazy"><figcaption><b>Token Economy</b>Shermin Voshmgir</figcaption></figure>
+      <figure><img src="img/books/web3.jpg" alt="Cover of Web3 by Alex Tapscott" loading="lazy"><figcaption><b>Web3</b>Alex Tapscott</figcaption></figure>
+      <figure><img src="img/books/mastering-web3.jpg" alt="Cover of Mastering Web3 & Crypto by Nitin Kumar" loading="lazy"><figcaption><b>Mastering Web3 & Crypto</b>Nitin Kumar</figcaption></figure>
+      <figure><img src="img/books/bitcoins-blockchains.jpg" alt="Cover of The Basics of Bitcoins and Blockchains by Antony Lewis" loading="lazy"><figcaption><b>The Basics of Bitcoins and Blockchains</b>Antony Lewis</figcaption></figure>
+      <figure><img src="img/books/algorand.jpg" alt="Cover of Algorand Simplified by Bailey Barney" loading="lazy"><figcaption><b>Algorand Simplified</b>Bailey Barney</figcaption></figure>
+      <figure><img src="img/books/blockchains-law.jpg" alt="Cover of Blockchains, Smart Contracts, and the Law by Steven A. Wright" loading="lazy"><figcaption><b>Blockchains, Smart Contracts, and the Law</b>Steven A. Wright</figcaption></figure>
+    </div></div>
+    <div class="shelf"><h4 class="h-min">Learning how to learn</h4><p class="small muted" style="margin-top:4px">How I get through all of it while running the companies.</p><div class="books">
+      <figure><img src="img/books/speed-reading.jpg" alt="Cover of Speed Reading by Kam Knight" loading="lazy"><figcaption><b>Speed Reading</b>Kam Knight</figcaption></figure>
+      <figure><img src="img/books/80-20.jpg" alt="Cover of The 80-20 Learner by Peter Hollins" loading="lazy"><figcaption><b>The 80-20 Learner</b>Peter Hollins</figcaption></figure>
+      <figure><img src="img/books/learn-einstein.jpg" alt="Cover of Learn Like Einstein by Peter Hollins" loading="lazy"><figcaption><b>Learn Like Einstein</b>Peter Hollins</figcaption></figure>
+    </div></div>
+  </div>
+</section>
 
 <section class="band tight" id="sources">
   <div class="wrap">
