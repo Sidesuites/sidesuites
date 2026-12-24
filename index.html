@@ -37,7 +37,7 @@
   "logo": "https://sidesuites.com/img/apple-touch-icon.png",
   "image": "https://sidesuites.com/img/sidesuites-og-cw.jpg",
   "slogan": "Neighbors with benefits.",
-  "description": "Sidesuites builds mid-century modern backyard homes from $89,999, finished with appliances included, 15 weeks from order to installed: The Cesar, a 352 sq ft studio, at $89,999, and The Marcos, a 407 sq ft home with 1 bedroom, 1 bath and a full kitchen, at $99,999. Building in Miami-Dade and Broward counties, Florida.",
+  "description": "Sidesuites builds mid-century modern backyard homes from $89,999, finished with appliances included, an estimated 15 weeks from order to installed: The Cesar, a 352 sq ft studio, at $89,999, and The Marcos, a 407 sq ft home with 1 bedroom, 1 bath and a full kitchen, at $99,999. Building in Miami-Dade and Broward counties, Florida.",
   "email": "contact@sidesuites.com",
   "address": {
     "@type": "PostalAddress",
@@ -603,6 +603,9 @@ html:not(.js) .furn-btn{display:none}
 .model-body{display:flex;align-items:flex-end;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap}
 .model h3{font-family:var(--font-display);font-weight:400;font-size:clamp(1.75rem,1.4rem + 1vw,2.25rem);line-height:1.05;letter-spacing:-.015em}
 .model-size{margin-top:.4rem;font:500 .9375rem/1.3 var(--font);color:var(--text-2);font-variant-numeric:tabular-nums}
+.price-extra{font:500 .875rem/1.35 var(--font);letter-spacing:0;color:var(--text-2)}
+.unit-cost,.model-cost{display:grid;gap:.35rem;justify-items:start}
+@media (max-width:479.98px){.model-cost{flex-basis:100%}}
 .model-price{font-family:var(--font-display);font-weight:400;font-size:clamp(2.15rem,1.5rem + 1.9vw,3.1rem);letter-spacing:-.025em;line-height:1;font-variant-numeric:lining-nums;color:var(--ink);white-space:nowrap;font-synthesis:none}
 @media (forced-colors:active){.model-photo{outline:1px solid CanvasText}}
 @media (max-width:899.98px){.equation{grid-template-columns:minmax(0,1fr);gap:.5rem}.eq{min-height:0}.op{font-size:2.25rem;padding:.1rem 0}}
@@ -804,10 +807,11 @@ html:not(.js) .furn-btn{display:none}
           <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
           <p class="hero-price"><span class="price-line"><span class="price-from" data-i18n="price_from">Starting at</span> <span class="price-big">$89,999</span></span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
           <div class="hero-aud hero-own" id="heroOwn">
-            <p class="hero-q" data-i18n="q_owner">Are you a homeowner? See if your property qualifies.</p>
+            <p class="hero-q" data-i18n="q_owner">Are you a homeowner in <span class="nobr">Miami-Dade</span> or Broward? See if your property qualifies.</p>
             <div class="hero-ctas">
               <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
             </div>
+            <p class="hero-note" data-i18n="lot_note">Instant estimate. Then send us your address and we confirm it with a site plan within 48 hours.</p>
           </div>
           <div class="hero-aud hero-rent" id="heroRent">
             <p class="hero-q" data-i18n="q_renter">Are you a renter? Find a home in your budget.</p>
@@ -827,7 +831,7 @@ html:not(.js) .furn-btn{display:none}
       <h2 class="sr-only" id="proofTitle" data-i18n="proof_h">At a glance</h2>
       <ul class="proof-list">
         <li><span class="pchip c-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9.4 21 6.8v2.1L3 11.5z"/><path d="M5.3 11.1V20h13.4V9"/><path d="M10 20v-4.8h4V20"/></svg></span><span><b data-i18n="pf1_b">1&nbsp;bed · 1&nbsp;bath</b><span class="ps" data-i18n="pf1_s">The&nbsp;Marcos. Full&nbsp;kitchen.</span></span></li>
-        <li><span class="pchip c-yellow" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2.1"/></svg></span><span><b data-i18n="fact4_b">15 weeks</b><span class="ps" data-i18n="pf2_s">Order to installed</span></span></li>
+        <li><span class="pchip c-yellow" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2.1"/></svg></span><span><b data-i18n="fact4_b">About 15&nbsp;weeks</b><span class="ps" data-i18n="pf2_s">Estimate, order to installed</span></span></li>
         <li><span class="pchip c-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3"/><path d="M4.4 4.3v4.1h4.1"/></svg></span><span><b data-i18n="pf3_b">$999 to reserve</b><span class="ps" data-i18n="pf3_s">Fully refundable</span></span></li>
         <li><span class="pchip c-tan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.4-6.1-6.4-11a6.4 6.4 0 0 1 12.8 0c0 4.9-6.4 11-6.4 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><b data-i18n="pf4_b"><span class="nobr">Miami-Dade</span> &amp;&nbsp;Broward</b><span class="ps" data-i18n="pf4_s">Now. Orlando next.</span></span></li>
         <li><span class="pchip c-red" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 9.6h12M9.2 5.9v1M9.2 12.4v3.2"/></svg></span><span><b data-i18n="pf5_b">Appliances included</b><span class="ps" data-i18n="fact3_b">Move-in ready</span></span></li>
@@ -881,7 +885,7 @@ html:not(.js) .furn-btn{display:none}
         <button type="button" class="use u-downsize" data-use="downsize" aria-pressed="false"><span class="ck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.6 8.4 6.6 11.3 12.4 5.2"/></svg></span><b data-i18n="use_downsize">Downsize</b><span class="us" data-i18n="use_downsize_s">Move out back, rent the main house</span></button>
         <button type="button" class="use u-guests" data-use="guests" aria-pressed="false"><span class="ck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.6 8.4 6.6 11.3 12.4 5.2"/></svg></span><b data-i18n="use_guests">Guests</b><span class="us" data-i18n="use_guests_s">A guest house</span></button>
       </div>
-      <div class="use-line" id="useLine" aria-live="polite"><p>Whatever it's for, your lot is worth more with a Sidesuites ADU on it. <a href="/check-my-lot/">Check My Lot</a> tells you if one fits on yours. Free and instant.</p></div>
+      <div class="use-line" id="useLine" aria-live="polite"><p>Whatever it's for, a permitted Sidesuites ADU can raise what your property is worth. How much varies by property and market, so ask a local appraiser. <a href="/check-my-lot/">Check My Lot</a> tells you if one fits on yours. Free and instant.</p></div>
     </div>
   </section>
 
@@ -949,7 +953,8 @@ html:not(.js) .furn-btn{display:none}
     <div class="wrap">
       <div class="sec-head reveal">
         <p class="eyebrow" data-i18n="how_eyebrow">How it works</p>
-        <h2 id="howTitle" data-i18n="how_h2">15 weeks from order to installed.</h2>
+        <h2 id="howTitle" data-i18n="how_h2">About 15 weeks from order to installed.</h2>
+        <p class="lead" data-i18n="how_lead">This is an estimate, not a guaranteed date. Permitting and sitework on your lot can change it.</p>
       </div>
       <div class="how-grid">
         <div class="how-visual" id="howVisual" data-active="1" aria-hidden="true">
@@ -963,14 +968,14 @@ html:not(.js) .furn-btn{display:none}
           <div class="hv hv-4">
             <!-- a brass key whose bow is the Sidesuites ADU house mark, on a ring with a tan tag -->
             <svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="150" fill="#F4F3EF"/><g transform="translate(6 -22)" stroke="#14283E" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-10 78 300)"><path d="M62 296l16-12 16 12v58a6 6 0 0 1-6 6H68a6 6 0 0 1-6-6z" fill="#C9A27A" stroke-width="3"/><circle cx="78" cy="300" r="5.5" fill="#F4F3EF" stroke-width="2.5"/><path d="M70 322h16M70 334h11" stroke-width="2.5"/></g><circle cx="78" cy="262" r="36" fill="none" stroke-width="4.5"/><path d="M206 198h124l18 15-18 15h-12v16h-15v-9h-15v20h-17v-27H206z" fill="#F2D479" stroke-width="3"/><rect x="190" y="186" width="24" height="54" rx="5" fill="#F2D479" stroke-width="3"/><path transform="translate(52 130) scale(.78)" d="M0 .2 205.4 26.1V40.8L177.7 37.32V168.5H29.2V18.67L0 15Z M54.5 21.85V143.3H152.5V34.16Z" fill="#F2D479" fill-rule="evenodd" stroke-width="3.85"/><path d="M71.75 226.55A36 36 0 0 1 97.08 231.47" fill="none" stroke-width="4.5"/></g><path d="M338 70c2 14 6 18 20 20-14 2-18 6-20 20-2-14-6-18-20-20 14-2 18-6 20-20z" fill="#F2D479"/></svg>
-            <span class="hv-pill" data-i18n="s4_tag">Week 15</span>
+            <span class="hv-pill" data-i18n="s4_tag">About week 15</span>
           </div>
         </div>
         <ol class="how-steps" id="howSteps">
-          <li class="how-step" data-step="1"><i class="how-num" aria-hidden="true">01</i><h3><a href="/check-my-lot/" data-i18n="s1_b">Check My Lot</a></h3><span class="tag" data-i18n="s1_tag">Free, instant</span><p class="s" data-i18n="s1_s">Type your address and get the answer on the spot. Then <a href="#reserve">send it to us</a> and we confirm it with a site plan within 48 hours.</p></li>
+          <li class="how-step" data-step="1"><i class="how-num" aria-hidden="true">01</i><h3><a href="/check-my-lot/" data-i18n="s1_b">Check My Lot</a></h3><span class="tag" data-i18n="s1_tag">Free, instant</span><p class="s" data-i18n="s1_s">Type your address and get an instant estimate from public records. It is not the final confirmation: <a href="#reserve">send us the address</a> and we confirm it with a site plan within 48 hours.</p></li>
           <li class="how-step" data-step="2"><i class="how-num" aria-hidden="true">02</i><h3 data-i18n="s2_b">Reserve</h3><span class="tag" data-i18n="s2_tag">$999, fully refundable</span><p class="s" data-i18n="s2_s">Only once your address passes. You get your number in line and your home’s price, locked: $89,999 for The Cesar, $99,999 for The Marcos.</p></li>
-          <li class="how-step" data-step="3"><i class="how-num" aria-hidden="true">03</i><h3 data-i18n="s3_b">We permit it and build it</h3><span class="tag" data-i18n="s3_tag">Weeks 1 to 14</span><p class="s" data-i18n="s3_s">We handle plans, permits and sitework. You get a date.</p></li>
-          <li class="how-step" data-step="4"><i class="how-num" aria-hidden="true">04</i><h3 data-i18n="s4_b">Keys in hand</h3><span class="tag" data-i18n="s4_tag">Week 15</span><p class="s" data-i18n="s4_s">Move in, or hand the keys to whoever it's for.</p></li>
+          <li class="how-step" data-step="3"><i class="how-num" aria-hidden="true">03</i><h3 data-i18n="s3_b">We permit it and build it</h3><span class="tag" data-i18n="s3_tag">About weeks 1 to 14</span><p class="s" data-i18n="s3_s">We handle plans, permits and sitework. You get a date.</p></li>
+          <li class="how-step" data-step="4"><i class="how-num" aria-hidden="true">04</i><h3 data-i18n="s4_b">Keys in hand</h3><span class="tag" data-i18n="s4_tag">About week 15</span><p class="s" data-i18n="s4_s">Move in, or hand the keys to whoever it's for.</p></li>
         </ol>
       </div>
     </div>
@@ -1007,7 +1012,7 @@ html:not(.js) .furn-btn{display:none}
               <div class="unit-top"><h3>The Cesar</h3><span class="unit-size" data-i18n="size_studio">Studio&nbsp;· 352&nbsp;sq&nbsp;ft&nbsp;· 11&nbsp;×&nbsp;32&nbsp;ft</span></div>
               <p data-i18n="line_studio">One open room past the bath. For cities that cap backyard homes at 400 square feet.</p>
               <ul class="unit-rooms"><li data-i18n="room_kit">Kitchen</li><li data-i18n="room_bath">Bath</li><li data-i18n="room_liv">Living room</li></ul>
-              <div class="unit-foot"><span class="btn btn-primary"><span data-i18n="walk_in_studio">Walk into The Cesar</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span><span class="unit-price">$89,999</span></div>
+              <div class="unit-foot"><span class="btn btn-primary"><span data-i18n="walk_in_studio">Walk into The Cesar</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span><span class="unit-cost"><span class="unit-price">$89,999</span><span class="price-extra" data-i18n="price_extra">Home price; installation extra</span></span></div>
             </div>
           </a>
           <a class="unit" href="/walkthrough/one-bedroom/" data-unit="one-bedroom" role="listitem">
@@ -1026,7 +1031,7 @@ html:not(.js) .furn-btn{display:none}
               <div class="unit-top"><h3>The Marcos</h3><span class="unit-size" data-i18n="size_onebedroom">One&nbsp;bedroom&nbsp;· 407&nbsp;sq&nbsp;ft&nbsp;· 11&nbsp;×&nbsp;37&nbsp;ft</span></div>
               <p data-i18n="line_onebedroom">A bedroom with its own door at the far end, behind the living room.</p>
               <ul class="unit-rooms"><li data-i18n="room_kit">Kitchen</li><li data-i18n="room_bath">Bath</li><li data-i18n="room_liv">Living room</li><li data-i18n="room_bed">Bedroom</li></ul>
-              <div class="unit-foot"><span class="btn btn-primary"><span data-i18n="walk_in_onebedroom">Walk into The Marcos</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span><span class="unit-price">$99,999</span></div>
+              <div class="unit-foot"><span class="btn btn-primary"><span data-i18n="walk_in_onebedroom">Walk into The Marcos</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span><span class="unit-cost"><span class="unit-price">$99,999</span><span class="price-extra" data-i18n="price_extra">Home price; installation extra</span></span></div>
             </div>
           </a>
         </div>
@@ -1111,7 +1116,7 @@ html:not(.js) .furn-btn{display:none}
               <img src="/img/home/interior-cesar-dining-720.jpg" srcset="/img/home/interior-cesar-dining-480.jpg 480w, /img/home/interior-cesar-dining-720.jpg 720w, /img/home/interior-cesar-dining-1000.jpg 998w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, calc(100vw - 48px)" width="998" height="1250" loading="lazy" decoding="async" alt="The Cesar's dining corner: an oval wood table with four cane-back chairs in caramel leather on a round blue and rust rug, a geometric print on the walnut wall under the curved white ceiling, and daylight from a tall window onto the yard and the butter-yellow front door with five glass panes" data-i18n-alt="alt_int_cesar">
             </picture>
           </figure>
-          <div class="model-body"><div><h3>The Cesar</h3><p class="model-size" data-i18n="model_studio">Studio&nbsp;· 352&nbsp;sq&nbsp;ft</p></div><p class="model-price">$89,999</p></div>
+          <div class="model-body"><div><h3>The Cesar</h3><p class="model-size" data-i18n="model_studio">Studio&nbsp;· 352&nbsp;sq&nbsp;ft</p></div><p class="model-cost"><span class="model-price">$89,999</span><span class="price-extra" data-i18n="price_extra">Home price; installation extra</span></p></div>
         </div>
         <div class="model">
           <figure class="model-photo">
@@ -1120,7 +1125,7 @@ html:not(.js) .furn-btn{display:none}
               <img src="/img/home/interior-marcos-living-720.jpg" srcset="/img/home/interior-marcos-living-480.jpg 480w, /img/home/interior-marcos-living-720.jpg 720w, /img/home/interior-marcos-living-1000.jpg 988w" sizes="(min-width: 1440px) 628px, (min-width: 720px) 45vw, calc(100vw - 48px)" width="988" height="1250" loading="lazy" decoding="async" alt="The Marcos' living room: a caramel leather sofa under a framed abstract print on the walnut wall, a cowhide lounge chair, two round wood side tables with a candle and books on a red grid rug, a potted plant under the curved white ceiling, and at the right an open yellow door to the bath" data-i18n-alt="alt_int_marcos">
             </picture>
           </figure>
-          <div class="model-body"><div><h3>The Marcos</h3><p class="model-size" data-i18n="model_onebedroom">One&nbsp;bedroom&nbsp;· 407&nbsp;sq&nbsp;ft</p></div><p class="model-price">$99,999</p></div>
+          <div class="model-body"><div><h3>The Marcos</h3><p class="model-size" data-i18n="model_onebedroom">One&nbsp;bedroom&nbsp;· 407&nbsp;sq&nbsp;ft</p></div><p class="model-cost"><span class="model-price">$99,999</span><span class="price-extra" data-i18n="price_extra">Home price; installation extra</span></p></div>
         </div>
       </div>
       <div class="equation">
@@ -1209,7 +1214,7 @@ html:not(.js) .furn-btn{display:none}
       <div class="faq-list">
         <details class="faq-item"><summary><span data-i18n="q1">How much does a Sidesuites ADU cost?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a1"><strong>$89,999 for The Cesar and $99,999 for The Marcos</strong>, finished, appliances included. Installation is billed separately: it varies by location, is estimated around <strong>$30,000</strong>, and is quoted for your lot. <a href="/adu-cost/">Full breakdown here</a>.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q2">What's billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until your site-plan quote says otherwise.</p></div></details>
-        <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>15 weeks</strong> from order to installed.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>About 15 weeks</strong> from order to installed. This is an estimate, not a guaranteed date. Permitting and sitework on your lot can change it.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q4">Where do you build?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a4">Miami-Dade and Broward counties today: Check My Lot covers every address in both. Orlando is next, then Jacksonville and Tampa.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. RenoFi lends on your home’s value after the Sidesuites ADU is built, up to $750,000, and you keep your first mortgage. The estimated total, all in (the Sidesuites ADU, installation, architectural fees, planning and permitting, impact fees and GC fees), is <strong>$115,000–$150,000</strong> and varies by location. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q6">Can I check whether my lot qualifies?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a6">Yes, for every address in Miami-Dade and Broward counties today. <a href="/check-my-lot/">Check My Lot</a> is free and instant: we check zoning, the lot and the city's rules, and rate both Sidesuites models, The&nbsp;Cesar and The&nbsp;Marcos, as Highly likely, Likely or Unlikely.</p></div></details>
@@ -1224,7 +1229,7 @@ html:not(.js) .furn-btn{display:none}
       <div class="reveal">
         <p class="eyebrow" data-i18n="res_eyebrow">Join the waitlist</p>
         <h2 id="resTitle" data-i18n="res_h2">Get on the list. Get a site plan.</h2>
-        <p class="lead" data-i18n="res_lead">Joining is free. Send your address: we confirm it with a site plan and reply within 48 hours. Want the answer now? Check My Lot tells you instantly. Outside Miami-Dade and Broward? Send it too, and we'll tell you when we build near you. Tick the box to reserve once it passes.</p>
+        <p class="lead" data-i18n="res_lead">Joining is free. Send your address: we confirm it with a site plan and reply within 48 hours. Want a first answer now? Check My Lot gives you an instant estimate. Outside Miami-Dade and Broward? Send it too, and we'll tell you when we build near you. Tick the box to reserve once it passes.</p>
         <a class="btn btn-secondary res-cta" href="/check-my-lot/"><span data-i18n="res_cml">Check my lot now</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
         <ul class="rollout" aria-label="Where we build" data-i18n-aria="rollout_aria">
           <li class="now" data-i18n="ro_now">Miami-Dade &amp; Broward, now</li>
@@ -1357,14 +1362,14 @@ const I18N = { en:{}, es:{
   render_tag:'Render de Sidesuites',
   hero_mcm:'Casas de estilo moderno de mediados de siglo.',
   price_from:'Desde', price_cav:'+ costos de instalación que varían según la ubicación',
-  cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', q_owner:'¿Tienes casa propia? Mira si tu propiedad califica.', q_renter:'¿Alquilas? Encuentra un hogar a tu alcance.', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
-  proof_h:'De un vistazo', pf1_b:'1&nbsp;habitación · 1&nbsp;baño', pf1_s:'The&nbsp;Marcos. Cocina&nbsp;completa.', pf2_s:'Del pedido a la instalación', pf3_b:'$999 para reservar', pf3_s:'Totalmente reembolsables',
+  cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', cta_walk:'Recórrela', q_owner:'¿Tienes casa propia en <span class="nobr">Miami-Dade</span> o Broward? Mira si tu propiedad califica.', q_renter:'¿Alquilas? Encuentra un hogar a tu alcance.', lot_note:'Estimado al instante. Luego envíanos tu dirección y la confirmamos con un plano del sitio en 48 horas.', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
+  proof_h:'De un vistazo', pf1_b:'1&nbsp;habitación · 1&nbsp;baño', pf1_s:'The&nbsp;Marcos. Cocina&nbsp;completa.', pf2_s:'Estimado, del pedido a la instalación', pf3_b:'$999 para reservar', pf3_s:'Totalmente reembolsables',
   pf4_b:'<span class="nobr">Miami-Dade</span> y&nbsp;Broward', pf4_s:'Ahora. Orlando después.', pf5_b:'Electrodomésticos incluidos',
   uses_label:'¿Para qué la quieres?', uses_hint:'Toca una.',
   use_live:'Vive en ella', use_live_s:'Y ahorra', use_renter:'Alquílala', use_renter_s:'Y gana',
   use_parents:'Mis padres', use_parents_s:'Puede aplicar un beneficio de impuestos', use_wfh:'Trabajo desde casa', use_wfh_s:'Una oficina al otro lado del patio',
   use_downsize:'Vive en menos espacio', use_downsize_s:'Múdate atrás, alquila la casa principal', use_guests:'Visitas', use_guests_s:'Una casa de huéspedes',
-  use_default:'Sea para lo que sea, tu lote vale más con una ADU Sidesuites. '+CML+' te dice si cabe una en el tuyo. Gratis y al instante.',
+  use_default:'Sea para lo que sea, una ADU Sidesuites con permiso puede aumentar el valor de tu propiedad. Cuánto depende de la propiedad y del mercado, así que consulta a un tasador local. '+CML+' te dice si cabe una en el tuyo. Gratis y al instante.',
   shots_eyebrow:'Galería', shots_h2:'Echa un vistazo.', shots_all:'Diseña la tuya',
   yard_eyebrow:'En tu patio', yard_h2:'Va detrás de la casa que ya tienes.',
   yard_p:'Tu casa queda como está. Check My Lot revisa la zonificación, tu lote y las reglas de la ciudad.',
@@ -1373,7 +1378,7 @@ const I18N = { en:{}, es:{
   stmt_p:'Una casa mid-century modern terminada para tu patio. La cocina, el baño y los electrodomésticos vienen incluidos; tú traes los muebles.',
   design_frame:'Diseña una: el selector de colores en 3D de la Sidesuites de un dormitorio',
   fact1_b:'407 pies²', fact1_s:'The Marcos: 1 habitación, 1 baño, cocina completa.', fact2_b:'Mid-century Modern', fact2_s:'Poco drywall. Acabados cálidos y coloridos.',
-  fact3_b:'Lista para vivir', fact4_b:'15 semanas',
+  fact3_b:'Lista para vivir', fact4_b:'Unas 15&nbsp;semanas',
   fact6_b:'También 352 pies²', fact6_s:'The Cesar, un estudio: 11′ × 32′, para ciudades que limitan las casas de patio a 400 pies cuadrados o menos.',
   walk_eyebrow:'Entra', walk_h2:'Recórrela.', walk_lead:'Dos distribuciones, los mismos acabados. Elige una y entra: arrastra para mirar, toca el piso para caminar, abre las puertas. La cocina y el baño vienen completos.',
   walk_3d:'Recorrido en 3D', sheet_aria:'Recorrido en 3D',
@@ -1396,11 +1401,11 @@ const I18N = { en:{}, es:{
   alt_plan_a:'El plano de The Marcos, el modelo de una habitación: la puerta da a la cocina, el baño queda en el medio, luego la sala y una habitación con su propia puerta y ventanas al fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
   alt_plan_b:'El plano de The Cesar, el estudio: la puerta da a la cocina, el baño queda en el medio y un solo espacio abierto llega hasta las ventanas del fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
   plan_note:'Puede adaptarse a la ADA.',
-  how_eyebrow:'Cómo funciona', how_h2:'15 semanas del pedido a la instalación.',
-  s1_b:'Check My Lot', s1_tag:'Gratis, al instante', s1_s:'Escribe tu dirección y recibe la respuesta al momento. Luego <a href="#reserve">envíanosla</a> y la confirmamos con un plano del sitio en 48 horas.',
+  how_eyebrow:'Cómo funciona', how_h2:'Unas 15 semanas del pedido a la instalación.', how_lead:'Es un estimado, no una fecha garantizada. Los permisos y la obra en tu lote pueden cambiarlo.',
+  s1_b:'Check My Lot', s1_tag:'Gratis, al instante', s1_s:'Escribe tu dirección y recibe al instante un estimado con registros públicos. No es la confirmación final: <a href="#reserve">envíanos la dirección</a> y la confirmamos con un plano del sitio en 48 horas.',
   s2_b:'Reserva', s2_tag:'$999, totalmente reembolsables', s2_s:'Solo cuando tu dirección pase. Recibes tu número en la fila y el precio de tu casa, fijado: $89,999 por The Cesar, $99,999 por The Marcos.',
-  s3_b:'Permisos y construcción', s3_tag:'Semanas 1 a 14', s3_s:'Nos encargamos de planos, permisos y obra en sitio. Recibes una fecha.',
-  s4_b:'Llaves en mano', s4_tag:'Semana 15', s4_s:'Múdate, o entrega las llaves a quien sea.',
+  s3_b:'Permisos y construcción', s3_tag:'Semanas 1 a 14, aprox.', s3_s:'Nos encargamos de planos, permisos y obra en sitio. Recibes una fecha.',
+  s4_b:'Llaves en mano', s4_tag:'Semana 15, aprox.', s4_s:'Múdate, o entrega las llaves a quien sea.',
   hv2_s:'Totalmente reembolsables. Se cobran solo cuando tu dirección pase.',
   price_eyebrow:'Cuánto cuesta', price_h2:'Un precio para cada casa. La instalación, cotizada para tu lote.',
   model_studio:'Estudio&nbsp;· 352&nbsp;pies²', model_onebedroom:'Una&nbsp;habitación&nbsp;· 407&nbsp;pies²',
@@ -1408,7 +1413,7 @@ const I18N = { en:{}, es:{
   alt_int_marcos:'La sala de The Marcos: un sofá de cuero caramelo bajo un cuadro abstracto enmarcado en la pared de nogal, una butaca de piel de vaca, dos mesitas redondas de madera con una vela y libros sobre una alfombra roja cuadriculada, una planta en maceta bajo el techo blanco curvo y, a la derecha, una puerta amarilla abierta hacia el baño',
   eq1_b:'Tu casa', eq1_s:'The Cesar o The Marcos, terminada. Electrodomésticos incluidos; los muebles, no.', eq2_b:'Instalación', eq2_s:'Se cobra aparte. Varía según el lugar. Estimado alrededor de $30,000.',
   eq3_b:'Tu número', eq3_s:'Empieza con Check My Lot. Luego te cotizamos la instalación para tu lote, gratis.',
-  eq3_note:'Antes de los costos propios de tu lote (permisos, preparación del terreno y conexiones), que detalla la cotización de tu plano.', price_foot:'La mayoría la financia.', see_how:'Mira cómo',
+  eq3_note:'Antes de los costos propios de tu lote (permisos, preparación del terreno y conexiones), que detalla la cotización de tu plano.', price_extra:'Precio de la casa; instalación aparte', price_foot:'La mayoría la financia.', see_how:'Mira cómo',
   lend_eyebrow:'Nuestro socio de financiamiento', lend_h2:'Financia tu ADU Sidesuites con RenoFi.',
   lend_lead:'Con RenoFi, tu capacidad de préstamo puede basarse en lo que valdrá tu casa una vez construida la ADU Sidesuites, no solo en el capital que tienes hoy, y conservas tu primera hipoteca y su tasa. Sin desembolsos por etapas ni inspecciones: el dinero llega al cierre.',
   l1:'Llena el formulario corto de RenoFi y ve cuánto puedes pedir prestado.', l2:'Tu oficial de préstamos de RenoFi te llama y nosotros le enviamos los planos de la ADU Sidesuites en tu propiedad.',
@@ -1420,12 +1425,12 @@ const I18N = { en:{}, es:{
   faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas',
   q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$89,999 por The Cesar y $99,999 por The Marcos</strong>, terminadas, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí</a>.',
   q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu plano del sitio diga otra cosa.',
-  q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>15 semanas</strong> del pedido a la instalación.',
+  q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>Unas 15 semanas</strong> del pedido a la instalación. Es un estimado, no una fecha garantizada. Los permisos y la obra en tu lote pueden cambiarlo.',
   q4:'¿Dónde construyen?', a4:'Hoy en los condados de Miami-Dade y Broward: Check My Lot cubre todas las direcciones de ambos. Orlando sigue, luego Jacksonville y Tampa.',
   q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. RenoFi presta según el valor de tu casa después de construir la ADU Sidesuites, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido (la ADU Sidesuites, la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general), es de <strong>$115,000–$150,000</strong> y varía según la ubicación. <a href="#lending">Ve cuánto puedes pedir</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí</a>.',
   q6:'¿Puedo revisar si mi lote califica?', a6:'Sí, para todas las direcciones de los condados de Miami-Dade y Broward hoy. <a href="/check-my-lot/">Check My Lot</a> es gratis y al instante: revisamos la zonificación, el lote y las reglas de la ciudad, y calificamos ambos modelos de Sidesuites, The&nbsp;Cesar y The&nbsp;Marcos, como Highly likely, Likely o Unlikely (muy probable, probable o poco probable).',
   res_eyebrow:'Únete a la lista de espera', res_h2:'Entra a la lista. Recibe un plano del sitio.',
-  res_lead:'Unirte es gratis. Envía tu dirección: la confirmamos con un plano del sitio y respondemos en 48 horas. ¿Quieres la respuesta ya? Check My Lot te la da al instante, aunque por ahora está en inglés. ¿Fuera de Miami-Dade y Broward? Envíala también y te avisamos cuando construyamos cerca de ti. Marca la casilla para reservar cuando pase.',
+  res_lead:'Unirte es gratis. Envía tu dirección: la confirmamos con un plano del sitio y respondemos en 48 horas. ¿Quieres una primera respuesta ya? Check My Lot te da un estimado al instante, aunque por ahora está en inglés. ¿Fuera de Miami-Dade y Broward? Envíala también y te avisamos cuando construyamos cerca de ti. Marca la casilla para reservar cuando pase.',
   res_cml:'Revisa mi lote ahora', rollout_aria:'Dónde construimos',
   ro_now:'Miami-Dade y Broward, ahora', ro_orl:'Orlando, después', ro_jax:'Jacksonville', ro_tpa:'Tampa',
   f_address:'Dirección', f_more_hint:'Escribe tu dirección y aparece el resto.', f_more_hint_loan:'Escribe tu dirección. Ya anotamos que quieres financiamiento y te avisamos cuando abra.', f_name:'Nombre', f_name_ph:'Tu nombre', f_email:'Correo', f_email_ph:'tu@ejemplo.com',
@@ -1448,7 +1453,7 @@ const I18N = { en:{}, es:{
 Object.assign(I18N.en, {
   doc_title:'Sidesuites · Neighbors with benefits',
   design_frame:'Design one: the 3D color picker for the Sidesuites one-bedroom',
-  use_default:"Whatever it's for, your lot is worth more with a Sidesuites ADU on it. "+CML+" tells you if one fits on yours. Free and instant.",
+  use_default:"Whatever it's for, a permitted Sidesuites ADU can raise what your property is worth. How much varies by property and market, so ask a local appraiser. "+CML+" tells you if one fits on yours. Free and instant.",
   sheet_aria:'3D walkthrough',
   furn_on:'Furnished view on.', furn_off:'Furnished view off.', furn_fail:'The pictures without furniture did not load. Try again.',
   submit_check:'Join the waitlist', submit_reserve:'Reserve my spot',

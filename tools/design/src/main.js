@@ -288,7 +288,7 @@ function coopHint() {
   clearTimeout(coopTimer); coopTimer = setTimeout(() => coopEl.classList.remove('is-on'), 1500);
 }
 
-$$('.views button').forEach(b => b.addEventListener('click', () => { if (viewer) { viewer.goView(b.dataset.view); dropHint(); } }));
+$$('.views button').forEach(b => b.addEventListener('click', () => { if (viewer) viewer.goView(b.dataset.view); }));
 $('#zoomIn').addEventListener('click', () => { if (viewer) viewer.zoom(0.72); });
 $('#zoomOut').addEventListener('click', () => { if (viewer) viewer.zoom(1 / 0.72); });
 $('#zoomReset').addEventListener('click', () => { if (viewer) viewer.goView('front'); });
