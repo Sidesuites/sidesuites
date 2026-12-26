@@ -1,10 +1,11 @@
-/* Sidesuites walkthrough chrome: small helpers around the DD-9 engine (app.js). The engine is the DD-9 build with
-   one line added, which exposes its three.js classes on window.__wt.K for the furniture plugin.
+/* Sidesuites walkthrough chrome: small helpers around the engine (app.js, built from tools/walk/render/engine).
    - the loading screen reads the engine's progress bar and shows it as a percentage, and turns red on an error
    - "Furnished" (#bFurn) puts the owner's furniture layout into the rooms, with a few pieces of décor beside it
      (decor.js: two paintings, books, a candle). A walkthrough OPENS FURNISHED (as the homepage does); ?furnished=0
      opens it empty (?furnished=1, or no value, opens it furnished), and the button takes the furniture out and puts it
-     back. Its code (catalog.js, decor.js, furn.js) and the unit's layout.json are fetched only while it is wanted
+     back. Its code (catalog.js, decor.js, furn.js) and the unit's layout.json are fetched only while it is wanted.
+     The rooms' light goes with it: every interior, and the empty rooms, is a "look" the engine fetches (furn.js says
+     what a look is); the first one, which the address names, comes with the engine's own files
    - inside the homepage's sheet (an iframe, or ?embed=1) a Close button and Esc hand control back to the page,
      the unit switch keeps the sheet and the furniture, and the page is told which unit is showing and whether
      it is furnished: { source: 'sidesuites-walk', type: 'unit' | 'furnished' | 'close', unit, furnished }; there, the
@@ -109,7 +110,7 @@
      plan's room names are not shown (walk.css hides the first two; unit.json gives the rooms no names to draw) */
 
   /* a line in the engine's toast (#flash is a live region, so it is also read out). The engine hides #flash 2.2 s after
-     each toast of its own, whatever shows by then, and app.js cannot change: `keep` remembers the line of ours that is
+     each toast of its own, whatever shows by then: `keep` remembers the line of ours that is
      on show and for how long, so a stale hide is undone at once (before anything is drawn or read out), and a line the
      engine's toast replaced comes back, with its whole time, once that toast has gone. `done` runs only once a line
      has stood its full time. A line already on show is not written again when it is only kept up, so it is not read out
@@ -382,6 +383,22 @@
     k.catch(function(){ if (furn.kits[style] === k) delete furn.kits[style]; });   /* a later try starts over */
     return k;
   }
+  /* the light and the pieces made for an interior (or for the empty rooms), which the engine fetches and keeps. A look
+     is the largest thing a style brings, so it has a longer limit of its own */
+  var LOOK_MS = 60000;
+  function look(style){
+    return engine().then(function(){
+      return new Promise(function(ok, no){
+        var t = setTimeout(function(){ no(new Error('its light was not in after ' + LOOK_MS / 1000 + ' s')); }, LOOK_MS);
+        window.__wt.world.fetchLook(style === DEF ? 'default' : style).then(function(L){ clearTimeout(t); ok(L); }, function(e){ clearTimeout(t); no(e); });
+      });
+    });
+  }
+  /* no furniture: the rooms go to the light of the empty look as soon as it is in, unless the furniture is back by then */
+  function vacant(){
+    look('empty').then(function(L){ if (!furn.on && !furn.busy) { window.__wt.world.showLook(L); window.__wt.invalidate(6); } },
+      function(e){ console.warn('empty rooms: ' + e.message); });
+  }
   /* the first time the furniture is in, say once that it is an example. It counts as said only once it has stood its
      whole time: turned off before that (or never shown), it is said again the next time */
   function note(ms){
@@ -396,6 +413,7 @@
     if (!furn.want) {
       try { if (window.__furn) window.__furn.clear(); } catch (e) { console.error(e); }
       furn.on = false; furn.shown = null;
+      vacant();
       return;
     }
     var style = furn.style;
@@ -403,7 +421,8 @@
     var held = false;
     var slow = setTimeout(function(){ if (furn.busy && furn.want && !holding) flash(WAIT, 60000); }, 450);
     var settle = function(){ clearTimeout(slow); unflash(WAIT); furn.busy = false; sync(); };
-    kit(style).then(function(L){
+    Promise.all([kit(style), look(style)]).then(function(a){
+      var L = a[0];
       if (!furn.want || furn.style !== style) return;      /* turned off again, or another style picked, while it loaded */
       /* a copy, so folding the futon never edits the saved layout. Behind the held loading screen the visitor is stood
          at the layout's start; once the rooms are open (the screen was let go first) they stay where they are. The
@@ -412,7 +431,7 @@
       var items = JSON.parse(JSON.stringify(L.items));
       if (style === DEF && window.SSDecor) items = items.concat(window.SSDecor.items(unit, L.items));
       if (furn.on) { window.__furn.clear(); furn.on = false; furn.shown = null; }   /* another style: out with the one in the rooms */
-      if (!window.__furn.apply(items, { stops: L.stops, start: L.start, place: held })) throw new Error('the walkthrough engine has no furniture hook');
+      if (!window.__furn.apply(items, { stops: L.stops, start: L.start, place: held, look: a[1] })) throw new Error('the walkthrough engine has no furniture hook');
       furn.on = true; furn.shown = style;
     }).then(function(){
       settle();
@@ -438,6 +457,7 @@
         /* say so where it can be read: at once in the rooms, or once the loading screen has cleared */
         if (window.__wt && window.__wt.ready) flash(FAIL, 5200);
         else engine().then(function(){ setTimeout(function(){ if (!furn.want) flash(FAIL, 5200); }, 900); }, function(){});
+        if (!furn.on) vacant();
       }
       lift();
     });
@@ -450,6 +470,10 @@
     if (!furn.want) { unflash(WAIT); unflash(NOTE); }
     else if (furn.busy && !holding) flash(WAIT, 60000);
     reconcile();
+  });
+  /* a hand on the button: what it will show next is fetched ahead, so the rooms change with the press */
+  if (bFurn) ['pointerenter', 'focus'].forEach(function(ev){
+    bFurn.addEventListener(ev, function(){ if (window.__wt && window.__wt.ready && !furn.busy) look(furn.on ? 'empty' : furn.style).catch(function(){}); });
   });
 
   if (embedded) {
