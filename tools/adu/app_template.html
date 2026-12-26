@@ -283,6 +283,8 @@
   body.customer .note { background:var(--note); border:0; color:var(--ink); border-radius:var(--r); padding:.95rem 1.15rem; font-size:.9375rem; line-height:1.5; margin:1rem 0 0; }
   body.customer .note a { overflow-wrap:anywhere; }
   body.customer .addr-form .note { margin-top:1rem; }
+  .note.demand[hidden] { display:none; }
+  .note.demand span { display:block; font-size:.8125rem; opacity:.72; margin-top:.2rem; }
   body.customer .fine { font-size:.875rem; line-height:1.5; color:var(--muted); margin:1.1rem 0 0; }
   body.customer .err { background:var(--err-bg); border:0; color:var(--err-ink); border-radius:var(--r); padding:1rem 1.2rem; font-size:1rem; line-height:1.5; margin:0; }
   body.customer #result > .err { border-radius:var(--r-lg); padding:clamp(1.1rem, 3vw, 1.5rem); }
@@ -405,6 +407,9 @@
 </style>
 <!--/CUSTOMER-->
 <script src="/js/team-api.js" defer></script>
+<!--CUSTOMER-->
+<script src="/sidenet/demand.js" defer></script>
+<!--/CUSTOMER-->
 <script id="adu-data" type="application/json">/*__DATA__*/</script>
 </head>
 <body>
@@ -2235,12 +2240,14 @@ function renderCustomer(res0) {
       <p class="lead">${lead}</p>
       <ul class="models" aria-label="What the rules allow">${row('rent', 'To rent out', U.rent)}${row('family', 'For family &amp; guests', U.family)}</ul>
       ${notes.map(t => `<p class="note">${t}</p>`).join('')}
+      ${Rr !== 'Unlikely' ? '<p class="note demand" id="cmlDemand" hidden></p>' : ''}
       <p class="fine">This is an estimate from public records. Final approval depends on a site plan and ${reviewer}'s review.</p>
     </div>
     ${fig ? '<figure class="cml-fig" id="cmlFig"></figure>' : ''}
     <div class="cml-act">${ctaHtml(R)}</div>
   </div>`;
   custFig = fig ? { res, cap, w: 0, two: null } : null; drawCustFig();
+  if (window.SNDemand && p.zip) SNDemand.fill($('cmlDemand'), p.zip); // renters looking near this lot (hidden when none or not connected)
   tsWidget = null; tsFailed = false; wireCta({ address: p.address || '', city: res.muni ? res.muni.name : '', zip: p.zip || '', folio: p.folio || '', result: summaryUses(U).replace(/<[^>]+>/g, '') });
   logLookup({ Address: p.address || '', City: res.muni ? res.muni.name : '', ZIP: p.zip || '', Folio: p.folio || '', County: res.muni ? res.muni.county : '', Jurisdiction: res.muni ? res.muni.name : '', Likelihood: R, Detail: summaryUses(U).replace(/<[^>]+>/g, ''), Slug: res.muni ? res.muni.slug : '' });
   announce(`Result for ${p.address || 'this property'}: to rent out, ${Rr}; for family and guests, ${Rf}.`);
@@ -2762,5 +2769,8 @@ function init() {
 document.addEventListener('DOMContentLoaded', init);
 </script>
 <script>window.__PAGE_SRC__ = document.documentElement.outerHTML;</script>
+<!--CUSTOMER-->
+<script src="/js/portfolio-back.js" defer></script>
+<!--/CUSTOMER-->
 </body>
 </html>
