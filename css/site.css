@@ -393,7 +393,7 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
   .nav-cta{padding:0 .85rem;font-size:.88rem}
 }
 @media (max-width:359.98px){
-  .brand .wordmark{display:none}
+  .nav .brand .wordmark{display:none}
   .nav .brand{min-width:44px}   /* the mark alone is 27px wide: keep the home link a 44px target */
 }
 
@@ -530,6 +530,15 @@ html:not(.js) .copy-btn,html:not(.js) .lang{display:none}
   .circ-ready.lend-media:not(.circ-in)::after{transform:translateY(100%)}
   .circ-ready.close-card:not(.circ-in)::before{transform:translate(-26%,26%) scale(.45)}
   .circ-ready.close-card:not(.circ-in)::after{transform:translate(30%,-30%) scale(.35)}
+}
+
+/* ============ FOLD-OUT ANSWERS ============
+   details.faq-item, on the home page, the FAQ and the guides: the answer unfolds and folds instead of snapping the page
+   open. Where a browser has no ::details-content, or motion is not wanted, it simply opens. */
+@media (prefers-reduced-motion:no-preference){
+  .faq-item::details-content{display:grid;grid-template-rows:minmax(0,0fr);overflow:clip;opacity:0;
+    transition:grid-template-rows .4s cubic-bezier(.32,.72,0,1),opacity .28s ease-out,content-visibility .4s allow-discrete}
+  .faq-item[open]::details-content{grid-template-rows:minmax(0,1fr);opacity:1}
 }
 
 /* ============ PAGE TO PAGE ============

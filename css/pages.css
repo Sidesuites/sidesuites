@@ -229,24 +229,24 @@
 /* ============ FAQ (details / summary) ============
    <details class="faq-item"><summary>Question</summary><div class="faq-body"><p>…</p></div></details>
    The home's FAQ: open rows on hairlines, a 34px + disc that fills navy and turns 45° when the answer is open.
-   The row is a button: hover recolours it and fills the disc, a press scales it to .97. */
+   The row is a button: hover recolours it and fills the disc, a press is felt on the disc (the words stay put). */
 .faq-item{border-bottom:1px solid var(--line)}
 .faq-item:not(.faq-item + .faq-item){border-top:1px solid var(--line-2)}
 .faq-item summary{--plus:var(--ink);--disc:transparent;--ring:var(--line-2);
-  display:flex;align-items:center;justify-content:space-between;gap:1.25rem;min-height:72px;padding:1rem .25rem 1rem 0;cursor:pointer;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:1.25rem;min-height:72px;padding:1rem 0;cursor:pointer;list-style:none;
   font:500 1.125rem/1.4 var(--font);color:var(--ink);border-radius:var(--r-sm);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
-  transition:color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+  transition:color .15s var(--ease-apple)}
 .faq-item summary::-webkit-details-marker{display:none}
 .faq-item summary::marker{content:""}
 .faq-item summary::after{content:"";flex:none;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ring);
   background:linear-gradient(var(--plus),var(--plus)) center/13px 1.75px no-repeat,linear-gradient(var(--plus),var(--plus)) center/1.75px 13px no-repeat,var(--disc);
-  transition:transform .35s var(--spring),background-color .15s var(--ease-apple)}
+  transition:transform .35s var(--spring),scale .12s var(--ease-apple),background-color .15s var(--ease-apple)}
 .faq-item[open] summary{--plus:var(--paper);--disc:var(--ink);--ring:transparent}
 .faq-item[open] summary::after{transform:rotate(45deg)}
 @media (hover:hover){
   .faq-item summary:hover{color:var(--link);--plus:var(--paper);--disc:var(--ink);--ring:transparent}
 }
-.faq-item summary:active{transform:scale(.97);transition-duration:.09s}
+.faq-item summary:active::after{scale:.9}
 .faq-item summary:focus-visible{outline-offset:2px}
 .faq-item .faq-body{padding:0 3.5rem 1.6rem 0;font-size:1rem;line-height:1.65;color:var(--text-2);max-width:46rem}
 .faq-item .faq-body p{margin:0 0 .75rem;max-width:var(--measure)}
@@ -306,5 +306,6 @@
 @media (prefers-reduced-motion:reduce){
   .card,.related-grid a,.related-grid .arrow,.faq-item summary,.faq-item summary::after{transition-property:background-color,color,border-color,box-shadow}
   .card:has(a:active),.related-grid a:active,.faq-item summary:active,.related-grid a:hover .arrow{transform:none}
+  .faq-item summary:active::after{scale:none}
   .page-photo img{animation:none}
 }

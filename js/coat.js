@@ -119,7 +119,7 @@
     }
   }
 
-  function parse(code){ var c=String(code).split('-'), s={}; PARTS.forEach(function(p,j){ s[p]=LOOK[p][c[j]]?c[j]:BASE[p]; }); return s; }
+  function parse(code){ var c=String(code).split('-'), s={}; PARTS.forEach(function(p,j){ s[p]=LOOK[p].hasOwnProperty(c[j])?c[j]:BASE[p]; }); return s; }
 
   if(!WORKER){ G.SSCoat={prepare:prepare,paint:paint,parse:parse,BASE:BASE,PARTS:PARTS}; return; }
 

@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* .js: script runs. .live: the opening scene may move (motion is welcome, the window is tall enough, the browser has lvh and overflow:clip); js/scene.js runs it */
-(function(d,m){ d.classList.add('js'); if(m && window.CSS && CSS.supports && CSS.supports('height','1lvh') && CSS.supports('overflow-x','clip') && !m('(prefers-reduced-motion: reduce)').matches && !m('(min-aspect-ratio: 5/4) and (max-height: 479.98px)').matches) d.classList.add('live');
+<script>/* .js: script runs. .live: the opening scene may move (motion is welcome, the window is tall enough, the browser has lvh and overflow:clip); js/scene.js runs it.
+   .low: a short phone, where the slogan takes one line; asked at load and when the width changes, not as the browser's own bar comes and goes */
+(function(d,m){ d.classList.add('js'); (window.ssLow=function(){ d.classList.toggle('low',innerWidth<600 && innerHeight<innerWidth*1.85); })(); if(m && window.CSS && CSS.supports && CSS.supports('height','1lvh') && CSS.supports('overflow-x','clip') && !m('(prefers-reduced-motion: reduce)').matches && !m('(min-aspect-ratio: 5/4) and (max-height: 539.98px), (min-aspect-ratio: 5/4) and (max-width: 799.98px)').matches) d.classList.add('live');
 /* a link straight to a part of the page lands there at once, without gliding through everything above it */
 if(location.hash.length>1){ d.classList.add('jump'); addEventListener('load',function(){ setTimeout(function(){ d.classList.remove('jump'); },400); }); } })(document.documentElement,window.matchMedia && window.matchMedia.bind(window));
 /* iOS Safari shows :active press states only when a touch listener exists */document.addEventListener('touchstart',function(){},{passive:true})</script>
@@ -150,10 +151,11 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
    backyard is a full-window stage that stays put for a screen and a half; the panel lies over it. On a phone or an
    upright tablet the picture is a band under the bar, the words scroll up behind it and the panel follows on paper.
    --sh is the stage's height, --ww the width of the picture in it: the whole house always shows, clear of the bar. */
-.scene{--sw:100vw;--yl:max(5.556vw,var(--gut-l));
+.scene{overflow-anchor:none;--sw:100vw;--yl:max(5.556vw,var(--gut-l));
   --sh:min(calc((var(--sw) - 16px)*.962),calc(50vh + 28px));--inset:42px;--foot:10px;
-  --v:100vh;--top:clamp(10px,calc(var(--v)*.026 - 4px),40px);--fs:clamp(3.4rem,min(21.6vw,calc(var(--v)*.118)),11rem);
-  --need:13.3rem;                                           /* the tag line, the price and the first action, on a phone */
+  --v:100vh;--top:clamp(12px,calc(var(--v)*.04 - 4px),40px);--fs:clamp(3.4rem,min(21.6vw,calc(var(--v)*.118)),11rem);
+  --need:15.4rem;                                           /* the tag line, the price and the two actions, on a phone */
+  --sl:1.72;                                                /* the slogan's height, in its own size: two lines */
   --peek:clamp(20px,4vh,40px);                              /* how much of the yard's top edge shows under the first screen */
   --ww:min(max(var(--sw),calc(var(--sh)*1.79211)),calc((var(--sh) - var(--inset))*2.2728));--wh:calc(var(--ww)*.558);
   --wx:clamp(min(0px,calc(var(--sw) - var(--ww))),calc(var(--sw)*.985 - var(--ww)*.806),0px);
@@ -180,12 +182,12 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .sl-w>span:not(.on){visibility:hidden}
 .sl i{display:inline-block;font-style:normal;transform-origin:50% 88%}
 /* upright: the house takes the height the slogan, the price and the first action leave on the first screen */
-.hero-house{position:relative;width:max(12.5rem,min(100%,calc(var(--v)*.606),calc((var(--v) - var(--bar) - var(--fs)*1.72 - var(--top) - var(--need))*1.318)));margin:clamp(2px,.6vh,10px) auto 0}
+.hero-house{position:relative;width:max(12.5rem,min(100%,calc(var(--v)*.606),calc((var(--v) - var(--bar) - var(--fs)*var(--sl) - var(--top) - var(--need))*1.318)));margin:clamp(2px,.6vh,10px) auto 0}
 .hero-house .house img{animation:hero-set 1s cubic-bezier(.3,1.3,.45,1) both}
 @keyframes hero-set{from{transform:translateY(-26px)}}
 .sky-shade{position:absolute;left:-38.97%;top:-42.73%;width:172.41%;height:172.27%;max-width:none;opacity:calc(var(--so)*var(--o,1));--so:.2;pointer-events:none}
 @media (prefers-color-scheme:dark){.sky-shade{--so:.5}}
-.hero .render-tag{color:var(--muted);text-shadow:none;left:auto;right:2%;bottom:-2%}
+.hero .render-tag{color:var(--muted);text-shadow:none;left:2%;bottom:0}   /* the empty corner of the house's box */
 .hero-copy{position:relative;margin-top:auto;padding-top:clamp(.6rem,2vh,1.5rem)}
 .hero-tag{font:italic 400 clamp(1.55rem,1.2rem + 1.5vw,2.35rem)/1.1 var(--font-display);letter-spacing:-.015em}
 .hero-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.05rem .45rem;margin-top:.5rem;font-size:1.0625rem;line-height:1.35;color:var(--text-2)}
@@ -198,8 +200,23 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .hero-note{font-size:.8125rem;line-height:1.45;color:var(--muted);max-width:26rem;text-wrap:balance}
 .hero-note:empty{display:none}
 .act .hero-note{grid-column:1/-1}
-@media (max-width:639.98px){.act .btn{min-height:48px;padding:0 1.15rem;font-size:1rem}.act .btn-ic{display:none}}
-@media (max-width:349.98px){.act{grid-template-columns:minmax(0,1fr)}.scene{--need:16rem}}
+.q-s{display:none}
+/* phones: the two audiences side by side under one line, renters first (the script beside them puts them so), in fewer words */
+@media (max-width:639.98px){
+  .q-l{display:none}.q-s{display:inline}
+  .hero-acts{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem 12px;padding-top:.8rem;border-top:1px solid var(--line)}
+  .act{display:contents}
+  .act .hero-q{grid-row:1;font-size:clamp(.875rem,3.72vw,.9375rem);text-wrap:wrap}.act .btn{grid-row:2;min-height:48px;padding:0 .5rem;font-size:1rem}.act .btn-ic{display:none}
+  #heroRent>*{grid-column:1}#heroOwn>*{grid-column:2}
+  #heroOwn .hero-note{grid-column:1/-1;grid-row:3;margin-top:.2rem}
+}
+@media (max-width:374.98px){.scene{--need:16.7rem}}   /* the homeowners' question takes a third line */
+@media (max-width:349.98px){
+  .scene{--need:16rem}.hero-price{font-size:1rem}html[lang="es"] .hero-price{font-size:.9rem}html[lang="es"] .price-big{font-size:1.65em}
+  .hero-acts{grid-template-columns:minmax(0,1fr)}
+  .act .hero-q,.act .btn,.act .hero-note{grid-column:1!important;grid-row:auto}
+  #heroOwn .hero-q{margin-top:.5rem}#heroOwn .hero-note{grid-row:auto}
+}
 
 /* the backyard: one picture, the house's two shadows on its lawn, and (when nothing moves) the house and its front row */
 .yard-run{grid-row:2;position:relative;display:grid;grid-template-columns:minmax(0,1fr);background:linear-gradient(var(--sky) 0 80px,var(--paper) 0)}
@@ -207,48 +224,55 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .yard{position:relative;z-index:1;align-self:start;height:var(--sh);overflow:hidden;border-radius:28px 28px 0 0;background:linear-gradient(#4A5228,#66713C 40%)}
 .world{position:absolute;left:var(--wx);top:var(--wy);width:var(--ww);height:var(--wh)}
 .world img{position:absolute;display:block;max-width:none}
-.yard-ph img{inset:0;width:100%;height:100%}
-/* a very wide window: the lawn goes on, mirrored at the picture's edge */
-.yard-more{display:none;position:absolute;left:100%;top:0;width:100%;height:100%;transform:scaleX(-1);background:url(/img/home/yard/yard-2000.webp) 0 0/100% 100%}
-@media (min-aspect-ratio:21/10){.yard-more{display:block}}
+/* the lawn is a layer of its own: on a wide, low window it grows to the window's edge while the house keeps its size. It grows
+   around the slab's near corner (.3594 and .3988 of the picture's width), where the tree's shadow runs from the lawn onto the slab */
+.yard-ph img{left:calc(-1*max(0px,var(--wx)));top:calc(max(0px,var(--sw) - var(--ww))*-.3988);width:max(100%,var(--sw));height:auto}
 .shade{left:0;top:-17.92%;width:100%;height:135.84%}
 .shade-soft{opacity:.62}.shade-tight{opacity:.75}
 .house.house-b{position:absolute;left:22.6%;top:15.771%;width:58%}
 .front{left:22.2%;top:15.233%;width:61.1%;height:auto}
 .live .house-b,.live .world .front{display:none}
+.live .scene:not(.on) .shade{opacity:0}   /* no shadow before there is a house to cast it */
 .yard .render-tag{z-index:4}
 .yard-copy{position:relative;z-index:0;padding:calc(var(--sh) + 1.9rem) var(--gut-r) 2.5rem var(--gut-l);display:grid;justify-items:start;gap:1.1rem;align-content:start;background:linear-gradient(transparent var(--sh),var(--paper) 0)}
 .yard-copy h2{max-width:13ch}
+.yard-copy>:nth-child(2){--i:1}.yard-copy>:nth-child(3){--i:2}.yard-copy>:nth-child(4){--i:3}.yard-copy>:nth-child(5){--i:4}
 .yard-copy .btn{margin-top:.4rem}
+.yard-fact{font-size:.875rem;line-height:1.45;color:var(--muted);font-variant-numeric:lining-nums}
 
 /* the paint panel: four parts, six colours each, on the picture itself */
 .paint{grid-row:3;position:relative;background:var(--paper);padding:.35rem var(--gut-r) clamp(1.5rem,5vw,2.5rem) var(--gut-l)}
-html:not(.js) .paint{display:none}
+html:not(.js) .paint,.no-paint .paint{display:none}   /* nothing here can repaint the house: no swatches */
 .paint-head{display:flex;align-items:center;justify-content:space-between;gap:.25rem 1rem;min-height:44px}
 .paint-head h2{font-size:clamp(1.65rem,1.45rem + .8vw,2rem);line-height:1.1;letter-spacing:-.018em}
 .paint-3d{display:inline-flex;align-items:center;gap:.4em;min-height:44px;font-size:1rem;white-space:nowrap}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem;min-height:48px;border-top:1px solid var(--line)}
 .prow-l{display:grid;line-height:1.25;min-width:0}
 .prow-l b{font-size:.9375rem;font-weight:600}
-.prow-n{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow-n{font-size:.8125rem;color:var(--muted);overflow-wrap:break-word}
 .sws{display:flex}
-.sw{position:relative;display:grid;place-items:center;width:clamp(36px,10.8vw,44px);height:48px;cursor:pointer}
+.sw{--e:var(--field-line);position:relative;display:grid;place-items:center;width:clamp(36px,10.4vw,44px);height:48px;cursor:pointer}
 .sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.sw i{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(20,40,62,.2),0 0 0 0 var(--paper),0 0 0 0 var(--ink);transition:box-shadow .18s var(--ease-apple),transform .3s var(--spring);pointer-events:none}
+.sw i{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--e),0 0 0 0 var(--paper),0 0 0 0 var(--ink);transition:box-shadow .18s var(--ease-apple),transform .3s var(--spring);pointer-events:none}
 @media (hover:hover){.sw:hover i{transform:scale(1.1)}}
 .sw:active i{transform:scale(.94);transition-duration:.09s}
-.sw input:checked+i{box-shadow:inset 0 0 0 1px rgba(20,40,62,.2),0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.sw input:checked+i{box-shadow:inset 0 0 0 1px var(--e),0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+@supports (color:color-mix(in srgb,red,red)){.sw{--e:color-mix(in srgb,var(--c) 52%,var(--ink))}}
 .sw input:focus-visible+i{outline:2px solid var(--focus);outline-offset:7px}
+@media (max-width:359.98px){.prow{grid-template-columns:minmax(0,1fr);gap:0;padding-top:.6rem}.prow-l{display:flex;align-items:baseline;gap:.6rem}.sws{justify-content:space-between;margin-inline:-4px}}
 .paint-note{margin-top:.6rem;font-size:.8125rem;line-height:1.45;color:var(--muted);max-width:34rem}
-@media (prefers-color-scheme:dark){.sw i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 0 var(--paper),0 0 0 0 var(--ink)}.sw input:checked+i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 3px var(--paper),0 0 0 5px var(--ink)}}
 @media (forced-colors:active){.sw i{forced-color-adjust:none}.sw input:checked+i{outline:3px solid Highlight;outline-offset:3px}}
 
 /* the one house that moves (js/scene.js): over the sky and the lawn, under the words and the panel */
 .fly{display:none;pointer-events:none}
 .fly-pin{position:sticky;top:0;height:calc(var(--bar) - 28px + var(--sh))}
+.landed .fly-pin{margin-top:var(--rest)}   /* standing on the lawn, the house goes where the lawn goes: this is the yard's own place */
 .house.fly-house{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .fly-front{position:absolute;display:block;max-width:none;height:auto;opacity:0;transition:opacity .22s var(--ease-apple)}
 .landed .fly-front{opacity:1;transition-duration:.5s}
+.fly .render-tag{z-index:4;opacity:0;transition:opacity .22s var(--ease-apple)}
+.landed .fly .render-tag{opacity:1;transition-duration:.5s}
+.landed .yard .render-tag{visibility:hidden}
 .live .scene.on .fly{display:block;grid-row:1/3;position:relative;z-index:3}
 .scene.on .hero-house .house{opacity:0}
 .scene.on .hero-house .house img{animation:none}
@@ -259,10 +283,23 @@ html.jump{scroll-behavior:auto!important}
 .live .paint-at{bottom:calc(var(--sh) - 44px)}
 /* on a phone the house waits under the bar while the hero's words pass beneath it: they fade out into the sky at its feet */
 @media not all and (min-aspect-ratio:5/4) and (min-width:600px){
+  /* a short phone (html.low, set in the head): the slogan on one line, as wide as the page ("Side neighbor" is 5.62 of its
+     size), and the house keeps its width */
+  .low .scene{--sl:.86;--fs:min(calc((var(--sw) - var(--gut-l) - var(--gut-r))/5.62),4.4rem)}
+  .low .sl{grid-auto-flow:column;column-gap:.21em}
+  /* a button reached by keyboard stops below the picture that stays put under the bar, not behind it */
+  .hero-acts .btn,.yard-copy .btn{scroll-margin-top:calc(var(--sh) - 8px)}
   .live .slogan{position:relative;z-index:4}   /* the tail of the g in "neighbor" lies on the roof, not behind it */
   .live .hero-house{position:sticky;top:calc(var(--bar) - 28px + var(--wy) + var(--wh)*.15771);z-index:1}
   .live .hero-house::before{content:"";position:absolute;z-index:-1;inset:-220px -50vw -14px;transform:translateY(var(--vy,0px));background:linear-gradient(var(--sky) calc(100% - 26px),transparent)}
   .live .measuring .hero-house{position:relative;top:auto}
+  .live .hero-copy{padding-bottom:16px}.live .hero-in{padding-bottom:calc(clamp(20px,3.4vh,40px) - 16px)}   /* the veil reaches past the last line of the words */
+  /* the words under the picture come into focus as the house comes down */
+  .live .yard-copy>*{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .28s var(--ease-apple),transform .28s var(--ease-apple),filter .28s var(--ease-apple)}
+  .live .scene[data-beat="1"] .yard-copy>*{opacity:1;transform:none;filter:none;transition:opacity .6s var(--ease-enter),transform .8s var(--ease-enter),filter .6s var(--ease-enter);transition-delay:calc(var(--i,0)*70ms)}
+  /* with nothing moving, the picture still stays by its swatches: what is painted has to be seen */
+  html.js:not(.live) .yard{position:sticky;top:calc(var(--bar) - 28px)}
+  html.js:not(.live) .paint-at{bottom:calc(var(--sh) - 44px)}
 }
 .probe{position:absolute;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none}
 .live .probe{height:100lvh}
@@ -285,10 +322,13 @@ html.jump{scroll-behavior:auto!important}
   /* --F: the width everything here is sized by; --tl: the page's left content line; --fs: the slogan; --hw and --hx: the
      house's width and place, so that its far end clears the longest word ("neighbor" is 3.6 of the slogan's size) */
   .scene{--F:min(var(--sw),max(1440px,calc(var(--v)*1.5)));--tl:calc((var(--sw) - min(var(--sw),var(--max)))/2 + var(--gut-l));
-    --fs:clamp(3.3rem,min(calc(var(--F)*.094),calc(var(--v)*.17)),13rem);--k:.605;--g:.018;--clear:calc(var(--tl) + var(--fs)*3.62 + var(--F)*var(--g));
+    --yl:max(5.556vw,var(--gut-l),min(var(--tl),calc(var(--wx) + var(--ww)*.084)));
+    --fs:clamp(3.3rem,min(calc(var(--F)*.094),calc(var(--v)*.17),calc(var(--v)*.26 - 76px)),13rem);--k:.605;--g:.018;--clear:calc(var(--tl) + var(--fs)*3.62 + var(--F)*var(--g));
     --hw:min(calc(var(--F)*var(--k)),calc((var(--v) - var(--bar))*1.1),calc((var(--sw)*.988 - var(--clear))/.95));
     --hx:calc((var(--clear) - var(--hw)*.05 + var(--sw)*.988 - var(--hw))/2);
+    --top:clamp(10px,calc(var(--v)*.11 - 44px),40px);
     --sh:calc(100vh - var(--bar));--inset:18px;--foot:14px}
+  .scene{--wx:clamp(min(0px,calc(var(--sw) - var(--ww))),calc(var(--sw)*.985 - var(--ww)*.806),max(0px,calc((var(--sw) - var(--ww))*.3594)))}
   .live .scene{--sh:100lvh;--inset:90px}
   .hero-in{padding-left:var(--tl);padding-bottom:clamp(26px,5.4vh,60px)}
   .slogan{margin-top:auto}
@@ -300,14 +340,16 @@ html.jump{scroll-behavior:auto!important}
   .hero-q{max-width:17.5rem}
   .hero-note{max-width:17.5rem}
   .hero-house,.live .hero-house{position:absolute;margin:0;width:var(--hw);left:var(--hx);top:calc(var(--bar) + (var(--v) - var(--bar) - var(--hw)*.7586)*.4)}
-  .hero .render-tag{right:4%;bottom:0}
+  .hero .render-tag{left:auto;right:4%}
   /* words on the lawn: the shaded lower left of the picture keeps white type at 8:1 or more, with nothing under it */
   .yard-copy{--ink:#fff;--text-2:#fff;--focus:var(--yellow);z-index:5;height:var(--sh);padding:0 0 clamp(30px,7vh,72px) var(--yl);align-content:end;gap:1.1rem;background:none;color:#fff;pointer-events:none}
   .yard-copy>*{max-width:min(31rem,calc(var(--wx) + var(--ww)*.315 - var(--yl)))}
-  .yard-copy h2{font-size:clamp(2.1rem,min(4vw,6.6vh),4rem);line-height:1.02}
-  .yard-copy .lead{color:#fff;font-size:clamp(1rem,min(1.35vw,2.3vh),1.25rem);max-width:min(26rem,calc(var(--wx) + var(--ww)*.31 - var(--yl)))}
+  .yard-copy h2{font-size:clamp(2.1rem,min(3.9vw,6.4vh),3.8rem);line-height:1.02}
+  .yard-copy .lead{color:#fff;font-size:clamp(1rem,min(1.25vw,2.05vh),1.25rem);max-width:min(27rem,calc(var(--wx) + var(--ww)*.3594 - var(--yl) - 24px))}
   .yard-copy .btn{pointer-events:auto}
-  .yard .render-tag{left:auto;right:clamp(10px,1.4vw,16px)}
+  .yard-fact{color:#fff;max-width:min(36rem,calc(var(--wx) + var(--ww)*.5 - var(--yl)))}
+  .yard .render-tag,.fly .render-tag{left:auto;right:clamp(10px,1.4vw,16px)}
+  .live .yard .render-tag,.live .fly .render-tag{bottom:calc(28px + clamp(8px,1.2vw,14px))}
   .live .fly-pin{height:100lvh}
   .live .yard-run{height:calc(100lvh*2.5);scroll-margin-top:calc(-42lvh)}
   .live .yard{top:0}
@@ -322,7 +364,6 @@ html.jump{scroll-behavior:auto!important}
   /* the two beats: the words, then the panel. They change by time, never half-way */
   .live .yard-copy>*{opacity:0;transform:translateY(26px);filter:blur(7px);transition:opacity .28s var(--ease-apple),transform .28s var(--ease-apple),filter .28s var(--ease-apple)}
   .live .scene[data-beat="1"] .yard-copy>*{opacity:1;transform:none;filter:none;transition:opacity .7s var(--ease-enter),transform .9s var(--ease-enter),filter .7s var(--ease-enter);transition-delay:calc(var(--i,0)*80ms)}
-  .yard-copy>:nth-child(2){--i:1}.yard-copy>:nth-child(3){--i:2}.yard-copy>:nth-child(4){--i:3}
   .live .yard-copy .btn{pointer-events:none}
   .live .scene[data-beat="1"] .yard-copy .btn{pointer-events:auto}
   .live .paint-card{opacity:0;transform:translateY(34px);transition:opacity .25s var(--ease-apple),transform .3s var(--ease-apple)}
@@ -340,10 +381,28 @@ html.jump{scroll-behavior:auto!important}
   .hero-note{font-size:.8125rem}
   .act .btn{min-height:48px;padding:0 1.15rem;font-size:1rem}.act .btn-ic{display:none}
 }
+@media (min-aspect-ratio:5/4) and (min-width:800px) and (max-width:1199.98px) and (min-height:540px) and (max-height:640px){.yard-copy{gap:.8rem}.yard-copy h2{font-size:clamp(1.85rem,min(3.4vw,5.6vh),2.1rem)}}
+/* a short window: the small note runs under both buttons, so the slogan keeps its air above */
+@media (min-aspect-ratio:5/4) and (min-width:640px) and (max-height:760px){.act .hero-note{max-width:none;width:calc(200% + clamp(1.25rem,2.2vw,2.25rem))}html:not([lang="es"]) .act .hero-note{width:auto;white-space:nowrap}}
 @media (min-aspect-ratio:5/4) and (min-width:600px) and (max-height:700px){.live .paint-note{margin-top:.35rem;font-size:.75rem;line-height:1.35}.live .prow{min-height:42px}.live .sw{height:42px}.live .paint-card{padding:.5rem 1.1rem .6rem}}
+
+/* a phone on its side and other small, wide windows: nothing pins there (js/scene.js, shortQ), and the words stand under the
+   picture, as they do on a phone held upright */
+@media (min-aspect-ratio:5/4) and (min-width:600px) and (max-height:539.98px),(min-aspect-ratio:5/4) and (min-width:600px) and (max-width:799.98px){
+  .yard-copy{--ink:inherit;--text-2:inherit;--focus:inherit;z-index:0;height:auto;padding:calc(var(--sh) + 1.9rem) var(--gut-r) 2.5rem var(--gut-l);align-content:start;background:linear-gradient(transparent var(--sh),var(--paper) 0);color:var(--ink);pointer-events:auto}
+  .yard-copy>*{max-width:38rem}
+  .yard-copy h2{max-width:none;font-size:clamp(2rem,1.5rem + 2vw,2.6rem)}
+  .yard-copy .lead{max-width:38rem;font-size:1.0625rem;color:var(--text-2)}
+  .yard-fact{max-width:38rem;color:var(--muted)}
+}
+@media (min-aspect-ratio:5/4) and (min-width:600px) and (max-height:539.98px){.hero .render-tag{right:-4%}}   /* clear of the small house's near corner */
+@media (min-aspect-ratio:5/4) and (min-width:600px) and (max-width:799.98px){.hero-price{margin-top:.4rem;font-size:1rem}.price-big{font-size:1.45em}.price-cav{font-size:.9375rem}}   /* the price ends before the house begins */
+@media (min-aspect-ratio:5/4) and (min-width:600px) and (max-width:639.98px){.act .hero-note{max-width:none}.hero-price{max-width:13rem}.price-line{white-space:normal}}
+@media (min-width:600px) and (max-width:999.98px){html:not(.live) .prows{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ---------- THE HOME: the two models, both drawn to one scale and seen from above, with their prices ---------- */
 .head-side{display:grid;gap:1.4rem}
+@media (min-aspect-ratio:5/4) and (min-width:600px){.live .home{position:relative;z-index:1;margin-top:-28px;border-radius:28px 28px 0 0;background:var(--paper)}}
 .plans{display:grid;gap:clamp(3rem,6vw,5rem)}
 .plan-frame{position:relative;overflow:hidden;border-radius:3px;background:#5E4B41;aspect-ratio:1720/561;--iw:116.28%;--il:-11.28%;--it:-11.76%;
   box-shadow:0 1px 2px rgba(20,40,62,.12),0 34px 56px -30px rgba(20,40,62,.5)}
@@ -352,28 +411,32 @@ html.jump{scroll-behavior:auto!important}
 .plan-frame img{display:block;width:100%;height:auto;max-width:none}
 .plan-cap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.6rem 24px;align-items:baseline;margin-top:clamp(1.25rem,2.2vw,1.9rem)}
 .plan-id{grid-column:1/span 5}
-.plan-line{grid-column:6/span 4;color:var(--text-2);font-size:1.0625rem;line-height:1.5}
-.plan-cost{grid-column:10/-1;display:grid;gap:.3rem;justify-items:start}
+.plan-line{grid-column:6/span 3;color:var(--text-2);font-size:1.0625rem;line-height:1.5;text-wrap:pretty}
+.plan-cost{grid-column:9/-1;display:grid;gap:.3rem;justify-items:start}
 .plan h3,.plan-price{font-family:var(--font-display);font-weight:400;font-size:clamp(2rem,1.4rem + 1.7vw,3rem);line-height:1;letter-spacing:-.025em;font-variant-numeric:lining-nums;color:var(--ink);font-synthesis:none}
 .plan-price{white-space:nowrap}
-.plan-size{margin-top:.55rem;font-size:1.0625rem;color:var(--text-2);font-variant-numeric:tabular-nums}
+.plan-size{--d:.95em;margin:.55rem 0 0 calc(var(--d)*-1);clip-path:inset(-4px -100vw -4px var(--d));font-size:1.0625rem;color:var(--text-2);font-variant-numeric:tabular-nums}   /* a dot stands before each part; the one that would open a line is cut off */
+.plan-size span{display:inline-block}
+.plan-size span::before{content:"·";display:inline-block;width:var(--d);text-align:center}
 .price-extra{font:500 .875rem/1.35 var(--font);letter-spacing:0;color:var(--text-2)}
 .plan-note{margin-top:clamp(2.5rem,5vw,4rem);padding-top:1.1rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 2.5rem;color:var(--text-2)}
 .plan-vow{font:400 clamp(1.5rem,1.25rem + .9vw,2rem)/1.2 var(--font-display);letter-spacing:-.018em;color:var(--ink)}
 @media (max-width:899.98px){.plan-id{grid-column:1/span 7}.plan-cost{grid-column:8/-1}.plan-line{grid-column:1/-1;grid-row:2}}
-/* phones: the same two plans stood on end, side by side, front doors up */
+/* phones: the same two plans stood on end, side by side, front doors up; what each is and costs stands over its drawing */
 @media (max-width:719.98px){
   .plans{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(16px,5vw,28px)}
   .plan{display:grid;align-content:start}
-  @supports (grid-template-rows:subgrid){.plan{grid-row:span 4;grid-template-rows:subgrid}}   /* picture, name, words, price: one line each across the two */
-  .plan-frame{align-self:start;aspect-ratio:561/1720;--iw:125.85%;--il:-14.08%;--it:-11.28%}
+  @supports (grid-template-rows:subgrid){.plan{grid-row:span 4;grid-template-rows:subgrid}}   /* name, price, drawing, words: one line each across the two */
+  .plan-frame{grid-row:3;margin-top:1.4rem;align-self:start;aspect-ratio:561/1720;--iw:125.85%;--il:-14.08%;--it:-11.28%}
   .plan-cesar .plan-frame{width:100%;aspect-ratio:632/1686;--iw:125.95%;--il:-14.08%;--it:-12.93%}
   .plan-cap{display:contents}
-  .plan-cap>*{grid-column:1;grid-row:auto}
-  .plan-id{margin-top:1.25rem}.plan-line,.plan-cost{margin-top:.75rem}
+  .plan-cap>*{grid-column:1}
+  .plan-id{grid-row:1}.plan-cost{grid-row:2;margin-top:.9rem}.plan-line{grid-row:4;margin-top:1.1rem}
   .plan-size,.plan-line{font-size:.9375rem}
+  .plan-size{margin-left:0;clip-path:none}.plan-size span{display:block}.plan-size span::before{content:none}.plan-size wbr{display:none}
   .plan-line{line-height:1.45}
 }
+@media (max-width:374.98px){.plan h3,.plan-price{font-size:1.6rem}}
 
 /* SEE IT EMPTY / SEE IT FURNISHED: one on/off state for the two plans and the 3D walkthroughs (is-furnished on #main, set
    by the toggle). The page opens FURNISHED (the class is in the markup, so the first paint and a page without script show
@@ -427,31 +490,73 @@ main:not(.is-furnished) .empty-shot.is-loaded{opacity:1;visibility:visible;trans
 .room:active .btn{background:var(--bg-a);transform:scale(.97);transition-duration:.09s}
 .walk-foot{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.25rem 24px;align-items:start;margin-top:clamp(2.75rem,5vw,4.5rem)}
 .walk-foot>:first-child{grid-column:1/span 5;color:var(--inv-2)}
+.walk-foot p{text-wrap:pretty}
+@media (hover:none){.by-key{display:none}}
 .walk-foot p+p{margin-top:.5rem;color:var(--inv-muted);font-size:.9375rem}
 .styles{--d:clamp(1.5rem,2.4vw,2.2rem);grid-column:7/-1;list-style:none;margin:0 0 0 calc(var(--d)*-1);padding:0;clip-path:inset(-1rem -100vw -1rem var(--d));   /* a dot stands before each name; the one that would open a line is cut off */
   text-wrap:balance;font:400 clamp(1.4rem,1.1rem + .95vw,1.95rem)/1.35 var(--font-display);letter-spacing:-.015em;color:#fff}
 .styles li{display:inline-block;white-space:nowrap}
 .styles li::before{content:"";display:inline-block;width:var(--d);height:6px;vertical-align:.2em;background:radial-gradient(circle at 50% 50%,var(--yellow) 2.6px,transparent 3.2px)}
+.styles a{display:inline-block;color:inherit;font-weight:inherit}
+@media (hover:hover){.styles a:hover{color:var(--yellow)}}
+.styles a:active{color:var(--yellow)}
 @media (max-width:899.98px){.walk-foot>:first-child,.styles{grid-column:1/-1}}
-/* the sheet: the walkthrough fills the window, over a navy ground; Esc, the sheet's Close or the walkthrough's own Close end it */
-.walk-sheet{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0C1724;color:#fff;overflow:hidden}
-.walk-sheet::backdrop{background:rgba(12,23,36,.6)}
-.walk-sheet[open]{animation:sheet-in .45s var(--ease-enter) both}
-.walk-sheet iframe{display:block;width:100%;height:100%;border:0;background:#0C1724}
-@keyframes sheet-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media (pointer:coarse){.styles{line-height:44px}}   /* a finger's height each */
+/* the sheet: the walkthrough fills the window. The picture that was pressed grows until it covers the window (.is-flying) and
+   stays up while the rooms load; then they come in over it (.is-in). .is-out is the same way back (the page's script). The
+   sheet's own card is the walkthrough's title card before the rooms are there: same place, same glass, same Close. */
+.walk-sheet{--focus:#F2D479;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0C1724;color:#fff;overflow:hidden}
+.walk-sheet::backdrop{background:none}
+.walk-sheet.is-flying,.walk-sheet.is-out{background:none}
+.walk-sheet.is-fading[open]{animation:sheet-in .4s var(--ease-apple) both}
+.walk-sheet iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;will-change:opacity;transition:opacity .7s var(--ease-apple)}
+.walk-sheet.is-in iframe{opacity:1}
+.walk-sheet.is-out iframe{opacity:0;transition-duration:.22s}
+.sheet-ph{position:absolute;inset:0;overflow:hidden;background:#0C1724}
+.sheet-ph img{position:absolute;max-width:none;transform-origin:0 0}
+.sheet-ph .btn{--bd:transparent}
+.sheet-card,.sheet-tip{position:absolute;margin:0;background:rgba(12,23,36,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -18px rgba(0,0,0,.55);transition:opacity .4s var(--ease-apple);animation:sheet-bit .5s var(--ease-enter) .06s backwards}
+.is-flying .sheet-card,.is-flying .sheet-tip{animation-delay:.36s}
+.is-in .sheet-card,.is-in .sheet-tip,.is-out .sheet-card,.is-out .sheet-tip{opacity:0;pointer-events:none}
+.is-out .sheet-card,.is-out .sheet-tip{transition-duration:.16s}
+.sheet-card{left:16px;top:16px;width:min(340px,calc(100% - 32px));padding:14px 14px 20px 18px;border-radius:20px}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-by{display:inline-flex;align-items:center;gap:8px;font:500 .8125rem/1 var(--font);color:#C9D3DE}
+.sheet-by svg{width:17px;height:14px;fill:var(--red)}
+.sheet-by b{font-weight:500;color:#fff}
+.sheet-x{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.sheet-x::after{content:"";position:absolute;inset:-5px}   /* answers a 46px touch */
+@media (hover:hover){.sheet-x:hover{background:rgba(255,255,255,.14)}}
+.sheet-x:active{background:rgba(255,255,255,.2);transform:scale(.97)}
+.sheet-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.sheet-name{margin:.55rem 0 0;font:400 1.875rem/1.05 var(--font-display);letter-spacing:-.02em}
+.sheet-say{margin:.4rem 0 0;font:500 .875rem/1.4 var(--font);color:#C9D3DE}
+.sheet-bar{margin:.95rem 4px 0 0;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.sheet-bar i{display:block;height:100%;border-radius:2px;background:var(--yellow);transform:scaleX(.04);transform-origin:0 50%;transition:transform .4s var(--ease-enter)}
+.sheet-again{margin-top:.9rem}
+.sheet-tip{left:50%;bottom:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);padding:1.05rem 1.5rem;border-radius:20px;font:500 .9375rem/1.4 var(--font);text-align:center;text-wrap:balance;color:#fff}
+@media (max-width:820px){.sheet-card{left:10px;top:10px;width:min(209px,calc(56% - 15px));padding:10px 10px 16px 12px;border-radius:18px}.sheet-by>span{display:none}.sheet-name{font-size:1.5rem}.sheet-say{font-size:.8125rem}.sheet-bar{margin-right:2px}.sheet-tip{bottom:10px;max-width:calc(100% - 20px);border-radius:18px;padding:.95rem 1.25rem}}
+@keyframes sheet-in{from{opacity:0}}
+@keyframes sheet-bit{from{opacity:0;transform:translateY(-10px)}}
+.sheet-tip{animation-name:sheet-up}
+@keyframes sheet-up{from{opacity:0;transform:translateY(12px)}}
 html.sheet-open{overflow:hidden}
-@media (prefers-reduced-motion:reduce){.room-ph img,.walk-sheet[open]{transition:none;animation:none}.room:hover img{transform:none}}
+@media (prefers-reduced-transparency:reduce){.sheet-card,.sheet-tip{background:#13283F;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){.room-ph img,.walk-sheet iframe,.sheet-bar i{transition:none}.walk-sheet[open],.sheet-card,.sheet-tip{animation:none!important}.room:hover img{transform:none}}
 
 /* ---------- PRICE: the sum, written out ---------- */
 .price-sec{background:var(--paper-2)}
-.eqn{display:grid;grid-template-columns:auto auto auto auto auto;justify-content:space-between;column-gap:clamp(.75rem,2vw,2rem)}
-.term{min-width:0}
-.term>b,.op{font:400 clamp(2.2rem,4.55vw,4.1rem)/1.04 var(--font-display);letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+@media (min-width:900px){.price-sec .ln{display:block}}
+.price-sec .head>*{grid-column:1/-1}
+.eqn{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);column-gap:clamp(1.25rem,2.6vw,2.25rem)}
+.term{min-width:min-content}
+.term>b,.op{font:400 clamp(1.9rem,3.05vw,2.75rem)/1.08 var(--font-display);letter-spacing:-.025em;color:var(--ink);white-space:nowrap}
 .op{color:var(--muted);letter-spacing:0}
-.term>b{display:block}
-.term-in{width:0;min-width:100%;margin-top:clamp(1rem,1.8vw,1.5rem);display:grid;gap:.75rem;color:var(--text-2);font-size:1.0625rem;line-height:1.5}
-.eq-list{margin:0;display:grid;border-top:1px solid var(--line-2)}
-.eq-list div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.term>b{display:block;white-space:normal}
+.term-in{margin-top:clamp(.85rem,1.5vw,1.25rem);padding-top:1rem;border-top:1px solid var(--line-2);display:grid;gap:.75rem;color:var(--text-2);font-size:1.0625rem;line-height:1.5}
+.eq-list{margin:0;display:grid}
+.eq-list div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line)}.eq-list div:first-child{padding-top:0}
 .eq-list dt{color:var(--ink)}
 .eq-list dd{margin:0;font:400 1.5rem/1.1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:lining-nums;color:var(--ink)}
 .eq-note{font-size:.9375rem;color:var(--muted)}
@@ -459,9 +564,9 @@ html.sheet-open{overflow:hidden}
 @media (max-width:899.98px){
   .eqn{grid-template-columns:2.1rem minmax(0,1fr);justify-content:stretch;gap:2rem .6rem}
   .term{grid-column:2}.op{grid-column:1;grid-row:span 1;text-align:left}
-  .term>b,.op{font-size:clamp(1.9rem,1.6rem + 1.7vw,2.5rem);white-space:normal}
+  .term>b,.op{white-space:normal}
   .eqn .term:first-child{grid-column:2}
-  .term-in{width:auto;min-width:0;max-width:34rem;margin-top:.7rem}
+  .term-in{max-width:34rem;margin-top:.7rem;padding-top:.9rem}
 }
 .arrow-link{display:inline-flex;align-items:center;gap:.7rem;min-height:44px}
 .arrow-link .al-ic{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;flex:none;transition:transform .15s var(--ease),background-color .15s var(--ease-apple)}
@@ -480,14 +585,14 @@ html.sheet-open{overflow:hidden}
 /* the card keeps its light look in both appearances: it is a document on the blue panel */
 .lend-mock{--paper:#F4F3EF;--card:#FFFFFF;--ink:#14283E;--text-2:#3D5066;--muted:#5D6D7E;--line:rgba(20,40,62,.12);
   position:relative;z-index:1;background:var(--card);color:var(--ink);border-radius:var(--r);padding:1.5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;box-shadow:0 1px 2px rgba(0,0,0,.14),0 24px 48px -20px rgba(0,0,0,.5);max-width:26rem;width:100%;justify-self:center}
-.mock-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-weight:600;gap:.5rem 1rem}
+.mock-head{display:flex;justify-content:space-between;align-items:flex-start;font-weight:600;gap:.5rem 1rem}
 .mock-head em{font-style:normal;font-size:.8125rem;background:var(--yellow);color:var(--dark);border-radius:var(--pill);padding:.3rem .75rem;font-weight:600;white-space:nowrap}
 .est-sum{background:var(--paper);border-radius:var(--r-sm);padding:1.1rem 1.15rem 1rem;display:grid;gap:.45rem}
 .est-sum b{font-family:var(--font-display);font-weight:400;font-size:clamp(1.7rem,1.2rem + 1.6vw,2.35rem);line-height:1.05;letter-spacing:-.025em;font-variant-numeric:lining-nums;color:var(--ink)}
 .est-dash{padding-inline:.12em;color:var(--muted)}
 .est-sum>span{font-size:.875rem;color:var(--text-2)}
 .est-list{list-style:none;margin:0;padding:.15rem .1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1rem}
-.est-list li{display:flex;gap:.55rem;align-items:flex-start;font-size:.9375rem;line-height:1.35;color:var(--ink);min-width:0}
+.est-list li{display:flex;gap:.55rem;align-items:flex-start;font-size:.9375rem;line-height:1.35;color:var(--ink);min-width:0;text-wrap:balance}
 .est-list li::before{content:"";flex:none;width:16px;height:16px;margin-top:.1rem;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 8.3l2.2 2.2 4.6-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
 .est-foot{display:flex;align-items:center;justify-content:space-between;gap:.75rem;border-top:1px solid var(--line);padding-top:.9rem;font-size:.8125rem;color:var(--muted)}
 .rf-logo{display:block;height:24px;width:auto}
@@ -497,10 +602,11 @@ html.sheet-open{overflow:hidden}
 .lend-text .lead{max-width:34rem}
 .lend-steps{list-style:none;margin:.25rem 0 .5rem;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
 .lend-steps li{display:flex;align-items:center;gap:1rem;font-weight:500;font-size:1.0625rem;line-height:1.4;padding-block:.85rem;border-bottom:1px solid var(--line)}
+.lend-steps li>span{text-wrap:balance}
 .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 1.15rem/1 var(--font-display);font-style:normal;flex:none;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
 .lend-ctas{display:flex;flex-wrap:wrap;gap:.75rem}
 /* RenoFi's four facts: one row between two hairlines, the figure in the display face */
-.rf-facts{list-style:none;margin:clamp(1.5rem,3vw,2.5rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem 24px}
+.rf-facts{list-style:none;margin:clamp(1.5rem,3vw,2.5rem) 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem 24px}
 .rf-facts li{border-top:1px solid var(--line-2);padding-top:1.25rem;display:grid;align-content:start;gap:.6rem;min-width:0}
 .rf-facts b{font-family:var(--font-display);font-weight:400;font-size:clamp(2.4rem,1.6rem + 2.2vw,3.5rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:lining-nums;color:var(--ink)}
 .rf-facts li>span{color:var(--text-2);font-size:1rem;line-height:1.45;max-width:20ch}
@@ -511,15 +617,21 @@ html.sheet-open{overflow:hidden}
 .rf-who .label{color:var(--muted)}
 .rf-name{font:400 clamp(1.6rem,1.3rem + .8vw,2rem)/1.1 var(--font-display);letter-spacing:-.015em;color:var(--ink);margin:.15rem 0 .2rem!important}
 .rf-role{font-size:.9375rem;color:var(--text-2)}
+.rf-nmls{white-space:nowrap}.rf-nmls::before{content:"· "}
+@media (max-width:599.98px){.rf-nmls{display:block}.rf-nmls::before{content:none}}
 .rf-contact{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}
 .rf-contact a{display:inline-flex;align-items:center;min-height:44px;font-size:1.0625rem}
 .rf-legal{display:grid;gap:.5rem;padding-top:.25rem;max-width:72rem}
 .rf-legal p{margin:0;font-size:.6875rem;line-height:1.55;color:var(--muted);text-wrap:pretty}
-@media (max-width:1099.98px){.rf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.rf-officer{grid-template-columns:auto minmax(0,1fr)}.rf-contact{grid-column:1 / -1;grid-template-columns:auto auto;justify-content:start;gap:0 1.75rem}.rf-meet{grid-column:1 / -1;justify-self:start}}
+@media (max-width:1099.98px){.rf-facts{grid-template-columns:repeat(2,minmax(min-content,1fr))}.rf-officer{grid-template-columns:auto minmax(0,1fr)}.rf-contact{grid-column:1 / -1;grid-template-columns:auto auto;justify-content:start;gap:0 1.75rem}.rf-meet{grid-column:1 / -1;justify-self:start}}
 /* stacked: the panel keeps room above and below the card, so the yellow circle and the orange half-disc still read */
 @media (max-width:899.98px){.lend-wrap,.lend-split{gap:12px}.lend-split{grid-template-columns:minmax(0,1fr)}.lend-media{min-height:440px;order:2;padding:clamp(3.25rem,10vw,4.5rem) clamp(1.25rem,5vw,3rem) clamp(4.5rem,15vw,6.5rem)}}
 @media (max-width:599.98px){.lend-ctas .btn{width:100%}.rf-contact{grid-template-columns:minmax(0,1fr)}.rf-meet{width:100%;justify-self:stretch}.rf-photo img{width:72px;height:72px}}
+@media (max-width:430px){.est-sum b{font-size:clamp(1.4rem,6vw,1.7rem)}}   /* the range stays on one line on a phone, and beside the words on a small laptop */
+@media (min-width:900px) and (max-width:1120px){.est-sum b{font-size:1.5rem}}
 @media (max-width:400px){.lend-mock{padding:1.1rem}.est-list{grid-template-columns:minmax(0,1fr)}.lend-media{min-height:400px}}
+@media (max-width:349.98px){.rf-facts{column-gap:16px}.rf-facts b{font-size:2.05rem}}
+
 @media (max-width:359.98px){#lending .btn-lg{padding-inline:1rem;font-size:1rem}#lending .btn-lg .btn-ic{display:none}}   /* the smallest phones: the label stays on one line */
 
 /* ---------- HOW IT WORKS: fifteen weeks on one ruler, in the logo's five colours: two steps before the clock starts,
@@ -537,56 +649,62 @@ html.sheet-open{overflow:hidden}
 .step-tag{margin-top:.9rem;font-size:.9375rem;font-weight:500;color:var(--text-2)}
 .step h3{font-family:var(--font-display);font-weight:400;font-size:clamp(1.6rem,1.2rem + 1.1vw,2.2rem);line-height:1.08;letter-spacing:-.02em;margin-top:.3rem;padding-right:1.25rem}
 .step h3 a{padding-block:8px;margin-block:-8px;display:inline-block;font-weight:400}
-.step .s{margin-top:.75rem;color:var(--text-2);font-size:1rem;line-height:1.55;max-width:24rem;padding-right:1.25rem}
-.steps.wait .step-bar{transform:scaleX(0)}
-.steps.run .step-bar{transition:transform .55s var(--ease-enter)}
-.steps.run .s-res .step-bar{transition-delay:.16s}
-.steps.run .s-build .step-bar{transition-delay:.32s;transition-duration:1s}
-.steps.run .s-keys .step-bar{transition-delay:1s}
+.step .s{text-wrap:pretty;margin-top:.75rem;color:var(--text-2);font-size:1rem;line-height:1.55;max-width:24rem;padding-right:1.25rem}
+.step.wait .step-bar{transform:scaleX(0)}
+.step.run .step-bar{transition:transform .55s var(--ease-enter)}
+.s-build.run .step-bar{transition-duration:1s}
+@media (min-width:900px){.s-res.run .step-bar{transition-delay:.16s}.s-build.run .step-bar{transition-delay:.32s}.s-keys.run .step-bar{transition-delay:1s}}
 @media (max-width:899.98px){
-  .steps{grid-template-columns:minmax(0,1fr);gap:4px}
-  .step{grid-template-columns:12px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:1.25rem;padding:0}
-  .step>*{grid-column:2}
-  .step-bar{grid-column:1;grid-row:1/span 4;height:auto;width:10px;transform-origin:50% 0}
-  .step:first-child .step-bar{border-radius:5px 5px 2px 2px}.step:last-child .step-bar{border-radius:2px 2px 5px 5px}
-  .s-build{--c:linear-gradient(var(--orange) 0 50%,var(--tan) 0)}
-  .weeks{display:none}
-  .step-tag{margin-top:.35rem}
-  .step .s{padding-bottom:1.9rem;max-width:34rem}
-  .steps.wait .step-bar{transform:scaleY(0)}
+  /* one under another, still on the ruler: a dot for each step before the clock starts, the fourteen weeks across the page,
+     and the fifteenth at the same scale */
+  .steps{grid-template-columns:minmax(0,1fr);gap:2.1rem}
+  .step{grid-template-rows:none}
+  .s-lot .step-bar,.s-res .step-bar{width:14px;border-radius:50%!important}
+  .s-lot.wait .step-bar,.s-res.wait .step-bar{transform:scale(0)}
+  .s-lot .step-bar,.s-res .step-bar{transform-origin:50% 50%}
+  .s-keys .step-bar{width:calc(100%/14)}
+  .weeks{font-size:.6875rem;height:1.9rem}.weeks span{padding-left:.2rem}
+  .weeks.none{display:none}
+  .step-tag{margin-top:.7rem}
+  .step .s{max-width:34rem;padding-right:0}
 }
 
-/* ---------- WHAT'S IT FOR: six answers, big; the one picked steps aside for the yellow dot, and its words open beside it ---------- */
+/* ---------- WHAT'S IT FOR: six answers, big; the one picked steps aside for the yellow dot, and its words open beside it (under
+   it on a phone). The words come right after the name in the markup too (the page's script moves them there) ---------- */
 .uses-sec{background:var(--paper-2)}
-.uses-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2rem 24px;align-items:start}
-.uses-head{grid-column:1/-1;display:flex;align-items:baseline;gap:.5rem 1.5rem;flex-wrap:wrap}
+.uses-head{margin-bottom:2rem;display:flex;align-items:baseline;gap:.5rem 1.5rem;flex-wrap:wrap}
 .uses-head h2,.uses-head p{color:var(--muted)}   /* the question is quiet, the answers speak */
-.uses{grid-column:1/span 7;position:relative;display:grid;justify-items:start;--dot:clamp(12px,1.25vw,18px)}
+.uses{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(6,auto) 1fr;column-gap:24px;justify-items:start;--dot:clamp(12px,1.25vw,18px)}
+.use{grid-column:1/span 7}
 .uses::before{content:"";position:absolute;left:0;top:0;width:var(--dot);height:var(--dot);margin-top:calc(var(--dot)/-2);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px rgba(20,40,62,.16);transform:translateY(var(--dy,0px)) scale(var(--ds,0));transition:transform .5s var(--spring)}
 .use{border:0;background:none;padding:.35rem 0;margin:0;text-align:left;font-family:var(--font);color:var(--ink);cursor:pointer;display:grid;gap:.15rem;min-height:44px;border-radius:6px;
   transition:transform .5s var(--spring),color .2s var(--ease-apple)}
 .use b{font-family:var(--font-display);font-weight:400;font-size:clamp(2.1rem,1.35rem + 2.5vw,3.7rem);line-height:1.08;letter-spacing:-.028em}
 .use .us{font-size:1rem;color:var(--muted)}
-.uses.has .use:not([aria-pressed="true"]) b{color:var(--muted)}
-.use[aria-pressed="true"]{transform:translateX(calc(var(--dot)*2))}
-@media (hover:hover){.use:hover b,.uses.has .use:not([aria-pressed="true"]):hover b{color:var(--link)}.use[aria-pressed="true"]:hover b{color:var(--ink)}}
+.uses.has .use:not([aria-expanded="true"]) b{color:var(--muted)}
+.use[aria-expanded="true"]{transform:translateX(calc(var(--dot)*2))}
+@media (hover:hover){.use:hover b,.uses.has .use:not([aria-expanded="true"]):hover b{color:var(--link)}.use[aria-expanded="true"]:hover b{color:var(--ink)}}
 .use b{transition:color .2s var(--ease-apple)}
 .use:active b{color:var(--link-hover)}
-.use-line{grid-column:8/-1;display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;padding-top:.6rem}
-.use-line.is-sizing{overflow:hidden}
+.use-line{grid-column:8/-1;grid-row:1/-1;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;padding-top:.6rem;transform:translateY(var(--ly,0px))}
 .use-line p{color:var(--text-2);font-size:1.0625rem;line-height:1.6}
 .use-line b{color:var(--ink)}
 .use-line .use-next{display:grid;gap:.35rem}
 .use-line .use-next a{padding-block:.375rem;text-wrap:balance}
-@media (max-width:899.98px){.uses,.use-line{grid-column:1/-1}.use-line{padding-top:0}}
-@media (min-width:520px){.uses{row-gap:.7rem}}
-@media (max-width:519.98px){.uses{gap:.5rem}.use{gap:.1rem;padding-block:.3rem}.use b{font-size:clamp(1.8rem,9.2vw,2.35rem)}.use .us{font-size:.9375rem}}
+@media (max-width:899.98px){
+  .uses{display:block}.use{margin-bottom:var(--ug)}
+  .use-line{padding:0;gap:0;max-width:38rem}.use-line>*+*{margin-top:.8rem}.use-line>:first-child{margin-top:1rem}
+  .use-line.is-for{padding-left:calc(var(--dot)*2)}.use-line.is-for>:first-child{margin-top:0}.use-line.is-for>:last-child{margin-bottom:calc(1.4rem + var(--ug))}
+  .use-line.is-folding{overflow:hidden}
+}
+@media (min-width:520px){.uses{row-gap:.7rem;--ug:.7rem}}
+@media (max-width:519.98px){.uses{--ug:.5rem}.use{gap:.1rem;padding-block:.3rem}.use b{font-size:clamp(1.8rem,9.2vw,2.35rem)}.use .us{font-size:.9375rem}}
 @media (min-width:1200px){html:not([lang="es"]) .uses{row-gap:0}html:not([lang="es"]) .use{display:flex;align-items:baseline;gap:1rem;padding:.18em 0;white-space:nowrap}}
 
 /* ---------- GALLERY: large photographs of Sidesuites homes, no labels, in a row that scrolls sideways ----------
    The heading on the left and "Design yours" on the right, on the content lines; the row runs edge to edge and snaps to
    the content's left line. On a pointer two round buttons move it a picture at a time (the row scrolls by touch,
-   trackpad and keyboard too, so they are hidden from assistive tech). */
+   trackpad and keyboard too). */
 .shots-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.25rem 2rem;margin-bottom:clamp(1.5rem,3vw,2.5rem)}
 .shots-acts{display:flex;align-items:center;gap:12px}
 .shots-nav{display:none;gap:8px}
@@ -595,7 +713,8 @@ html.sheet-open{overflow:hidden}
   transition:background-color .15s var(--ease-apple),opacity .15s var(--ease-apple),transform .12s var(--ease-apple)}
 .shots-btn:hover{background:var(--tint)}
 .shots-btn:active{background:var(--tint-2);transform:scale(.97)}
-.shots-btn:disabled{opacity:.35;cursor:default;background:transparent;transform:none}
+.shots-btn[aria-disabled="true"]{opacity:.35;cursor:default;background:transparent;transform:none}
+html:not(.js) .shots-nav,html:not(.js) #formHint{display:none}
 .shots-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .shots-rail{--edge:max(var(--gut-l),calc((100vw - var(--max)) / 2 + var(--gut-l)));list-style:none;margin:0;padding:0 var(--edge);display:grid;grid-auto-flow:column;
   grid-auto-columns:min(84vw,calc(66vh*1.7917),1040px);gap:clamp(10px,1.2vw,18px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);scrollbar-width:none}
@@ -608,7 +727,8 @@ html.sheet-open{overflow:hidden}
 .rail-ph picture,.rail-ph img{display:block;width:100%;height:100%}
 .rail-ph img{object-fit:cover}
 .shots-rail:focus-visible{outline-offset:-3px}
-.rail-ph .render-tag{left:auto;right:14px;top:12px;bottom:auto}
+.rail-ph .render-tag{left:auto;right:14px;top:12px;bottom:auto;color:#fff}
+.rail-ph .on-sky{color:rgba(20,40,62,.92);text-shadow:0 0 3px rgba(255,255,255,.6)}
 @media (max-width:519.98px){.shots-acts,.shots-all{width:100%}}
 
 /* ---------- FAQ: the head on the left, open rows on the right ---------- */
@@ -618,14 +738,14 @@ html.sheet-open{overflow:hidden}
 .faq-list{grid-column:6/-1;grid-row:1/span 2;display:grid;border-top:1px solid var(--line-2)}
 .faq-all{grid-column:1/span 4;grid-row:2;align-self:start}
 .faq-item{border-bottom:1px solid var(--line)}
-.faq-item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1.25rem;min-height:72px;padding:1rem .25rem 1rem 0;font-weight:500;font-size:1.125rem;line-height:1.4;cursor:pointer;border-radius:var(--r-sm);-webkit-user-select:none;user-select:none;
-  transition:background-color .15s var(--ease-apple),color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+.faq-item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1.25rem;min-height:72px;padding:1rem 0;font-weight:500;font-size:1.125rem;line-height:1.4;cursor:pointer;border-radius:var(--r-sm);-webkit-user-select:none;user-select:none;
+  transition:background-color .15s var(--ease-apple),color .15s var(--ease-apple)}
 .faq-item summary::-webkit-details-marker{display:none}
 .faq-item summary::marker{content:""}
 @media (hover:hover){.faq-item summary:hover{color:var(--link)}.faq-item summary:hover .faq-ic{background:var(--ink);color:var(--paper);box-shadow:none}}
-.faq-item summary:active{transform:scale(.97);transition-duration:.09s}
-.faq-ic{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line-2);color:var(--ink);display:grid;place-items:center;flex:none;transition:transform .35s var(--spring),background-color .15s var(--ease-apple),color .15s var(--ease-apple)}
+.faq-ic{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line-2);color:var(--ink);display:grid;place-items:center;flex:none;transition:transform .35s var(--spring),scale .12s var(--ease-apple),background-color .15s var(--ease-apple),color .15s var(--ease-apple)}
 .faq-ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.faq-item summary:active .faq-ic{scale:.9}
 .faq-item[open] .faq-ic{transform:rotate(45deg);background:var(--ink);color:var(--paper);box-shadow:none}
 .faq-body{padding:0 3.5rem 1.6rem 0;color:var(--text-2);max-width:46rem}
 .faq-body strong{color:var(--ink)}
@@ -633,32 +753,41 @@ html.sheet-open{overflow:hidden}
 
 /* ---------- JOIN THE WAITLIST (#reserve) ---------- */
 .res-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2.5rem 24px;align-items:start}
-.res-grid>.reveal{grid-column:1/span 5}
-.res-grid>.form{grid-column:7/-1}
+.res-words,.res-now{grid-column:1/span 5}
+.res-side{grid-column:7/-1;grid-row:1/span 2;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
+@media (min-width:900px){.res-grid{row-gap:2.25rem;grid-template-rows:auto 1fr}}
+.res-where{display:grid;gap:.9rem}
+.res-where p,.res-now p{color:var(--text-2);font-size:1rem;line-height:1.55;max-width:30rem;text-wrap:pretty}
+.res-now{display:grid;justify-items:start;gap:1rem;border-top:1px solid var(--line);padding-top:1.5rem}
 .res-grid h2{margin-top:0;max-width:12ch}
 .res-grid .lead{margin-top:1.25rem;font-size:1.0625rem;line-height:1.65}
-.res-cta{margin-top:1.75rem}
-.rollout{list-style:none;margin:2rem 0 0;padding:1.5rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem;border-top:1px solid var(--line)}
+.rollout{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
 .rollout li{border-radius:var(--pill);padding:.4rem .9rem;font-weight:500;font-size:.9375rem;color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line-2);display:inline-flex;align-items:center;gap:.5rem}
 .rollout li.now{background:var(--navy);color:#fff;box-shadow:none}
 .rollout li.now::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--yellow);flex:none}
 /* one row when all four fit (EN 566px, ES 601px); otherwise "now" on its own line with the queue under it; on the
    narrowest columns a short list, one city a line. Never a lone city on the last row. */
-.res-grid>.reveal{container:res / inline-size}
+.res-where{container:res / inline-size}
 @container res (max-width:619.98px){
   .rollout::before{content:"";flex-basis:100%;order:1;margin-top:-.5rem}
   .rollout li{order:2}
   .rollout li.now{order:0}
 }
-@container res (max-width:379.98px){.rollout{flex-direction:column;align-items:flex-start}.rollout::before{display:none}}
+/* on a phone the three next cities share one line; where they would not fit (Spanish needs more room) they stack */
+@container res (max-width:379.98px){.rollout{gap:.5rem .375rem}.rollout li{padding-inline:.75rem}}
+@container res (max-width:309.98px){.rollout{flex-direction:column;align-items:flex-start}.rollout::before{display:none}}
+@container res (max-width:335.98px){html[lang="es"] .rollout{flex-direction:column;align-items:flex-start}html[lang="es"] .rollout::before{display:none}}
 .form{background:var(--card);border-radius:var(--r-lg);padding:clamp(1.5rem,3.2vw,2.5rem);display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;box-shadow:inset 0 0 0 1px var(--line),var(--shadow)}
 .form-more{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem}
 .form-hint{font-size:.9375rem;color:var(--muted)}
 .form-hint.is-noted{color:var(--ink);font-weight:500}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
 .field{display:grid;gap:.4rem;min-width:0;align-content:start}
 .field label{font-size:.875rem;font-weight:500;color:var(--ink)}
 .field input,.field select{width:100%;min-width:0;min-height:52px;border:1.5px solid var(--field-line);background:var(--paper);border-radius:var(--r-sm);padding:.8rem 1rem;font:inherit;font-size:1rem;color:var(--ink);transition:border-color .15s var(--ease-apple),box-shadow .15s var(--ease-apple)}
+.field select{-webkit-appearance:none;appearance:none;padding-right:2.9rem;text-overflow:ellipsis;cursor:pointer;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2314283E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E") right 1.05rem center/14px no-repeat}
+@media (prefers-color-scheme:dark){.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23EDF1F5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E")}}
+@media (forced-colors:active){.field select{-webkit-appearance:auto;appearance:auto;background-image:none;padding-right:1rem}}
 @media (hover:hover){.field input:hover,.field select:hover{border-color:var(--ink)}}
 .field input:focus-visible,.field select:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-color:var(--ink)}
 .field input::placeholder{color:var(--muted);opacity:1}
@@ -680,8 +809,8 @@ html.sheet-open{overflow:hidden}
 .form-msg .copy-btn{border-color:currentColor;color:inherit}
 @media (hover:hover){.form-msg .copy-btn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}
 .form-msg .copy-btn:active{background:color-mix(in srgb,currentColor 20%,transparent)}
-@media (max-width:899.98px){.res-grid>.reveal,.res-grid>.form{grid-column:1/-1}}
-@media (max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.form-foot .btn{width:100%}}
+@media (max-width:899.98px){.res-grid{row-gap:2rem}.res-words,.res-side,.res-now{grid-column:1/-1;grid-row:auto}}
+@media (max-width:560px){.form-foot .btn{width:100%}}
 
 /* ---------- CLOSING: the offer once more, on walnut. The owner's yellow circle is the sun behind the house, in the colours
    the visitor picked; the orange half-disc rises beside it. They come up once, as the scene opens. ---------- */
@@ -691,13 +820,14 @@ html.sheet-open{overflow:hidden}
 .finale h2{font-size:clamp(2.6rem,1rem + 3.9vw,5rem);line-height:.98;letter-spacing:-.03em;max-width:9.5em;text-wrap:balance}
 .finale-in{position:relative;z-index:2;max-width:calc(100vw - var(--fr) - var(--fw)*.98 - var(--tl) - 2vw);display:grid;gap:clamp(1.75rem,3vw,2.75rem);align-self:center}
 .finale .close-ctas{grid-column:auto;grid-row:auto;justify-content:flex-start;align-self:auto}
+@media (min-width:1200px) and (min-height:1000px){.finale .wrap{align-content:center}}
 .finale-art{position:absolute;z-index:1;right:var(--fr);bottom:0;width:var(--fw);aspect-ratio:1/.93;pointer-events:none}
-.sun{position:absolute;left:19%;top:0;width:68%;aspect-ratio:1;border-radius:50%;background:var(--yellow)}
+.sun{position:absolute;left:20.5%;top:1.5%;width:65%;aspect-ratio:1;border-radius:50%;background:var(--yellow)}
 .half{position:absolute;left:-13%;bottom:0;width:32%;aspect-ratio:2/1;border-radius:999px 999px 0 0;background:var(--orange)}
 .finale-house{position:absolute;left:0;bottom:7%;width:100%}
 .finale-shade{position:absolute;left:-38.97%;top:-42.73%;width:172.41%;height:172.27%;max-width:none;opacity:.5}
 .finale .render-tag{left:auto;right:9%;bottom:3%;color:var(--on-walnut-muted);text-shadow:none}
-.finale.wait .sun{transform:translateY(46%)}
+.finale.wait .sun{transform:translateY(8%) scale(.8)}
 .finale.wait .half{transform:translateY(100%)}
 .finale.wait .finale-house{transform:translateY(-34px)}
 .finale.run .sun,.finale.run .half{transition:transform 1.5s var(--ease-enter)}
@@ -710,33 +840,55 @@ html.sheet-open{overflow:hidden}
   .finale-art{position:relative;right:auto;justify-self:center;width:min(112%,620px);margin:-.5rem -6% 0;left:0}
 }
 @media (max-width:519.98px){.finale .close-ctas{width:100%}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.finale .close-ctas::before{content:"";flex-basis:100%;order:1;margin-top:-.75rem}.finale .close-ctas .btn-ghost{order:2}}   /* the main action has a line of its own */
 
 /* nav: the section in view gets the same dot as the current page, in the bar's yellow */
 @media (min-width:900px){
-  .nav-links a.is-active{color:var(--nav-fg,#F6EEDC)}
+  .nav-links a.is-active{color:var(--nav-fg,#F6EEDC);font-weight:500}   /* (said with aria-current too, whose heavier weight would move its neighbours) */
   @media (hover:hover){.nav-links a.is-active:hover{color:var(--nav-accent,#F2D479)}}
   .nav-links a.is-active::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--nav-accent,#F2D479)}
+}
+/* on a phone, while the hero's own yellow button is on the screen, the bar holds the language switch in that button's place;
+   the button takes over as the hero's leaves (the page's script says when: .past-hero) */
+.lang-bar{display:none}
+@media (max-width:899.98px){
+  .js .lang-bar{display:inline-grid;place-items:center;align-self:center}
+}
+@media (max-width:639.98px){
+  .js .nav-actions{display:grid;justify-items:end}
+  .js .nav-actions>*{grid-area:1/1}
+  .js .nav-cta,.js .lang-bar{transition:opacity .25s var(--ease-apple),visibility 0s linear 0s,background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+  .js .nav:not(.past-hero) .nav-cta,.js .nav.past-hero .lang-bar{opacity:0;visibility:hidden;transition-delay:0s,.25s,0s,0s}
 }
 /* a link to a section far down the page cuts to it softly instead of flying through everything between (js/scene.js) */
 main.is-cut{opacity:0;transition:opacity .14s var(--ease-apple)}
 main{transition:opacity .3s var(--ease-apple)}
 
 @media (prefers-reduced-motion:reduce){
-  .room:active .btn,.faq-item summary:active,.sw:active i,.shots-btn:active{transform:none}
-  .hero-house .house{animation:none}
+  .room:active .btn,.sw:active i,.shots-btn:active{transform:none}
+  .faq-item summary:active .faq-ic{scale:none}
+  .hero-house .house img{animation:none}
   .uses::before,.use{transition:none}
   .sw i{transition:none}
   .sw:hover i{transform:none}
   .faq-ic{transition:none}
+  .js .nav-cta,.js .lang-bar{transition:none}
+}
+@media (forced-colors:active){
+  .sw input:focus-visible+i{outline:3px solid CanvasText;outline-offset:8px}
+  .uses::before,.nav-links a.is-active::after{forced-color-adjust:none;background:Highlight}
+  .sheet-card,.sheet-tip{border-color:CanvasText}
+  .sheet-bar{border:1px solid CanvasText}.sheet-bar i{forced-color-adjust:none;background:Highlight}
 }
 @media print{
   .wait .step-bar,.finale.wait *{transform:none!important}
+  .yard-copy>*{opacity:1!important;transform:none!important;filter:none!important}
   .furn-btn,.paint,.fly,.shots-nav{display:none!important}
   .scene{margin-top:0;--bar:0px}
   .hero{background:none;min-height:0;--ink:#14283E;--text-2:#3D5066;--muted:#3D5066}
   .hero-in{min-height:0}
   .yard-run{background:none;break-inside:avoid}
-  .yard-copy,.yard-copy .lead{color:#000!important}
+  .yard-copy,.yard-copy .lead,.yard-fact{color:#000!important}
   .walk{background:none!important;color:#000;--inv-2:#3D5066;--inv-muted:#3D5066}
   .walk h2,.walk h3,.walk .styles{color:#000}
   #gallery,.head,.plan,.room,.walk-foot,.term,.step,.use,.use-line,.faq-item,.rail-ph,.finale{break-inside:avoid}
@@ -760,12 +912,14 @@ main{transition:opacity .3s var(--ease-apple)}
         <li><a href="/adu-florida/" data-i18n="nav_guides">Guides</a></li>
         <li class="menu-only"><a href="/#walkthrough" data-i18n="nav_walk">Walk through</a></li>
         <li class="menu-only"><a href="/#reserve" data-i18n="nav_wait">Join the waitlist</a></li>
+        <li class="menu-only"><a href="/sidenet/" data-i18n="cta_sidenet">Join the Sidenet</a></li>
       </ul>
       <button type="button" class="lang" id="langBtn" lang="es" aria-label="ES, cambiar a español">ES</button>
     </nav>
     <div class="nav-actions">
       <a class="btn btn-ghost btn-sm nav-wait nav-walk" href="/#walkthrough" data-i18n="nav_walk">Walk through</a>
       <a class="btn btn-ghost btn-sm nav-wait" href="/#reserve" data-i18n="nav_wait">Join the waitlist</a>
+      <button type="button" class="lang lang-bar" lang="es" aria-label="ES, cambiar a español">ES</button>
       <a class="btn btn-primary btn-sm nav-cta" href="/check-my-lot/" data-i18n="nav_cta">Check my lot</a>
     </div>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-i18n-aria="menu_aria"><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
@@ -786,15 +940,15 @@ main{transition:opacity .3s var(--ease-apple)}
         </div>
         <div class="hero-copy">
           <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
-          <p class="hero-price"><span class="price-line"><span class="price-from" data-i18n="price_from">Starting at</span> <span class="price-big">$89,999</span></span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
+          <p class="hero-price"><span class="price-line"><span class="price-from" data-i18n="price_from">Backyard homes from</span> <span class="price-big">$89,999</span></span> <span class="price-cav" data-i18n="price_cav">+ installation costs that vary by location</span></p>
           <div class="hero-acts">
             <div class="act" id="heroOwn">
-              <p class="hero-q" data-i18n="q_owner">Are you a homeowner in <span class="nobr">Miami-Dade</span> or Broward? See if your property qualifies.</p>
+              <p class="hero-q" data-i18n="q_owner"><span class="q-l">Are you a homeowner in <span class="nobr">Miami-Dade</span> or Broward? See if your property qualifies.</span><span class="q-s">Own a home in <span class="nobr">Miami-Dade</span> or Broward?</span></p>
               <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
-              <p class="hero-note" data-i18n="lot_note">Instant estimate. Then send us your address and we confirm it with a site plan within 48 hours.</p>
+              <p class="hero-note" data-i18n="lot_note"><span class="q-l">Instant estimate. Then send us your address and we confirm it with a site plan within 48 hours.</span><span class="q-s">Check My Lot is an instant estimate. Then send us your address and we confirm it with a site plan within 48 hours.</span></p>
             </div>
             <div class="act" id="heroRent">
-              <p class="hero-q" data-i18n="q_renter">Are you a renter? Find a home in your budget.</p>
+              <p class="hero-q" data-i18n="q_renter"><span class="q-l">Are you a renter? Find a home in your budget.</span><span class="q-s">Renting? Find a home in your budget.</span></p>
               <a class="btn btn-dark btn-lg" href="/sidenet/"><span data-i18n="cta_sidenet">Join the Sidenet</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
             </div>
           </div>
@@ -812,19 +966,19 @@ main{transition:opacity .3s var(--ease-apple)}
             <source type="image/avif" srcset="/img/home/yard/yard-960.avif 960w, /img/home/yard/yard-1440.avif 1440w, /img/home/yard/yard-2000.avif 2000w, /img/home/yard/yard-2880.avif 2880w" sizes="(min-aspect-ratio: 5/4) and (min-width: 600px) max(100vw, 180vh), (max-width: 599.98px) 122vw, 166vw">
             <img src="/img/home/yard/yard-1440.webp" srcset="/img/home/yard/yard-960.webp 960w, /img/home/yard/yard-1440.webp 1440w, /img/home/yard/yard-2000.webp 2000w, /img/home/yard/yard-2880.webp 2880w" sizes="(min-aspect-ratio: 5/4) and (min-width: 600px) max(100vw, 180vh), (max-width: 599.98px) 122vw, 166vw" width="2000" height="1116" fetchpriority="low" decoding="async" alt="A Sidesuites one-bedroom on the lawn of a fenced backyard with hedges and palms. A Sidesuites render." data-i18n-alt="alt_yard">
           </picture>
-          <span class="yard-more" aria-hidden="true"></span>
           <img class="shade shade-soft" src="/img/home/yard/shadow-soft.webp" alt="" width="500" height="379" decoding="async">
           <img class="shade shade-tight" src="/img/home/yard/shadow-tight.webp" alt="" width="500" height="379" decoding="async">
           <div class="house house-b"><img src="/img/home/yard/house-1160.webp" srcset="/img/home/yard/house-760.webp 760w, /img/home/yard/house-1160.webp 1160w, /img/home/yard/house-1740.webp 1740w" sizes="(min-aspect-ratio: 5/4) and (min-width: 600px) min(66vw, 112vh), 92vw" width="1160" height="880" loading="lazy" decoding="async" alt=""></div>
-          <img class="front" src="/img/home/yard/front-1222.webp" srcset="/img/home/yard/front-1222.webp 1222w, /img/home/yard/front-1833.webp 1833w" sizes="(min-aspect-ratio: 5/4) and (min-width: 600px) max(61vw, 110vh), 101vw" alt="" width="1222" height="920" loading="lazy" decoding="async">
+          <img class="front" src="/img/home/yard/front-1222.webp" srcset="/img/home/yard/front-1222.webp 1222w, /img/home/yard/front-1833.webp 1833w" sizes="(min-aspect-ratio: 5/4) and (min-width: 600px) max(61vw, 110vh), 101vw" alt="" width="1222" height="946" loading="lazy" decoding="async">
         </div>
         <p class="render-tag" data-i18n="render_tag">Sidesuites render</p>
       </div>
       <div class="yard-copy">
         <p class="eyebrow" data-i18n="yard_eyebrow">In your backyard</p>
         <h2 id="yardTitle" data-i18n="yard_h2">It goes behind the home you already have.</h2>
-        <p class="lead" data-i18n="yard_p">Your house stays as it is. Check My Lot looks at zoning, your lot and the city's rules.</p>
-        <a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
+        <p class="lead" data-i18n="yard_p">Your house stays as it is. Check My Lot looks at zoning, your lot and the city’s rules.</p>
+        <div><a class="btn btn-primary btn-lg" href="/check-my-lot/"><span data-i18n="cta_cml">Check my lot</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a></div>
+        <p class="yard-fact" data-i18n="yard_fact">Shown: The&nbsp;Marcos, one&nbsp;bedroom, $99,999 plus&nbsp;installation.</p>
       </div>
       <span class="paint-at" id="design"></span>
     </section>
@@ -834,15 +988,15 @@ main{transition:opacity .3s var(--ease-apple)}
         <div class="paint-head"><h2 id="paintTitle" data-i18n="shots_all">Design yours</h2><a class="paint-3d" id="see3d" href="/design/"><span data-i18n="paint_3d">See it in 3D</span><span class="arr" aria-hidden="true">→</span></a></div>
         <div class="prows">
           <div class="prow" role="radiogroup" aria-labelledby="pl-walls"><p class="prow-l"><b id="pl-walls" data-i18n="part_walls">Walls</b><span class="prow-n" id="pn-walls">Mustard</span></p><div class="sws"><label class="sw" style="--c:#CDDFEB"><input type="radio" name="walls" value="blue" aria-label="Light blue" data-i18n-aria="col_blue"><i></i></label><label class="sw" style="--c:#CBE0CB"><input type="radio" name="walls" value="green" aria-label="Light green" data-i18n-aria="col_green"><i></i></label><label class="sw" style="--c:#A6491A"><input type="radio" name="walls" value="terracotta" aria-label="Terracotta" data-i18n-aria="col_terracotta"><i></i></label><label class="sw" style="--c:#F1EDE2"><input type="radio" name="walls" value="white" aria-label="White" data-i18n-aria="col_white"><i></i></label><label class="sw" style="--c:#C08A17"><input type="radio" name="walls" value="mustard" checked aria-label="Mustard" data-i18n-aria="col_mustard"><i></i></label><label class="sw" style="--c:#B5332A"><input type="radio" name="walls" value="red" aria-label="Red" data-i18n-aria="col_red"><i></i></label></div></div>
-          <div class="prow" role="radiogroup" aria-labelledby="pl-door"><p class="prow-l"><b id="pl-door" data-i18n="part_door">Front door</b><span class="prow-n" id="pn-door">White</span></p><div class="sws"><label class="sw" style="--c:#CDDFEB"><input type="radio" name="door" value="blue" aria-label="Light blue" data-i18n-aria="col_blue"><i></i></label><label class="sw" style="--c:#CBE0CB"><input type="radio" name="door" value="green" aria-label="Light green" data-i18n-aria="col_green"><i></i></label><label class="sw" style="--c:#A6491A"><input type="radio" name="door" value="terracotta" aria-label="Terracotta" data-i18n-aria="col_terracotta"><i></i></label><label class="sw" style="--c:#F1EDE2"><input type="radio" name="door" value="white" checked aria-label="White" data-i18n-aria="col_white"><i></i></label><label class="sw" style="--c:#C08A17"><input type="radio" name="door" value="mustard" aria-label="Mustard" data-i18n-aria="col_mustard"><i></i></label><label class="sw" style="--c:#B5332A"><input type="radio" name="door" value="red" aria-label="Red" data-i18n-aria="col_red"><i></i></label></div></div>
-          <div class="prow" role="radiogroup" aria-labelledby="pl-roof"><p class="prow-l"><b id="pl-roof" data-i18n="part_roof">Roof</b><span class="prow-n" id="pn-roof">Sierra Tan</span></p><div class="sws"><label class="sw" style="--c:#5A8090"><input type="radio" name="roof" value="blue" aria-label="Slate Blue" lang="en"><i></i></label><label class="sw" style="--c:#7C9C70"><input type="radio" name="roof" value="green" aria-label="Patina Green" lang="en"><i></i></label><label class="sw" style="--c:#8F4235"><input type="radio" name="roof" value="terracotta" aria-label="Terra Cotta" lang="en"><i></i></label><label class="sw" style="--c:#E4E6E2"><input type="radio" name="roof" value="white" aria-label="Bone White" lang="en"><i></i></label><label class="sw" style="--c:#A38F78"><input type="radio" name="roof" value="mustard" checked aria-label="Sierra Tan" lang="en"><i></i></label><label class="sw" style="--c:#A42A36"><input type="radio" name="roof" value="red" aria-label="Deep Red" lang="en"><i></i></label></div></div>
-          <div class="prow" role="radiogroup" aria-labelledby="pl-awning"><p class="prow-l"><b id="pl-awning" data-i18n="part_awning">Grill awning</b><span class="prow-n" id="pn-awning">Sage</span></p><div class="sws"><label class="sw" style="--c:#60B9C4"><input type="radio" name="awning" value="blue" aria-label="Aqua" lang="en"><i></i></label><label class="sw" style="--c:#869B8C"><input type="radio" name="awning" value="green" checked aria-label="Sage" lang="en"><i></i></label><label class="sw" style="--c:#8D413F"><input type="radio" name="awning" value="terracotta" aria-label="Brick" lang="en"><i></i></label><label class="sw" style="--c:#E3E3E3"><input type="radio" name="awning" value="white" aria-label="White" lang="en"><i></i></label><label class="sw" style="--c:#DCBA43"><input type="radio" name="awning" value="mustard" aria-label="Yellow" lang="en"><i></i></label><label class="sw" style="--c:#B42730"><input type="radio" name="awning" value="red" aria-label="Red" lang="en"><i></i></label></div></div>
+          <div class="prow" role="radiogroup" aria-labelledby="pl-door"><p class="prow-l"><b id="pl-door" data-i18n="part_door">Door</b><span class="prow-n" id="pn-door">White</span></p><div class="sws"><label class="sw" style="--c:#CDDFEB"><input type="radio" name="door" value="blue" aria-label="Light blue" data-i18n-aria="col_blue"><i></i></label><label class="sw" style="--c:#CBE0CB"><input type="radio" name="door" value="green" aria-label="Light green" data-i18n-aria="col_green"><i></i></label><label class="sw" style="--c:#A6491A"><input type="radio" name="door" value="terracotta" aria-label="Terracotta" data-i18n-aria="col_terracotta"><i></i></label><label class="sw" style="--c:#F1EDE2"><input type="radio" name="door" value="white" checked aria-label="White" data-i18n-aria="col_white"><i></i></label><label class="sw" style="--c:#C08A17"><input type="radio" name="door" value="mustard" aria-label="Mustard" data-i18n-aria="col_mustard"><i></i></label><label class="sw" style="--c:#B5332A"><input type="radio" name="door" value="red" aria-label="Red" data-i18n-aria="col_red"><i></i></label></div></div>
+          <div class="prow" role="radiogroup" aria-labelledby="pl-roof"><p class="prow-l"><b id="pl-roof" data-i18n="part_roof">Roof</b><span class="prow-n" id="pn-roof">Sierra Tan</span></p><div class="sws"><label class="sw" style="--c:#5A8090"><input type="radio" name="roof" value="blue" aria-label="Slate Blue" data-i18n-aria="roof_blue"><i></i></label><label class="sw" style="--c:#7C9C70"><input type="radio" name="roof" value="green" aria-label="Patina Green" data-i18n-aria="roof_green"><i></i></label><label class="sw" style="--c:#8F4235"><input type="radio" name="roof" value="terracotta" aria-label="Terra Cotta" data-i18n-aria="roof_terracotta"><i></i></label><label class="sw" style="--c:#E4E6E2"><input type="radio" name="roof" value="white" aria-label="Bone White" data-i18n-aria="roof_white"><i></i></label><label class="sw" style="--c:#A38F78"><input type="radio" name="roof" value="mustard" checked aria-label="Sierra Tan" data-i18n-aria="roof_mustard"><i></i></label><label class="sw" style="--c:#A42A36"><input type="radio" name="roof" value="red" aria-label="Deep Red" data-i18n-aria="roof_red"><i></i></label></div></div>
+          <div class="prow" role="radiogroup" aria-labelledby="pl-awning"><p class="prow-l"><b id="pl-awning" data-i18n="part_awning">Awning</b><span class="prow-n" id="pn-awning">Sage</span></p><div class="sws"><label class="sw" style="--c:#60B9C4"><input type="radio" name="awning" value="blue" aria-label="Aqua" data-i18n-aria="awning_blue"><i></i></label><label class="sw" style="--c:#869B8C"><input type="radio" name="awning" value="green" checked aria-label="Sage" data-i18n-aria="awning_green"><i></i></label><label class="sw" style="--c:#8D413F"><input type="radio" name="awning" value="terracotta" aria-label="Brick" data-i18n-aria="awning_terracotta"><i></i></label><label class="sw" style="--c:#E3E3E3"><input type="radio" name="awning" value="white" aria-label="White" data-i18n-aria="awning_white"><i></i></label><label class="sw" style="--c:#DCBA43"><input type="radio" name="awning" value="mustard" aria-label="Yellow" data-i18n-aria="awning_mustard"><i></i></label><label class="sw" style="--c:#B42730"><input type="radio" name="awning" value="red" aria-label="Red" data-i18n-aria="awning_red"><i></i></label></div></div>
         </div>
         <p class="paint-note" data-i18n="paint_note">Screen colors are approximate: we confirm paint, roof and fabric from physical samples before anything is ordered.</p>
       </div>
     </div>
 
-    <div class="fly" aria-hidden="true"><div class="fly-pin"><div class="house fly-house"></div><img class="fly-front" alt="" width="1222" height="946" decoding="async" data-src="/img/home/yard/front-1222.webp" data-srcset="/img/home/yard/front-1222.webp 1222w, /img/home/yard/front-1833.webp 1833w" data-sizes="(min-aspect-ratio: 5/4) and (min-width: 600px) max(61vw, 110vh), 101vw"></div></div>
+    <div class="fly" aria-hidden="true"><div class="fly-pin"><div class="house fly-house"></div><img class="fly-front" alt="" width="1222" height="946" decoding="async" data-src="/img/home/yard/front-1222.webp" data-srcset="/img/home/yard/front-1222.webp 1222w, /img/home/yard/front-1833.webp 1833w" data-sizes="(min-aspect-ratio: 5/4) and (min-width: 600px) max(61vw, 110vh), 101vw"><p class="render-tag" data-i18n="render_tag">Sidesuites render</p></div></div>
   </div>
 
   <!-- THE HOME: the two models from above, drawn to one scale, with their prices. "See it empty" (one state for the whole
@@ -852,7 +1006,7 @@ main{transition:opacity .3s var(--ease-apple)}
       <div class="head">
         <h2 id="homeTitle" data-i18n="home_h2">Affordable, finished, modern homes.</h2>
         <div class="head-side">
-          <p class="lead" data-i18n="stmt_p">A finished mid-century modern home for your backyard. The kitchen, the bath and the appliances come included; you bring the furniture.</p>
+          <p class="lead" data-i18n="stmt_p">A finished mid-century modern home for your backyard. The full kitchen, the bath and the appliances come included; you bring the furniture.</p>
           <div class="furn">
             <button type="button" class="btn btn-primary furn-btn"><span class="furn-face"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 10.2V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.2"/><path d="M3 12.4a2 2 0 0 1 4 0v2.4h10v-2.4a2 2 0 0 1 4 0v5.4H3z"/><path d="M6 17.8v2.2M18 17.8v2.2"/></svg><span class="furn-off" data-i18n="furn_see">See it furnished</span><span class="furn-on" data-i18n="furn_hide">See it empty</span></span><span class="furn-size" aria-hidden="true"><span data-i18n="furn_see">See it furnished</span><span data-i18n="furn_hide">See it empty</span></span></button>
             <p class="furn-note" data-i18n="furn_note">Furniture shows what fits. It is not included.</p>
@@ -876,7 +1030,7 @@ main{transition:opacity .3s var(--ease-apple)}
             </picture>
           </div>
           <div class="plan-cap">
-            <div class="plan-id"><h3 id="planMarcos">The Marcos</h3><p class="plan-size" data-i18n="size_onebedroom">One&nbsp;bedroom&nbsp;· 407&nbsp;sq&nbsp;ft&nbsp;· 11&nbsp;×&nbsp;37&nbsp;ft</p></div>
+            <div class="plan-id"><h3 id="planMarcos">The Marcos</h3><p class="plan-size" data-i18n="size_onebedroom"><span>One&nbsp;bedroom, 1&nbsp;bath</span><wbr><span>407&nbsp;sq&nbsp;ft</span><wbr><span>11&nbsp;×&nbsp;37&nbsp;ft&nbsp;inside</span></p></div>
             <p class="plan-line" data-i18n="line_onebedroom">A bedroom with its own door at the far end, behind the living room.</p>
             <p class="plan-cost"><span class="plan-price">$99,999</span><span class="price-extra" data-i18n="price_extra">Home price; installation extra</span></p>
           </div>
@@ -897,13 +1051,13 @@ main{transition:opacity .3s var(--ease-apple)}
             </picture>
           </div>
           <div class="plan-cap">
-            <div class="plan-id"><h3 id="planCesar">The Cesar</h3><p class="plan-size" data-i18n="size_studio">Studio&nbsp;· 352&nbsp;sq&nbsp;ft&nbsp;· 11&nbsp;×&nbsp;32&nbsp;ft</p></div>
+            <div class="plan-id"><h3 id="planCesar">The Cesar</h3><p class="plan-size" data-i18n="size_studio"><span>Studio, 1&nbsp;bath</span><wbr><span>352&nbsp;sq&nbsp;ft</span><wbr><span>11&nbsp;×&nbsp;32&nbsp;ft&nbsp;inside</span></p></div>
             <p class="plan-line" data-i18n="line_studio">One open room past the bath. For cities that cap backyard homes at 400 square feet.</p>
             <p class="plan-cost"><span class="plan-price">$89,999</span><span class="price-extra" data-i18n="price_extra">Home price; installation extra</span></p>
           </div>
         </article>
       </div>
-      <div class="plan-note"><p class="plan-vow" data-i18n="plan_h2">Built better. Priced for all.</p><p data-i18n="plan_note">Can be made ADA compliant.</p></div>
+      <div class="plan-note"><p class="plan-vow" data-i18n="plan_h2">Built better. Priced for all.</p><p data-i18n="plan_note">About 15&nbsp;weeks from order to installed, an estimate. $999 holds your place, fully refundable. Can be made ADA compliant.</p></div>
     </div>
   </section>
 
@@ -941,10 +1095,10 @@ main{transition:opacity .3s var(--ease-apple)}
     </div>
     <div class="wrap walk-foot">
       <div>
-        <p id="walkStylesLbl" data-i18n="walk_styles">For ideas, try a popular interior style with the Style button. Furniture is an example only.</p>
-        <p data-i18n="walk_hint">Opens full screen. Use a mouse, the arrow keys or a finger. Esc to close.</p>
+        <p id="walkStylesLbl" data-i18n="walk_styles">For ideas, walk into The&nbsp;Marcos in a popular interior style. Furniture is an example only.</p>
+        <p><span data-i18n="walk_hint">Opens full screen.</span> <span class="by-key" data-i18n="walk_keys">Use a mouse or the arrow keys; Esc closes it.</span></p>
       </div>
-      <ul class="styles" aria-labelledby="walkStylesLbl"><li data-i18n="style_victorian">Victorian</li><li data-i18n="style_midcentury">Mid-century modern</li><li data-i18n="style_brutalist">Brutalist</li><li data-i18n="style_swedish">Swedish</li><li data-i18n="style_cabin">Cabin</li><li data-i18n="style_japanese">Japanese</li></ul>
+      <ul class="styles" aria-labelledby="walkStylesLbl"><li><a href="/walkthrough/one-bedroom/?style=victorian" data-style="victorian" data-i18n="style_victorian">Victorian</a></li><li><a href="/walkthrough/one-bedroom/?style=midcentury" data-style="midcentury" data-i18n="style_midcentury">Mid-century modern</a></li><li><a href="/walkthrough/one-bedroom/?style=brutalist" data-style="brutalist" data-i18n="style_brutalist">Brutalist</a></li><li><a href="/walkthrough/one-bedroom/?style=swedish" data-style="swedish" data-i18n="style_swedish">Swedish</a></li><li><a href="/walkthrough/one-bedroom/?style=cabin" data-style="cabin" data-i18n="style_cabin">Cabin</a></li><li><a href="/walkthrough/one-bedroom/?style=japanese" data-style="japanese" data-i18n="style_japanese">Japanese</a></li></ul>
     </div>
   </section>
   <dialog class="walk-sheet" id="walkSheet" aria-label="3D walkthrough" data-i18n-aria="sheet_aria"></dialog>
@@ -954,7 +1108,7 @@ main{transition:opacity .3s var(--ease-apple)}
   <section class="sec price-sec" id="price" aria-labelledby="priceTitle">
     <div class="wrap">
       <div class="head">
-        <h2 id="priceTitle" data-i18n="price_h2">One price for each home. Installation quoted for your lot.</h2>
+        <h2 id="priceTitle" data-i18n="price_h2"><span class="ln">One price for each home.</span> <span class="ln">Installation quoted for your lot.</span></h2>
       </div>
       <div class="eqn">
         <div class="term"><b data-i18n="eq1_b">Your home</b><div class="term-in">
@@ -1011,7 +1165,7 @@ main{transition:opacity .3s var(--ease-apple)}
         </div>
       </div>
       <ul class="rf-facts">
-        <li><b>$2B</b><span data-i18n="rf1">Of projects financed through RenoFi</span></li>
+        <li><b data-i18n="rf1_b">$2B</b><span data-i18n="rf1">Of projects financed through RenoFi</span></li>
         <li><b>$750K</b><span data-i18n="rf2">The most you can borrow, without refinancing</span></li>
         <li><b>90%</b><span data-i18n="rf3">Of your home’s value after the build, set by appraisal</span></li>
         <li><b><span data-i18n="rf4_b">Options</span></b><span data-i18n="rf4">Multiple loan types, so you choose the one that fits your ADU and budget</span></li>
@@ -1024,7 +1178,7 @@ main{transition:opacity .3s var(--ease-apple)}
         <div class="rf-who">
           <p class="label" data-i18n="off_label">Your loan officer</p>
           <p class="rf-name">Jon Hawes</p>
-          <p class="rf-role"><span data-i18n="off_role">Mortgage Loan Officer, RenoFi</span> · NMLS #1084599</p>
+          <p class="rf-role"><span data-i18n="off_role">Mortgage Loan Officer, RenoFi</span> <span class="rf-nmls">NMLS #1084599</span></p>
         </div>
         <ul class="rf-contact">
           <li><a href="tel:+12672152150">267-215-2150</a></li>
@@ -1046,11 +1200,11 @@ main{transition:opacity .3s var(--ease-apple)}
         <h2 id="howTitle" data-i18n="how_h2">About 15 weeks from order to installed.</h2>
         <p class="lead" data-i18n="how_lead">This is an estimate, not a guaranteed date. Permitting and sitework on your lot can change it.</p>
       </div>
-      <ol class="steps" data-once=".35">
-        <li class="step s-lot"><span class="step-bar" aria-hidden="true"></span><span class="weeks none" aria-hidden="true"></span><p class="step-tag" data-i18n="s1_tag">Free, instant</p><h3><a href="/check-my-lot/" data-i18n="s1_b">Check My Lot</a></h3><p class="s" data-i18n="s1_s">Type your address and get an instant estimate from public records. It is not the final confirmation: <a href="#reserve">send us the address</a> and we confirm it with a site plan within 48 hours.</p></li>
-        <li class="step s-res"><span class="step-bar" aria-hidden="true"></span><span class="weeks none" aria-hidden="true"></span><p class="step-tag" data-i18n="s2_tag">$999, fully refundable</p><h3 data-i18n="s2_b">Reserve</h3><p class="s" data-i18n="s2_s">Only once your address passes. You get your number in line and your home’s price, locked: $89,999 for The Cesar, $99,999 for The Marcos.</p></li>
-        <li class="step s-build"><span class="step-bar" aria-hidden="true"></span><span class="weeks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span></span><p class="step-tag" data-i18n="s3_tag">About weeks 1 to 14</p><h3 data-i18n="s3_b">We permit it and build it</h3><p class="s" data-i18n="s3_s">We handle plans, permits and sitework. You get a date.</p></li>
-        <li class="step s-keys"><span class="step-bar" aria-hidden="true"></span><span class="weeks one" aria-hidden="true"><span>15</span></span><p class="step-tag" data-i18n="s4_tag">About week 15</p><h3 data-i18n="s4_b">Keys in hand</h3><p class="s" data-i18n="s4_s">Move in, or hand the keys to whoever it's for.</p></li>
+      <ol class="steps">
+        <li class="step s-lot" data-once=".35"><span class="step-bar" aria-hidden="true"></span><span class="weeks none" aria-hidden="true"></span><p class="step-tag" data-i18n="s1_tag">Free, instant</p><h3><a href="/check-my-lot/" data-i18n="s1_b">Check My Lot</a></h3><p class="s" data-i18n="s1_s">Type your address and get an instant estimate from public records. It is not the final confirmation: <a href="#reserve">send us the address</a> and we confirm it with a site plan within 48 hours.</p></li>
+        <li class="step s-res" data-once=".35"><span class="step-bar" aria-hidden="true"></span><span class="weeks none" aria-hidden="true"></span><p class="step-tag" data-i18n="s2_tag">$999, fully refundable</p><h3 data-i18n="s2_b">Reserve</h3><p class="s" data-i18n="s2_s">Only once your address passes. You get your number in line and your home’s price, locked: $89,999 for The Cesar, $99,999 for The Marcos.</p></li>
+        <li class="step s-build" data-once=".35"><span class="step-bar" aria-hidden="true"></span><span class="weeks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span></span><p class="step-tag" data-i18n="s3_tag">About weeks 1 to 14</p><h3 data-i18n="s3_b">We permit it and build it</h3><p class="s" data-i18n="s3_s">We handle plans, permits and sitework. You get a date.</p></li>
+        <li class="step s-keys" data-once=".35"><span class="step-bar" aria-hidden="true"></span><span class="weeks one" aria-hidden="true"><span>15</span></span><p class="step-tag" data-i18n="s4_tag">About week 15</p><h3 data-i18n="s4_b">Keys in hand</h3><p class="s" data-i18n="s4_s">Move in, or hand the keys to whoever it’s for.</p></li>
       </ol>
     </div>
   </section>
@@ -1058,16 +1212,16 @@ main{transition:opacity .3s var(--ease-apple)}
   <!-- WHAT'S IT FOR -->
   <section class="sec uses-sec" aria-labelledby="usesTitle">
     <div class="wrap uses-grid">
-      <div class="uses-head"><h2 id="usesTitle" data-i18n="uses_label">What's it for?</h2><p data-i18n="uses_hint">Tap one.</p></div>
+      <div class="uses-head"><h2 id="usesTitle" data-i18n="uses_label">What’s it for?</h2><p data-i18n="uses_hint">Pick one.</p></div>
       <div class="uses" id="uses" role="group" aria-labelledby="usesTitle">
-        <button type="button" class="use" data-use="live" aria-pressed="false"><b data-i18n="use_live">Live in it</b><span class="us" data-i18n="use_live_s">And save</span></button>
-        <button type="button" class="use" data-use="renter" aria-pressed="false"><b data-i18n="use_renter">Rent it</b><span class="us" data-i18n="use_renter_s">And earn</span></button>
-        <button type="button" class="use" data-use="parents" aria-pressed="false"><b data-i18n="use_parents">My parents</b><span class="us" data-i18n="use_parents_s">A tax break may apply</span></button>
-        <button type="button" class="use" data-use="wfh" aria-pressed="false"><b data-i18n="use_wfh">Work from home</b><span class="us" data-i18n="use_wfh_s">An office across the yard</span></button>
-        <button type="button" class="use" data-use="downsize" aria-pressed="false"><b data-i18n="use_downsize">Downsize</b><span class="us" data-i18n="use_downsize_s">Move out back, rent the main house</span></button>
-        <button type="button" class="use" data-use="guests" aria-pressed="false"><b data-i18n="use_guests">Guests</b><span class="us" data-i18n="use_guests_s">A guest house</span></button>
+        <button type="button" class="use" data-use="live" aria-expanded="false" aria-controls="useLine"><b data-i18n="use_live">Live in it</b><span class="us" data-i18n="use_live_s">And save</span></button>
+        <button type="button" class="use" data-use="renter" aria-expanded="false" aria-controls="useLine"><b data-i18n="use_renter">Rent it</b><span class="us" data-i18n="use_renter_s">And earn</span></button>
+        <button type="button" class="use" data-use="parents" aria-expanded="false" aria-controls="useLine"><b data-i18n="use_parents">My parents</b><span class="us" data-i18n="use_parents_s">A tax break may apply</span></button>
+        <button type="button" class="use" data-use="wfh" aria-expanded="false" aria-controls="useLine"><b data-i18n="use_wfh">Work from home</b><span class="us" data-i18n="use_wfh_s">An office across the yard</span></button>
+        <button type="button" class="use" data-use="downsize" aria-expanded="false" aria-controls="useLine"><b data-i18n="use_downsize">Downsize</b><span class="us" data-i18n="use_downsize_s">Move out back, rent the main house</span></button>
+        <button type="button" class="use" data-use="guests" aria-expanded="false" aria-controls="useLine"><b data-i18n="use_guests">Guests</b><span class="us" data-i18n="use_guests_s">A guest house</span></button>
+        <div class="use-line" id="useLine" aria-live="off"><p>Whatever it’s for, a permitted Sidesuites ADU can raise what your property is worth. How much varies by property and market, so ask a local appraiser. <a href="/check-my-lot/">Check My Lot</a> tells you if one fits on yours. Free and instant.</p></div>
       </div>
-      <div class="use-line" id="useLine" aria-live="polite"><p>Whatever it's for, a permitted Sidesuites ADU can raise what your property is worth. How much varies by property and market, so ask a local appraiser. <a href="/check-my-lot/">Check My Lot</a> tells you if one fits on yours. Free and instant.</p></div>
     </div>
   </section>
 
@@ -1078,22 +1232,22 @@ main{transition:opacity .3s var(--ease-apple)}
       <h2 id="shotsTitle" data-i18n="shots_h2">Take a look around.</h2>
       <div class="shots-acts">
         <a class="btn btn-ghost shots-all" href="#design"><span data-i18n="shots_all">Design yours</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
-        <div class="shots-nav" aria-hidden="true">
-          <button type="button" class="shots-btn" data-dir="-1" tabindex="-1" disabled><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
-          <button type="button" class="shots-btn" data-dir="1" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+        <div class="shots-nav">
+          <button type="button" class="shots-btn" data-dir="-1" aria-label="Previous picture" data-i18n-aria="shots_prev" aria-disabled="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+          <button type="button" class="shots-btn" data-dir="1" aria-label="Next picture" data-i18n-aria="shots_next"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
         </div>
       </div>
     </div>
     <ul class="shots-rail" id="shotsRail" aria-labelledby="shotsTitle" tabindex="0">
       <!-- rail:start -->
-      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-4-lawn-640.webp 640w, /img/colorways/colorway-4-lawn-960.webp 960w, /img/colorways/colorway-4-lawn-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-4-lawn-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with terracotta walls and an aqua awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes terracota y un toldo aguamarina. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-4-lawn-640.webp 640w, /img/colorways/colorway-4-lawn-960.webp 960w, /img/colorways/colorway-4-lawn-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-4-lawn-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with terracotta walls and an aqua awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes terracota y un toldo aguamarina. Render de Sidesuites."></picture><span class="render-tag on-sky" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
       <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-2-grill-640.webp 640w, /img/colorways/colorway-2-grill-960.webp 960w, /img/colorways/colorway-2-grill-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-2-grill-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with white walls and a red awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes blancas y un toldo rojo. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
       <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-3-front-640.webp 640w, /img/colorways/colorway-3-front-960.webp 960w, /img/colorways/colorway-3-front-1440.webp 1440w, /img/colorways/colorway-3-front-2000.webp 2000w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-3-front-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light green walls, a mustard front door, a patina green roof and a white awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes verde claro, una puerta principal mostaza, un techo verde pátina y un toldo blanco. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
-      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-10-rear-640.webp 640w, /img/colorways/colorway-10-rear-960.webp 960w, /img/colorways/colorway-10-rear-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-10-rear-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with terracotta walls and a sage awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes terracota y un toldo verde salvia. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
-      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-1-drone-640.webp 640w, /img/colorways/colorway-1-drone-960.webp 960w, /img/colorways/colorway-1-drone-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-1-drone-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a terracotta front door, a bone white roof and a yellow awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal terracota, un techo blanco hueso y un toldo amarillo. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-10-rear-640.webp 640w, /img/colorways/colorway-10-rear-960.webp 960w, /img/colorways/colorway-10-rear-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-10-rear-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with terracotta walls and a sage awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes terracota y un toldo verde salvia. Render de Sidesuites."></picture><span class="render-tag on-sky" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-1-drone-640.webp 640w, /img/colorways/colorway-1-drone-960.webp 960w, /img/colorways/colorway-1-drone-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-1-drone-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a terracotta front door, a bone white roof and a yellow awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal terracota, un techo blanco hueso y un toldo amarillo. Render de Sidesuites."></picture><span class="render-tag on-sky" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
       <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-7-door-640.webp 640w, /img/colorways/colorway-7-door-960.webp 960w, /img/colorways/colorway-7-door-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-7-door-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light green walls and a terracotta front door. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes verde claro y una puerta principal terracota. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
-      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-11-back-640.webp 640w, /img/colorways/colorway-11-back-960.webp 960w, /img/colorways/colorway-11-back-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-11-back-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with red walls. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes rojas. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
-      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-8-entry-640.webp 640w, /img/colorways/colorway-8-entry-960.webp 960w, /img/colorways/colorway-8-entry-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-8-entry-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a mustard front door and a white awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal mostaza y un toldo blanco. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-11-back-640.webp 640w, /img/colorways/colorway-11-back-960.webp 960w, /img/colorways/colorway-11-back-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-11-back-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with red walls. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes rojas. Render de Sidesuites."></picture><span class="render-tag on-sky" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-8-entry-640.webp 640w, /img/colorways/colorway-8-entry-960.webp 960w, /img/colorways/colorway-8-entry-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-8-entry-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a mustard front door and a white awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal mostaza y un toldo blanco. Render de Sidesuites."></picture><span class="render-tag on-sky" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
       <!-- rail:end -->
     </ul>
   </section>
@@ -1104,11 +1258,11 @@ main{transition:opacity .3s var(--ease-apple)}
       <h2 id="faqTitle" class="reveal" data-i18n="faq_h">Common questions</h2>
       <div class="faq-list">
         <details class="faq-item"><summary><span data-i18n="q1">How much does a Sidesuites ADU cost?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a1"><strong>$89,999 for The Cesar and $99,999 for The Marcos</strong>, finished, appliances included. Installation is billed separately: it varies by location, is estimated around <strong>$30,000</strong>, and is quoted for your lot. <a href="/adu-cost/">Full breakdown here</a>.</p></div></details>
-        <details class="faq-item"><summary><span data-i18n="q2">What's billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until your site-plan quote says otherwise.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q2">What’s billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until your site-plan quote says otherwise.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>About 15 weeks</strong> from order to installed. This is an estimate, not a guaranteed date. Permitting and sitework on your lot can change it.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q4">Where do you build?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a4">Miami-Dade and Broward counties today: Check My Lot covers every address in both. Orlando is next, then Jacksonville and Tampa.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. RenoFi lends on your home’s value after the Sidesuites ADU is built, up to $750,000, and you keep your first mortgage. The estimated total, all in (the Sidesuites ADU, installation, architectural fees, planning and permitting, impact fees and GC fees), is <strong>$115,000–$150,000</strong> and varies by location. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
-        <details class="faq-item"><summary><span data-i18n="q6">Can I check whether my lot qualifies?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a6">Yes, for every address in Miami-Dade and Broward counties today. <a href="/check-my-lot/">Check My Lot</a> is free and instant: we check zoning, the lot and the city's rules, and rate both Sidesuites models, The&nbsp;Cesar and The&nbsp;Marcos, as Highly likely, Likely or Unlikely.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q6">Can I check whether my lot qualifies?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a6">Yes, for every address in Miami-Dade and Broward counties today. <a href="/check-my-lot/">Check My Lot</a> is free and instant: we check zoning, the lot and the city’s rules, and rate both Sidesuites models, The&nbsp;Cesar and The&nbsp;Marcos, as Highly likely, Likely or Unlikely.</p></div></details>
       </div>
       <p class="faq-all"><a class="arrow-link" href="/faq/"><span data-i18n="faq_all">All questions</span><span class="al-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a></p>
     </div>
@@ -1117,30 +1271,25 @@ main{transition:opacity .3s var(--ease-apple)}
   <!-- JOIN THE WAITLIST -->
   <section class="sec reserve" id="reserve" aria-labelledby="resTitle">
     <div class="wrap res-grid">
-      <div class="reveal">
+      <div class="res-words">
         <p class="eyebrow" data-i18n="res_eyebrow">Join the waitlist</p>
         <h2 id="resTitle" data-i18n="res_h2">Get on the list. Get a site plan.</h2>
-        <p class="lead" data-i18n="res_lead">Joining is free. Send your address: we confirm it with a site plan and reply within 48 hours. Want a first answer now? Check My Lot gives you an instant estimate. Outside Miami-Dade and Broward? Send it too, and we'll tell you when we build near you. Tick the box to reserve once it passes.</p>
-        <a class="btn btn-secondary res-cta" href="/check-my-lot/"><span data-i18n="res_cml">Check my lot now</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
-        <ul class="rollout" aria-label="Where we build" data-i18n-aria="rollout_aria">
-          <li class="now" data-i18n="ro_now">Miami-Dade &amp; Broward, now</li>
-          <li data-i18n="ro_orl">Orlando, next</li>
-          <li data-i18n="ro_jax">Jacksonville</li>
-          <li data-i18n="ro_tpa">Tampa</li>
-        </ul>
+        <p class="lead" data-i18n="res_lead">Joining is free. Send your address: we confirm it with a site plan and reply within 48 hours.</p>
       </div>
+      <div class="res-side">
       <form class="form" id="reserveForm" novalidate>
-        <div class="field"><label for="fAddress" data-i18n="f_address">Address</label><input id="fAddress" name="address" type="text" autocomplete="street-address" placeholder="123 Sidesuites St, Miami, FL 33130" aria-describedby="fAddressErr" required><p class="field-err" id="fAddressErr" hidden></p></div>
-        <p class="form-hint" id="formHint" data-i18n="f_more_hint" aria-live="polite">Type your address and the rest appears.</p>
+        <div class="field"><label for="fAddress" data-i18n="f_address">Address</label><input id="fAddress" name="address" type="text" autocomplete="street-address" enterkeyhint="next" placeholder="123 Sidesuites St, Miami, FL 33130" aria-describedby="formHint fAddressErr" required><p class="field-err" id="fAddressErr" role="alert" hidden></p></div>
+        <p class="form-hint" id="formHint" data-i18n="f_more_hint">Type your address and the rest appears, with a box to reserve your spot.</p>
         <div class="form-more" id="formMore" hidden>
+          <div class="field" id="zipField" hidden><label for="fZip" data-i18n="f_zip">ZIP code</label><input id="fZip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" enterkeyhint="next" maxlength="10" placeholder="33130" aria-describedby="fZipErr"><p class="field-err" id="fZipErr" hidden></p></div>
           <div class="row">
-            <div class="field"><label for="fName" data-i18n="f_name">Name</label><input id="fName" name="name" type="text" autocomplete="name" autocapitalize="words" placeholder="Your name" data-i18n-ph="f_name_ph" aria-describedby="fNameErr" required><p class="field-err" id="fNameErr" hidden></p></div>
+            <div class="field"><label for="fName" data-i18n="f_name">Name</label><input id="fName" name="name" type="text" autocomplete="name" enterkeyhint="next" autocapitalize="words" placeholder="Your name" data-i18n-ph="f_name_ph" aria-describedby="fNameErr" required><p class="field-err" id="fNameErr" hidden></p></div>
             <div class="field"><label for="fEmail" data-i18n="f_email">Email</label><input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" data-i18n-ph="f_email_ph" aria-describedby="fEmailErr" required><p class="field-err" id="fEmailErr" hidden></p></div>
           </div>
           <div class="row">
-            <div class="field"><label for="fUse" data-i18n="f_use">What's it for</label>
+            <div class="field"><label for="fUse" data-i18n="f_use">What’s it for</label>
               <select id="fUse" name="use">
-                <option value="" data-i18n="o_none">I'd rather not say</option>
+                <option value="" data-i18n="o_none">I’d rather not say</option>
                 <option value="live" data-i18n="o_live">Live in it</option>
                 <option value="renter" data-i18n="o_renter">Rent it out</option>
                 <option value="parents" data-i18n="o_parents">House my parents</option>
@@ -1168,8 +1317,23 @@ main{transition:opacity .3s var(--ease-apple)}
             <small data-i18n="f_small">We reply within 48 hours from contact@sidesuites.com.</small>
           </div>
         </div>
+        <noscript><p class="form-hint">Email your address to <a href="mailto:contact@sidesuites.com">contact@sidesuites.com</a> and we reply within 48 hours.</p></noscript>
         <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
       </form>
+        <div class="res-where">
+        <ul class="rollout" aria-label="Where we build" data-i18n-aria="rollout_aria">
+          <li class="now" data-i18n="ro_now">Miami-Dade &amp; Broward, now</li>
+          <li data-i18n="ro_orl">Orlando, next</li>
+          <li data-i18n="ro_jax">Jacksonville</li>
+          <li data-i18n="ro_tpa">Tampa</li>
+        </ul>
+          <p data-i18n="res_out">Outside Miami-Dade and Broward? Send it too, and we’ll tell you when we build near you.</p>
+        </div>
+      </div>
+      <div class="res-now">
+        <p data-i18n="res_now">Want a first answer now? Check My Lot gives you an instant estimate.</p>
+        <a class="btn btn-secondary res-cta" href="/check-my-lot/"><span data-i18n="res_cml">Check my lot now</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
+      </div>
     </div>
   </section>
 
@@ -1215,6 +1379,7 @@ main{transition:opacity .3s var(--ease-apple)}
             <li><a href="/#home" data-i18n="nav_home">The home</a></li>
             <li><a href="/#price" data-i18n="nav_price">Price</a></li>
             <li><a href="/#reserve" data-i18n="nav_wait">Join the waitlist</a></li>
+            <li><a href="/sidenet/" data-i18n="cta_sidenet">Join the Sidenet</a></li>
             <li><a href="/book/" data-i18n="nav_book">Book a call</a></li>
             <li><a href="/team/" data-i18n="nav_team">Team</a></li>
           </ul>
@@ -1237,7 +1402,7 @@ main{transition:opacity .3s var(--ease-apple)}
       </div>
     </div>
     <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <p class="foot-legal">© 2026 Sidesuites · <a href="/team-login/" style="color:inherit">Team login</a></p>
+    <p class="foot-legal">© 2026 Sidesuites · <a href="/team-login/" style="color:inherit" data-i18n="foot_login">Team login</a></p>
   </div>
   <p class="sr-only" id="copyStatus" aria-live="polite"></p>
 </footer>
@@ -1258,99 +1423,103 @@ const I18N = { en:{}, es:{
   doc_title:'Sidesuites · Vecinos con derechos', skip:'Saltar al contenido', brand_aria:'Sidesuites, inicio', nav_aria:'Principal', menu_aria:'Menú', foot_aria:'Pie de página',
   nav_home:'La casa', nav_price:'Precio', nav_lending:'Préstamos', nav_team:'Equipo', nav_guides:'Guías', nav_wait:'Únete a la lista', nav_walk:'Recórrela', nav_book:'Agenda una llamada', nav_cta:'Revisa mi lote',
   tagline:'Casa al lado. Vecino al lado. Ingreso extra.', kicker:'Vecinos con derechos.',
-  alt_house:'Una Sidesuites de un dormitorio: paredes pintadas con molduras de madera, una puerta principal con cinco vidrios, un techo de junta alzada y un toldo sobre la cocina exterior. Render de Sidesuites.',
-  alt_yard:'Una Sidesuites de un dormitorio sobre el césped de un patio cercado con setos y palmas. Render de Sidesuites.',
-  paint_3d:'Mírala en 3D', part_walls:'Paredes', part_door:'Puerta principal', part_roof:'Techo', part_awning:'Toldo de la parrilla',
+  alt_house:'Una Sidesuites de una habitación: paredes pintadas con molduras de madera, una puerta principal con cinco vidrios, un techo de junta alzada y un toldo sobre la cocina exterior. Render de Sidesuites.',
+  alt_yard:'Una Sidesuites de una habitación sobre el césped de un patio cercado con setos y palmas. Render de Sidesuites.',
+  paint_3d:'Mírala en 3D', part_walls:'Paredes', part_door:'Puerta', part_roof:'Techo', part_awning:'Toldo',
   col_blue:'Azul claro', col_green:'Verde claro', col_terracotta:'Terracota', col_white:'Blanco', col_mustard:'Mostaza', col_red:'Rojo',
+  roof_blue:'Azul pizarra', roof_green:'Verde pátina', roof_terracotta:'Terracota', roof_white:'Blanco hueso', roof_mustard:'Beige tostado', roof_red:'Rojo intenso',
+  awning_blue:'Aguamarina', awning_green:'Verde salvia', awning_terracotta:'Ladrillo', awning_white:'Blanco', awning_mustard:'Amarillo', awning_red:'Rojo',
   paint_note:'Los colores en pantalla son aproximados: confirmamos la pintura, el techo y la tela con muestras físicas antes de pedir nada.',
   render_tag:'Render de Sidesuites',
-  price_from:'Desde', price_cav:'+ costos de instalación que varían según la ubicación',
-  cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', q_owner:'¿Tienes casa propia en <span class="nobr">Miami-Dade</span> o Broward? Mira si tu propiedad califica.', q_renter:'¿Alquilas? Encuentra un hogar a tu alcance.', lot_note:'Estimado al instante. Luego envíanos tu dirección y la confirmamos con un plano del sitio en 48 horas.', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot está en inglés por ahora.',
-  uses_label:'¿Para qué la quieres?', uses_hint:'Toca una.',
-  use_live:'Vive en ella', use_live_s:'Y ahorra', use_renter:'Alquílala', use_renter_s:'Y gana',
-  use_parents:'Mis padres', use_parents_s:'Puede aplicar un beneficio de impuestos', use_wfh:'Trabajo desde casa', use_wfh_s:'Una oficina al otro lado del patio',
-  use_downsize:'Vive en menos espacio', use_downsize_s:'Múdate atrás, alquila la casa principal', use_guests:'Visitas', use_guests_s:'Una casa de huéspedes',
-  use_default:'Sea para lo que sea, una ADU Sidesuites con permiso puede aumentar el valor de tu propiedad. Cuánto depende de la propiedad y del mercado, así que consulta a un tasador local. '+CML+' te dice si cabe una en el tuyo. Gratis y al instante.',
+  price_from:'Casas para tu patio desde', price_cav:'+ costo de instalación, según la ubicación',
+  cta_cml:'Revisa mi lote', cta_wait:'Únete a la lista de espera', q_owner:'<span class="q-l">¿Tienes casa propia en <span class="nobr">Miami-Dade</span> o Broward? Mira si tu propiedad califica.</span><span class="q-s">¿Tienes casa en <span class="nobr">Miami-Dade</span> o Broward?</span>', q_renter:'<span class="q-l">¿Alquilas? Encuentra un hogar a tu alcance.</span><span class="q-s">¿Alquilas? Un hogar a tu alcance.</span>', lot_note:'<span class="q-l">Estimado al instante. Luego envíanos tu dirección y la confirmamos con un plano del sitio en 48 horas.</span><span class="q-s">Check My Lot es un estimado al instante. Luego envíanos tu dirección y la confirmamos con un plano del sitio en 48 horas.</span>', cta_sidenet:'Únete a Sidenet', cta_book:'Agenda una llamada gratis', hero_note:'Check My Lot y Sidenet están en inglés por ahora.',
+  uses_label:'¿Para qué la quieres?', uses_hint:'Elige una.',
+  use_live:'Vivir en ella', use_live_s:'Y ahorrar', use_renter:'Alquilarla', use_renter_s:'Y ganar',
+  use_parents:'Mis padres', use_parents_s:'Podría haber un beneficio fiscal', use_wfh:'Trabajar desde casa', use_wfh_s:'Una oficina al otro lado del patio',
+  use_downsize:'Vivir en menos espacio', use_downsize_s:'Mudarte atrás y alquilar la casa principal', use_guests:'Visitas', use_guests_s:'Una casa de huéspedes',
+  use_default:'Sea para lo que sea, una ADU Sidesuites con permiso puede aumentar el valor de tu propiedad. El aumento depende de la propiedad y del mercado, así que consulta a un tasador local. '+CML+' te dice si cabe una en tu lote. Gratis y al instante.',
   shots_h2:'Echa un vistazo.', shots_all:'Diseña la tuya',
   yard_eyebrow:'En tu patio', yard_h2:'Va detrás de la casa que ya tienes.',
+  yard_fact:'En la imagen: The&nbsp;Marcos, una&nbsp;habitación, $99,999 más&nbsp;instalación.',
   yard_p:'Tu casa queda como está. Check My Lot revisa la zonificación, tu lote y las reglas de la ciudad.',
   home_h2:'Casas modernas, terminadas y asequibles.',
-  stmt_p:'Una casa mid-century modern terminada para tu patio. La cocina, el baño y los electrodomésticos vienen incluidos; tú traes los muebles.',
+  stmt_p:'Una casa terminada, de estilo moderno de mediados de siglo, para tu patio. La cocina completa, el baño y los electrodomésticos vienen incluidos; tú traes los muebles.',
   walk_h2:'Recórrela.', walk_lead:'Dos distribuciones, los mismos acabados. Elige una y entra: arrastra para mirar, toca el piso para caminar, abre las puertas. La cocina y el baño vienen completos.',
-  sheet_aria:'Recorrido en 3D',
-  size_studio:'Estudio&nbsp;· 352&nbsp;pies²&nbsp;· 11&nbsp;×&nbsp;32&nbsp;pies', size_onebedroom:'Una&nbsp;habitación&nbsp;· 407&nbsp;pies²&nbsp;· 11&nbsp;×&nbsp;37&nbsp;pies',
+  sheet_aria:'Recorrido en 3D', walk_close:'Cerrar el recorrido', walk_load:'Cargando los espacios', walk_furn:'Trayendo los muebles', walk_tip:'Arrastra para mirar. Toca el piso para caminar. Toca una puerta para abrirla.', walk_lost:'El recorrido no cargó. Revisa tu conexión.', walk_again:'Intentar de nuevo',
+  shots_prev:'Foto anterior', shots_next:'Foto siguiente', foot_login:'Acceso del equipo',
+  size_studio:'<span>Estudio, 1&nbsp;baño</span><wbr><span>352&nbsp;pies²</span><wbr><span>11&nbsp;×&nbsp;32&nbsp;pies por&nbsp;dentro</span>', size_onebedroom:'<span>Una&nbsp;habitación, 1&nbsp;baño</span><wbr><span>407&nbsp;pies²</span><wbr><span>11&nbsp;×&nbsp;37&nbsp;pies por&nbsp;dentro</span>',
   line_studio:'Un solo espacio abierto pasando el baño. Para ciudades que limitan las casas de patio a 400 pies cuadrados.',
   line_onebedroom:'La habitación queda al fondo, detrás de la sala, con su propia puerta.',
   walk_in_studio:'Entra a The Cesar', walk_in_onebedroom:'Entra a The Marcos',
-  walk_hint:'Se abre en pantalla completa. Usa el ratón, las flechas o el dedo. Esc para cerrar.',
-  walk_styles:'Para inspirarte, prueba un estilo interior popular con el botón Estilo. Los muebles son solo un ejemplo.',
+  walk_hint:'Se abre en pantalla completa y está en inglés.', walk_keys:'Usa el ratón o las flechas; Esc para cerrar.',
+  walk_styles:'Para inspirarte, entra a The&nbsp;Marcos en un estilo interior popular. Los muebles son solo un ejemplo.',
   style_victorian:'Victoriano', style_midcentury:'Moderno de mediados de siglo', style_brutalist:'Brutalista', style_swedish:'Sueco', style_cabin:'Cabaña', style_japanese:'Japonés',
   furn_see:'Mírala amueblada', furn_hide:'Mírala vacía', furn_note:'Los muebles muestran lo que cabe. No están incluidos.', furn_on:'Vista amueblada activada.', furn_off:'Vista amueblada desactivada.', furn_fail:'Las imágenes sin muebles no cargaron. Inténtalo de nuevo.',
   alt_plan_a_furn:'El plano de The Marcos con muebles: una mesa de comedor para cuatro sobre una alfombra roja junto a la puerta y la cocina, el baño en el medio, una sala con un sofá de cuero, dos mesas redondas, una butaca y una planta, y al fondo una habitación con una cama doble, una butaca con su reposapiés y un mueble largo de madera.',
   alt_plan_b_furn:'El plano de The Cesar con muebles: una mesa de comedor ovalada junto a la puerta y la cocina, el baño en el medio y un solo espacio abierto con un sofá verde y un sillón de cuero sobre una alfombra roja, una cama individual con un escritorio al lado, junto a las ventanas del fondo, y un aparador bajo a lo largo de la pared.',
-  plan_h2:'Mejor construida. Al precio de todos.',
+  plan_h2:'Mejor construida. A un precio para todos.',
   alt_plan_a:'El plano de The Marcos, el modelo de una habitación: la puerta da a la cocina, el baño queda en el medio, luego la sala y una habitación con su propia puerta y ventanas al fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
   alt_plan_b:'El plano de The Cesar, el estudio: la puerta da a la cocina, el baño queda en el medio y un solo espacio abierto llega hasta las ventanas del fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
-  plan_note:'Puede adaptarse a la ADA.',
+  plan_note:'Unas 15&nbsp;semanas del pedido a la instalación, como estimado. $999 guardan tu lugar, totalmente reembolsables. Puede adaptarse a la ADA.',
   how_h2:'Unas 15 semanas del pedido a la instalación.', how_lead:'Es un estimado, no una fecha garantizada. Los permisos y la obra en tu lote pueden cambiarlo.',
   s1_b:'Check My Lot', s1_tag:'Gratis, al instante', s1_s:'Escribe tu dirección y recibe al instante un estimado con registros públicos. No es la confirmación final: <a href="#reserve">envíanos la dirección</a> y la confirmamos con un plano del sitio en 48 horas.',
-  s2_b:'Reserva', s2_tag:'$999, totalmente reembolsables', s2_s:'Solo cuando tu dirección pase. Recibes tu número en la fila y el precio de tu casa, fijado: $89,999 por The Cesar, $99,999 por The Marcos.',
+  s2_b:'Reserva', s2_tag:'$999, totalmente reembolsables', s2_s:'Solo cuando tu dirección califique. Recibes tu número en la fila y el precio de tu casa, fijado: $89,999 por The Cesar, $99,999 por The Marcos.',
   s3_b:'Permisos y construcción', s3_tag:'Semanas 1 a 14, aprox.', s3_s:'Nos encargamos de planos, permisos y obra en sitio. Recibes una fecha.',
-  s4_b:'Llaves en mano', s4_tag:'Semana 15, aprox.', s4_s:'Múdate, o entrega las llaves a quien sea.',
-  price_h2:'Un precio para cada casa. La instalación, cotizada para tu lote.',
+  s4_b:'Llaves en mano', s4_tag:'Semana 15, aprox.', s4_s:'Múdate, o entrega las llaves a quien vaya a vivir en ella.',
+  price_h2:'<span class="ln">Un precio para cada casa.</span> <span class="ln">La instalación, cotizada para tu lote.</span>',
   model_studio:'Estudio&nbsp;· 352&nbsp;pies²', model_onebedroom:'Una&nbsp;habitación&nbsp;· 407&nbsp;pies²',
   alt_int_cesar:'El comedor de The Cesar: una mesa ovalada de madera con cuatro sillas de rejilla y cuero caramelo sobre una alfombra redonda azul y óxido, un cuadro geométrico en la pared de nogal bajo el techo blanco curvo, y la luz de una ventana alta hacia el patio y de la puerta principal amarillo mantequilla con cinco vidrios',
   alt_int_marcos:'La sala de The Marcos: un sofá de cuero caramelo bajo un cuadro abstracto enmarcado en la pared de nogal, una butaca de piel de vaca, dos mesitas redondas de madera con una vela y libros sobre una alfombra roja cuadriculada, una planta en maceta bajo el techo blanco curvo y, a la derecha, una puerta amarilla abierta hacia el baño',
-  eq1_b:'Tu casa', eq1_s:'The Cesar o The Marcos, terminada. Electrodomésticos incluidos; los muebles, no.', eq2_b:'Instalación', eq2_s:'Se cobra aparte. Varía según el lugar. Estimado alrededor de $30,000.',
+  eq1_b:'Tu casa', eq1_s:'The Cesar o The Marcos, terminada. Electrodomésticos incluidos; los muebles, no.', eq2_b:'Instalación', eq2_s:'Se cobra aparte. Varía según el lugar. Se estima en alrededor de $30,000.',
   eq3_b:'Tu número', eq3_s:'Empieza con Check My Lot. Luego te cotizamos la instalación para tu lote, gratis.',
   eq3_note:'Antes de los costos propios de tu lote (permisos, preparación del terreno y conexiones), que detalla la cotización de tu plano.', price_extra:'Precio de la casa; instalación aparte', price_foot:'La mayoría la financia.', see_how:'Mira cómo',
   lend_eyebrow:'Nuestro socio de financiamiento', lend_h2:'Financia tu ADU Sidesuites con RenoFi.',
   lend_lead:'Con RenoFi, tu capacidad de préstamo puede basarse en lo que valdrá tu casa una vez construida la ADU Sidesuites, no solo en el capital que tienes hoy, y conservas tu primera hipoteca y su tasa. Sin desembolsos por etapas ni inspecciones: el dinero llega al cierre.',
-  l1:'Llena el formulario corto de RenoFi y ve cuánto puedes pedir prestado.', l2:'Tu oficial de préstamos de RenoFi te llama y nosotros le enviamos los planos de la ADU Sidesuites en tu propiedad.',
-  l3:'Una tasación fija el valor de tu casa después de la obra. El préstamo cierra.', lend_cta:'Ve cuánto puedo pedir', new_tab_sr:'(se abre en una pestaña nueva)',
+  l1:'Llena el formulario corto de RenoFi y mira cuánto puedes pedir prestado.', l2:'Tu oficial de préstamos de RenoFi te llama y nosotros le enviamos los planos de la ADU Sidesuites en tu propiedad.',
+  l3:'Una tasación fija el valor de tu casa después de la obra. El préstamo cierra.', lend_cta:'Ver cuánto me prestan', new_tab_sr:'(se abre en una pestaña nueva)',
   est_title:'Tu ADU Sidesuites, todo&nbsp;incluido', est_tag:'Estimado', est_varies:'Costo total estimado. Varía según la ubicación.',
   est_1:'La ADU', est_2:'Instalación', est_3:'Honorarios de arquitectura', est_4:'Planificación y permisos', est_5:'Tarifas de impacto', est_6:'Honorarios del contratista general', est_fin:'Financiado con',
-  rf1:'En proyectos financiados con RenoFi', rf2:'Lo máximo que puedes pedir, sin refinanciar', rf3:'Del valor de tu casa después de la obra, según tasación', rf4_b:'Opciones', rf4:'Varios tipos de préstamo, para que elijas el que se ajusta a tu ADU y a tu presupuesto',
+  rf1_b:'$2,000&nbsp;M', rf1:'Dos mil millones de dólares en proyectos financiados con RenoFi', rf2:'Lo máximo que puedes pedir prestado, sin refinanciar', rf3:'Del valor de tu casa después de la obra, según tasación', rf4_b:'Opciones', rf4:'Varios tipos de préstamo, para que elijas el que se ajusta a tu ADU y a tu presupuesto',
   off_label:'Tu oficial de préstamos', off_role:'Oficial de préstamos hipotecarios, RenoFi', off_cta:'Conoce a Jon', alt_jon:'Jon Hawes, oficial de préstamos de RenoFi',
-  faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas',
-  q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$89,999 por The Cesar y $99,999 por The Marcos</strong>, terminadas, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí</a>.',
+  faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas (en&nbsp;inglés)',
+  q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$89,999 por The Cesar y $99,999 por The Marcos</strong>, terminadas, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí (en&nbsp;inglés)</a>.',
   q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu plano del sitio diga otra cosa.',
   q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>Unas 15 semanas</strong> del pedido a la instalación. Es un estimado, no una fecha garantizada. Los permisos y la obra en tu lote pueden cambiarlo.',
   q4:'¿Dónde construyen?', a4:'Hoy en los condados de Miami-Dade y Broward: Check My Lot cubre todas las direcciones de ambos. Orlando sigue, luego Jacksonville y Tampa.',
-  q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. RenoFi presta según el valor de tu casa después de construir la ADU Sidesuites, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido (la ADU Sidesuites, la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general), es de <strong>$115,000–$150,000</strong> y varía según la ubicación. <a href="#lending">Ve cuánto puedes pedir</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí</a>.',
-  q6:'¿Puedo revisar si mi lote califica?', a6:'Sí, para todas las direcciones de los condados de Miami-Dade y Broward hoy. <a href="/check-my-lot/">Check My Lot</a> es gratis y al instante: revisamos la zonificación, el lote y las reglas de la ciudad, y calificamos ambos modelos de Sidesuites, The&nbsp;Cesar y The&nbsp;Marcos, como Highly likely, Likely o Unlikely (muy probable, probable o poco probable).',
+  q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. RenoFi presta según el valor de tu casa después de construir la ADU Sidesuites, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido (la ADU Sidesuites, la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general), es de <strong>$115,000–$150,000</strong> y varía según la ubicación. <a href="#lending">Mira cuánto puedes pedir prestado</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí (en&nbsp;inglés)</a>.',
+  q6:'¿Puedo revisar si mi lote califica?', a6:'Sí, para todas las direcciones de los condados de Miami-Dade y Broward hoy. <a href="/check-my-lot/">Check My Lot</a> es gratis y al instante: revisamos la zonificación, el lote y las reglas de la ciudad, y calificamos ambos modelos de Sidesuites, The&nbsp;Cesar y The&nbsp;Marcos, como <span lang="en">Highly likely</span>, <span lang="en">Likely</span> o <span lang="en">Unlikely</span> (muy probable, probable o poco probable).',
   res_eyebrow:'Únete a la lista de espera', res_h2:'Entra a la lista. Recibe un plano del sitio.',
-  res_lead:'Unirte es gratis. Envía tu dirección: la confirmamos con un plano del sitio y respondemos en 48 horas. ¿Quieres una primera respuesta ya? Check My Lot te da un estimado al instante, aunque por ahora está en inglés. ¿Fuera de Miami-Dade y Broward? Envíala también y te avisamos cuando construyamos cerca de ti. Marca la casilla para reservar cuando pase.',
+  res_lead:'Unirte es gratis. Envía tu dirección: la confirmamos con un plano del sitio y respondemos en 48 horas.', res_now:'¿Quieres una primera respuesta ya? Check My Lot te da un estimado al instante, aunque por ahora está en inglés.', res_out:'¿Fuera de Miami-Dade y Broward? Envíala también y te avisamos cuando construyamos cerca de ti.', f_zip:'Código postal',
   res_cml:'Revisa mi lote ahora', rollout_aria:'Dónde construimos',
   ro_now:'Miami-Dade y Broward, ahora', ro_orl:'Orlando, después', ro_jax:'Jacksonville', ro_tpa:'Tampa',
-  f_address:'Dirección', f_more_hint:'Escribe tu dirección y aparece el resto.', f_more_hint_loan:'Escribe tu dirección. Ya anotamos que quieres financiamiento y te avisamos cuando abra.', f_name:'Nombre', f_name_ph:'Tu nombre', f_email:'Correo', f_email_ph:'tu@ejemplo.com',
+  f_address:'Dirección', f_more_hint:'Escribe tu dirección y aparece el resto, con una casilla para reservar tu lugar.', f_more_hint_loan:'Escribe tu dirección. Ya anotamos que quieres financiamiento y te avisamos cuando abra.', f_name:'Nombre', f_name_ph:'Tu nombre', f_email:'Correo', f_email_ph:'tu@ejemplo.com',
   f_use:'Para qué es', o_none:'Prefiero no decirlo', o_live:'Vivir en ella', o_wfh:'Trabajar desde casa', o_downsize:'Vivir en menos espacio', o_parents:'Alojar a mis padres', o_kids:'Alojar a mis hijos', o_renter:'Alquilarla', o_guests:'Casa de huéspedes', o_special:'Alguien con necesidades especiales', o_other:'Otra cosa',
-  f_pay:'Forma de pago', p_unsure:'Aún no sé', p_cash:'Efectivo', p_partners:'Un préstamo con sus socios', p_bank:'Un préstamo con mi banco',
-  f_hold:'<b>Reserva mi lugar.</b> $999, totalmente reembolsables, se cobran solo cuando mi dirección pase. El enlace de pago llega con mi resultado.',
+  f_pay:'Forma de pago', p_unsure:'Aún no sé', p_cash:'Al contado', p_partners:'Un préstamo con sus socios', p_bank:'Un préstamo con mi banco',
+  f_hold:'<b>Reserva mi lugar.</b> $999, totalmente reembolsables, se cobran solo cuando mi dirección califique. El enlace de pago llega con mi resultado.',
   submit_check:'Únete a la lista de espera', submit_reserve:'Reserva mi lugar', f_small:'Respondemos en 48 horas desde contact@sidesuites.com.',
-  err_address:'Agrega la calle, la ciudad y el código postal, por ejemplo 123 Sidesuites St, Miami, FL 33130.',
+  err_address:'Agrega el número y la calle, por ejemplo 123 Sidesuites St, Miami, FL 33130.', err_zip:'Agrega el código postal de cinco dígitos, por ejemplo 33130.',
   err_name:'Agrega tu nombre para saber a quién responder.', err_email:'Agrega tu correo para enviarte el resultado.',
   err_email_bad:'A ese correo le falta algo. Revisa que se vea como tu@ejemplo.com.',
-  msg_ok_hold_t:'Estás en la fila.', msg_ok_hold:'Primero confirmamos la dirección y luego te enviamos tu número y el enlace de pago por correo en 48 horas. No se cobra nada hasta que tu dirección pase.',
+  msg_ok_hold_t:'Estás en la fila.', msg_ok_hold:'Primero confirmamos la dirección y luego te enviamos tu número y el enlace de pago por correo en 48 horas. No se cobra nada hasta que tu dirección califique.',
   msg_ok_t:'Ya estás en la lista.', msg_ok:'Revisamos la dirección y respondemos en 48 horas. Gratis.',
   msg_err_t:'No se pudo enviar desde aquí.', msg_err:'Envía los mismos datos a', copy_details:'Copiar mis datos', copied:'Copiado', copied_live:'Correo copiado.', copy:'Copiar<span class="sr-only"> correo</span>', sending:'Enviando…', select_copy:'No se puede copiar desde aquí. El correo está seleccionado para que lo copies.', details_fail:'No se puede copiar desde aquí. Toca el correo para enviar tus datos.',
   close_h:'Mira si una ADU Sidesuites cabe en tu patio.',
-  foot_h_site:'Explora', foot_cml:'Check My Lot', foot_g1:'Guía de ADU en Florida', foot_g2:'Costo de un ADU', foot_g3:'Leyes de Florida', foot_g4:'Preguntas frecuentes', foot_g5:'Recursos',
+  foot_h_site:'Explora', foot_cml:'Check My Lot', foot_g1:'Guía de ADU en Florida', foot_g2:'Costo de una ADU', foot_g3:'Leyes de Florida', foot_g4:'Preguntas frecuentes', foot_g5:'Recursos',
   foot_reply:'Respondemos en 48 horas.', foot_line:'Miami, Florida · Socio de Sailed Homes',
   lang_btn:'EN', lang_aria:'EN, switch to English'
 }};
 // English for JS-only strings (the static ones are read from the page itself)
 Object.assign(I18N.en, {
   doc_title:'Sidesuites · Neighbors with benefits',
-  use_default:"Whatever it's for, a permitted Sidesuites ADU can raise what your property is worth. How much varies by property and market, so ask a local appraiser. "+CML+" tells you if one fits on yours. Free and instant.",
-  sheet_aria:'3D walkthrough',
+  use_default:"Whatever it’s for, a permitted Sidesuites ADU can raise what your property is worth. How much varies by property and market, so ask a local appraiser. "+CML+" tells you if one fits on yours. Free and instant.",
+  sheet_aria:'3D walkthrough', walk_close:'Close the walkthrough', walk_load:'Loading the rooms', walk_furn:'Bringing in the furniture', walk_tip:'Drag to look. Tap the floor to walk. Tap a door to open it.', walk_lost:'The walkthrough did not load. Check your connection.', walk_again:'Try again',
   furn_on:'Furnished view on.', furn_off:'Furnished view off.', furn_fail:'The pictures without furniture did not load. Try again.',
   submit_check:'Join the waitlist', submit_reserve:'Reserve my spot',
-  err_address:'Add the street address, city and ZIP, like 123 Sidesuites St, Miami, FL 33130.',
+  err_address:'Add the street address, like 123 Sidesuites St, Miami, FL 33130.', err_zip:'Add the five-digit ZIP code, like 33130.',
   err_name:'Add your name so we know who to reply to.', err_email:'Add your email so we can send the result.',
   err_email_bad:'That email is missing something. Check it looks like you@example.com.',
-  msg_ok_hold_t:"You're in line.", msg_ok_hold:'We confirm the address first, then email your number in line and the payment link within 48 hours. Nothing is charged until your address passes.',
-  msg_ok_t:"You're on the list.", msg_ok:'We check the address and reply within 48 hours. Free.',
+  msg_ok_hold_t:"You’re in line.", msg_ok_hold:'We confirm the address first, then email your number in line and the payment link within 48 hours. Nothing is charged until your address passes.',
+  msg_ok_t:"You’re on the list.", msg_ok:'We check the address and reply within 48 hours. Free.',
   msg_err_t:'That did not go through from here.', msg_err:'Send the same details to', copy_details:'Copy my details', copied:'Copied', copied_live:'Email address copied.', copy:'Copy<span class="sr-only"> email address</span>', sending:'Sending…', select_copy:'Copy is not available here. The email address is selected, so you can copy it yourself.', details_fail:'Copy is not available here. Tap the email address to send your details.',
   f_more_hint_loan:'Type your address. We’ve noted that you want financing, and we’ll tell you when it opens.',
   lang_btn:'ES', lang_aria:'ES, cambiar a español'
@@ -1388,11 +1557,17 @@ function setLang(l, save=true){
     const inner=rail.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     return Math.max(1, Math.floor((inner+g)/(w+g)))*(w+g);
   };
-  const sync=() => { btns[0].disabled=rail.scrollLeft<4; btns[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-4; };
-  btns.forEach(b => b.addEventListener('click', () => { rail.scrollBy({left:+b.dataset.dir*step(), behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }));
+  const sync=() => { const off=(b,x)=>x?b.setAttribute('aria-disabled','true'):b.removeAttribute('aria-disabled'); off(btns[0],rail.scrollLeft<4); off(btns[1],rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-4); };
+  btns.forEach(b => b.addEventListener('click', () => { if(b.getAttribute('aria-disabled')==='true') return; rail.scrollBy({left:+b.dataset.dir*step(), behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }));
   rail.addEventListener('scroll', sync, {passive:true}); addEventListener('load', () => { sync(); addEventListener('resize', sync); });
 })();
-$$('.lang').forEach(lb => lb.addEventListener('click', () => setLang(LANG==='en'?'es':'en')));
+/* the other language comes in as one soft cut, and what is being read stays where it is (its words are longer or shorter) */
+$$('.lang').forEach(lb => lb.addEventListener('click', () => {
+  const y = 120, at = scrollY > 40 && $$('main > section').filter(x => x.getBoundingClientRect().top <= y).pop(), r = at && at.getBoundingClientRect();
+  const f = r && Math.min(1, (y - r.top)/r.height), past = r && Math.max(0, y - r.bottom);
+  const go = () => { setLang(LANG==='en'?'es':'en'); if(at){ const n = at.getBoundingClientRect(); scrollBy({top:n.top + f*n.height + past - y, behavior:'instant'}); } };
+  if(document.startViewTransition && !motionPref.matches) document.startViewTransition(go).ready.catch(() => {}); else go();
+}));
 
 /* ---------------- mobile menu ---------------- */
 const nav=$('#nav'), menuBtn=$('#menuBtn'), navMenu=$('#site-menu');
@@ -1412,7 +1587,7 @@ const wide = window.matchMedia('(min-width: 900px)');
 const onWide = () => { if(wide.matches) setMenu(false); };
 if(wide.addEventListener) wide.addEventListener('change', onWide); else if(wide.addListener) wide.addListener(onWide);
 
-/* the hero's two audiences: renters first on phones (the top bar's "Check my lot" is always on screen there), homeowners
+/* the hero's two audiences: renters first on phones (the homeowners' own button is beside it, and in the top bar once the hero is past), homeowners
    first from 640px. The block itself moves, so reading and focus order follow the screen; focus inside it is kept. */
 (() => {
   const own = $('#heroOwn'), rent = $('#heroRent'), phone = window.matchMedia('(max-width: 639.98px)');
@@ -1429,6 +1604,10 @@ if(wide.addEventListener) wide.addEventListener('change', onWide); else if(wide.
 })();
 
 const motionPref=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------------- the bar on a phone: its yellow button takes over as the hero's leaves ---------------- */
+{ const bar=$('#nav'), own=$('#heroOwn .btn');
+  if('IntersectionObserver' in window) new IntersectionObserver(es=>bar.classList.toggle('past-hero',!es[es.length-1].isIntersecting),{rootMargin:'-76px 0px -12px'}).observe(own); else bar.classList.add('past-hero'); }
 
 /* ---------------- what's it for ----------------
    Each card's line ends in one next step, checked live on 2026-11-07: an official page or one of ours. Copy says
@@ -1450,32 +1629,32 @@ const ownLink=(url, label) => `<a href="${url}">${label}${ARR}</a>`;
 // en/es: the line (an array is one paragraph per item); next: the links under it, in the same order in both languages.
 // "(en&nbsp;inglés)" keeps the note on one line when a label wraps on a phone.
 const USES = {
-  live:{ en:`<b>Live in it and save.</b> A home of your own on land you or your family already own: no rent across town, no second lot to buy. If you own the lot, check your city's rules first. Some, like unincorporated Miami-Dade, don't let the owner live in the backyard unit.`,
+  live:{ en:`<b>Live in it and save.</b> A home of your own on land you or your family already own: no rent across town, no second lot to buy. If you own the lot, check your city’s rules first. Some, like unincorporated Miami-Dade, don’t let the owner live in the backyard unit.`,
          es:`<b>Vive en ella y ahorra.</b> Una casa propia en un terreno que tú o tu familia ya tienen: sin renta al otro lado de la ciudad y sin comprar otro lote. Si el lote es tuyo, revisa antes las reglas de tu ciudad. Algunas, como el área no incorporada de Miami-Dade, no permiten que el dueño viva en la unidad del patio.`,
          next:{ en:[ownLink('/adu-financing/#monthly','What it costs a month')],
                 es:[ownLink('/adu-financing/#monthly','Lo que cuesta al mes (en&nbsp;inglés)')] } },
-  wfh:{ en:`<b>Work from home, not from the kitchen table.</b> A real office thirty feet from the back door, with its own bath and kitchen. If you're self-employed and use it regularly and only for your business, the IRS may let you deduct part of its costs.`,
+  wfh:{ en:`<b>Work from home, not from the kitchen table.</b> A real office thirty feet from the back door, with its own bath and kitchen. If you’re self-employed and use it regularly and only for your business, the IRS may let you deduct part of its costs.`,
         es:`<b>Trabaja desde casa, no desde la mesa de la cocina.</b> Una oficina de verdad a diez metros de la puerta, con su propio baño y cocina. Si trabajas por cuenta propia y la usas con regularidad y solo para tu negocio, el IRS podría permitirte deducir parte de sus gastos.`,
         next:{ en:[extLink(IRS_OFFICE.en,'The IRS home-office rules','en')],
                es:[extLink(IRS_OFFICE.es,'Las reglas del IRS para la oficina en casa','es')] } },
-  downsize:{ en:`<b>Downsize without moving away.</b> Move into the Sidesuites ADU and rent out the main house, where your city allows it. Some places, like unincorporated Miami-Dade, don't let the owner live in the backyard unit. Renting the main house also changes your homestead exemption, so talk to your property appraiser first.`,
+  downsize:{ en:`<b>Downsize without moving away.</b> Move into the Sidesuites ADU and rent out the main house, where your city allows it. Some places, like unincorporated Miami-Dade, don’t let the owner live in the backyard unit. Renting the main house also changes your homestead exemption, so talk to your property appraiser first.`,
              es:`<b>Vive en menos espacio sin irte lejos.</b> Múdate a la ADU Sidesuites y alquila la casa principal, donde tu ciudad lo permita. Algunos lugares, como el área no incorporada de Miami-Dade, no permiten que el dueño viva en la unidad del patio. Alquilar la casa principal también cambia tu exención homestead, así que consulta primero con el tasador de propiedades.`,
              next:{ en:[extLink(HOMESTEAD_MD,'Miami-Dade: renting part of your home','en'), extLink(HOMESTEAD_BW,'Broward: renting a homestead','en')],
                     es:[extLink(HOMESTEAD_MD,'Miami-Dade: alquilar parte de tu casa (en&nbsp;inglés)','es'), extLink(HOMESTEAD_BW,'Broward: alquiler y homestead (en&nbsp;inglés)','es')] } },
-  parents:{ en:`<b>House your parents.</b> Next door, not across town. If your home has a homestead exemption and a parent or grandparent 62 or older makes the Sidesuites ADU their permanent home, the unit's added value can come off your assessment, up to 20% of the property's total assessed value. Apply with your property appraiser before March 1.`,
+  parents:{ en:`<b>House your parents.</b> Next door, not across town. If your home has a homestead exemption and a parent or grandparent 62 or older makes the Sidesuites ADU their permanent home, the unit’s added value can come off your assessment, up to 20% of the property’s total assessed value. Apply with your property appraiser before March 1.`,
             es:`<b>Para tus padres.</b> Al lado, no al otro lado de la ciudad. Si tu casa tiene exención homestead y uno de tus padres o abuelos, de 62 años o más, hace de la ADU Sidesuites su residencia permanente, el valor que agrega puede descontarse de tu avalúo, hasta un 20% del valor tasado total de la propiedad. Solicítalo ante el tasador de propiedades antes del 1 de marzo.`,
-            next:{ en:[extLink(GRANNY,"Miami-Dade's Granny Flat break",'en'), extLink(GRANNY_BW,"Broward's Granny Flat break",'en')],
+            next:{ en:[extLink(GRANNY,"Miami-Dade’s Granny Flat break",'en'), extLink(GRANNY_BW,"Broward’s Granny Flat break",'en')],
                    es:[extLink(GRANNY,'El beneficio Granny Flat en Miami-Dade (en&nbsp;inglés)','es'), extLink(GRANNY_BW,'El beneficio Granny Flat en Broward (en&nbsp;inglés)','es')] } },
   kids:{ en:`<b>House your kids.</b> A place of their own after college, thirty feet from the kitchen they grew up in.`,
          es:`<b>Para tus hijos.</b> Un lugar propio después de la universidad, a diez metros de la cocina donde crecieron.` },
   renter:{ en:[`<b>Generate income.</b> A real home in the yard you already own, rented long-term to a nurse, a teacher, a grad student. The rent is yours.`,
-               `Renting to a household under the local income limits? You may qualify for an impact-fee exemption or waiver, but it isn't automatic. The unit has to be approved as affordable housing under a covenant that lasts for years (15 in Miami-Dade, at least 20 in Broward), and your city may have its own fees and rules.`],
+               `Renting to a household under the local income limits? You may qualify for an impact-fee exemption or waiver, but it isn’t automatic. The unit has to be approved as affordable housing under a covenant that lasts for years (15 in Miami-Dade, at least 20 in Broward), and your city may have its own fees and rules.`],
            es:[`<b>Genera ingresos.</b> Una casa de verdad en el patio que ya tienes, alquilada a largo plazo a una enfermera, un maestro, un estudiante. La renta es tuya.`,
                `¿Se la alquilas a un hogar dentro de los límites de ingreso locales? Podrías calificar para una exención o exoneración de las tarifas de impacto (impact fees), pero no es automático. La unidad tiene que aprobarse como vivienda asequible bajo un convenio que dura años (15 en Miami-Dade, al menos 20 en Broward), y tu ciudad puede tener sus propias tarifas y reglas.`],
-           next:{ en:[extLink(FEES_MD,"Miami-Dade's impact-fee exemptions",'en'), extLink(FEES_BW,"Broward's affordable-housing fee waivers (PDF)",'en')],
+           next:{ en:[extLink(FEES_MD,"Miami-Dade’s impact-fee exemptions",'en'), extLink(FEES_BW,"Broward’s affordable-housing fee waivers (PDF)",'en')],
                   es:[extLink(FEES_MD,'Exenciones de tarifas de impacto en Miami-Dade (en&nbsp;inglés)','es'), extLink(FEES_BW,'Exoneraciones de tarifas en Broward (PDF, en&nbsp;inglés)','es')] } },
-  guests:{ en:`<b>A guest house.</b> Kitchen, bath, bedroom, porch. Family stays as long as they like, and you keep your house.`,
-           es:`<b>Una casa de huéspedes.</b> Cocina, baño, habitación, porche. La familia se queda lo que quiera, y tú conservas tu casa.`,
+  guests:{ en:`<b>A guest house.</b> Kitchen, bath and its own front door. Family stays as long as they like, and you keep your house.`,
+           es:`<b>Una casa de huéspedes.</b> Cocina, baño y su propia puerta de entrada. La familia se queda lo que quiera, y tú conservas tu casa.`,
            next:{ en:[ownLink('#walkthrough','Walk through it')],
                   es:[ownLink('#walkthrough','Recórrela')] } },
   special:{ en:`<b>House someone with special needs, close by.</b> A Sidesuites ADU can be made ADA compliant.`,
@@ -1485,47 +1664,65 @@ const USES = {
 };
 const USE_LABELS={live:'Live in it',wfh:'Work from home',downsize:'Downsize',parents:'House my parents',kids:'House my kids',renter:'Rent it out',guests:'A guest house',special:'Someone with special needs',other:'Something else'};
 const useBtns = $$('.use'), useLine = $('#useLine'), fUse = $('#fUse');
-let currentUse = null, lineAnim = null;
+let currentUse = null;
 function useLineHTML(u){
   if(!u) return `<p>${t('use_default')}</p>`;
   const paras = [].concat(tx(USES[u])).map(x => `<p>${x}</p>`).join('');
   const next = USES[u].next ? tx(USES[u].next) : null;
   return paras + (next ? `<p class="use-next">${next.join(' ')}</p>` : '');
 }
-/* The line grows or shrinks with its card, so ease the height (and fade the new words in) rather than snap the
-   page below. Brief, and skipped with Reduce Motion; a second tap mid-way starts from wherever the box is. */
-function swapLine(html, animate){
-  const from = animate ? useLine.getBoundingClientRect().height : 0;
-  if(lineAnim){ lineAnim.cancel(); lineAnim = null; }
-  useLine.classList.remove('is-sizing');
-  useLine.innerHTML = html;
-  if(!animate || motionPref.matches || !useLine.animate) return;
-  const to = useLine.getBoundingClientRect().height;
-  [...useLine.children].forEach(c => c.animate([{opacity:0},{opacity:1}], {duration:200, easing:'ease-out'}));
-  if(Math.abs(to - from) < 2) return;
-  useLine.classList.add('is-sizing');
-  lineAnim = useLine.animate([{height:from+'px'},{height:to+'px'}], {duration:260, easing:'cubic-bezier(.25,.1,.25,1)'});
-  const done = lineAnim; done.onfinish = () => { if(lineAnim === done){ lineAnim = null; useLine.classList.remove('is-sizing'); } };
-}
-// the yellow dot stands beside the answer picked (it slides from one to the next)
-const usesBox = $('#uses');
-function placeDot(){
-  const b = useBtns.find(x => x.dataset.use === currentUse), w = b && $('b', b);
+/* The words stand right after the name picked: beside it on a wide window, under it on a phone. There the old words fold while
+   the new ones unfold, and the page gives way above: the name under the finger stays put, or glides up just enough to show its words. */
+const usesBox = $('#uses'), stacked = window.matchMedia('(max-width: 899.98px)');
+let folding = null;                                 // a fold under way: call it to finish at once
+function placeDot(){                                // the yellow dot slides from one name to the next
+  const b = useBtns.find(x => x.dataset.use === currentUse), w = b && $('b', b), top = usesBox.getBoundingClientRect().top;
   usesBox.classList.toggle('has', !!b);
-  if(w){ const r = w.getBoundingClientRect(); usesBox.style.setProperty('--dy', (r.top + Math.min(r.height, parseFloat(getComputedStyle(w).lineHeight)||r.height)*.56 - usesBox.getBoundingClientRect().top).toFixed(1)+'px'); }
+  if(w){ const r = w.getBoundingClientRect(); usesBox.style.setProperty('--dy', (r.top + Math.min(r.height, parseFloat(getComputedStyle(w).lineHeight)||r.height)*.56 - top).toFixed(1)+'px'); }
   usesBox.style.setProperty('--ds', b ? 1 : 0);
+  usesBox.style.setProperty('--ly', b && !stacked.matches ? Math.max(0, Math.min(b.getBoundingClientRect().top - top, usesBox.offsetHeight - useLine.offsetHeight)).toFixed(1)+'px' : '0px');
 }
 addEventListener('resize', placeDot); if(document.fonts) document.fonts.ready.then(placeDot);
-function setUse(u, save=true){
+function setUse(u, save=true, held=null){
+  if(folding) folding();
+  const top = held && held.getBoundingClientRect().top, from = useLine.offsetHeight, was = useLine.previousElementSibling;
+  const fold = held && held !== fUse && stacked.matches && !motionPref.matches, old = fold ? useLine.cloneNode(true) : null;
   currentUse = USES[u] ? u : null;
-  useBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.use === currentUse)));
+  useBtns.forEach(b => b.setAttribute('aria-expanded', String(b.dataset.use === currentUse)));
+  const after = useBtns.find(b => b.dataset.use === currentUse) || useBtns[useBtns.length-1];
+  if(was !== after) after.after(useLine);
+  useLine.setAttribute('aria-live', held && held !== fUse ? 'polite' : 'off');
+  useLine.classList.toggle('is-for', !!currentUse);
+  useLine.innerHTML = useLineHTML(currentUse);
   placeDot();
-  swapLine(useLineHTML(currentUse), save);
+  if(fold) foldLine(held, top, from, was !== after && old, was);
+  else if(held && stacked.matches){ const d = held.getBoundingClientRect().top - top; if(Math.abs(d) > .5) scrollBy({top:d, behavior:'instant'}); }
+  else if(save && !motionPref.matches && useLine.animate) [...useLine.children].forEach((c,i) => c.animate([{opacity:0, translate:'0 -8px'},{opacity:1, translate:'0 0'}], {duration:300, delay:60+i*50, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
   if(fUse) fUse.value = currentUse || '';
   if(save){ try{ if(currentUse) localStorage.setItem('sidesuite-use', currentUse); else localStorage.removeItem('sidesuite-use'); }catch(e){} }
 }
-useBtns.forEach(b => b.addEventListener('click', () => setUse(b.dataset.use === currentUse ? null : b.dataset.use)));
-if(fUse) fUse.addEventListener('change', () => setUse(fUse.value || null));
+function foldLine(held, top, from, old, was){
+  const to = useLine.offsetHeight, over = currentUse ? top + held.offsetHeight + to + 24 - innerHeight : 0, up = Math.max(0, Math.min(over, top - 100));
+  let id = 0, t0 = 0, free = false;                 // free: the visitor scrolls; the page is theirs
+  const let_go = () => { free = true; }, evs = ['wheel','touchmove','keydown'];
+  if(old){ old.removeAttribute('id'); old.setAttribute('aria-hidden','true'); old.inert = true; old.classList.add('is-folding'); was.after(old); [...old.children].forEach(c => c.animate([{opacity:1},{opacity:0}], {duration:150, easing:'ease-out', fill:'forwards'})); }
+  useLine.classList.add('is-folding');
+  [...useLine.children].forEach((c,i) => c.animate([{opacity:0},{opacity:1}], {duration:280, delay:90+i*50, easing:'ease-out', fill:'backwards'}));
+  const end = () => { cancelAnimationFrame(id); folding = null; if(old) old.remove(); useLine.classList.remove('is-folding'); useLine.style.height = ''; evs.forEach(n => removeEventListener(n, let_go)); };
+  const draw = t => {
+    const e = 1 - Math.pow(1 - t, 3.2);
+    if(old) old.style.height = Math.round(from * (1 - e)) + 'px';
+    useLine.style.height = Math.round(old ? to * e : from + (to - from) * e) + 'px';
+    const d = held.getBoundingClientRect().top - Math.round(top - up * e);
+    if(!free && Math.abs(d) > .6) scrollBy({top:d, behavior:'instant'});
+  };
+  const step = now => { t0 = t0 || now - 16; const t = Math.min(1, Math.max(0, (now - t0) / 460)); draw(t); if(t < 1) id = requestAnimationFrame(step); else end(); };
+  evs.forEach(n => addEventListener(n, let_go, {passive:true}));
+  folding = () => { draw(1); end(); };
+  draw(0); id = requestAnimationFrame(step);
+}
+useBtns.forEach(b => b.addEventListener('click', () => setUse(b.dataset.use === currentUse ? null : b.dataset.use, true, b)));
+if(fUse) fUse.addEventListener('change', () => setUse(fUse.value || null, true, fUse));
 langHooks.push(() => setUse(currentUse, false));
 $$('[data-loan]').forEach(a => a.addEventListener('click', e => {
   const p=$('#fPay'); if(p) p.value='partners';
@@ -1558,7 +1755,7 @@ document.addEventListener('click', async e => {
 /* ---------------- scroll spy ---------------- */
 const spyLinks = $$('[data-spy]');
 if('IntersectionObserver' in window){
-  const spy = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting){ spyLinks.forEach(a => a.classList.toggle('is-active', a.dataset.spy===e.target.id)); } }); }, {rootMargin:'-40% 0px -55% 0px'});
+  const spy = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting){ spyLinks.forEach(a => { const here=a.dataset.spy===e.target.id; a.classList.toggle('is-active', here); if(here) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); }); } }); }, {rootMargin:'-40% 0px -55% 0px'});
   ['top','backyard','home','walkthrough','price','lending','how','gallery','faq','reserve'].forEach(id => { const el=document.getElementById(id); if(el) spy.observe(el); });
 }
 
@@ -1585,15 +1782,105 @@ const walkURL=(slug, embed)=>{
     .concat(walkStyle!=='sidesuites' ? ['style='+walkStyle] : []).concat(embed && LANG==='es' ? ['lang=es'] : []);
   return '/walkthrough/'+slug+'/'+(q.length ? '?'+q.join('&') : '');
 };
+/* The way in: the picture that was pressed grows until it fills the window and stays up while the rooms load; they come in over
+   it once they stand ready. The way out goes back into the card of the home last seen. The sheet's own card (the home's name,
+   Close, how far the rooms are) stands where the walkthrough's title card will be, so Close is there from the start and keeps
+   its place. A style picked by its name, or a picture that has not come yet, opens with a fade; Reduce Motion, at once.
+   The walkthrough is only read: its #load screen and #loadbar say how far it is, and body.load-up when its rooms are open. */
+const HOMES={studio:'The Cesar','one-bedroom':'The Marcos'}, roomPh=slug=>$('.unit[data-unit="'+slug+'"] .room-ph');
+let walkUnit='', walkIs='', walkNo=0, walkWait=0, walkLook=0, flight=null;       // walkIs: opening, waiting, in, leaving
+// where a picture lies when it fills a box the way the cards crop it (cover, at 50% 58%), zoomed z times about the box's middle
+const laid=(im,b,z=1)=>{ const k=Math.max(b.w/im.naturalWidth,b.h/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k;
+  return {k:k*z, w:w*z, h:h*z, x:b.x+(b.w-w*z)/2, y:b.y+b.h/2+((b.h-h)*.58-b.h/2)*z}; };
+function poster(){                                   // the picture over the whole window (and over a scrollbar's width, which goes)
+  const im=$('.sheet-ph img',sheet); if(!im || !im.naturalWidth) return null;
+  const p=laid(im,{x:0,y:0,w:Math.max(innerWidth,sheet.clientWidth),h:sheet.clientHeight});
+  im.style.cssText='left:'+p.x+'px;top:'+p.y+'px;width:'+p.w+'px;height:'+p.h+'px'; return p;
+}
+function fly(back){                                  // the picture, and the card's button on it, between the card and the window
+  const im=$('.sheet-ph img',sheet), ph=roomPh(walkUnit), r=ph.getBoundingClientRect(), z=back ? 1 : new DOMMatrix(getComputedStyle($('img',ph)).transform).a;
+  const full=poster(), card=laid(im,{x:r.left,y:r.top,w:r.width,h:r.height},z), px=v=>v.toFixed(2)+'px';
+  const ways=[{clip:'inset('+[r.top,sheet.clientWidth-r.right,sheet.clientHeight-r.bottom,r.left].map(px).join(' ')+' round '+getComputedStyle(ph).borderTopLeftRadius+')', at:'translate('+px(card.x-full.x)+','+px(card.y-full.y)+') scale('+(card.k/full.k).toFixed(5)+')'},
+    {clip:'inset(0px 0px 0px 0px round 0px)', at:'translate(0px,0px) scale(1)'}];
+  if(back) ways.reverse();
+  $$('.btn',im.parentNode).forEach(e=>e.remove());
+  const own=$('.btn',ph), o=own.getBoundingClientRect(), btn=own.cloneNode(true);
+  $$('[id]',btn).forEach(e=>e.removeAttribute('id')); btn.style.cssText='position:absolute;margin:0;left:'+o.left+'px;top:'+o.top+'px;width:'+o.width+'px'; im.after(btn); rides(btn,back,back ? 380 : 0);
+  const how={duration:back ? 560 : 760,easing:'cubic-bezier(.32,.72,0,1)',fill:'both'};
+  return [im.parentNode.animate(ways.map(w=>({clipPath:w.clip})),how), im.animate(ways.map(w=>({transform:w.at})),how)];
+}
+const rides=(btn,on,delay)=>btn.animate([{opacity:on ? 0 : 1},{opacity:on ? 1 : 0}],{duration:180,delay,easing:'ease-out',fill:'both'});
+function waitCard(lost){                             // the sheet's own card, and under the picture how to move about
+  $$('.sheet-card,.sheet-tip',sheet).forEach(e=>e.remove());
+  sheet.insertAdjacentHTML('beforeend','<div class="sheet-card"><div class="sheet-top"><span class="sheet-by"><svg viewBox="0 0 205.4 168.5" aria-hidden="true"><use href="#ss-mark"/></svg><b>Sidesuites</b><span>· '+t('sheet_aria')+'</span></span>'
+    +'<button type="button" class="sheet-x" aria-label="'+t('walk_close')+'" autofocus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>'
+    +'<p class="sheet-name" lang="en">'+HOMES[walkUnit]+'</p><p class="sheet-say" role="status">'+t(lost ? 'walk_lost' : 'walk_load')+'</p>'
+    +(lost ? '<button type="button" class="btn btn-primary btn-sm sheet-again">'+t('walk_again')+'</button>' : '<div class="sheet-bar" aria-hidden="true"><i></i></div>')+'</div>'
+    +(lost ? '' : '<p class="sheet-tip">'+t('walk_tip').split('. ').map(x=>'<span class="nobr">'+x.replace(/\.?$/,'.')+'</span>').join(' ')+'</p>'));
+  $('.sheet-x',sheet).addEventListener('click',()=>closeWalk());
+  if(lost) $('.sheet-again',sheet).addEventListener('click',()=>{ waitCard(); $('.sheet-x',sheet).focus(); frameWalk(); });
+}
+// the walkthrough's page, styles and scripts, asked for while the picture grows: the frame then finds them in the cache
+function warm(url){
+  fetch(url).then(r=>r.text()).then(h=>{ const at=new URL(url,location.href);
+    for(const m of h.matchAll(/(?:src|href)="((?:\.\.\/)?[\w-]+\.(?:js|css|json)(?:\?[^"]*)?)"/g)) fetch(new URL(m[1],at)).then(r=>r.blob()).catch(()=>{}); }).catch(()=>{});
+}
 function openWalk(slug, from){
   if(!sheet || typeof sheet.showModal!=='function'){ location.href=walkURL(slug,false); return; }
-  sheetFrom=from||null; sheetY=window.scrollY; sheetBack=false;
-  try{ history.pushState({walkSheet:1},''); sheetHist=true; }catch(e){ sheetHist=false; }   // the entry Back will take away
-  sheet.innerHTML='<iframe src="'+walkURL(slug,true)+'" title="'+t('sheet_aria')+'" allow="fullscreen" allowfullscreen></iframe>';
-  sheet.showModal(); document.documentElement.classList.add('sheet-open');
-  const fr=sheet.querySelector('iframe'); fr.addEventListener('load',()=>{ try{ fr.contentWindow.focus(); }catch(e){} },{once:true});
+  if(sheet.open) return;
+  const own=$('img',roomPh(slug)), im=new Image(), no=++walkNo, go=()=>{ if(no===walkNo && !sheet.open) showWalk(slug,from,im); };
+  im.alt=''; im.addEventListener('load',poster); im.src=own.currentSrc||own.src;
+  if(own.complete && own.naturalWidth && im.decode) im.decode().then(go,go); else go();      // decoded first, so that the first step is not a slow one
 }
-function closeWalk(){ if(sheet && sheet.open) sheet.close(); }
+function showWalk(slug, from, im){
+  const ph=roomPh(slug), grows=!!(im.naturalWidth && from && from.contains(ph) && im.animate && window.DOMMatrix && !motionPref.matches);
+  sheetFrom=from||null; sheetY=window.scrollY; sheetBack=false; walkUnit=slug; walkIs='opening';
+  try{ history.pushState({walkSheet:1},''); sheetHist=true; }catch(e){ sheetHist=false; }   // the entry Back will take away
+  sheet.className='walk-sheet '+(grows ? 'is-flying' : 'is-fading');
+  sheet.innerHTML='<div class="sheet-ph" aria-hidden="true"></div>'; $('.sheet-ph',sheet).appendChild(im); waitCard();
+  sheet.showModal(); poster(); warm(walkURL(slug,true));
+  const there=()=>{ if(!sheet.open || walkIs!=='opening') return; flight=null; sheet.classList.remove('is-flying'); document.documentElement.classList.add('sheet-open'); frameWalk(); };
+  if(grows){ flight=fly(); flight[1].finished.then(()=>{ if(walkIs!=='opening') return; flight.forEach(a=>a.cancel()); there(); },()=>{}); }
+  else walkWait=setTimeout(there,motionPref.matches ? 0 : 420);
+}
+function frameWalk(){                                // the walkthrough itself: out of sight and out of reach until its rooms are open
+  const fr=document.createElement('iframe'); walkIs='waiting';
+  fr.title=t('sheet_aria'); fr.allow='fullscreen'; fr.allowFullscreen=true; fr.inert=true; fr.src=walkURL(walkUnit,true);
+  fr.addEventListener('load',()=>{ let ok=false; try{ ok=!!fr.contentDocument.getElementById('load'); }catch(e){} if(!ok && fr.isConnected) walkLost(); });
+  $('.sheet-ph',sheet).after(fr);
+  clearInterval(walkLook); walkLook=setInterval(()=>{
+    let d=null; try{ d=fr.contentDocument; }catch(e){}
+    const scr=d && d.getElementById('load'); if(walkIs!=='waiting' || !scr) return;
+    const b=d.body.classList, far=d.getElementById('loadbar'), m=far && /scaleX\(([\d.]+)\)/.exec(far.style.transform), bar=$('.sheet-bar i',sheet), say=$('.sheet-say',sheet);
+    if(m && bar) bar.style.transform='scaleX('+m[1]+')';
+    if(m && say && +m[1]>=.95 && b.contains('furn-wait') && !say.dataset.furn){ say.dataset.furn=1; say.textContent=t('walk_furn'); }
+    if(scr.classList.contains('err')) walkIn(fr);                                             // (it says itself what went wrong)
+    else if(b.contains('embed') && !b.contains('load-up')){ scr.style.setProperty('visibility','hidden','important'); walkIn(fr); }
+  },80);
+}
+function walkIn(fr){                                 // the rooms come in over the picture, and the keys are theirs
+  clearInterval(walkLook); walkIs='in'; fr.inert=false; sheet.classList.add('is-in');
+  try{ fr.contentWindow.focus(); }catch(e){}
+  walkWait=setTimeout(()=>{ if(walkIs==='in') $$('.sheet-card,.sheet-tip',sheet).forEach(e=>e.remove()); },700);
+}
+function walkLost(){                                 // the page did not come (no connection, say): the card says so and offers to try again
+  if(walkIs==='leaving') return;
+  clearInterval(walkLook); clearTimeout(walkWait); walkIs='waiting'; sheet.classList.remove('is-in');
+  const fr=$('iframe',sheet); if(fr) fr.remove(); waitCard(true); $('.sheet-again',sheet).focus();
+}
+function closeWalk(atOnce){
+  if(!sheet || !sheet.open || walkIs==='leaving') return;
+  const no=walkNo, end=()=>{ if(no===walkNo && sheet.open) sheet.close(); }, im=$('.sheet-ph img',sheet);
+  walkIs='leaving'; clearInterval(walkLook); clearTimeout(walkWait);
+  if(atOnce || motionPref.matches || !im || !im.animate){ end(); return; }
+  document.documentElement.classList.remove('sheet-open'); sheet.classList.add('is-out');
+  if(flight){                                        // still growing: back from where it is
+    rides($('.btn',im.parentNode),true,Math.max(0,flight[1].currentTime-180)); flight.forEach(a=>a.reverse()); flight[1].finished.then(end,end); return;
+  }
+  const r=roomPh(walkUnit).getBoundingClientRect();
+  if(im.naturalWidth && window.DOMMatrix && r.width && r.bottom>80 && r.top<innerHeight-80) fly(true)[1].finished.then(end,end);
+  else { const a=sheet.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}); a.finished.then(()=>{ end(); a.cancel(); },end); }
+}
 // after the sheet closes, the page is where it was when the sheet opened and focus is back on the card that opened it
 // (stepping back to an entry with a #hash would otherwise scroll to the hash's section, and focus can drop to <body>)
 function sheetSettle(){
@@ -1610,13 +1897,16 @@ function sheetHold(){
   addEventListener('scroll',on,{passive:true}); ins.forEach(n=>addEventListener(n,end,{capture:true,passive:true}));
 }
 if(sheet){
-  sheet.addEventListener('close',()=>{ sheet.innerHTML=''; document.documentElement.classList.remove('sheet-open');
+  sheet.addEventListener('close',()=>{ clearInterval(walkLook); clearTimeout(walkWait); flight=null; walkIs=''; sheet.innerHTML=''; sheet.className='walk-sheet'; document.documentElement.classList.remove('sheet-open');
     if(sheetHist){ sheetHist=false; sheetBack=true; history.back(); }   // closed by its own controls: its history entry goes with it
     sheetSettle(); });
-  // Back with the sheet open: its entry is already gone, so only close it. Forward onto that entry later (the sheet is
+  sheet.addEventListener('cancel',e=>{ e.preventDefault(); closeWalk(); });                  // Esc
+  ['wheel','touchmove'].forEach(n=>sheet.addEventListener(n,e=>{ if(!document.documentElement.classList.contains('sheet-open')) e.preventDefault(); },{passive:false}));   // on the way in or out: the page behind holds still
+  addEventListener('resize',()=>{ if(sheet.open && !flight && walkIs!=='leaving') poster(); });
+  // Back with the sheet open: its entry is already gone, so only close it (at once, where the browser has drawn the way back itself). Forward onto that entry later (the sheet is
   // not reopened): step back over it, so the button does nothing rather than leave a dead entry current.
   window.addEventListener('popstate',e=>{
-    if(sheet.open){ sheetHist=false; closeWalk(); sheetSettle(); sheetHold(); }
+    if(sheet.open){ sheetHist=false; closeWalk(e.hasUAVisualTransition); sheetSettle(); sheetHold(); }
     else if(sheetBack){ sheetBack=false; sheetSettle(); sheetHold(); }   // our own step back has landed
     else if(e.state && e.state.walkSheet) history.back();
   });
@@ -1627,11 +1917,15 @@ if(sheet){
     // the walkthrough's own Furnished toggle ("furnished"), and the state it reports with each model ("unit"), set the page's
     // state too, so the pictures behind the sheet match what was last seen in it
     else if(sheet.open && (e.data.type==='furnished' || e.data.type==='unit' || e.data.type==='style')){
+      if(HOMES[e.data.unit] && e.data.unit!==walkUnit){ walkUnit=e.data.unit; const c=$('img',roomPh(walkUnit)), im=$('.sheet-ph img',sheet); if(im) im.src=c.currentSrc||c.src; }   // the other home, picked inside: its picture lies under the rooms now
       if(okStyle(e.data.style) && e.data.style!==walkStyle){ walkStyle=e.data.style; $$('.unit').forEach(a=>{ a.href=walkURL(a.dataset.unit,false); }); }
       if(typeof e.data.furnished==='boolean') setFurnished(e.data.furnished, true);
     } });
 }
 $$('.unit').forEach(a=>a.addEventListener('click',e=>{ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0) return; e.preventDefault(); openWalk(a.dataset.unit,a); }));
+// a popular style by its name: The Marcos, furnished in it
+$$('.styles a').forEach(a=>a.addEventListener('click',e=>{ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0) return; e.preventDefault();
+  walkStyle=a.dataset.style; setFurnished(true,true); $$('.unit').forEach(u=>{ u.href=walkURL(u.dataset.unit,false); }); openWalk('one-bedroom',a); }));
 
 /* ---------------- see it empty / see it furnished: one state for the floor plans and the walkthroughs ----------------
    The page opens furnished (is-furnished on <main> is in the markup, and the furnished pictures are the ones in src).
@@ -1699,14 +1993,28 @@ langHooks.push(()=>{ if(furnStatus) furnStatus.textContent=''; });
 
 /* ---------------- join the waitlist: inline validation, then send ---------------- */
 const fAddress=$('#fAddress'), formMore=$('#formMore'), formHint=$('#formHint');
-function revealMore(){ const has=fAddress.value.trim().length>=5; formMore.hidden=!has; formHint.hidden=has; }
+function revealMore(){
+  const has=fAddress.value.trim().length>=5, opens=has && formMore.hidden, from=formHint.offsetHeight;
+  formMore.hidden=!has; formHint.hidden=has;
+  if(opens && formMore.animate && !motionPref.matches) formMore.animate([{height:from+'px',opacity:0,overflow:'clip'},{height:formMore.offsetHeight+'px',opacity:1,overflow:'clip'}],{duration:460,easing:'cubic-bezier(.32,.72,0,1)'});
+}
 fAddress.addEventListener('input',revealMore);
+/* A street on its own, which is what a phone fills in, is enough in the address: the ZIP is then asked for in a field of its own */
+const STREET=/\d+\S*\s+\S*[A-Za-zÀ-ÿ]/, zipField=$('#zipField'), fZip=$('#fZip');
+const placed=v=>/\b\d{5}(-\d{4})?\b/.test(v.replace(/^\s*\d+\S*/,'')) || /,\s*\S/.test(v);      // a ZIP (not the house number), or a comma and a city
+function askZip(){
+  const v=fAddress.value.trim(), need=v.length>=5 && STREET.test(v) && !placed(v), opens=need && zipField.hidden;
+  zipField.hidden=!need;
+  if(opens && zipField.animate && !motionPref.matches) zipField.animate([{height:0,opacity:0,marginBottom:'-1.1rem',overflow:'clip'},{height:zipField.offsetHeight+'px',opacity:1,marginBottom:0,overflow:'clip'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
+}
+fAddress.addEventListener('change',askZip);
 const form=$('#reserveForm'), msg=$('#formMsg'), submitBtn=$('#submitBtn'), fHold=$('#fHold');
 const WEB3FORMS_KEY='771e2aee-e235-4471-bb98-3729b756df6f';
 const PAY_LABELS={unsure:'Not sure yet',cash:'Cash',partners:'A loan through Sidesuites partners',bank:'A loan through their bank'};
 const EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const CHECKS={
-  fAddress:v=>(/\d+\S*\s+\S*[A-Za-zÀ-ÿ]/.test(v) && (/\b\d{5}(-\d{4})?\b/.test(v) || /,\s*\S/.test(v)))?null:'err_address',
+  fAddress:v=>v.length>=5 && STREET.test(v)?null:'err_address',
+  fZip:v=>zipField.hidden || /^\d{5}(-\d{4})?$/.test(v)?null:'err_zip',
   fName:v=>v?null:'err_name',
   fEmail:v=>!v?'err_email':(EMAIL_RE.test(v)?null:'err_email_bad')
 };
@@ -1732,24 +2040,35 @@ langHooks.push(()=>{ $$('.field-err').forEach(er=>{ if(er.dataset.key) er.textCo
 function btnLabel(){ submitBtn.innerHTML = '<span>'+t(fHold.checked?'submit_reserve':'submit_check')+'</span>'+ARROW_IC; }
 fHold.addEventListener('change', btnLabel); langHooks.push(btnLabel);
 function fieldsText(fd){ return ['address','name','email'].map(k=>`${k}: ${fd.get(k)||''}`).join('\n')+`\nuse: ${USE_LABELS[fd.get('use')]||'Not said'}\npayment: ${PAY_LABELS[fd.get('payment')]||''}\nreserve: ${fd.get('hold')?'yes':'no'}\nlanguage: ${LANG}`; }
+// Return goes on to the next empty field and sends from the last one; an error shows only under the field it is about
+const STEPS=[fAddress,fZip,$('#fName'),$('#fEmail')];
+form.addEventListener('keydown',e=>{
+  const i=STEPS.indexOf(e.target); if(i<0 || e.isComposing || (e.key!=='Enter' && (e.key!=='Tab' || e.shiftKey || i))) return;
+  if(!i){ revealMore(); askZip(); } if(e.key==='Tab') return;          // (Tab: the ZIP's field is there to go to)
+  if(check(e.target.id)){ e.preventDefault(); return; }
+  const next=STEPS.slice(i+1).find(f=>f.offsetParent && !f.value.trim());
+  if(next){ e.preventDefault(); next.focus(); }
+});
 form.addEventListener('submit', async e=>{
-  e.preventDefault(); clearMsg(); revealMore();
-  const ids = formMore.hidden ? ['fAddress'] : ['fAddress','fName','fEmail'];
+  e.preventDefault(); if(submitBtn.getAttribute('aria-disabled')==='true') return;          // on its way already
+  clearMsg(); revealMore(); askZip();
+  const ids = formMore.hidden ? ['fAddress'] : Object.keys(CHECKS);
   const bad = ids.filter(id=>check(id));
   if(bad.length){ document.getElementById(bad[0]).focus(); return; }
   const fd=new FormData(form); if(fd.get('botcheck')) return;
+  if(!zipField.hidden) fd.set('address',fd.get('address').trim()+', '+fd.get('zip').trim());
   const hold=fHold.checked;
-  submitBtn.disabled=true; const oldLabel=submitBtn.innerHTML; submitBtn.textContent=t('sending');
+  submitBtn.setAttribute('aria-disabled','true'); const oldLabel=submitBtn.innerHTML; submitBtn.textContent=t('sending');
   if(window.SSTeam) SSTeam.log('waitlist',{Name:fd.get('name'),Email:fd.get('email'),Address:fd.get('address'),Use:USE_LABELS[fd.get('use')]||'Not said',Payment:PAY_LABELS[fd.get('payment')]||'',Reserve:hold?'Yes':'No',Language:LANG,Source:'Home page'});
   const body={access_key:WEB3FORMS_KEY, subject: hold?'Sidesuites reservation':'Sidesuites address check', from_name:'Sidesuites website', address:fd.get('address'), name:fd.get('name'), email:fd.get('email'), use:USE_LABELS[fd.get('use')]||'Not said', payment:PAY_LABELS[fd.get('payment')]||'', reserve: hold?'Yes, $999 refundable after the address passes':'No', language:LANG};
   try{
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
     const j=await r.json(); if(!r.ok || !j.success) throw new Error(j.message||'Could not send');
-    form.reset(); setUse(currentUse,false); revealMore(); Object.keys(CHECKS).forEach(id=>setErr(id,null));
-    submitBtn.disabled=false; btnLabel();
-    showMsg('ok', t(hold?'msg_ok_hold_t':'msg_ok_t'), t(hold?'msg_ok_hold':'msg_ok'));
+    form.reset(); setUse(currentUse,false); revealMore(); askZip(); Object.keys(CHECKS).forEach(id=>setErr(id,null));
+    submitBtn.removeAttribute('aria-disabled'); btnLabel();
+    showMsg('ok', t(hold?'msg_ok_hold_t':'msg_ok_t'), t(hold?'msg_ok_hold':'msg_ok')); msg.tabIndex=-1; msg.focus({preventScroll:true});
   }catch(err){
-    submitBtn.disabled=false; submitBtn.innerHTML=oldLabel;
+    submitBtn.removeAttribute('aria-disabled'); submitBtn.innerHTML=oldLabel;
     const mail='mailto:contact@sidesuites.com?subject=Sidesuites&body='+encodeURIComponent('Sidesuites\n'+fieldsText(fd));
     showMsg('err', t('msg_err_t'), `${t('msg_err')} <span class="copyline"><a href="${mail}">contact@sidesuites.com</a><button type="button" class="copy-btn" id="copyDetails">${t('copy_details')}</button></span>`);
     const cb=$('#copyDetails'); if(cb){ cb.addEventListener('click', async ev=>{ ev.stopPropagation(); try{ await navigator.clipboard.writeText('Sidesuites\n'+fieldsText(fd)); cb.textContent=t('copied'); }catch(e2){ cb.textContent=t('details_fail'); } }); }
@@ -1766,7 +2085,9 @@ setLang(okLang(qLang)?qLang:(hashToken==='es'?'es':(okLang(savedLang)?savedLang:
 })();
 </script>
 
-<script src="/js/scene.js" defer onerror="document.documentElement.classList.remove('live')"></script>
+<!-- a connection that never brings the scene: the page goes on as its still version -->
+<script>setTimeout(function(){ window.ssScene || document.documentElement.classList.remove('live'); },5000);</script>
+<script src="/js/scene.js" defer onerror="document.documentElement.classList.remove('live');document.documentElement.classList.add('no-paint')"></script>
 <script src="/js/portfolio-back.js" defer></script>
 </body>
 </html>
