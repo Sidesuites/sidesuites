@@ -56,22 +56,22 @@ def walnut():
     for p in range(4):
         k = [4, 5, 4, 5][p]; cut = np.sort(np.linspace(0, 1, k + 1)[1:-1] + r.uniform(-.03, .03, k - 1)); leaves += [(p * panel + int(a * panel), p * panel + int(b * panel)) for a, b in zip([0, *cut], [*cut, 1])]
     for i, (a, b) in enumerate(leaves):
-        n = 2048; s = 100 + i; t, id = rings(n, s, 1.5, 7.5, 1.9); ring = np.random.default_rng(s + 7).random(id.max() + 2)[id]; nxt = np.random.default_rng(s + 7).random(id.max() + 2)[id + 1]
+        n = 2048; s = 100 + i; t, id = rings(n, s, 1.6, 9.0, 1.6); ring = np.random.default_rng(s + 7).random(id.max() + 2)[id]; nxt = np.random.default_rng(s + 7).random(id.max() + 2)[id + 1]
         body = ring * (1 - t) + nxt * t; dark = np.exp(-((1 - t) / .16)) * (.35 + .65 * np.random.default_rng(s + 9).random(id.max() + 2)[id])
         slow = noise1(n, s + 1, 1.0, 1, 40); mid = noise1(n, s + 2, .6, 30, 260)
-        line = .52 + .058 * slow + .088 * mid + .16 * (body - .5) - .30 * dark
+        line = .52 + .050 * slow + .058 * mid + .105 * (body - .5) - .135 * dark
         w = b - a; y, x = np.mgrid[0:H, 0:w].astype(np.float32)
         bend = noise(H, 256, s + 3, 1.6, .25, 1., 1, 5) * 7 + noise(H, 256, s + 4, 1., .2, 1., 4, 16) * .8            # the lines wander a little on their way up
         bx = bend[:, (np.arange(w) * 256 // max(w, 1)) % 256]; start = np.random.default_rng(s + 5).integers(0, n - w - 60) if n > w + 60 else 0
         u = np.clip(x + start + bx + 20, 0, n - 2); k = u.astype(int); f = u - k; v = line[k] * (1 - f) + line[k + 1] * f
         fade = noise(H, w, s + 6, .9, .5, 26., 1, 200)
         v = v + .045 * fade * (1 + (v < .42)) ; tint = noise1(n, s + 8, 1.2, 1, 24)[k]
-        c = ramp(v, [(0, [.022, .0105, .0070]), (.26, [.062, .0290, .0165]), (.5, [.134, .067, .0385]), (.72, [.212, .116, .070]), (1, [.32, .192, .122])])
+        c = ramp(v, [(0, [.026, .0125, .0088]), (.26, [.066, .0320, .0205]), (.5, [.128, .066, .0425]), (.72, [.188, .105, .070]), (1, [.27, .165, .115])])
         c = c * (1 + np.stack([.02 * tint, -.010 * tint, -.035 * tint], -1)) * (1 + .045 * np.random.default_rng(s + 10).standard_normal()) ; acc[:, a:b] = c
     fib = noise(H, W, 31, .55, .35, 30., 60, 1700); shim = noise(H, W, 32, 1.1, .35, 1.1, 14, 170) * smooth(-1.2, 1.4, noise(H, W, 33, 1.4, .8, 1., 2, 9))
     acc *= (1 + .085 * fib + .038 * shim)[..., None]
     x = np.arange(W) + .5; d = np.abs((x + panel / 2) % panel - panel / 2) / ppi; acc *= (1 - .80 * np.exp(-(d / .045) ** 2) - .12 * np.exp(-(d / .16) ** 2))[None, :, None]
-    save_colour(tone_to(acc, [.150, .083, .050]), 'walnut', 80)
+    save_colour(tone_to(acc, [.108, .0575, .0390]), 'walnut', 80)
 def board(w, h, ppi, s, cathedral):
     """one oak board seen from above, grain along w: rings of a log cut by the saw, with the open pores of oak"""
     r = np.random.default_rng(s); y, x = np.mgrid[0:h, 0:w].astype(np.float32); X = x / ppi; Y = y / ppi; L = w / ppi; B = h / ppi
@@ -108,24 +108,29 @@ def wood():
 
 # ------------------------------------------------------------------------------------------------ stone and boards
 def stone():
-    """split-face ledger stone, as the backsplash has: thin courses of uneven height, stones of uneven length, each standing
-    out by its own amount, with rough broken faces"""
+    """split-face ledger stone, as the backsplash has: long thin stones of beige limestone, one, two or three to a course so
+    that the joints do not line up, each standing out by its own amount and shading the one below"""
     N = 2048; ppi = N / 48; r = np.random.default_rng(23); ys = [0.]
-    while ys[-1] < 48: ys.append(ys[-1] + r.uniform(.72, 2.05))
+    while ys[-1] < 48: ys.append(ys[-1] + r.uniform(1.9, 3.1))
     ys = np.array(ys) * (48 / ys[-1]); H = np.zeros((N, N), np.float32); C = np.zeros((N, N, 3), np.float32); G = np.zeros((N, N), np.float32)
-    pal = [lin(h) for h in ('#b9afa1', '#a79d90', '#c4b9a8', '#b1a799', '#9b9186', '#c6b89d', '#bca88b', '#b4ada2', '#91897f', '#cdc3b3')]; pr = np.array([.17, .16, .13, .15, .08, .07, .05, .1, .05, .04]); pr /= pr.sum()
-    big = noise(N, N, 51, 1.7, 1.6, 1., 6, 90); rough = noise(N, N, 52, 1.05, 1.25, 1., 40, 900); chip = noise(N, N, 53, 1.3, 1., 1.6, 20, 260)
+    pal = [lin(h) for h in ('#d6c3a4', '#cdb691', '#c0a681', '#b39877', '#ddceb4', '#bfae96', '#a88f70', '#e4d8c2', '#b7a894', '#c7b08e')]; pr = np.array([.16, .13, .12, .10, .13, .10, .06, .08, .06, .06]); pr /= pr.sum()
+    big = noise(N, N, 51, 1.7, 1.6, 1., 6, 90); rough = noise(N, N, 52, 1.0, 1.5, 1., 40, 900); chip = noise(N, N, 53, 1.3, 1., 1.5, 24, 260); lay = noise(N, N, 54, .85, 9., 1., 60, 700); vein = noise(N, N, 55, 1.2, 6., 1., 12, 220)
+    def one(ja, jb, ia, ib):
+        rows = np.arange(ja, jb) % N; cols = np.arange(ia, ib) % N; y, x = np.meshgrid(np.arange(jb - ja) + .5, np.arange(ib - ia) + .5, indexing='ij'); w, h = ib - ia, jb - ja; g = np.ix_(rows, cols)
+        wob = chip[g] * 1.5 + rough[g] * .5; e = np.minimum(np.minimum(x, w - x) + wob * 1.2, np.minimum(y, h - y) + wob) / ppi; out = r.uniform(.12, .95)
+        tip = (x / w - .5) * r.uniform(-.22, .22) + (y / h - .5) * r.uniform(-.26, .26); face = out + tip + .05 * big[g] + .045 * rough[g] + .06 * lay[g] + .05 * chip[g]; k = smooth(-.03, .13, e)
+        H[g] = clip(face * k ** .7, 0, 1.3); col = pal[r.choice(len(pal), p=pr)] * r.uniform(.86, 1.12); rust = smooth(.9, 2.6, vein[g] + .3 * big[g])[..., None] * r.uniform(.1, .8); C[g] = (col * (1 - .35 * rust) + np.array([.34, .205, .105]) * .35 * rust) * (1 + .05 * big[g] + .045 * rough[g] + .055 * lay[g])[..., None]; G[g] = smooth(-.03, .05, e)
     for a, b in zip(ys[:-1], ys[1:]):
-        ja, jb = int(round(a * ppi)), int(round(b * ppi)); xs = [0.]
-        while xs[-1] < 48: xs.append(xs[-1] + r.uniform(3.2, 12.5))
-        xs = np.array(xs) * (48 / xs[-1]); off = r.uniform(0, 48)
+        xs = [0.]
+        while xs[-1] < 48: xs.append(xs[-1] + r.uniform(4.0, 13.0))
+        xs = np.array(xs) * (48 / xs[-1]); off = r.uniform(0, 48); lift = r.uniform(-.22, .22, len(xs)); lift[-1] = lift[0]; q = lambda v: int(round(v * ppi))
         for c, d in zip(xs[:-1], xs[1:]):
-            ia, ib = int(round((c + off) * ppi)), int(round((d + off) * ppi)); cols = np.arange(ia, ib) % N; rows = np.arange(ja, jb); y, x = np.meshgrid(np.arange(jb - ja) + .5, np.arange(ib - ia) + .5, indexing='ij'); w, h = ib - ia, jb - ja; g = np.ix_(rows, cols)
-            wob = chip[g] * .75 + rough[g] * .35; dx = np.minimum(x, w - x) + wob; dy = np.minimum(y, h - y) + wob; e = np.minimum(dx, dy) / ppi; out = r.uniform(.10, .62) if r.random() < .8 else r.uniform(.6, .9)
-            tip = (x / w - .5) * r.uniform(-.14, .14) + (y / h - .5) * r.uniform(-.16, .16); face = out + tip + .060 * big[g] + .055 * rough[g] + .04 * chip[g]
-            H[g] = clip(face * smooth(-.02, .10, e) ** .7, .0, 1.2); col = pal[r.choice(len(pal), p=pr)] * r.uniform(.88, 1.12) * (1 + .055 * big[g] + .06 * rough[g])[..., None]; warm = smooth(.6, 2., np.roll(big, 300, 1)[g])[..., None]; col = col * (1 - .16 * warm) + np.array([.50, .36, .22]) * .16 * warm; C[g] = col; G[g] = smooth(-.015, .035, e)
-    H = clip(H); wide = blur(H, 22, 22); near = blur(H, 6, 6); ao = clip(1 - .85 * np.maximum(wide - H, 0) - .7 * np.maximum(near - H, 0), .2, 1) * (.34 + .66 * G); C = C * ao[..., None]
-    save_colour(tone_to(C, [.40, .355, .295]), 'stone', 78); M = 1024; f = lambda a: a.reshape(M, 2, M, 2).mean((1, 3)); save_relief(f(H) * .92 + .04, np.zeros((M, M)), 'stone', 84)
+            n = r.choice([1, 2, 3], p=[.30, .52, .18]); cut = np.sort(np.linspace(0, 1, n + 1)[1:-1] + r.uniform(-.13, .13, n - 1)); ed = [0, *cut, 1]
+            for u, v in zip(ed[:-1], ed[1:]): one(q(a + (b - a) * u), q(a + (b - a) * v), q(c + off), q(d + off))
+    H = clip(H); wide = blur(H, 20, 20); near = blur(H, 5, 5); shade = np.zeros_like(H)
+    for k in range(3, 40, 3): shade = np.maximum(shade, np.roll(H, k, 0) - H - k / ppi * .75)            # light from above: a stone that stands out darkens the one under it
+    ao = clip(1 - .62 * np.maximum(wide - H, 0) - .55 * np.maximum(near - H, 0), .22, 1) * (.36 + .64 * G) * (1 - .52 * smooth(.02, .42, blur(shade, 2, 2))); C = C * ao[..., None]
+    save_colour(tone_to(C, [.445, .365, .275]), 'stone', 76); M = 1024; f = lambda a: a.reshape(M, 2, M, 2).mean((1, 3)); save_relief(f(H) * .92 + .04, np.zeros((M, M)), 'stone', 82)
 def pan():
     N = 1024; a = noise(N, N, 61, .75, 1, 1, 26, 120); b = noise(N, N, 62, 1.2, 1, 1, 2, 30); h = smooth(-1.3, 1.5, a); save_colour(tone_to((np.array([.80, .79, .76]) * (1 + .02 * b + .035 * (h - .5))[..., None]), [.74, .735, .71]), 'pan', 80); save_relief(h * .9 + .05, np.zeros_like(h), 'pan', 80)
 def felt():
@@ -183,14 +188,30 @@ def leather():
 def hide(): N = 512; dx = noise(N, N, 291, 1.7, 1, 1, 1, 8) * 14; a = warp(noise(N, N, 292, .3, 1., 11., 30, 256), dx, dx * 0); b = warp(noise(N, N, 293, .9, 1., 5., 6, 60), dx, dx * 0); save_relief(clip(.5 + .16 * a + .07 * b), clip(.22 * a + .18 * b, -1, 1), 'hide', 78)
 
 # ------------------------------------------------------------------------------------------------ plants
-def leaf(): N = 512; a = noise(N, N, 301, .9, 1, 1, 20, 130); b = noise(N, N, 302, 1.6, 1, 1, 2, 10); save_relief(clip(.5 + .13 * a), clip(.12 * a + .30 * b, -1, 1), 'leaf', 78)
-def bark(): N = 512; dx = noise(N, N, 311, 1.4, 1, 1, 2, 16) * 12; a = warp(noise(N, N, 312, .9, 1., 4.5, 8, 90), dx, dx * .4); f = noise(N, N, 313, .5, 1, 2, 50, 230); c = smooth(-.7, .5, a); save_relief(clip(.15 + .62 * c + .07 * f), clip(-.75 * (1 - c) + .16 * f + .16 * a + .2, -1, 1), 'bark', 80)
+def leaf():
+    """one broad leaf, base at the bottom, tip at the top: a pale midrib, side veins that curve up toward the edge, finer
+    veins between them, the blade swelling a little in each field"""
+    N = 512; y, x = np.mgrid[0:N, 0:N].astype(np.float32); u = (x + .5) / N * 2 - 1; v = 1 - (y + .5) / N; a = np.abs(u); wob = noise(N, N, 305, 1.5, 1, 1, 2, 14)
+    mid = np.exp(-(a / (.030 * (1.25 - v))) ** 2); q = (v - .34 * a - .20 * a * a + .012 * wob + .035 * (u > 0)) * 11; f = np.abs((q % 1) - .5); f = .5 - f; side = np.exp(-(f / .055) ** 2) * smooth(1.02, .55, a) * smooth(-.02, .05, v - .02)
+    net = np.abs(noise(N, N, 306, 1.0, 1, 1, 22, 70)); net = np.exp(-(net / .16) ** 2) * .35; m = noise(N, N, 302, 1.6, 1, 1, 2, 10); g = noise(N, N, 301, .9, 1, 1, 40, 180)
+    h = .62 - .34 * np.exp(-(f / .15) ** 2) * smooth(1.05, .6, a) - .30 * np.exp(-(a / .075) ** 2) - .06 * net + .03 * g; t = .62 * mid + .30 * side + .07 * net + .15 * m + .05 * g - .10
+    save_relief(clip(h), clip(t, -1, 1), 'leaf', 80)
+def leaflet():
+    """a narrow leaf: the midrib and faint lines beside it"""
+    N = 256; y, x = np.mgrid[0:N, 0:N].astype(np.float32); u = (x + .5) / N * 2 - 1; a = np.abs(u); l = noise(N, N, 307, .6, 1, 26., 10, 60); m = noise(N, N, 308, 1.4, 1, 1, 1, 8); save_relief(clip(.55 - .30 * np.exp(-(a / .11) ** 2) + .05 * l), clip(.55 * np.exp(-(a / .06) ** 2) + .09 * l + .14 * m, -1, 1), 'leaflet', 78)
+def blade():
+    """a snake plant's leaf: grey-green, crossed by dark wavering bands"""
+    N = 512; z = noise(N, N, 331, 1.0, 1.0, 7., 6, 80); k = noise(N, N, 332, 1.3, 3.2, 1., 3, 26) + .42 * z; b = smooth(-.10, .22, k); f = noise(N, N, 333, .6, 1., 14., 30, 200); m = noise(N, N, 334, 1.5, 1, 1, 1, 8); save_relief(clip(.5 + .05 * f), clip(.36 - .92 * b + .10 * f + .10 * m, -1, 1), 'blade', 80)
+def bark():
+    """long shallow cracks running up the stem, with a finer net between them"""
+    N = 512; dx = noise(N, N, 311, 1.5, 1, 1, 1, 9) * 4; big = np.exp(-(warp(noise(N, N, 312, .8, 1., 6., 7, 60), dx, dx * 0) / .26) ** 2); net = np.exp(-(warp(noise(N, N, 314, .8, 1., 3.4, 26, 130), dx, dx * 0) / .3) ** 2); f = noise(N, N, 313, .5, 1, 2, 60, 230); t = noise(N, N, 315, 1.1, 1, 3, 2, 24)
+    h = .84 - .56 * big - .22 * net * (1 - big); save_relief(clip(h + .05 * f), clip(.34 - .82 * big - .3 * net * (1 - big) + .15 * f + .16 * t, -1, 1), 'bark', 74)
 def soil():
     N = 512; r = np.random.default_rng(321); h = np.zeros((N, N), np.float32); t = h.copy(); m = 13; gy, gx = np.mgrid[-m:m + 1, -m:m + 1].astype(np.float32)
     for k in range(5200):
         R = r.uniform(2., 10.) ** 1.; ix, iy = r.integers(0, N, 2); th = r.uniform(0, np.pi); el = r.uniform(.45, 1); u = gx * np.cos(th) + gy * np.sin(th); v = (-gx * np.sin(th) + gy * np.cos(th)) / el; z = np.sqrt(np.maximum(0, 1 - (u * u + v * v) / (R * R))); lv = r.random() * .5; z = np.where(z > 0, lv + z * .5, 0); q = np.ix_((iy + np.arange(-m, m + 1)) % N, (ix + np.arange(-m, m + 1)) % N); w = z > h[q]; h[q] = np.where(w, z, h[q]); t[q] = np.where(w, r.standard_normal() * .34, t[q])
     f = noise(N, N, 322, .5, 1, 1, 50, 230); save_relief(clip(h * .9 + .04 * f), clip((h - .6) * .9 + t + .1 * f, -1, 1), 'soil', 78)
 
-ALL = dict(walnut=walnut, oak=oak, wood=wood, stone=stone, pan=pan, felt=felt, plaster=plaster, marble=marble, brushed=brushed, cast=cast, linen=linen, cotton=cotton, weave=cloth_weave, tweed=tweed, boucle=boucle, rug=rug, velvet=velvet, fleece=fleece, leather=leather, hide=hide, leaf=leaf, bark=bark, soil=soil)
+ALL = dict(walnut=walnut, oak=oak, wood=wood, stone=stone, pan=pan, felt=felt, plaster=plaster, marble=marble, brushed=brushed, cast=cast, linen=linen, cotton=cotton, weave=cloth_weave, tweed=tweed, boucle=boucle, rug=rug, velvet=velvet, fleece=fleece, leather=leather, hide=hide, leaf=leaf, leaflet=leaflet, blade=blade, bark=bark, soil=soil)
 for k, f in ALL.items():
     if not ONLY or k in ONLY: f()

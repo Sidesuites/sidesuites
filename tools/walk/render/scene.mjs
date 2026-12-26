@@ -69,15 +69,29 @@ function refineShell(b, step) {
   return o;
 }
 
+/* small repairs, so that no daylight slips in where a house has none: the window reveals face into the opening, the slot
+   beside the entry window is panelled, and the entry door shuts against a stop. Nothing moves and no size changes. */
+function mend(shell) {
+  const quad = (mat, zone, c, n) => { const p = c.map(([x, y, z]) => [x * IN, z * IN, -y * IN]), m = [n[0], n[2], -n[1]], a = p[1].map((v, k) => v - p[0][k]), b = p[2].map((v, k) => v - p[0][k]), g = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], ok = g[0] * m[0] + g[1] * m[1] + g[2] * m[2] > 0; return { i: -1, mat, zone, mode: 'vtx', group: '', nv: 4, ni: 6, pos: new Float32Array(p.flat()), nrm: new Float32Array([m, m, m, m].flat()), uv: new Float32Array(c.flatMap(([x, y, z]) => (mat === 'walnut' ? [(x + y) / 192, z / 96] : [x + y, z]))), idx: new Uint32Array(ok ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) }; };
+  for (const b of shell.batches) {
+    if (b.mat !== 'trim') continue; let y0 = 1e9, y1 = -1e9; for (let i = 0; i < b.nv; i++) { const y = -b.pos[i * 3 + 2] / IN; y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const mid = (y0 + y1) / 2; for (let t = 0; t < b.ni; t += 3) { const v = [0, 1, 2].map((k) => b.idx[t + k]), z = Math.max(...v.map((i) => b.pos[i * 3 + 1] / IN)); if (z < 40) continue; const y = v.reduce((s, i) => s - b.pos[i * 3 + 2] / IN / 3, 0), ny = -b.nrm[v[0] * 3 + 2], nz = b.nrm[v[0] * 3 + 1], out = Math.abs(ny) > 0.5 ? ny * (mid - y) < 0 : nz > 0.5; if (!out) continue; b.fix = b.fix || new Set(); v.forEach((i) => b.fix.add(i)); [b.idx[t + 1], b.idx[t + 2]] = [b.idx[t + 2], b.idx[t + 1]]; }
+    if (b.fix) for (const i of b.fix) for (let k = 0; k < 3; k++) b.nrm[i * 3 + k] *= -1;
+  }
+  shell.batches.push(quad('walnut', 'kit', [[0.4, 64.45, 0.75], [0.4, 65.05, 0.75], [0.4, 65.05, 34.3], [0.4, 64.45, 34.3]], [1, 0, 0]), quad('walnut', 'kit', [[0.4, 64.45, 34.3], [0.4, 65.05, 34.3], [0.4, 65.05, 82.9], [0.4, 64.45, 82.9]], [1, 0, 0]));
+  const x = -6.74; for (const [y0, y1, z0, z1] of [[68.0, 104.0, 80.7, 82.1], [68.0, 69.5, 0.6, 80.7], [102.5, 104.0, 0.6, 80.7]]) shell.batches.push(quad('butter', 'kit', [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], [1, 0, 0]));
+  return shell;
+}
+
 export function buildScene(unit, style, log = () => {}) {
-  const shell = loadShell(unit), man = shell.man, FF = man.FF, atlas = packAtlas(shell), meshes = [], mats = new Map(), lights = [];
+  const shell = mend(loadShell(unit)), man = shell.man, FF = man.FF, atlas = packAtlas(shell), meshes = [], mats = new Map(), lights = [];
   const addMat = (key, o) => { if (!mats.has(key)) mats.set(key, { id: mats.size, key, ...o }); return mats.get(key); };
   /* ---- the shell */
   for (const b0 of shell.batches) {
     const m = man.materials[b0.mat], ext = b0.zone === 'ext';
     const alb = SHELL_ALBEDO[b0.mat] || hexLin(m.color).map((c) => c * (m.metal > 0.5 ? 0.85 : 1));
     const kind = m.kind === 'glass' ? 1 : m.kind === 'led' || m.kind === 'glow' ? 2 : m.kind === 'lite' ? 0 : 0;
-    const mt = addMat('s:' + b0.mat, { alb, kind, trans: 0, back: 0 });
+    const mt = addMat('s:' + b0.mat, { alb, kind, trans: m.kind === 'lite' ? 0.16 : 0, back: m.kind === 'lite' ? 0.45 * IN : 0 });      /* frosted panes let the day through */
     const b = b0.mode === 'lm' || /^(ground_far|grass|fence)$/.test(b0.mat) ? b0 : refineShell(b0, (ext ? 9 : 2.5) * IN);
     meshes.push({ src: 'shell', batch: b0.i, mat: b0.mat, matId: mt.id, zone: b0.zone, group: b0.group, mode: b0.mode, nv: b.nv, pos: b.pos, nrm: b.nrm, uv: b.uv, lm: b0.lm || null, idx: b.idx, ext });
   }
@@ -87,7 +101,7 @@ export function buildScene(unit, style, log = () => {}) {
   let em = 0; const lamps = [], defs = {}, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   for (const it of L.items) {
     const def = C.ITEMS[it.type], a = (it.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), z0 = FF + (it.z || 0), zone = zoneAt(man, it.x, it.y).name;
-    const piece = buildPiece(C, it.type, log), glows = [];
+    const piece = buildPiece(C, it.type, log), glows = [], lit = piece.some((g) => g.glow || C.MATS[g.mat].kind === 'glow');
     for (const g of piece) {
       const md = C.MATS[g.mat], F = finishOf(C, g.mat), pic = !!(md.map || md.cowhide || md.cane), nv = g.pos.length / 3, pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
       for (let i = 0; i < nv; i++) {
@@ -100,7 +114,7 @@ export function buildScene(unit, style, log = () => {}) {
         } else { uv[i * 2] = g.uv[i * 2]; uv[i * 2 + 1] = g.uv[i * 2 + 1]; }
       }
       const kind = md.kind === 'glass' || md.alpha < 1 && md.glassEdge ? 1 : g.glow || md.kind === 'glow' ? 3 : 0;
-      const mt = addMat('f:' + g.mat, { alb: albedoOf(md), kind, trans: F.trans || 0, back: (F.back || 0) * IN });
+      const veil = lit && !kind && /shade|linen|silk|paper$/.test(g.mat), mt = addMat('f:' + g.mat + (veil ? ':shade' : ''), { alb: albedoOf(md), kind, trans: veil ? 0.42 : F.trans || 0, back: (veil ? (/^cabin_shade/.test(g.mat) ? 0.45 : 0.12) : F.back || 0) * IN });      /* a shade glows with the light inside it */
       const mesh = { src: 'furn', item: it.id, type: it.type, mat: g.mat, matId: mt.id, zone, group: '', mode: 'vtx', nv, pos, nrm, uv, lm: null, idx: new Uint32Array(g.idx), two: g.two, pic, glow: g.glow };
       defs[g.mat] = { c: md.color, r: md.rough, m: md.metal, e: md.env, k: md.kind, a: md.alpha, map: md.map, fin: md.cowhide ? 'fin_cowhide' : md.cane ? 'fin_cane' : undefined, tex: F.tex || undefined, tile: F.tile, n: F.nrm, sh: F.sheen || undefined, co: F.coat || undefined, tw: F.two || undefined };
       meshes.push(mesh); if (kind === 3) glows.push(mesh);

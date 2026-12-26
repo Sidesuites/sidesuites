@@ -87,7 +87,7 @@ function box(get, p, F, seed) {
   let r = Math.min(p.bevel || 0, mn);
   if (r < 0.02) r = Math.min(F.ease, mn * 0.5);                       /* a sharp corner is eased a little, as a real one is */
   const M = get(p.mat, p), lg = h.indexOf(Math.max(...h)), jit = [hash(seed, 'u') * 61, hash(seed, 'v') * 83];
-  const crown = soft ? [0, 1, 2].map((k) => { const a = Math.min(h[(k + 1) % 3], h[(k + 2) % 3]); return clamp(a * F.crown, 0, 0.75) * (h[k] < 0.9 ? 0.35 : 1); }) : null;
+  const crown = soft && p.flat ? [0, 0, 0] : soft ? [0, 1, 2].map((k) => { const a = Math.min(h[(k + 1) % 3], h[(k + 2) % 3]); return clamp(a * F.crown, 0, 0.75) * (h[k] < 0.9 ? 0.35 : 1); }) : null;
   const ns = r > 0.3 ? 5 : r > 0.1 ? 3 : 2;
   for (let k = 0; k < 3; k++) for (let sg = -1; sg <= 1; sg += 2) {
     const i = (k + 1) % 3, j = (k + 2) % 3, U = axis(h[i], r, F.step, ns), V = axis(h[j], r, F.step, ns), P = [], T = [], NN = [];
@@ -126,7 +126,7 @@ function piping(M, p, h, r, R, c, F, jit) {
   }
 }
 /* a round cord along a path */
-function ring(M, path, r, seg, closed, step, jit = [0, 0], radius) {
+export function ring(M, path, r, seg, closed, step, jit = [0, 0], radius) {
   const fine = []; const n = path.length, m = closed ? n : n - 1;
   for (let i = 0; i < m; i++) { const a = path[i], b = path[(i + 1) % n], L = len(sub(b, a)), k = Math.max(1, Math.ceil(L / step)); for (let s = 0; s < k; s++) fine.push(add(a, mul(sub(b, a), s / k))); }
   fine.push(closed ? path[0] : path[n - 1]);
@@ -235,8 +235,18 @@ function easeProfile(pr, r) {                            /* hard corners of a tu
   }
   out.push(pr[pr.length - 1]); return out;
 }
+/* a profile the catalogue calls smooth is a curve through its points, not straight cuts between them */
+function curveProfile(pr) {
+  const n = pr.length, T = pr.map((b, i) => { const a = pr[i - 1], c = pr[i + 1]; if (!a || !c) return null; const la = dist2(a, b), lb = dist2(b, c); if (la < 1e-6 || lb < 1e-6) return null; const u = [(b[0] - a[0]) / la, (b[1] - a[1]) / la], v = [(c[0] - b[0]) / lb, (c[1] - b[1]) / lb]; if (u[0] * v[0] + u[1] * v[1] < 0.62) return null; const m = [u[0] * lb + v[0] * la, u[1] * lb + v[1] * la], l = Math.hypot(...m) || 1; return [m[0] / l, m[1] / l]; }), out = [pr[0]];
+  for (let i = 0; i < n - 1; i++) {
+    const a = pr[i], b = pr[i + 1], l = dist2(a, b); if (l < 0.2 || (!T[i] && !T[i + 1])) { out.push(b); continue; }
+    const d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], flip = (t) => { const k = 2 * (t[0] * d[0] + t[1] * d[1]); return [k * d[0] - t[0], k * d[1] - t[1]]; }, ta = T[i] || flip(T[i + 1]), tb = T[i + 1] || flip(T[i]), k = Math.min(12, Math.max(2, Math.ceil(l / 0.45)));
+    for (let q = 1; q <= k; q++) { const t = q / k, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((z) => Math.max(z ? -1e9 : 0, a[z] * (2 * t3 - 3 * t2 + 1) + ta[z] * l * (t3 - 2 * t2 + t) + b[z] * (3 * t2 - 2 * t3) + tb[z] * l * (t3 - t2)))); }
+  }
+  return out;
+}
 function lathe(get, p, F, seed) {
-  const M = get(p.mat, p), src = easeProfile(p.profile, Math.min(F.ease * 1.5, 0.12)), mx = Math.max(...src.map((q) => q[0])), seg = clamp(Math.round(2 * Math.PI * mx / (F.step * 0.8)), mx > 1.2 ? 32 : 16, 84), jit = [hash(seed, 'u') * 61, hash(seed, 'v') * 83];
+  const M = get(p.mat, p), src = easeProfile(p.smooth ? curveProfile(p.profile) : p.profile, Math.min(F.ease * 1.5, 0.12)), mx = Math.max(...src.map((q) => q[0])), seg = clamp(Math.round(2 * Math.PI * mx / (F.step * 0.8)), mx > 1.2 ? 32 : 16, 84), jit = [hash(seed, 'u') * 61, hash(seed, 'v') * 83];
   /* runs of the profile that turn gently are one smooth surface; a sharp turn starts a new one */
   const runs = [[src[0]]];
   for (let i = 1; i < src.length; i++) {

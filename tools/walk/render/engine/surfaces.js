@@ -16,5 +16,5 @@ export const SHELL = {
 /* how strongly each relief shows on furniture: slopes, tones, and how much its tone changes the roughness */
 export const RELIEF = {
   wood: [0.55, 0.62, -0.25], linen: [0.9, 0.34, 0], weave: [1.0, 0.36, 0], tweed: [1.15, 0.55, 0], boucle: [1.7, 0.42, 0], velvet: [0.5, 0.3, 0], cotton: [0.55, 0.12, 0], fleece: [1.5, 0.4, 0], rug: [1.5, 0.5, 0], leather: [0.85, 0.28, -0.5], hide: [0.7, 0.25, 0],
-  plaster: [0.5, 0.18, 0], marble: [0, 0.5, 0], cast: [0.7, 0.3, 0.3], brushed: [0.16, 0.05, 0], leaf: [0.7, 0.35, -0.3], bark: [1.3, 0.6, 0], soil: [1.5, 0.7, 0], felt: [1.4, 0.5, 0]
+  plaster: [0.5, 0.18, 0], marble: [0, 0.5, 0], cast: [0.7, 0.3, 0.3], brushed: [0.16, 0.05, 0], leaf: [0.8, 0.5, 0.2], leaflet: [0.5, 0.45, 0.1], blade: [0.4, 0.75, 0], bark: [1.3, 0.6, 0], soil: [1.5, 0.7, 0], felt: [1.4, 0.5, 0]
 };

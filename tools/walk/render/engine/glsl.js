@@ -70,7 +70,7 @@ uniform sampler2D tSurf; uniform vec4 uSurf; uniform vec2 uSurf2;
 uniform samplerCube tEnv; uniform vec3 uBoxMin; uniform vec3 uBoxMax; uniform vec3 uProbe;
 #endif
 #ifdef SUN
-uniform highp sampler2DShadow tSun; uniform mat4 uSunM; uniform vec3 uSunD; uniform vec3 uSunC; uniform vec2 uSunK;
+uniform highp sampler2DShadow tSun; uniform sampler2D tLeaf; uniform mat4 uSunM; uniform vec3 uSunD; uniform vec3 uSunC; uniform vec2 uSunK;
 #endif
 #ifdef LAMPS
 uniform vec4 uLampP[ LAMPS ]; uniform vec4 uLampC[ LAMPS ];
@@ -81,13 +81,11 @@ uniform sampler2D tMirror; uniform vec4 uMir;
 #ifdef GLOW
 uniform vec3 uGlow;
 #endif
-uniform float uClipY;
 
 vec2 kDFG( float r, float nv ) { vec4 c0 = vec4( -1.0, -0.0275, -0.572, 0.022 ), c1 = vec4( 1.0, 0.0425, 1.04, -0.04 ), q = r * c0 + c1; float a = min( q.x * q.x, exp2( -9.28 * nv ) ) * q.x + q.y; return vec2( -1.04, 1.04 ) * a + q.zw; }
 float kBend( vec3 n, vec3 b, vec3 d ) { return clamp( ( 1.0 + dot( b, d ) ) / max( 1.0 + dot( n, d ), 0.15 ), 0.0, 2.2 ); }
 
 void main() {
-  if ( vW.y < uClipY ) discard;
   vec3 V = normalize( cameraPosition - vW ), n0 = normalize( vN );
 #ifdef TWO
   if ( dot( n0, V ) < 0.0 ) n0 = -n0;
@@ -130,7 +128,7 @@ void main() {
     if ( p.x > 0.0 && p.x < 1.0 && p.y > 0.0 && p.y < 1.0 && p.z < 1.0 ) {
       float s = 0.0, w = kNoise( gl_FragCoord.xy ) * 6.2831853, rr = max( uSunK.x * p.z, uSunK.y );
       for ( int i = 0; i < 12; i ++ ) { float t = float( i ) * 2.3999632 + w, r = sqrt( ( float( i ) + 0.5 ) / 12.0 ) * rr; s += texture( tSun, vec3( p.xy + vec2( cos( t ), sin( t ) ) * r, p.z ) ); }
-      s /= 12.0; vec3 sc = uSunC * s; E += sc * ns;
+      s *= texture2D( tLeaf, p.xy ).r / 12.0; vec3 sc = uSunC * s; E += sc * ns;
       vec3 h = normalize( uSunD + V ); float nh = max( dot( n, h ), 0.0 ), a2 = max( a * a, 1e-4 ), d = nh * nh * ( a2 - 1.0 ) + 1.0, k = a * 0.5;
       spec += sc * ns * a2 / ( PI * d * d ) * ( f0 + ( 1.0 - f0 ) * pow( 1.0 - max( dot( V, h ), 0.0 ), 5.0 ) ) * 0.25 / ( ( nv * ( 1.0 - k ) + k ) * ( ns * ( 1.0 - k ) + k ) );
     }

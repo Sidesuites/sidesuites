@@ -12,7 +12,7 @@ const DEVICE = { duplex: (h) => ['Outlet', h], gfci: (h) => ['GFCI outlet', h], 
 const press = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
 
 (async function start() {
-  const canvas = $('view'), bar = $('loadbar'), coarse = matchMedia('(pointer: coarse)').matches; let man, shellPack, first, tex = {}, rel = {}, world;
+  const canvas = $('view'), bar = $('loadbar'), coarse = matchMedia('(pointer: coarse)').matches; let man, shellPack, first, tex = {}, rel = {}, pics = {}, world;
   /* what the page was asked for, so that only that interior is fetched: the empty rooms, the owner's furniture, or a style */
   const q = new URLSearchParams(location.search), style = q.get('style'), asked = q.get('furnished') === '0' ? 'empty' : style && /^[a-z][a-z0-9-]{0,31}$/.test(style) && style !== 'sidesuites' ? style : 'default';
   try {
@@ -22,11 +22,12 @@ const press = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
     const jobs = [step(get('unit.json').then((r) => r.json()).then((m) => { man = m; })), step(shell('./').then((s) => { shellPack = s; })),
       look('./', asked, step).catch((e) => { if (asked === 'empty') throw e; console.warn('look ' + asked + ': ' + e.message); return look('./', 'empty', step); }).then((l) => { first = l; const m = l.mats || {}, more = new Set(Object.values(m).map((d) => d.tex).filter((t) => t && !reliefs.has(t))); return Promise.all([...more].map((t) => step(soft(relief(TEX + t + '-r.webp', 8), t)).then((v) => { if (v) rel[t] = v; }))); }),
       ...[...wants].map((n) => step(soft(picture(TEX + n + '.webp', true, 16), n)).then((v) => { if (v) tex[n] = v; })), ...[...reliefs].map((n) => step(soft(relief(TEX + n + '-r.webp', 8), n)).then((v) => { if (v) rel[n] = v; })),
+      ...['front', 'front-plants', 'rear', 'rear-plants', 'leaves'].map((n) => step(soft(picture('../garden/' + n + '.webp', n !== 'leaves', 8), n)).then((v) => { if (v) pics[n] = v; })),
       ...['cooktop', 'devices'].map((n) => step(soft(picture(TEX + n + '.png', true, 16), n)).then((v) => { if (v) tex[n] = v; }))];
     await Promise.all(jobs);
   } catch (e) { $('loadmsg').textContent = 'The model files did not load. Reload the page to try again.'; console.error(e); return; }
   const FF = man.FF; $('unit').textContent = man.title; $('sub').textContent = man.sub.replace(/ x /g, ' × ').replace(' - ', ' · '); await new Promise((r) => requestAnimationFrame(r));
-  try { world = new World(canvas, man, shellPack, tex, rel, coarse); world.showLook(first); } catch (e) { $('loadmsg').textContent = '3D graphics could not start in this browser. Try Chrome or Edge with hardware acceleration turned on.'; console.error(e); return; }
+  try { world = new World(canvas, man, shellPack, tex, rel, pics, coarse); world.showLook(first); } catch (e) { $('loadmsg').textContent = '3D graphics could not start in this browser. Try Chrome or Edge with hardware acceleration turned on.'; console.error(e); return; }
 
   /* other looks, fetched when asked for. The last few are kept (they are large); one asked for again after that comes
      back from the browser's own cache */
@@ -136,11 +137,11 @@ const press = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
 
   window.__wt = {
     K: { Mesh, Geo: BufferGeometry, Attr: BufferAttribute, Group, V3: Vector3, Color, Basic: MeshBasicMaterial, CanvasTex: CanvasTexture, Cam: PerspectiveCamera, Add: AdditiveBlending }, world, nav, man, LOOK, ready: true, invalidate,
-    pose(x, y, yaw, pitch = 0, h = 63) { nav.cancel(); nav.x = x; nav.y = y; nav.yaw = (yaw * Math.PI) / 180; nav.pitch = (pitch * Math.PI) / 180; nav.eye = h; nav.userLookUntil = 0; eyeCam = null; world.fixedExposure = 0; world.shared.uClipT && (world.shared.uClipT.value = 1e3); world.exposureInit = false; invalidate(4); },
+    pose(x, y, yaw, pitch = 0, h = 63) { nav.cancel(); nav.x = x; nav.y = y; nav.yaw = (yaw * Math.PI) / 180; nav.pitch = (pitch * Math.PI) / 180; nav.eye = h; nav.userLookUntil = 0; eyeCam = null; world.fixedExposure = 0; world.exposureInit = false; invalidate(4); },
     state(o) { if ('day' in o) { world.setDay(o.day); press($('bDay'), o.day); } if ('lights' in o) { world.setLights(o.lights); press($('bLights'), o.lights); } if ('electrical' in o && o.electrical !== electrical) $('bElec').click(); if (o.doors) for (const n in o.doors) world.setDoorOpen(world.doors[n], o.doors[n]); this.settle(); },
     settle() { world.dayT = world.dayTarget; world.lightT = world.lightTarget; for (const n in world.doors) { const d = world.doors[n]; d.t = d.target > 0.5 ? 0.999 : 0.001; } world.updateDoors(1); world.applyLighting(0, true); world.captureProbes(); world.exposureInit = false; invalidate(4); },
     /* true once the picture on the screen is the finished one */
     get resting() { return draws <= 0 && !world.probeQueue.length && (world.resting || !world.half); },
-    top(v) { const c = new PerspectiveCamera((2 * Math.atan(v.h / 2 / v.f) * 180) / Math.PI, v.w / v.h, 1, 60); xyz(v.x, v.y, FF + 672, c.position); c.up.set(0, 0, -1); c.lookAt(xyz(v.x, v.y, 0)); if (v.ox || v.oy) c.setViewOffset(v.w, v.h, v.ox, v.oy, v.w, v.h); c.updateProjectionMatrix(); c.updateMatrixWorld(); world.shared.uClipT && (world.shared.uClipT.value = v.cut ? (FF + v.cut) * IN : 1e3); eyeCam = c; world.fixedExposure = v.exposure || 3; invalidate(4); }
+    top(v) { const c = new PerspectiveCamera((2 * Math.atan(v.h / 2 / v.f) * 180) / Math.PI, v.w / v.h, v.cut ? (672 - v.cut) * IN : 1, 60);      /* looking straight down, the near side of the view is what cuts the roof off */ xyz(v.x, v.y, FF + 672, c.position); c.up.set(0, 0, -1); c.lookAt(xyz(v.x, v.y, 0)); if (v.ox || v.oy) c.setViewOffset(v.w, v.h, v.ox, v.oy, v.w, v.h); c.updateProjectionMatrix(); c.updateMatrixWorld(); eyeCam = c; world.fixedExposure = v.exposure || 3; invalidate(4); }
   };
 })();

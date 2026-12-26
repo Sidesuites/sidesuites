@@ -9,10 +9,11 @@ import {
 import { IN, xyz, clamp, lum, unpack } from './util.js';
 import { VERT, FRAG, FILM } from './glsl.js';
 import { SHELL, RELIEF } from './surfaces.js';
+import { garden } from './garden.js';
 
 export const LOOK = {
   key: 7.0, bias: 0.88, min: 0.3, max: 220,                 /* exposure: key / light^bias */
-  ext: 0.30, extMirror: 4,                                  /* how bright the garden is kept, and how much brighter in reflections */
+  ext: 0.22, extMirror: 4,                                  /* how bright the garden is kept, and how much brighter in reflections */
   sun: [92, 84, 71], sunShow: 0.17,                         /* the sun's own light (1000 lux), and how much of it the eye is shown */
   night: 4e-4, local: 0.30, adapt: 0.72, power: 1.6, sat: 1.38
 };
@@ -20,7 +21,7 @@ const STILL = 16, V = (x, y, z) => new Vector3(x, y, z);
 ShaderChunk.kfilm = FILM.replace(/LOOK_POWER/g, LOOK.power.toFixed(3)).replace(/LOOK_SAT/g, LOOK.sat.toFixed(3));
 
 export class World {
-  constructor(canvas, man, shellPack, tex, reliefs, coarse) {
+  constructor(canvas, man, shellPack, tex, reliefs, pics, coarse) {
     this.man = man; this.tex = tex; this.rel = reliefs; this.shellPack = shellPack; this.coarse = coarse;
     const r = this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' });
     r.outputColorSpace = SRGBColorSpace; r.toneMapping = NoToneMapping; r.setClearColor(0x0b0c0d, 1); r.info.autoReset = false;
@@ -30,7 +31,7 @@ export class World {
     this.camera = new PerspectiveCamera(60, 1, 0.045, 900); this.camera.rotation.order = 'YXZ';
     this.dayT = this.dayTarget = this.lightT = this.lightTarget = 1; this.exposure = 1; this.exposureInit = false; this.fixedExposure = 0; this.wb = V(1, 1, 1); this.probeQueue = []; this.mirrorOn = !coarse && this.half; this.mirrorDirty = true; this.sunDirty = true; this.n = 0;
     const u = (v) => ({ value: v });
-    this.shared = { uExp: u(1), uWB: u(V(1, 1, 1)), uOut: u(1), uSeed: u(0), uDay: u(V(1, 1, 1)), uElec: u(V(1, 1, 1)), uClipY: u(-1e3), tFld: u(null), uFld: u(new Vector4()), uLvl: u(new Vector4(1, 1, 1, 0)), tDay: u(null), tElec: u(null), tCeil: u(null), tDir: u(null), tSun: u(null), uSunM: u(new Matrix4()), uSunD: u(V(0, 1, 0)), uSunC: u(V(0, 0, 0)), uSunK: u(V(0, 0, 0)), tMirror: u(null), uMir: u(new Vector4()) };
+    this.shared = { uExp: u(1), uWB: u(V(1, 1, 1)), uOut: u(1), uSeed: u(0), uDay: u(V(1, 1, 1)), uElec: u(V(1, 1, 1)), tFld: u(null), uFld: u(new Vector4()), uLvl: u(new Vector4(1, 1, 1, 0)), tDay: u(null), tElec: u(null), tCeil: u(null), tDir: u(null), tSun: u(null), tLeaf: u(null), uSunM: u(new Matrix4()), uSunD: u(V(0, 1, 0)), uSunC: u(V(0, 0, 0)), uSunK: u(V(0, 0, 0)), tMirror: u(null), uMir: u(new Vector4()) };
     this.gain = { one: u(1), ext: u(1) }; this.zones = {}; this.matCache = {}; this.ledMats = []; this.glowMats = []; this.doors = {}; this.floorMeshes = []; this.furniture = []; this.parts = []; this.look = null; this.helpers = [];
     for (const z of man.zones) this._zone(z.name, z, z.box, z.probe);
     this._zone('ext', null, [-4e4, 4e4, -4e4, 4e4, -4e4, 4e4], [0, 0, 0]);
@@ -38,7 +39,7 @@ export class World {
     for (let f = 0; f < 6; f++) { r.setRenderTarget(this.cubeRT, f); r.setClearColor(0, 1); r.clear(); } r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
     for (const z of man.zones) { this.zones[z.name].rt = this.pmrem.fromCubemap(this.cubeRT.texture); this.zones[z.name].u.tEnv.value = this.zones[z.name].rt.texture; }
     const s = man.sun.dir; this.shared.uSunD.value.copy(V(s[0], s[2], -s[1]).normalize());
-    this._doors(); this._shell(); this._sun(); this._still(); this.ray = new Raycaster();
+    this._doors(); this._shell(); this._sun(pics.leaves); this._still(); this.outside = garden(this, pics); this.ray = new Raycaster();
   }
 
   /* ---------------------------------------------------------------- rooms, doors, geometry */
@@ -88,7 +89,7 @@ export class World {
     if (this.look === L) return; const s = this.shared; this.furnish(null);
     for (const m of this.parts) { m.removeFromParent(); m.geometry.dispose(); } this.parts = []; for (const d in this.doors) this.doors[d].meshes = [];
     this.look = L; s.tDay.value = L.tDay; s.tElec.value = L.tElec; s.tCeil.value = L.tCeil; s.tDir.value = L.tDir; this._field(L);
-    this.pending = this._lookParts(L); for (const q of this.pending) if (q.p.src === 'shell') this.parts.push(this._mount(q, false, L));
+    this.pending = this._lookParts(L); for (const q of this.pending) if (q.p.src === 'shell' && !(this.outside.length && q.p.zone === 'ext' && /^(grass|ground_far|fence|concrete)$/.test(q.p.mat))) this.parts.push(this._mount(q, false, L));
     this._lamps(false); this.queueProbes(); this.sunDirty = this.mirrorDirty = true; this.applyLighting(0, true); this.restart();
   }
   dropLook(L) { for (const k of ['tDay', 'tElec', 'tCeil', 'tDir']) { L[k].dispose(); const im = L[k].image; if (im && im.close) im.close(); } }
@@ -120,7 +121,7 @@ export class World {
     const furn = o.furn, md = furn || this.man.materials[name] || {}, X = furn ? {} : SHELL[name] || {}, lamp = o.lamp !== undefined && furn, Z = this.zones[zone] || this.zones.ext, ext = Z === this.zones.ext;
     const key = [furn ? 'f' : 's', name, Z.name, mode, o.door || '', lamp ? o.lamp : '', o.two ? 2 : '', o.uvk || ''].join('|'); if (this.matCache[key]) return this.matCache[key];
     const kind = furn ? md.k : md.kind, c = new Color(X.c || (furn ? md.c : md.color) || '#cccccc'), rough = X.r !== undefined ? X.r : furn ? md.r : md.rough, metal = furn ? md.m : md.metal, env = X.e !== undefined ? X.e : 1, d = {}, s = this.shared, z = Z.u, u = (v) => ({ value: v });
-    const U = { uExp: s.uExp, uWB: s.uWB, uOut: s.uOut, uSeed: s.uSeed, uDay: s.uDay, uElec: s.uElec, uClipY: s.uClipY, tFld: s.tFld, uFld: s.uFld, uLvl: s.uLvl, uFx: z.uFx, uCol: u(c), uRME: u(V(rough === undefined ? 0.6 : rough, metal || 0, env)), uUvK: u(mode === 'lm' ? 1 : 1 / (o.uvk || 64)), uGain: ext ? this.gain.ext : this.gain.one };
+    const U = { uExp: s.uExp, uWB: s.uWB, uOut: s.uOut, uSeed: s.uSeed, uDay: s.uDay, uElec: s.uElec, tFld: s.tFld, uFld: s.uFld, uLvl: s.uLvl, uFx: z.uFx, uCol: u(c), uRME: u(V(rough === undefined ? 0.6 : rough, metal || 0, env)), uUvK: u(mode === 'lm' ? 1 : 1 / (o.uvk || 64)), uGain: ext ? this.gain.ext : this.gain.one };
     if (mode === 'lm') { d.LM = 1; for (const k of ['tDay', 'tElec', 'tCeil', 'tDir']) U[k] = s[k]; } else if (mode === 'door') { d.DOOR = 1; U.uDoorT = this.doors[o.door].uT; }
     /* the picture on it: a file of the shell's, or one that the furniture code draws */
     const pic = furn ? this.tex[md.map] || this.tex[md.fin] : this.tex[X.map || md.map];
@@ -128,7 +129,7 @@ export class World {
     const rel = X.tex || md.tex, R = rel && this.rel[rel];
     if (R) { d.SURF = 1; const t = X.stile || md.tile || [12, 12], K = furn ? RELIEF[rel] || [1, 0.3, 0] : [X.n, X.tone, X.rv || 0]; U.tSurf = u(R); U.uSurf = u(new Vector4(1 / t[0], 1 / t[1], K[0] * (furn && md.n !== undefined ? md.n : 1), pic && furn ? K[1] * 0.6 : K[1])); U.uSurf2 = u(new Vector2(K[2], md.sh || 0)); if (md.sh) d.SHEEN = 1; }
     if (!ext && env > 0) { d.ENV = 1; U.tEnv = z.tEnv; U.uBoxMin = z.uBoxMin; U.uBoxMax = z.uBoxMax; U.uProbe = z.uProbe; U.uFx = z.uFx; if (rough < 0.8) { d.LAMPS = Z.name === 'liv' || Z.name === 'bed' ? 4 : 2; U.uLampP = z.uLampP; U.uLampC = z.uLampC; } }
-    if (Z.name === this.sunZone) { d.SUN = 1; for (const k of ['tSun', 'uSunM', 'uSunD', 'uSunC', 'uSunK']) U[k] = s[k]; }
+    if (Z.name === this.sunZone) { d.SUN = 1; for (const k of ['tSun', 'tLeaf', 'uSunM', 'uSunD', 'uSunC', 'uSunK']) U[k] = s[k]; }
     if (X.mirror) { d.MIRROR = 1; U.tMirror = s.tMirror; U.uMir = s.uMir; }
     if (kind === 'led' || kind === 'glow' || lamp) { d.GLOW = 1; U.uGlow = u(V(0, 0, 0)); }
     if (kind === 'glass') { d.GLASS = 1; if (!d.ENV) { d.ENV = 1; U.tEnv = z.tEnv; U.uBoxMin = z.uBoxMin; U.uBoxMax = z.uBoxMax; U.uProbe = z.uProbe; } }
@@ -140,7 +141,8 @@ export class World {
   }
 
   /* ---------------------------------------------------------------- the sun */
-  _sun() {
+  _sun(leaves) {
+    if (!leaves) { leaves = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); leaves.needsUpdate = true; } this.shared.tLeaf.value = leaves;      /* the shade a palm throws on the window */
     /* the rear window, the only one the sun comes through */
     let W = null; for (const z of this.man.zones) if (!W || z.box[1] > W.box[1]) W = z; this.sunZone = W.name; const S = this.shared, d = S.uSunD.value;
     const x = (W.box[1] + 2.6) * IN, c = V(x, 58.7 * IN, -67.9 * IN), hw = 26.65 * IN, hh = 20.65 * IN, cam = this.sunCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1), up = V(0, 1, 0), near = 7, far = 5.2;
@@ -206,8 +208,10 @@ export class World {
     if (!this.mirRT) { this.mirRT = new WebGLRenderTarget(w, h, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, depthBuffer: true }); this.mirCam = new PerspectiveCamera(); this.mirCam.matrixAutoUpdate = this.mirCam.matrixWorldAutoUpdate = false; s.tMirror.value = this.mirRT.texture; }
     if (this.mirRT.width !== w || this.mirRT.height !== h) this.mirRT.setSize(w, h);
     const c = this.mirCam, m = this.camera, F = new Matrix4().set(1, 0, 0, 0, 0, -1, 0, 2 * y, 0, 0, 1, 0, 0, 0, 0, 1); m.updateMatrixWorld(); c.matrixWorld.multiplyMatrices(F, m.matrixWorld); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.makeScale(-1, 1, 1).multiply(m.projectionMatrix); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    const hid = []; for (const o of [...this.floorMeshes, ...this.helpers]) if (o.visible) { o.visible = false; hid.push(o); } s.uClipY.value = y + 0.004; s.uOut.value = 0; const g = this.gain.ext.value; this.gain.ext.value = Math.min(1, g * Math.pow(LOOK.extMirror, this.dayT)); s.uMir.value.w = 0; r.setRenderTarget(this.mirRT); r.setClearColor(0, 1); r.clear(); r.render(this.scene, c); r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
-    for (const o of hid) o.visible = true; s.uClipY.value = -1e3; s.uOut.value = 1; this.gain.ext.value = g; s.uMir.value.set(1 / this.size.x, 1 / this.size.y, m.projectionMatrix.elements[5] * 0.5, 1);
+    /* nothing below the floor: the near side of the view is laid along it */
+    const P = c.projectionMatrix, n = new Vector4(0, 1, 0, -(y + 0.004)).applyMatrix4(new Matrix4().copy(c.matrixWorld).transpose()), k = n.clone().applyMatrix4(new Matrix4().copy(c.projectionMatrixInverse).transpose()), q = new Vector4(Math.sign(k.x), Math.sign(k.y), 1, 1).applyMatrix4(c.projectionMatrixInverse), e = P.elements; n.multiplyScalar(2 / n.dot(q)); e[2] = n.x - e[3]; e[6] = n.y - e[7]; e[10] = n.z - e[11]; e[14] = n.w - e[15];
+    const hid = []; for (const o of [...this.floorMeshes, ...this.helpers]) if (o.visible) { o.visible = false; hid.push(o); } s.uOut.value = 0; const g = this.gain.ext.value; this.gain.ext.value = Math.min(1, g * Math.pow(LOOK.extMirror, this.dayT)); s.uMir.value.w = 0; r.setRenderTarget(this.mirRT); r.setClearColor(0, 1); r.clear(); r.render(this.scene, c); r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
+    for (const o of hid) o.visible = true; s.uOut.value = 1; this.gain.ext.value = g; s.uMir.value.set(1 / this.size.x, 1 / this.size.y, m.projectionMatrix.elements[5] * 0.5, 1);
   }
 
   /* ---------------------------------------------------------------- doors */
