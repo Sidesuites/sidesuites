@@ -44,7 +44,7 @@ struct Seq { uint32_t s0, s1, sh; Seq(uint32_t seed) { s0 = hashu(seed); s1 = ha
 struct Rng { uint32_t s; Rng(uint32_t x) : s(hashu(x) | 1) {} float f() { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return (s >> 8) * (1.0f / 16777216.0f); } };
 
 /* ---------------------------------------------------------------- the scene */
-struct Mat { int kind = 0; V3 alb; float trans = 0, back = 0; string key; };
+struct Mat { int kind = 0; V3 alb; float trans = 0, back = 0, care = 1; string key; };
 struct Light { int type; V3 p, n; float r, lm; V3 c; int id = -1; vector<uint32_t> tri; vector<float> cdf; float area = 0; V3 L; };
 struct Door { string name; bool hinge; V3 a; float ang; vector<std::pair<uint32_t, uint32_t>> parts; };
 struct Zone { string name; float b[6]; };
@@ -96,6 +96,7 @@ static inline Seen hand(const Hit& h) {                     /* the light that le
   s.elec = E * k; if (s.pa > 0) { s.sun = S * k; s.day = (D - S) * k; } else s.day = D * k; return s; }
 
 struct Got { V3 day, elec, dd, de; float back = 0; };
+static bool buried(const V3& p, const V3& n, uint32_t seed);
 static inline void basis(const V3& n, V3& t, V3& b) { float s = n.z >= 0 ? 1.f : -1.f, a = -1 / (s + n.z), c = n.x * n.y * a; t = V3(1 + s * n.x * n.x * a, s * c, -s * n.x); b = V3(c, s + n.y * n.y * a, -n.y); }
 
 /* sky, garden and every surface in sight, gathered over the half-sphere above a point. Some rays are aimed at the windows,
@@ -148,6 +149,11 @@ static float sunAt(const V3& p, const V3& n, int cnt, uint32_t seed) {
   for (int i = 0; i < cnt; i++) { float u, v; q.get(i, u, v); float r = 0.00465f * std::sqrt(u), f = 6.2831853f * v; V3 d = norm(sunD + t * (r * std::cos(f)) + b * (r * std::sin(f))); s += open_(p, d, 1e8f, -1); }
   return c * s / cnt; }
 
+/* a point that sees nothing but the insides of other pieces will never be looked at, and needs no light */
+static bool buried(const V3& p, const V3& n, uint32_t seed) {
+  V3 t, b; basis(n, t, b); Seq q(hashu(seed) ^ 0x51u); int bk = 0; const int M = 24;
+  for (int i = 0; i < M; i++) { float u, v; q.get(i, u, v); float r = std::sqrt(u), f = 6.2831853f * v; V3 d = t * (r * std::cos(f)) + b * (r * std::sin(f)) + n * std::sqrt(std::max(0.f, 1 - u)); Hit h = cast(p, d); if (h.ok && mats[TM[h.tri]].trans <= 0 && mats[TM[h.tri]].kind == 0 && dot(triN(h.tri), d) > 0) bk++; else if (i + 1 - bk > 1) return false; }
+  return true; }
 template <class F> static void par(size_t n, size_t chunk, F f) { unsigned T = std::max(1u, std::thread::hardware_concurrency()); std::atomic<size_t> at{0}; vector<std::thread> th; for (unsigned k = 0; k < T; k++) th.emplace_back([&] { for (;;) { size_t a = at.fetch_add(chunk); if (a >= n) return; size_t e = std::min(n, a + chunk); for (size_t i = a; i < e; i++) f(i); } }); for (auto& t : th) t.join(); }
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static void save(const string& f, const void* d, size_t n) { std::ofstream o(f, std::ios::binary); o.write((const char*)d, n); }
@@ -156,7 +162,7 @@ int main(int argc, char** argv) {
   string dir = argv[1]; int GATHER = 256, POINTS = 1024, BOUNCE = 64, PASSES = 5; for (int i = 2; i + 1 < argc; i += 2) { string a = argv[i]; int v = atoi(argv[i + 1]); if (a == "--gather") GATHER = v; else if (a == "--points") POINTS = v; else if (a == "--bounce") BOUNCE = v; else if (a == "--passes") PASSES = v; }
   { std::ifstream f(dir + "/scene.txt"); string ln; while (std::getline(f, ln)) { std::istringstream s(ln); string k; s >> k;
       if (k == "atlas") s >> AW >> AH; else if (k == "verts") s >> NV; else if (k == "tris") s >> NT; else if (k == "sun") { s >> sunD.x >> sunD.y >> sunD.z >> sunE.x >> sunE.y >> sunE.z; sunD = norm(sunD); }
-      else if (k == "sky") s >> skyZ.x >> skyZ.y >> skyZ.z >> skyH.x >> skyH.y >> skyH.z >> skyG; else if (k == "mat") { int id; Mat m; s >> id >> m.kind >> m.alb.x >> m.alb.y >> m.alb.z >> m.trans >> m.back >> m.key; if ((int)mats.size() <= id) mats.resize(id + 1); mats[id] = m; }
+      else if (k == "sky") s >> skyZ.x >> skyZ.y >> skyZ.z >> skyH.x >> skyH.y >> skyH.z >> skyG; else if (k == "mat") { int id; Mat m; s >> id >> m.kind >> m.alb.x >> m.alb.y >> m.alb.z >> m.trans >> m.back >> m.care >> m.key; if ((int)mats.size() <= id) mats.resize(id + 1); mats[id] = m; }
       else if (k == "ldisc" || k == "lball") { Light l; l.type = k == "ldisc" ? 0 : 1; s >> l.p.x >> l.p.y >> l.p.z >> l.n.x >> l.n.y >> l.n.z >> l.r >> l.lm >> l.c.x >> l.c.y >> l.c.z; lights.push_back(l); } else if (k == "lmesh") { Light l; l.type = 2; s >> l.id >> l.lm >> l.c.x >> l.c.y >> l.c.z; lights.push_back(l); }
       else if (k == "door") { Door d; string t; s >> d.name >> t; d.hinge = t == "hinge"; if (d.hinge) s >> d.a.x >> d.a.z >> d.ang; else s >> d.a.x >> d.a.y >> d.a.z; doors.push_back(d); } else if (k == "doorpart") { string n; uint32_t a, b; s >> n >> a >> b; for (auto& d : doors) if (d.name == n) d.parts.push_back({a, b}); }
       else if (k == "portal") { Portal w; s >> w.x >> w.y0 >> w.y1 >> w.z0 >> w.z1; w.a = (w.y1 - w.y0) * (w.z1 - w.z0); portals.push_back(w); } else if (k == "field") s >> FNX >> FNY >> FC >> FFz; else if (k == "zone") { Zone z; s >> z.name; for (float& b : z.b) s >> b; zones.push_back(z); } } }
@@ -210,7 +216,8 @@ int main(int argc, char** argv) {
 
   /* the points: each looks round from several places near it, so a hard corner does not fool it */
   vector<vector<uint32_t>> inc; auto points = [&](const vector<uint32_t>& set, vector<float>& vD, vector<float>& vE, vector<float>& vDD, vector<float>& vDE, vector<uint8_t>& vOK, bool sunIn, int cnt) {
-    par(set.size(), 32, [&](size_t i) { uint32_t k = set[i]; V3 n = norm(v3(N, k)), p = v3(VB, k) + n * EPS * 1.5f; const Mat& m = mats[vmat[k]]; Got g; if (FL[k] == 2) { lamps(p, n, 48, k ^ 0x55u, g); } gather(p, n, n, cnt, k * 17u + 31337u, g);
+    par(set.size(), 32, [&](size_t i) { uint32_t k = set[i]; V3 n = norm(v3(N, k)), p = v3(VB, k) + n * EPS * 1.5f; const Mat& m = mats[vmat[k]]; Got g;
+      if (FL[k] == 2 && buried(p, n, k)) { vOK[k] = 255; for (int c = 0; c < 3; c++) vD[k * 3 + c] = vE[k * 3 + c] = vDD[k * 3 + c] = vDE[k * 3 + c] = 0; return; } if (FL[k] == 2) { lamps(p, n, 48, k ^ 0x55u, g); } gather(p, n, n, int(cnt * m.care), k * 17u + 31337u, g);
       if (m.trans > 0) { V3 b = v3(VB, k) - n * (EPS * 1.5f + m.back); Got h; lamps(b, n * -1.f, 32, k, h); gather(b, n * -1.f, n * -1.f, cnt / 2, k * 19u, h); g.day += h.day * m.trans; g.elec += h.elec * m.trans; if (h.back < g.back) g.back = h.back; }
       if (sunIn || FL[k] == 3) g.day += sunE * sunAt(p, n, 16, k);
       vOK[k] = (uint8_t)(g.back * 255); float a = 1 / std::max(1e-9f, lum(g.day)), b = 1 / std::max(1e-9f, lum(g.elec)); for (int c = 0; c < 3; c++) { vD[k * 3 + c] = (&g.day.x)[c]; vE[k * 3 + c] = (&g.elec.x)[c]; vDD[k * 3 + c] = (&g.dd.x)[c] * a; vDE[k * 3 + c] = (&g.de.x)[c] * b; } }); };
@@ -218,7 +225,7 @@ int main(int argc, char** argv) {
   save(dir + "/v_day.f32", vD.data(), vD.size() * 4); save(dir + "/v_elec.f32", vE.data(), vE.size() * 4); save(dir + "/v_dday.f32", vDD.data(), vDD.size() * 4); save(dir + "/v_delec.f32", vDE.data(), vDE.size() * 4); save(dir + "/v_back.u8", vOK.data(), NV);
 
   /* the light at standing height on a 4 in grid, for the page's exposure: day (with the sun's share), electric */
-  { vector<float> F(FNX * FNY * 6ull); par(size_t(FNX) * FNY, 16, [&](size_t i) { V3 p((i % FNX + 0.5f) * FC, FFz + 1.2f, -(float(i / FNX) + 0.5f) * FC); V3 D, E; const V3 dirs[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}; for (int q = 0; q < 6; q++) { Got g; lamps(p, dirs[q], 8, i * 6 + q, g); gather(p, dirs[q], dirs[q], 96, i * 6 + q, g); D += g.day; E += g.elec; } for (int c = 0; c < 3; c++) { F[i * 6 + c] = (&D.x)[c] / 6; F[i * 6 + 3 + c] = (&E.x)[c] / 6; } }); save(dir + "/field.f32", F.data(), F.size() * 4); }
+  { vector<float> F(FNX * FNY * 6ull); vector<uint8_t> ok(size_t(FNX) * FNY); par(size_t(FNX) * FNY, 16, [&](size_t i) { float bk = 0; V3 p((i % FNX + 0.5f) * FC, FFz + 1.2f, -(float(i / FNX) + 0.5f) * FC); V3 D, E; const V3 dirs[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}; for (int q = 0; q < 6; q++) { Got g; lamps(p, dirs[q], 8, i * 6 + q, g); gather(p, dirs[q], dirs[q], 96, i * 6 + q, g); D += g.day; E += g.elec; bk += g.back / 6; } ok[i] = uint8_t(bk * 255); for (int c = 0; c < 3; c++) { F[i * 6 + c] = (&D.x)[c] / 6; F[i * 6 + 3 + c] = (&E.x)[c] / 6; } }); save(dir + "/field.f32", F.data(), F.size() * 4); save(dir + "/field_back.u8", ok.data(), ok.size()); }
   /* ---- the doors in their other position */
   for (auto& d : doors) { double t5 = now(); vector<uint32_t> set; float c = std::cos(d.ang), s = std::sin(d.ang); for (auto& pr : d.parts) for (uint32_t k = pr.first; k < pr.first + pr.second; k++) { set.push_back(k); V3 p = v3(P, k), n = v3(N, k); if (d.hinge) { float x = p.x - d.a.x, z = p.z - d.a.z; p = V3(d.a.x + x * c + z * s, p.y, d.a.z - x * s + z * c); n = V3(n.x * c + n.z * s, n.y, -n.x * s + n.z * c); } else p = p + d.a; VB[k * 3] = p.x; VB[k * 3 + 1] = p.y; VB[k * 3 + 2] = p.z; N[k * 3] = n.x; N[k * 3 + 1] = n.y; N[k * 3 + 2] = n.z; }
     if (set.empty()) continue; buildAccel(); points(set, vD, vE, vDD, vDE, vOK, false, POINTS);

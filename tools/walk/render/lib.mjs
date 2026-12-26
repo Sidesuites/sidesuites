@@ -29,6 +29,7 @@ export function loadShell(unit) {
 
 /* the catalogue with the décor and, for a style, its pieces: the same files the page loads */
 export function loadCatalog(style) {
+  style = String(style || 'default').replace(/-flat$/, '');
   const win = { console, Math };
   win.window = win;
   win.document = { createElement: () => ({ getContext: () => null, style: {} }) };
@@ -38,14 +39,18 @@ export function loadCatalog(style) {
   return ctx;
 }
 
-/* the pieces of a layout, as walk.js hands them to the furniture code */
-export function layoutOf(unit, style, ctx) {
+/* the pieces of a layout, as walk.js hands them to the furniture code; "<style>-flat" is the same with its folding piece
+   folded flat, as the button on it does (furn.js, flipItem) */
+export function layoutOf(unit, look, ctx) {
+  const flat = /-flat$/.test(look), style = look.replace(/-flat$/, '');
   if (style === 'empty') return { items: [], stops: {}, start: null };
   const f = path.join(WALK, unit, style === 'default' ? 'layout.json' : 'styles/' + style + '.json');
   const L = JSON.parse(fs.readFileSync(f, 'utf8'));
   let items = L.items.map((o) => ({ ...o }));
   if (style === 'default') items = items.concat(ctx.SSDecor.items(unit, L.items).map((o) => ({ ...o })));
-  return { items: items.filter((it) => ctx.SSCatalog.ITEMS[it.type]), stops: L.stops, start: L.start };
+  const C = ctx.SSCatalog; items = items.filter((it) => C.ITEMS[it.type]);
+  if (flat) for (const it of items) { const d = C.ITEMS[it.type]; if (d.toggle) { const q = C.rot(0, d.shift || 0, it.rot || 0); it.type = d.toggle; it.x += q[0]; it.y += q[1]; } }
+  return { items, stops: L.stops, start: L.start };
 }
 
 export const srgb2lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));

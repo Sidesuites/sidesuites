@@ -38,7 +38,9 @@ vec3 kFilm( vec3 c ) {
   vec3 x2 = c * c, x4 = x2 * x2;
   c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + 0.4298 * x2 + 0.1191 * c - 0.00232;
   float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-  c = pow( max( c, vec3( 0.0 ) ), vec3( LOOK_POWER ) ); l = pow( max( l, 0.0 ), LOOK_POWER ); c = l + LOOK_SAT * ( c - l );
+  c = pow( max( c, vec3( 0.0 ) ), vec3( LOOK_POWER ) ); l = pow( max( l, 0.0 ), LOOK_POWER );
+  float hi = max( c.r, max( c.g, c.b ) ), strong = smoothstep( 0.25, 0.85, ( hi - min( c.r, min( c.g, c.b ) ) ) / max( hi, 1e-5 ) );
+  c = l + mix( LOOK_SAT, LOOK_VIVID, strong ) * ( c - l );   /* quiet colours are lifted a little; strong ones already have theirs */
   c = mat3( 1.19687900512017, -0.0528968517574562, -0.0529716355144438, -0.0980208811401368, 1.15190312990417, -0.0980434501171241, -0.0990297440797205, -0.0989611768448433, 1.15107367264116 ) * c;
   return clamp( c, 0.0, 1.0 );                              /* as the screen wants it (a 2.2 power) */
 }
@@ -68,6 +70,12 @@ uniform sampler2D tSurf; uniform vec4 uSurf; uniform vec2 uSurf2;
 #endif
 #ifdef ENV
 uniform samplerCube tEnv; uniform vec3 uBoxMin; uniform vec3 uBoxMax; uniform vec3 uProbe;
+#ifdef NEXTA
+uniform samplerCube tEnvA; uniform vec3 uBoxMinA; uniform vec3 uBoxMaxA; uniform vec3 uProbeA; uniform vec4 uFxA;
+#endif
+#ifdef NEXTB
+uniform samplerCube tEnvB; uniform vec3 uBoxMinB; uniform vec3 uBoxMaxB; uniform vec3 uProbeB; uniform vec4 uFxB;
+#endif
 #endif
 #ifdef SUN
 uniform highp sampler2DShadow tSun; uniform sampler2D tLeaf; uniform mat4 uSunM; uniform vec3 uSunD; uniform vec3 uSunC; uniform vec2 uSunK;
@@ -83,6 +91,13 @@ uniform vec3 uGlow;
 #endif
 
 vec2 kDFG( float r, float nv ) { vec4 c0 = vec4( -1.0, -0.0275, -0.572, 0.022 ), c1 = vec4( 1.0, 0.0425, 1.04, -0.04 ), q = r * c0 + c1; float a = min( q.x * q.x, exp2( -9.28 * nv ) ) * q.x + q.y; return vec2( -1.04, 1.04 ) * a + q.zw; }
+#ifdef ENV
+/* what a room's own picture of itself shows in direction d from p, straightened for its walls, and dimmed where little light comes */
+vec3 kRoom( samplerCube t, vec3 lo, vec3 hi, vec3 c, vec4 fx, vec3 p, vec3 d, float lod, float light, float metal ) {
+  p = clamp( p, lo, hi ); vec3 m = max( ( hi - p ) / d, ( lo - p ) / d ); float so = clamp( light / fx.y, 0.0, 1.0 );
+  return textureLod( t, p + d * max( min( min( m.x, m.y ), m.z ), 0.0 ) - c, lod ).rgb * ( fx.x * mix( 0.10, 1.0, mix( so, min( 1.0, so * 2.0 ), metal ) ) );
+}
+#endif
 float kBend( vec3 n, vec3 b, vec3 d ) { return clamp( ( 1.0 + dot( b, d ) ) / max( 1.0 + dot( n, d ), 0.15 ), 0.0, 2.2 ); }
 
 void main() {
@@ -114,6 +129,8 @@ void main() {
 #endif
   kD *= uDay; kE *= uElec;
   vec3 E = kD * kBend( n0, n, dD ) + kE * kBend( n0, n, dE ), spec = vec3( 0.0 );
+  E = mix( vec3( dot( E, vec3( 0.2126, 0.7152, 0.0722 ) ) ), E, 0.86 );      /* a camera's eye for colour cast is weaker than the light's */
+  { vec3 w = E * uWB; E.g -= max( w.g - 0.5 * ( w.r + w.b ), 0.0 ) * 0.5 / uWB.g; }      /* and the green of the garden is mostly corrected away */
   float lD = dot( kD, vec3( 0.2126, 0.7152, 0.0722 ) ), lE = dot( kE, vec3( 0.2126, 0.7152, 0.0722 ) ), l0 = lD + lE;
 
   float metal = uRME.y; vec3 f0 = mix( vec3( 0.04 ), alb, metal ), R = reflect( -V, n ); float a = max( rough * rough, 0.002 );
@@ -137,16 +154,22 @@ void main() {
 
   /* what the surface mirrors: the room as seen from its middle, straightened for the walls; dimmed in corners that see little */
 #ifdef ENV
-  vec3 rv = mix( R, n, a * a ), rd = rv + step( abs( rv ), vec3( 1e-5 ) ) * 1e-5, m1 = max( ( uBoxMax - vW ) / rd, ( uBoxMin - vW ) / rd );
-  float bt = max( min( min( m1.x, m1.y ), m1.z ), 0.0 ), lod = 5.0 * ( 1.0 - ( 1.0 - rough ) * ( 1.0 - rough ) );
-  vec3 env = textureLod( tEnv, vW + rd * bt - uProbe, lod ).rgb * uFx.x; float so = clamp( l0 / uFx.y, 0.0, 1.0 ); env *= mix( 0.10, 1.0, mix( so, min( 1.0, so * 2.0 ), metal ) );
+  vec3 rv = mix( R, n, a * a ), rd = rv + step( abs( rv ), vec3( 1e-5 ) ) * 1e-5; float lod = 5.0 * ( 1.0 - ( 1.0 - rough ) * ( 1.0 - rough ) );
+  vec3 env = kRoom( tEnv, uBoxMin, uBoxMax, uProbe, uFx, vW, rd, lod, l0, metal );
+  /* where one room runs on into the next, what they show passes over from one to the other */
+#ifdef NEXTA
+  { float k = 0.5 - 0.5 * smoothstep( 0.0, 0.9, vW.x - uBoxMin.x ); if ( k > 0.001 ) env = mix( env, kRoom( tEnvA, uBoxMinA, uBoxMaxA, uProbeA, uFxA, vW, rd, lod, l0, metal ), k ); }
+#endif
+#ifdef NEXTB
+  { float k = 0.5 - 0.5 * smoothstep( 0.0, 0.9, uBoxMax.x - vW.x ); if ( k > 0.001 ) env = mix( env, kRoom( tEnvB, uBoxMinB, uBoxMaxB, uProbeB, uFxB, vW, rd, lod, l0, metal ), k ); }
+#endif
 #ifdef MIRROR
   if ( uMir.w > 0.5 ) {
-    vec2 mu = gl_FragCoord.xy * uMir.xy; mu.x = 1.0 - mu.x; float dist = length( cameraPosition - vW ), hgt = textureLod( tMirror, mu, 4.0 ).a; mu += vec2( -1.0, 1.0 ) * vec2( dot( n - n0, cross( normalize( vec3( -V.z, 0.0, V.x ) ), vec3( 0.0, 1.0, 0.0 ) ) ), dot( n - n0, V ) ) * 0.0;
-    float tr = hgt / max( R.y, 0.06 ), sp = min( a * 1.15 * tr / ( dist + tr ) * uMir.z, 0.12 ) + 0.0008; vec3 ms = vec3( 0.0 ); float w0 = kNoise( gl_FragCoord.xy + 17.0 ) * 6.2831853, asp = uMir.x / uMir.y;
+    vec2 mu = gl_FragCoord.xy * uMir.xy; mu.x = 1.0 - mu.x; float dist = length( cameraPosition - vW ), h0 = textureLod( tMirror, mu, 0.0 ).a, h4 = textureLod( tMirror, mu, 4.0 ).a, hgt = 3.0 * mix( max( h0 - 1.0, 0.0 ), max( h4 - 1.0, 0.0 ), min( h4, 1.0 ) );
+    float tr = hgt / max( R.y, 0.06 ), sp = min( a * 1.15 * tr / ( dist + tr ) * uMir.z, 0.12 ) + 0.0008, mw = 0.0; vec3 ms = vec3( 0.0 ); float w0 = kNoise( gl_FragCoord.xy + 17.0 ) * 6.2831853, asp = uMir.x / uMir.y;
     float ml = max( 0.0, log2( sp / ( uMir.y * 2.0 ) * 0.55 ) );
-    for ( int i = 0; i < 8; i ++ ) { float t = float( i ) * 2.3999632 + w0, r = sqrt( ( float( i ) + 0.5 ) / 8.0 ) * sp; ms += textureLod( tMirror, mu + vec2( cos( t ) * asp * ( 0.3 + 0.7 * R.y ), sin( t ) ) * r, ml ).rgb; }
-    env = ms * 0.125;
+    for ( int i = 0; i < 8; i ++ ) { float t = float( i ) * 2.3999632 + w0, r = sqrt( ( float( i ) + 0.5 ) / 8.0 ) * sp; vec4 q = textureLod( tMirror, mu + vec2( cos( t ) * asp * ( 0.3 + 0.7 * R.y ), sin( t ) ) * r, ml ); ms += q.rgb; mw += min( q.a, 1.0 ); }
+    env = mix( env, ms / max( mw, 0.05 ), smoothstep( 0.3, 1.6, mw ) );      /* beyond the foot of a wall the picture is empty, and does not count */
   }
 #endif
   spec += env * ks;
@@ -163,7 +186,7 @@ void main() {
   }
 #endif
 
-  vec3 c = alb * ( 1.0 - metal ) * E / PI;
+  vec3 c = alb * ( 1.0 - metal * step( 1e-5, uFx.x ) ) * E / PI;      /* while the room is being taken for reflections, steel shows as grey rather than as black */
 #ifdef SHEEN
   /* cloth: the nap catches light toward the edge of a form */
   c += E / PI * mix( alb, vec3( dot( alb, vec3( 0.333 ) ) ), 0.35 ) * ( uSurf2.y * pow( 1.0 - nv, 3.0 ) * 0.55 );
@@ -179,7 +202,7 @@ void main() {
 #else
   if ( uOut > 0.5 ) c *= pow( uLvl.z / max( dot( texture2D( tFld, vec2( vW.x + n0.x * uFld.z, -vW.z - n0.z * uFld.z ) * uFld.xy ).rg, uLvl.xy ), 1e-6 ), uLvl.w * uFx.w );
 #ifdef HEIGHT
-  gl_FragColor = kDevelop( c, uOut < 0.5 ? max( vW.y - uFld.w, 0.0 ) : alpha );
+  gl_FragColor = kDevelop( c, uOut < 0.5 ? 1.0 + min( max( vW.y - uFld.w, 0.0 ) / 3.0, 1.0 ) : alpha );
 #else
   gl_FragColor = kDevelop( c, alpha );
 #endif

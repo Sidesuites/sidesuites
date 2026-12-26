@@ -382,9 +382,10 @@ def spread(rgb, alpha, n=24):
 
 def main():
     out = A[0]; want = [w for w in ('front', 'rear', 'leaves') if w in A[1:]] or ['front', 'rear', 'leaves']; os.makedirs(out, exist_ok=True); tmp = os.path.join(out, '_tmp.exr'); scale = 0.4 if DRAFT else 1.0; spp = 24 if DRAFT else 96
-    world(); fence(); M = grow(); SC.view_settings.view_transform = 'Raw'
+    world(); fence(); M = grow(); SC.view_settings.view_transform = 'Raw'; start = rng.bit_generator.state
     for which in want:
         side = 'rear' if which == 'leaves' else which
+        if which == 'leaves': rng.bit_generator.state = start      # the same shade whichever pictures are asked for
         for o in [o for o in SC.objects if o.type == 'MESH' and o.name.split('.')[0] != 'fence']: bpy.data.objects.remove(o)
         ground(side); n = 0 if which == 'leaves' else lawn(side, bpy.data.materials.get('blade') or leafMat('blade', 0.45, 0.38, 0.0, 0.4, patchy=0.42)); garden(side, M); setup(spp); sz = lambda s: (int(s[0] * scale), int(s[1] * scale)); print(which, len(SC.objects), 'objects,', n, 'lawn patches', flush=True)
         if which == 'leaves':                                     # looking from the window toward the sun: where its light is stopped

@@ -12,17 +12,17 @@ import { SHELL, RELIEF } from './surfaces.js';
 import { garden } from './garden.js';
 
 export const LOOK = {
-  key: 7.0, bias: 0.88, min: 0.3, max: 220,                 /* exposure: key / light^bias */
+  key: 4.1, bias: 0.985, min: 0.3, max: 160,                 /* exposure: key / light^bias */
   ext: 0.22, extMirror: 4,                                  /* how bright the garden is kept, and how much brighter in reflections */
   sun: [92, 84, 71], sunShow: 0.17,                         /* the sun's own light (1000 lux), and how much of it the eye is shown */
-  night: 4e-4, local: 0.30, adapt: 0.72, power: 1.6, sat: 1.38
+  night: 4e-4, local: 0.20, adapt: 0.72, power: 1.6, sat: 1.30, vivid: 0.95
 };
 const STILL = 16, V = (x, y, z) => new Vector3(x, y, z);
-ShaderChunk.kfilm = FILM.replace(/LOOK_POWER/g, LOOK.power.toFixed(3)).replace(/LOOK_SAT/g, LOOK.sat.toFixed(3));
+ShaderChunk.kfilm = FILM.replace(/LOOK_POWER/g, LOOK.power.toFixed(3)).replace(/LOOK_SAT/g, LOOK.sat.toFixed(3)).replace(/LOOK_VIVID/g, LOOK.vivid.toFixed(3));
 
 export class World {
   constructor(canvas, man, shellPack, tex, reliefs, pics, coarse) {
-    this.man = man; this.tex = tex; this.rel = reliefs; this.shellPack = shellPack; this.coarse = coarse;
+    this.LOOK = LOOK; this.man = man; this.tex = tex; this.rel = reliefs; this.shellPack = shellPack; this.coarse = coarse;
     const r = this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' });
     r.outputColorSpace = SRGBColorSpace; r.toneMapping = NoToneMapping; r.setClearColor(0x0b0c0d, 1); r.info.autoReset = false;
     this.maxAniso = r.capabilities.getMaxAnisotropy(); for (const t of [...Object.values(tex), ...Object.values(reliefs)]) t.anisotropy = Math.min(this.maxAniso, coarse ? 4 : 16);
@@ -128,7 +128,7 @@ export class World {
     if (pic) { d.MAP = 1; U.tMap = u(pic); const M = new Matrix3(); if (furn) { pic.updateMatrix(); M.copy(pic.matrix); } else { const t = X.map ? X.tile : Array.isArray(md.tile) ? md.tile : [md.tile || 1, md.tile || 1]; M.set(1 / t[0], 0, 0, 0, 1 / t[1], 0, 0, 0, 1); } U.uMapM = u(M); c.set(furn && (md.fin || md.map) ? (md.fin ? '#ffffff' : md.c || '#ffffff') : '#ffffff'); }
     const rel = X.tex || md.tex, R = rel && this.rel[rel];
     if (R) { d.SURF = 1; const t = X.stile || md.tile || [12, 12], K = furn ? RELIEF[rel] || [1, 0.3, 0] : [X.n, X.tone, X.rv || 0]; U.tSurf = u(R); U.uSurf = u(new Vector4(1 / t[0], 1 / t[1], K[0] * (furn && md.n !== undefined ? md.n : 1), pic && furn ? K[1] * 0.6 : K[1])); U.uSurf2 = u(new Vector2(K[2], md.sh || 0)); if (md.sh) d.SHEEN = 1; }
-    if (!ext && env > 0) { d.ENV = 1; U.tEnv = z.tEnv; U.uBoxMin = z.uBoxMin; U.uBoxMax = z.uBoxMax; U.uProbe = z.uProbe; U.uFx = z.uFx; if (rough < 0.8) { d.LAMPS = Z.name === 'liv' || Z.name === 'bed' ? 4 : 2; U.uLampP = z.uLampP; U.uLampC = z.uLampC; } }
+    if (!ext && env > 0) { d.ENV = 1; U.tEnv = z.tEnv; U.uBoxMin = z.uBoxMin; U.uBoxMax = z.uBoxMax; U.uProbe = z.uProbe; U.uFx = z.uFx; if (mode === 'lm') for (const q of Object.values(this.zones)) if (q.def && Z.def) for (const [k, on] of [['A', q.def.box[1] === Z.def.box[0]], ['B', q.def.box[0] === Z.def.box[1]]]) if (on) { d['NEXT' + k] = 1; for (const n of ['tEnv', 'uBoxMin', 'uBoxMax', 'uProbe', 'uFx']) U[n + k] = q.u[n]; } if (rough < 0.8) { d.LAMPS = Z.name === 'liv' || Z.name === 'bed' ? 4 : 2; U.uLampP = z.uLampP; U.uLampC = z.uLampC; } }
     if (Z.name === this.sunZone) { d.SUN = 1; for (const k of ['tSun', 'tLeaf', 'uSunM', 'uSunD', 'uSunC', 'uSunK']) U[k] = s[k]; }
     if (X.mirror) { d.MIRROR = 1; U.tMirror = s.tMirror; U.uMir = s.uMir; }
     if (kind === 'led' || kind === 'glow' || lamp) { d.GLOW = 1; U.uGlow = u(V(0, 0, 0)); }
@@ -180,7 +180,7 @@ export class World {
   updateExposure(dt, e, zone) {
     if (this.fixedExposure) { this.exposure = this.fixedExposure; this.wb.set(1, 1, 1); this._gains(); return false; }
     const want = this._want(e), z = this.zones[zone], w = V(1, 1, 1);
-    if (z && z.Cday) { const c = this.shared.uDay.value, h = this.lightT; w.set(z.Cday[0] * c.x + z.Celec[0] * h, z.Cday[1] * c.y + z.Celec[1] * h, z.Cday[2] * c.z + z.Celec[2] * h); const y = Math.max(1e-9, w.x * 0.2126 + w.y * 0.7152 + w.z * 0.0722), p = LOOK.adapt * Math.max(this.dayT, this.lightT); w.set(Math.pow(y / Math.max(w.x, 1e-9), p), Math.pow(y / Math.max(w.y, 1e-9), p), Math.pow(y / Math.max(w.z, 1e-9), p)); w.multiplyScalar(1 / (w.x * 0.2126 + w.y * 0.7152 + w.z * 0.0722)); w.x *= 1.02; w.z *= 0.965; }
+    if (z && z.Cday) { const c = this.shared.uDay.value, h = this.lightT; w.set(z.Cday[0] * c.x + z.Celec[0] * h, z.Cday[1] * c.y + z.Celec[1] * h, z.Cday[2] * c.z + z.Celec[2] * h); const p = LOOK.adapt * Math.max(this.dayT, this.lightT), lg = [w.x, w.y, w.z].map((v) => Math.log(Math.max(v, 1e-9))), warm = (lg[0] - lg[2]) / 2, green = lg[1] - (lg[0] + lg[2]) / 2; w.set(Math.exp(-p * warm), Math.exp(-0.95 * green), Math.exp(p * warm));      /* warm and cool light keep some of their colour, a green cast keeps none */ w.multiplyScalar(1 / (w.x * 0.2126 + w.y * 0.7152 + w.z * 0.0722)); w.x *= 1.02; w.z *= 0.965; }
     if (!this.exposureInit) { this.exposure = want; this.wb.copy(w); this.exposureInit = true; }
     const k = 1 - Math.exp(-dt / 0.45), was = this.exposure; this.wb.lerp(w, k); this.exposure = Math.exp(Math.log(was) + (Math.log(want) - Math.log(was)) * k); if (Math.abs(this.exposure - want) < want * 0.004) this.exposure = want; this._gains(); return Math.abs(was - this.exposure) > 1e-5 * was;
   }
@@ -210,7 +210,7 @@ export class World {
     const c = this.mirCam, m = this.camera, F = new Matrix4().set(1, 0, 0, 0, 0, -1, 0, 2 * y, 0, 0, 1, 0, 0, 0, 0, 1); m.updateMatrixWorld(); c.matrixWorld.multiplyMatrices(F, m.matrixWorld); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.makeScale(-1, 1, 1).multiply(m.projectionMatrix); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     /* nothing below the floor: the near side of the view is laid along it */
     const P = c.projectionMatrix, n = new Vector4(0, 1, 0, -(y + 0.004)).applyMatrix4(new Matrix4().copy(c.matrixWorld).transpose()), k = n.clone().applyMatrix4(new Matrix4().copy(c.projectionMatrixInverse).transpose()), q = new Vector4(Math.sign(k.x), Math.sign(k.y), 1, 1).applyMatrix4(c.projectionMatrixInverse), e = P.elements; n.multiplyScalar(2 / n.dot(q)); e[2] = n.x - e[3]; e[6] = n.y - e[7]; e[10] = n.z - e[11]; e[14] = n.w - e[15];
-    const hid = []; for (const o of [...this.floorMeshes, ...this.helpers]) if (o.visible) { o.visible = false; hid.push(o); } s.uOut.value = 0; const g = this.gain.ext.value; this.gain.ext.value = Math.min(1, g * Math.pow(LOOK.extMirror, this.dayT)); s.uMir.value.w = 0; r.setRenderTarget(this.mirRT); r.setClearColor(0, 1); r.clear(); r.render(this.scene, c); r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
+    const hid = []; for (const o of [...this.floorMeshes, ...this.helpers]) if (o.visible) { o.visible = false; hid.push(o); } s.uOut.value = 0; const g = this.gain.ext.value; this.gain.ext.value = Math.min(1, g * Math.pow(LOOK.extMirror, this.dayT)); s.uMir.value.w = 0; r.setRenderTarget(this.mirRT); r.setClearColor(0, 0); r.clear(); r.render(this.scene, c); r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
     for (const o of hid) o.visible = true; s.uOut.value = 1; this.gain.ext.value = g; s.uMir.value.set(1 / this.size.x, 1 / this.size.y, m.projectionMatrix.elements[5] * 0.5, 1);
   }
 

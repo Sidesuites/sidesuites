@@ -102,7 +102,7 @@ function box(get, p, F, seed) {
       }
       /* texture: v along the longest way of the part, u across */
       let t;
-      if (k !== lg) { const o = 3 - k - lg; t = [pt[o] + (k + sg) * 17.3, pt[lg]]; } else t = [pt[i], pt[j] * F.endGrain];
+      if (k !== lg) { const o = 3 - k - lg; t = [pt[o] + (k + sg) * 17.3, pt[lg]]; } else if (Math.min(h[i], h[j]) > 2.2) { const l = h[i] >= h[j] ? i : j, o = 3 - k - l; t = [pt[o] + sg * 29.1, pt[l]]; } else t = [pt[i], pt[j] * F.endGrain];      /* a wide panel is veneered along its length; only a post shows its end */
       const W = R(pos); P[a].push(add(W, c)); T[a].push([t[0] + jit[0], t[1] + jit[1]]); NN[a].push(R(n));
     } }
     if (soft) sheet(M, P, T, { normal: (a, b) => NN[a][b] });

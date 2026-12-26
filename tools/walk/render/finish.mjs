@@ -1,8 +1,8 @@
 /* What each catalogue material is made of. The catalogue gives a colour, a roughness and a few flags; the finish says how
    it is drawn: which surface texture (tex, tiled every `tile` inches), how the light sits on it, and how a part made of
    it is shaped (soft cloth and leather get a crown, creases and piping; hard goods get eased edges). */
-const base = { tex: null, tile: [12, 12], nrm: 1, soft: false, crown: 0, wrinkle: 0, piping: 0, ease: 0.045, endGrain: 0.35, step: 0.95, two: false, organic: false, sheen: 0, coat: 0 };
-const cloth = { ...base, soft: true, crown: 0.055, wrinkle: 0.09, piping: 0.13, sheen: 0.5 };
+const base = { tex: null, tile: [12, 12], nrm: 1, soft: false, crown: 0, wrinkle: 0, piping: 0, ease: 0.045, endGrain: 0.35, step: 1.35, two: false, organic: false, sheen: 0, coat: 0 };
+const cloth = { ...base, step: 1.0, soft: true, crown: 0.055, wrinkle: 0.09, piping: 0.13, sheen: 0.5 };
 const RULES = [
   /* name pattern, finish */
   [/(^|_)(leaf|blossom)/, { ...base, tex: 'leaf', tile: [6, 6], two: true, organic: true, step: 1.2 }],
@@ -15,7 +15,7 @@ const RULES = [
   [/(tweed|chenille|bedfab)/, { ...cloth, tex: 'tweed', tile: [6, 6] }],
   [/(floral|damask|check|throw|wool$|_wool)/, { ...cloth, tex: 'weave', tile: [6, 6] }],
   [/(duvet|sheet|pillow|mattress|bedlinen)/, { ...cloth, tex: 'cotton', tile: [7, 7], piping: 0.09, crown: 0.05, wrinkle: 0.12, sheen: 0.35 }],
-  [/(rug|jute|braid)/, { ...base, tex: 'rug', tile: [5, 5], ease: 0.12, step: 0.8, sheen: 0.4 }],
+  [/(rug|jute|braid)/, { ...base, tex: 'rug', tile: [5, 5], ease: 0.12, step: 1.5, sheen: 0.4 }],
   [/(hide$|cowhide)/, { ...cloth, tex: 'hide', tile: [8, 8], sheen: 0.4 }],
   [/(rush)/, { ...base, tex: 'rug', tile: [4, 4] }],
   [/(leather|pu_black|oxblood)/, { ...cloth, tex: 'leather', tile: [9, 9], piping: 0.11, crown: 0.05, wrinkle: 0.07, sheen: 0 }],
