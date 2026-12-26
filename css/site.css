@@ -29,12 +29,12 @@
    - Hover effects only where a real pointer can hover. Reduced motion keeps
      the colour changes and drops the lift and the press scale.
 
-   Fonts (put in <head> of every page, before this file):
-   <link rel="preconnect" href="https://fonts.googleapis.com">
-   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap">
-   Until a page's link is swapped, the stacks below fall back to the old
-   DM Sans / Fraunces link, so nothing breaks mid-rollout.
+   Fonts: served from /fonts/ by the @font-face rules below (nothing to load from another site). Every page preloads the
+   two files its first screen needs, before this file:
+   <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+   Both are Latin subsets of the open-source families (licences beside them). While a file is on its way the text shows
+   in Georgia or Arial set to the same width ("... fallback"), so no line moves when the real letters arrive.
 
    Dark grounds: put .on-walnut on a walnut block (it paints the ground and
    remaps every text role, outline and focus colour) and .on-navy inside a
@@ -50,6 +50,16 @@
    each block below. Page-specific styles live in the page (home, team),
    in css/pages.css (guides) or in tools/adu/app_template.html (Check My Lot).
    ===================================================================== */
+
+/* ============ FONTS ============ */
+@font-face{font-family:"Newsreader";src:url("/fonts/newsreader.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("/fonts/newsreader-600.woff2") format("woff2");font-weight:500 600;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("/fonts/newsreader-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("/fonts/hanken-grotesk.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("/fonts/hanken-grotesk-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Newsreader fallback";src:local("Georgia");font-style:normal;size-adjust:101.3%;ascent-override:72.6%;descent-override:26.2%;line-gap-override:0%}
+@font-face{font-family:"Newsreader fallback";src:local("Georgia Italic"),local("Georgia-Italic");font-style:italic;size-adjust:85.2%;ascent-override:86.3%;descent-override:31.1%;line-gap-override:0%}
+@font-face{font-family:"Hanken fallback";src:local("Arial");size-adjust:101%;ascent-override:99%;descent-override:30%;line-gap-override:0%}
 
 :root{
   /* ---- brand swatches (the logo sheet). Fills only; text on them uses --dark. ---- */
@@ -130,8 +140,8 @@
   --spring:cubic-bezier(.32,.72,0,1);
 
   /* type: Newsreader (display) over Hanken Grotesk (text) */
-  --font:"Hanken Grotesk","DM Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --font-display:"Newsreader","Fraunces",ui-serif,Georgia,"Times New Roman",serif;
+  --font:"Hanken Grotesk","Hanken fallback","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-display:"Newsreader","Newsreader fallback",ui-serif,Georgia,"Times New Roman",serif;
   --t-h1:clamp(2.75rem,1.9rem + 3.4vw,4.75rem);   /* 44 → 76 */
   --t-h2:clamp(2.2rem,1.25rem + 3.3vw,4rem);      /* 35 → 64 */
   --t-h3:clamp(1.45rem,1.2rem + .8vw,1.9rem);     /* 23 → 30 */
@@ -301,8 +311,9 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
      </div>
      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"> svg.bars svg.x </button>
    </div></header>
-   The opaque walnut bar with the logo's five colours as a 4px stripe along its foot, links centred, the two actions on
-   the right (the prominent one trailing). On the walnut: plaster words and a one-colour plaster lockup until the new logo
+   The opaque walnut bar with the logo's five colours as a 4px stripe along its foot, links centred, the one action on
+   the right. "Join the waitlist" (.nav-wait) left the bar when it was slimmed down (Dec 2026): it stays in the phone menu, on
+   the home page and in every footer; to bring it back from 900px, delete the .nav-wait rule below the .nav-cta one. On the walnut: plaster words and a one-colour plaster lockup until the new logo
    arrives, so yellow keeps its jobs in the bar: the primary action, hover, the current page and focus. Links turn yellow
    and lift 2px on hover; the current page is plaster with a yellow dot; "Join the waitlist" is a plaster outline,
    "Check my lot" the yellow pill with walnut-ink words. The bar is opaque (no blur), so Reduce Transparency sees
@@ -330,6 +341,7 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
 .lang{min-height:44px;min-width:44px;padding:0 .8rem;border-radius:var(--pill);border:1.5px solid var(--nav-bd);background:transparent;color:var(--nav-fg);font:600 .8125rem/1 var(--font);letter-spacing:0;white-space:nowrap;cursor:pointer;transition:background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
 .nav-actions{display:flex;align-items:center;gap:.5rem;flex:none}
 .nav-cta,.nav-wait{white-space:nowrap}
+.nav-wait{display:none}
 .nav .brand{color:var(--nav-fg)}
 .nav .brand .mark{fill:currentColor}
 @media (hover:hover){.nav .brand:hover{opacity:.85}}
@@ -351,7 +363,6 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
 .menu-btn[aria-expanded="true"] .x{display:block}
 @media (max-width:899.98px){
   .menu-btn{display:grid}
-  .nav-wait{display:none}
   .nav-actions{margin-left:auto}
   .menu-only{display:list-item}
   .js .menu{display:none}
@@ -521,6 +532,18 @@ html:not(.js) .copy-btn,html:not(.js) .lang{display:none}
   .circ-ready.close-card:not(.circ-in)::before{transform:translate(-26%,26%) scale(.45)}
   .circ-ready.close-card:not(.circ-in)::after{transform:translate(30%,-30%) scale(.35)}
 }
+
+/* ============ PAGE TO PAGE ============
+   Going from one page to another is one soft cut instead of a flash of white: the new page fades in over the old one and
+   the bar stays where it is. Browsers without view transitions, and Reduce Motion, get the plain page load. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .nav{view-transition-name:bar}
+  ::view-transition-old(root){animation:.2s cubic-bezier(.25,.1,.25,1) both page-out}
+  ::view-transition-new(root){animation:.36s cubic-bezier(.22,1,.36,1) both page-in}
+}
+@keyframes page-out{to{opacity:0}}
+@keyframes page-in{from{opacity:0}}
 
 /* ============ PRINT ============ */
 @media print{
