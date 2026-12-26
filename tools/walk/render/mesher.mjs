@@ -8,6 +8,7 @@ import Delaunator from 'delaunator';
 import { finishOf } from './finish.mjs';
 import { plantOf } from './plants.mjs';
 import { beddingOf } from './bedding.mjs';
+import { upholsterOf } from './upholstery.mjs';
 
 export const STEP = 0.95;                               /* the spacing of points on a face, inches */
 const D2R = Math.PI / 180;
@@ -150,14 +151,16 @@ function inside(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < 
 function dSeg(P, x, y) { let d = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); d = Math.min(d, Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y)); } return d; }
 export function split(P, s) { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = Math.max(1, Math.ceil(dist2(a, b) / s - 1e-6)); for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return out; }
 /* points and triangles that fill a polygon (with an optional hole), the outline's own points first */
-export function fill(poly, hole, step) {
-  const pts = poly.map((q) => q.slice()), nO = pts.length;
+export function fill(poly, hole, step, extra = []) {
+  const pts = poly.map((q) => q.slice()), nO = pts.length, cell = new Map(), key = (x, y) => Math.floor(x / step) + ',' + Math.floor(y / step);
   if (hole) hole.forEach((q) => pts.push(q.slice()));
+  for (const q of extra) { let ok = true; for (let a = -1; a < 2 && ok; a++) for (let b = -1; b < 2 && ok; b++) for (const e of cell.get(key(q[0] + a * step, q[1] + b * step)) || []) if (dist2(e, q) < step * 0.5) { ok = false; break; } if (!ok) continue; const k = key(q[0], q[1]); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(q); pts.push(q.slice()); }
+  const taken = (x, y) => { if (!cell.size) return false; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const e of cell.get(key(x + a * step, y + b * step)) || []) if (Math.hypot(e[0] - x, e[1] - y) < step * 0.62) return true; return false; };
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; poly.forEach((q) => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
   const dy = step * 0.866; let row = 0;
   for (let y = y0 + dy * 0.5; y < y1; y += dy, row++) for (let x = x0 + (row % 2 ? step * 0.5 : step * 0.25); x < x1; x += step) {
     if (!inside(poly, x, y) || (hole && inside(hole, x, y))) continue;
-    if (dSeg(poly, x, y) < step * 0.52 || (hole && dSeg(hole, x, y) < step * 0.52)) continue;
+    if (dSeg(poly, x, y) < step * 0.52 || (hole && dSeg(hole, x, y) < step * 0.52) || taken(x, y)) continue;
     pts.push([x + (hash(row, x.toFixed(2)) - 0.5) * 1e-3, y]);
   }
   const del = Delaunator.from(pts), T = [];
@@ -174,9 +177,18 @@ export function fill(poly, hole, step) {
 }
 
 /* ------------------------------------------------------------------ ext: an outline pushed through a thickness */
+/* an outline whose corners the catalogue calls smooth is a curve through them; a straight run stays straight */
+function curveOutline(P, lim) {
+  const n = P.length, dir = P.map((a, i) => { const b = P[(i + 1) % n], l = dist2(a, b) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l, l]; });
+  const T = P.map((_, i) => { const u = dir[(i + n - 1) % n], v = dir[i], c = u[0] * v[0] + u[1] * v[1]; if (c < lim) return null; if (u[2] > v[2] * 2.6) return [u[0], u[1]]; if (v[2] > u[2] * 2.6) return [v[0], v[1]]; const m = [u[0] / u[2] + v[0] / v[2], u[1] / u[2] + v[1] / v[2]], l = Math.hypot(...m) || 1; return [m[0] / l, m[1] / l]; }), out = [];
+  for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], [dx, dy, l] = dir[i], ta0 = T[i], tb0 = T[(i + 1) % n]; out.push(a); if (l < 0.25 || (!ta0 && !tb0)) continue; const flip = (t) => { const k = 2 * (t[0] * dx + t[1] * dy); return [k * dx - t[0], k * dy - t[1]]; }, ta = ta0 || flip(tb0), tb = tb0 || flip(ta0); if (Math.abs(ta[0] * dy - ta[1] * dx) < 0.004 && Math.abs(tb[0] * dy - tb[1] * dx) < 0.004) continue;
+    const k = clamp(Math.ceil(l / 0.5), 3, 8); for (let q = 1; q < k; q++) { const t = q / k, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((z) => a[z] * (2 * t3 - 3 * t2 + 1) + ta[z] * l * (t3 - 2 * t2 + t) + b[z] * (3 * t2 - 2 * t3) + tb[z] * l * (t3 - t2))); } }
+  return out;
+}
 function ext(get, p, F, seed) {
   let pts = p.pts.map((q) => [q[0], q[1]]);
   if (area2(pts) < 0) pts.reverse();
+  if (p.smooth !== 0) pts = curveOutline(pts, Math.cos((p.smooth === undefined ? 40 : p.smooth) * D2R));
   const a0 = p.a0, a1 = p.a1, th = a1 - a0, wd = 2 * Math.abs(area2(pts) / 2) / perim(pts);
   let hole = null; if (p.hole) { hole = p.hole.map((q) => [q[0], q[1]]); if (area2(hole) < 0) hole.reverse(); }
   const feat = hole ? Math.min(wd, 3) : wd, st = clamp(feat * 0.9, 0.1, F.step);
@@ -188,6 +200,9 @@ function ext(get, p, F, seed) {
   const rz = (p.rz || 0) * D2R, cz = Math.cos(rz), sz = Math.sin(rz), c = p.c || [0, 0, 0], plane = p.plane || 'xy', jit = [hash(seed, 'u') * 61, hash(seed, 'v') * 83];
   const mapN = (u, v, w) => { let x, y, z; if (plane === 'xy') { x = u; y = v; z = w; } else if (plane === 'yz') { y = u; z = v; x = w; } else { x = u; z = v; y = w; } return [x * cz - y * sz, x * sz + y * cz, z]; };
   const map = (u, v, w) => add(mapN(u, v, w), c);
+  /* p.warp bends the solid (padding between buttons, a moulded shell); cloth and leather are never quite flat either */
+  const nz = F.soft && wd > 2.5 && !p.warp ? F.wrinkle * 0.9 : 0, W = p.warp || (nz ? (u, v, w) => { const o = [u, v, w].map((x) => x * 0.19 + seed * 23); return [u + nz * noise3(o[0], o[1], o[2]), v + nz * noise3(o[1] + 9.1, o[2], o[0]), w + nz * noise3(o[2] + 4.7, o[0], o[1])]; } : null);
+  const put = (m, u, v, w, a, b, d, t) => { if (!W) return m.v(map(u, v, w), mapN(a, b, d), t); const e = 0.03, D = (q, r) => mul(sub(q, r), 0.5 / e), X = D(W(u + e, v, w), W(u - e, v, w)), Y = D(W(u, v + e, w), W(u, v - e, w)), Z = D(W(u, v, w + e), W(u, v, w - e)), n = unit(add(add(mul(cross(Y, Z), a), mul(cross(Z, X), b)), mul(cross(X, Y), d))); return m.v(map(...W(u, v, w)), mapN(...n), t); };
   const en = [], vn = [], hard = [], mit = [];
   for (let i = 0; i < n; i++) { const A = pts[i], B = pts[(i + 1) % n], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1; en.push([dy / l, -dx / l]); }
   for (let i = 0; i < n; i++) { const e0 = en[(i + n - 1) % n], e1 = en[i], dd = e0[0] * e1[0] + e0[1] * e1[1], sx = e0[0] + e1[0], sy = e0[1] + e1[1], sl = Math.hypot(sx, sy) || 1, km = 1 / Math.max(0.35, 1 + dd); hard.push(dd < sm); vn.push([sx / sl, sy / sl]); mit.push([sx * km, sy * km]); }
@@ -204,22 +219,24 @@ function ext(get, p, F, seed) {
     const j = (i + 1) % n, nA = hard[i] ? en[i] : vn[i], nB = hard[j] ? en[i] : vn[j];
     let pa = null, pb = null;
     for (let k = 0; k < L.length; k++) {
-      const q = L[k], va = GS.v(map(out[k][i][0], out[k][i][1], q.w), mapN(nA[0] * q.nr, nA[1] * q.nr, q.nw), tuv(S[i], q.w)), vb = GS.v(map(out[k][j][0], out[k][j][1], q.w), mapN(nB[0] * q.nr, nB[1] * q.nr, q.nw), tuv(S[i + 1], q.w));
+      const q = L[k], va = put(GS, out[k][i][0], out[k][i][1], q.w, nA[0] * q.nr, nA[1] * q.nr, q.nw, tuv(S[i], q.w)), vb = put(GS, out[k][j][0], out[k][j][1], q.w, nB[0] * q.nr, nB[1] * q.nr, q.nw, tuv(S[i + 1], q.w));
       if (k) GS.quad(pa, pb, vb, va); pa = va; pb = vb;
     }
   }
   /* the two faces */
   const cap = inset(r); let H = hole ? split(hole, st) : null;
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; cap.forEach((q) => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
-  const vU = x1 - x0 >= y1 - y0, fl = fill(cap, H, F.step);
+  const vU = x1 - x0 >= y1 - y0, fl = fill(cap, H, p.fine || F.step, p.extra);
   if (H) for (let i = 0; i < H.length; i++) {
     const A = H[i], B = H[(i + 1) % H.length], hx = B[0] - A[0], hy = B[1] - A[1], hl = Math.hypot(hx, hy) || 1, hn = [-hy / hl, hx / hl], ks = Math.max(1, Math.ceil(th / F.step));
     for (let k = 0; k < ks; k++) { const w0 = a0 + th * k / ks, w1 = a0 + th * (k + 1) / ks; G.quad(G.v(map(A[0], A[1], w0), mapN(hn[0], hn[1], 0), [w0, i]), G.v(map(B[0], B[1], w0), mapN(hn[0], hn[1], 0), [w0, i + 1]), G.v(map(B[0], B[1], w1), mapN(hn[0], hn[1], 0), [w1, i + 1]), G.v(map(A[0], A[1], w1), mapN(hn[0], hn[1], 0), [w1, i])); }
   }
   for (const [w, s] of [[a0, -1], [a1, 1]]) {
-    const nn = mapN(0, 0, s), ids = fl.pts.map((q) => G.v(map(q[0], q[1], w), nn, vU ? [q[1] + jit[0] + s * 9, q[0] + jit[1]] : [q[0] + jit[0] + s * 9, q[1] + jit[1]]));
+    const ids = fl.pts.map((q) => put(G, q[0], q[1], w, 0, 0, s, vU ? [q[1] + jit[0] + s * 9, q[0] + jit[1]] : [q[0] + jit[0] + s * 9, q[1] + jit[1]]));
     for (const t of fl.tris) G.tri(ids[t[0]], ids[t[1]], ids[t[2]]);
   }
+  /* a cord sewn round the front of a facing */
+  if (p.welt) { const o = inset(r * 0.3); ring(G, o.map((q) => { const z = [q[0], q[1], a0 + r * 0.3]; return map(...(W ? W(...z) : z)); }), p.welt, 7, true, F.step * 1.2, jit); }
   return fl.ok;
 }
 
@@ -269,7 +286,7 @@ function lathe(get, p, F, seed) {
     for (let i = 0; i < P.length - 1; i++) for (let s = 0; s < seg; s++) M.quad(ids[i][s], ids[i][s + 1], ids[i + 1][s + 1], ids[i + 1][s]);
   }
 }
-function capRing(M, c, ringPts, n, jit) { const ids = ringPts.map((q) => M.v(q, n, [q[0] + jit[0], q[1] + jit[1]])), m = M.v(c, n, [c[0] + jit[0], c[1] + jit[1]]); for (let i = 0; i < ids.length - 1; i++) M.tri(m, ids[i], ids[i + 1]); }
+function capRing(M, c, ringPts, n, jit) { const k = n.map(Math.abs), z = k.indexOf(Math.max(...k)), [a, b] = [0, 1, 2].filter((i) => i !== z), ids = ringPts.map((q) => M.v(q, n, [q[a] + jit[0], q[b] + jit[1]])), m = M.v(c, n, [c[a] + jit[0], c[b] + jit[1]]); for (let i = 0; i < ids.length - 1; i++) M.tri(m, ids[i], ids[i + 1]); }
 function leg(get, p, F, seed) {
   const M = get(p.mat, p), b = p.b, t = p.tp, ax = unit(sub(t, b)), jit = [hash(seed, 'u') * 61, hash(seed, 'v') * 83], seg = clamp(Math.round(2 * Math.PI * Math.max(p.rb, p.rt) / 0.35), 12, 40);
   /* the catalogue cuts a leg level at both ends whatever its lean, so its rings stay level here too */
@@ -291,6 +308,13 @@ function tube(get, p, F, seed) {
   } else path = pts.slice();
   path = path.filter((q, i) => !i || len(sub(q, path[i - 1])) > 1e-5); if (path.length < 2) return;
   const closed = len(sub(path[0], path[path.length - 1])) < 1e-4; if (closed) path.pop();
+  if (F.soft && p.r > 2.2 && !closed && path.length === 2) {
+    const L = len(sub(path[1], path[0])), d = unit(sub(path[1], path[0])), e = 0.55, S = []; for (let i = 0; i <= 5; i++) { const a = Math.PI / 2 * i / 5; S.push([e - e * Math.cos(a), p.r - e + e * Math.sin(a)]); } const n = Math.ceil((L - 2 * e) / F.step); for (let i = 1; i < n; i++) S.push([e + (L - 2 * e) * i / n, p.r]); for (let i = 5; i >= 0; i--) S.push([L - S[i][0], S[i][1]]);
+    const u = Math.abs(d[2]) < 0.9 ? unit(cross(d, [0, 0, 1])) : [1, 0, 0], v = cross(d, u), sg = clamp(Math.round(2 * Math.PI * p.r / 0.9), 20, 40), P = [], T = [], N = []; let run = 0;
+    S.forEach(([t, r], i) => { if (i) run += Math.hypot(t - S[i - 1][0], r - S[i - 1][1]); const row = [], tr = [], nr = []; for (let k = 0; k <= sg; k++) { const a = 2 * Math.PI * k / sg, o = add(mul(u, Math.cos(a)), mul(v, Math.sin(a))), q = add(path[0], mul(d, t)), z = r + F.wrinkle * 0.9 * noise3(q[0] * 0.2 + Math.cos(a) + seed * 9, q[1] * 0.2 + Math.sin(a), q[2] * 0.2) * Math.min(1, (r - p.r + e) / e); row.push(add(q, mul(o, z))); tr.push([jit[0] + a * p.r, jit[1] + run]); nr.push(o); } P.push(row); T.push(tr); N.push(nr); });
+    sheet(M, P, T, { wrapV: true, normal: (i, k) => N[i][k] }); capRing(M, path[0], P[0], mul(d, -1), jit); capRing(M, path[1], P[P.length - 1], d, jit);
+    if (F.piping) for (const i of [3, S.length - 4]) ring(M, P[i].slice(0, sg), F.piping, 7, true, F.step, jit); return;
+  }
   const seg = clamp(Math.round(2 * Math.PI * p.r / 0.3), p.r < 0.12 ? 6 : 10, 28), o = ring(M, path, p.r, seg, closed, Math.max(0.5, Math.min(F.step * 1.6, p.r * 6)), jit);
   if (!closed) { const n = o.fine.length; capRing(M, o.fine[0], o.P[0], unit(sub(o.fine[0], o.fine[1])), jit); capRing(M, o.fine[n - 1], o.P[n - 1], unit(sub(o.fine[n - 1], o.fine[n - 2])), jit); }
 }
@@ -301,23 +325,33 @@ function ball(get, p, F, seed) {
   for (let i = 0; i < lat; i++) for (let s = 0; s < seg; s++) M.quad(ids[i][s], ids[i][s + 1], ids[i + 1][s + 1], ids[i + 1][s]);
 }
 function sup(th, e) { const c = Math.cos(th), s = Math.sin(th), k = Math.pow(Math.pow(Math.abs(c), 2 / e) + Math.pow(Math.abs(s), 2 / e), -e / 2); return [c * k, s * k]; }
+/* a cushion or a rounded lump: six grids that meet along the edges of a box and are drawn in to the rounded shape, so that
+   no face has a pole in its middle and the cloth lies along each face. d, any direction, lands on the surface at S(d). */
 function blob(get, p, F, seed) {
-  const M = get(p.mat, p), a = p.s[0] / 2, b = p.s[1] / 2, h = p.s[2] / 2, e1 = (p.e && p.e[0]) || 0.6, e2 = (p.e && p.e[1]) || 0.5, R = turn(p), jit = [hash(seed, 'u') * 61, hash(seed, 'v') * 83];
-  const mx = Math.max(a, b), small = Math.max(a, b, h) < 2.2, seg = small ? 24 : clamp(Math.round(2 * Math.PI * mx / F.step), 40, 128), lat = small ? 14 : clamp(Math.round(Math.PI * Math.max(mx * 0.7, h) / F.step), 20, 56);
-  const w = F.soft && !small ? F.wrinkle * 1.6 : F.organic && !small ? 0.06 * mx : 0, P = [], T = [];
-  for (let i = 0; i <= lat; i++) {
-    /* points bunch toward the rim, where a cushion turns over */
-    const ph = -Math.PI / 2 + Math.PI * i / lat, L = sup(ph, e1), row = [], tr = [];
-    for (let s = 0; s <= seg; s++) {
-      const U = sup(-Math.PI + 2 * Math.PI * s / seg, e2); let q = [a * L[0] * U[0], b * L[0] * U[1], h * L[1]];
-      if (w) { const o = fbm(q[0] * 0.24 + seed * 31, q[1] * 0.24, q[2] * 0.3, 3) * w * Math.min(1, L[0] * 3); q = add(q, mul(unit([q[0] / a / a, q[1] / b / b, q[2] / h / h]), o)); }
-      row.push(add(R(q), p.c)); const fl = (Math.abs(ph) < 1e-9 ? 0 : Math.sign(ph)) * h * 0.6; tr.push([a * L[0] * U[0] + (a * U[0] + 0) * 0 + jit[0], b * L[0] * U[1] + fl + jit[1]]);
-    }
-    P.push(row); T.push(tr);
+  const M = get(p.mat, p), h = [p.s[0] / 2, p.s[1] / 2, p.s[2] / 2], e1 = (p.e && p.e[0]) || 0.6, e2 = (p.e && p.e[1]) || 0.5, n1 = 2 / e1, n2 = 2 / e2, R = turn(p), jit = [hash(seed, 'u') * 61, hash(seed, 'v') * 83];
+  const mx = Math.max(...h), small = mx < 2.2, thin = h.indexOf(Math.min(...h)), soft = F.soft && !small, w = soft ? F.wrinkle * 1.5 : F.organic && !small ? 0.06 * mx : 0, step = small ? Math.max(0.16, mx / 7) : F.step;
+  const S = (d) => { const t = Math.pow(Math.pow(Math.pow(Math.abs(d[0]), n2) + Math.pow(Math.abs(d[1]), n2), n1 / n2) + Math.pow(Math.abs(d[2]), n1), -1 / n1); return [h[0] * d[0] * t, h[1] * d[1] * t, h[2] * d[2] * t]; };
+  /* cloth is not quite even: a slow swell from being sat on, and finer creases over it */
+  const G = (d) => { let q = S(d); if (w) { const n = unit([q[0] / h[0] / h[0], q[1] / h[1] / h[1], q[2] / h[2] / h[2]]); q = add(q, mul(n, w * fbm(q[0] * 0.24 + seed * 31, q[1] * 0.24, q[2] * 0.24, 3) + (soft ? w * 1.3 * noise3(q[0] * 0.085 + seed * 57, q[1] * 0.085, q[2] * 0.085) : 0))); } return q; };
+  /* along each axis, closer together toward the edges, where the surface turns */
+  const A = h.map((v) => { const n = clamp(Math.round(2 * v * 1.12 / step), small ? 5 : 7, 44); return Array.from({ length: n + 1 }, (_, i) => { const s = i / n * 2 - 1; return 0.5 * s + 0.5 * (1.5 * s - 0.5 * s * s * s); }); });
+  for (let k = 0; k < 3; k++) for (const sg of [-1, 1]) {
+    /* across: x where the face has it; along: the other way */
+    const [i, j] = k === 0 ? [1, 2] : k === 1 ? [0, 2] : [0, 1], U = A[i], V = A[j], D = (u, v) => { const d = [0, 0, 0]; d[k] = sg; d[i] = u; d[j] = v; return d; }, P = U.map((u) => V.map((v) => G(D(u, v)))), E = 0.012;
+    const run = (get2, n) => { const m = n >> 1, L = [0]; for (let q = 1; q < n; q++) L.push(L[q - 1] + len(sub(get2(q), get2(q - 1)))); const mid = n % 2 ? L[m] : (L[m - 1] + L[m]) / 2; return L.map((x) => x - mid); };
+    const along = V.map((_, b) => run((q) => P[q][b], U.length)), up = U.map((_, a) => run((q) => P[a][q], V.length));
+    const ids = P.map((row, a) => row.map((q, b) => { const du = sub(G(D(U[a] + E, V[b])), G(D(U[a] - E, V[b]))), dv = sub(G(D(U[a], V[b] + E)), G(D(U[a], V[b] - E))); let n = unit(cross(du, dv)); if (dot(n, [q[0] / h[0] / h[0], q[1] / h[1] / h[1], q[2] / h[2] / h[2]]) < 0) n = mul(n, -1); return M.v(add(R(q), p.c), R(n), [along[b][a] + jit[0] + (k * 2 + sg) * 17.3, up[a][b] + jit[1]]); }));
+    for (let a = 0; a < U.length - 1; a++) for (let b = 0; b < V.length - 1; b++) { const q = [ids[a][b], ids[a + 1][b], ids[a + 1][b + 1], ids[a][b + 1]]; if (len(sub(P[a][b], P[a + 1][b + 1])) <= len(sub(P[a + 1][b], P[a][b + 1]))) { M.tri(q[0], q[1], q[2]); M.tri(q[0], q[2], q[3]); } else { M.tri(q[0], q[1], q[3]); M.tri(q[1], q[2], q[3]); } }
   }
-  sheet(M, P, T, { wrapV: true, center: p.c });
-  /* the seam round a pillow or a loose cushion */
-  if (F.soft && F.piping && !small && !p.rx && a > 5 && b > 4 && h < 0.6 * Math.min(a, b)) { const path = []; for (let s = 0; s < seg; s += 2) { const U = sup(2 * Math.PI * s / seg, e2); path.push(add(R([a * U[0], b * U[1], 0]), p.c)); } ring(M, path, F.piping * 0.8, 6, true, F.step * 2, jit); }
+  /* the welt: round both faces of a boxed cushion, round the middle of a thin or a plump one */
+  const [i, j] = [0, 1, 2].filter((q) => q !== thin); if (!soft || !F.piping || h[i] < 4 || h[j] < 4 || h[thin] > 0.6 * Math.min(h[i], h[j])) return;
+  const boxed = e1 < 0.42 && h[thin] >= 1.9, r = F.piping * (boxed ? 1 : 0.85), N = Math.round(2 * (h[i] + h[j]) / (F.step * 1.1));
+  for (const at of boxed ? [-1, 1] : [0]) {
+    /* points where the cord turns, few where it runs straight */
+    const all = [], Q = N * 8, path = []; for (let q = 0; q < Q; q++) { const t = q / Q * 4, side = Math.floor(t), f = (t - side) * 2 - 1, u = [[1, f], [-f, 1], [-1, -f], [f, -1]][side], d = [0, 0, 0]; d[i] = u[0]; d[j] = u[1]; d[thin] = at * 0.97; const v = G(d), o = unit([v[0] / h[0] / h[0], v[1] / h[1] / h[1], v[2] / h[2] / h[2]]); all.push(add(v, mul(o, r * 0.35))); }
+    let last = 0, dir = null; for (let q = 0; q < Q; q++) { const e = unit(sub(all[(q + 1) % Q], all[q])); if (!dir || dot(e, dir) < 0.982 || len(sub(all[q], all[last])) > F.step * 1.15) { path.push(add(R(all[q]), p.c)); last = q; dir = e; } }
+    ring(M, path, r, 7, true, F.step * 1.2, jit);
+  }
 }
 
 /* ------------------------------------------------------------------ shells and lofts (chairs, sofas) */
@@ -396,6 +430,13 @@ export function refine(g, step) {
   for (const v of V) M.v(v.p, v.n, v.t); for (const t of T) M.idx.push(...t); return M;
 }
 
+/* a button sewn through a cushion draws the padding in round it; gives the button where it then sits */
+function pressIn(out, b) {
+  let best = 3, n = null, up0 = 0; const c = b.c; for (const g of out) { const P = g.pos; for (let i = 0; i < P.length; i += 3) { const r = [P[i] - c[0], P[i + 1] - c[1], P[i + 2] - c[2]], d = len(r); if (d < best) { best = d; n = [g.nrm[i], g.nrm[i + 1], g.nrm[i + 2]]; up0 = dot(r, n); } } } if (!n) return b;
+  const R = 1.7, D = 0.42; for (const g of out) { const P = g.pos, N = g.nrm; for (let i = 0; i < P.length; i += 3) { const r = [P[i] - c[0], P[i + 1] - c[1], P[i + 2] - c[2]], up = dot(r, n); if (Math.abs(up - up0) > 1.2) continue; const t = sub(r, mul(n, up)), d2 = dot(t, t); if (d2 > R * R * 5 || N[i] * n[0] + N[i + 1] * n[1] + N[i + 2] * n[2] < 0.3) continue; const k = D * Math.exp(-d2 / R / R), m = unit(sub([N[i], N[i + 1], N[i + 2]], mul(t, 2 * k / R / R))); for (let z = 0; z < 3; z++) { P[i + z] -= n[z] * k; N[i + z] = m[z]; } } }
+  return { ...b, c: add(c, mul(n, up0 - D * 0.85)) };
+}
+
 /* ------------------------------------------------------------------ a whole piece */
 const cache = new WeakMap();
 export function buildPiece(C, type, log) {
@@ -407,12 +448,14 @@ export function buildPiece(C, type, log) {
     let parts = it.parts.map((p, i) => ({ ...p, _i: i }));
     parts = plantOf(C, type, parts, get, Mesh) || parts;             /* leaves and stems drawn as a plant grows */
     parts = beddingOf(C, type, parts, get, Mesh) || parts;           /* duvets, sheets, pillows and throws as cloth */
-    for (const p of parts) {
+    const up = upholsterOf(C, type, parts);                          /* buttons and folds, moulded shells, rolled arms */
+    const make = (p) => {
       const F = finishOf(C, p.mat), seed = hash(type, p._i);
       if (p.t === 'box') box(get, p, F, seed); else if (p.t === 'ext') { if (!ext(get, p, F, seed) && log) log(type + ' part ' + p._i + ': outline filled with a small area error'); }
       else if (p.t === 'lathe') lathe(get, p, F, seed); else if (p.t === 'leg') leg(get, p, F, seed); else if (p.t === 'tube') tube(get, p, F, seed);
       else if (p.t === 'ball') ball(get, p, F, seed); else if (p.t === 'blob') blob(get, p, F, seed); else if (p.t === 'shell') shell(get, p, F, seed); else if (p.t === 'loft') loft(get, p, F, seed);
-    }
+    };
+    up.parts.forEach(make); for (const b of up.buttons) make(pressIn(out, b));
     if (it.fit) {
       const b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; for (const g of out) for (let i = 0; i < g.pos.length; i += 3) for (let k = 0; k < 3; k++) { b[k * 2] = Math.min(b[k * 2], g.pos[i + k]); b[k * 2 + 1] = Math.max(b[k * 2 + 1], g.pos[i + k]); }
       const kx = it.w / (b[1] - b[0]), ky = it.d / (b[3] - b[2]), kz = it.h / b[5], mx = (b[0] + b[1]) / 2, my = (b[2] + b[3]) / 2;

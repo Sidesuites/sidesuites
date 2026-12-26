@@ -45,7 +45,7 @@ vec3 kFilm( vec3 c ) {
   return clamp( c, 0.0, 1.0 );                              /* as the screen wants it (a 2.2 power) */
 }
 vec4 kDevelop( vec3 c, float a ) {
-  if ( uOut < 0.5 ) return vec4( c, a );
+  if ( uOut < 0.5 ) return vec4( clamp( c, vec3( 0.0 ), vec3( 24.0 ) ), a );      /* a picture for reflections: one wild point would be smeared into a blot */
   c = kFilm( c * uExp * uWB );
   if ( uOut > 1.5 ) return vec4( pow( c, vec3( 2.2 ) ), a );
   return vec4( c + ( kNoise( gl_FragCoord.xy ) - 0.5 ) / 255.0, a );

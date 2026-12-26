@@ -9,7 +9,9 @@ from PIL import Image
 import pyoidn as o
 
 src, out, look = sys.argv[1:4]
-A = json.load(open(src + '/scene.json'))['atlas']; W, H = A['W'], A['H']
+A = json.load(open(src + '/scene.json'))['atlas']; W, H = A['W'], A['H']; BL = 8; mh, mw = H // BL, W // BL
+whose = np.full((mh, mw), -1)            # the piece of wall, floor or ceiling that each block belongs to
+for i, (x, y, w, h) in enumerate(A['rects']): whose[y // BL:(y + h) // BL, x // BL:(x + w) // BL] = i
 rd = lambda n: np.fromfile(f'{src}/{n}.f32', np.float32).reshape(H, W, 3)
 mask = np.fromfile(src + '/lm_mask.u8', np.uint8).reshape(H, W)
 good = mask == 2
@@ -48,14 +50,15 @@ def clean(img, directional=False):
     f.set_bool('directional', directional) if hasattr(f, 'set_bool') else f.set('directional', directional)
     f.commit(); f.execute(); return res
 
-os.makedirs(out, exist_ok=True); BL = 8; mh, mw = H // BL, W // BL; ceil = np.zeros((mh, mw, 3), np.uint8); size = {}
+os.makedirs(out, exist_ok=True); ceil = np.zeros((mh, mw, 3), np.uint8); size = {}
 def save(im, name, **k):
     Image.fromarray(im).save(f'{out}/{look}-{name}.webp', method=6, **k); size[name] = os.path.getsize(f'{out}/{look}-{name}.webp') // 1024
 for ch, name in enumerate(('day', 'elec')):
     e, ok = grow(rd('lm_' + name), good, 6)
     e = np.maximum(clean(flood(e, ok)), 0); e, ok = grow(e, good, 6); e = np.maximum(flood(e, ok), 0)
     top = e.max(-1).reshape(mh, BL, mw, BL).max((1, 3)); p = np.pad(top, 1, mode='edge')
-    top = np.max([p[a:a + mh, b:b + mw] for a in range(3) for b in range(3)], 0)
+    pw = np.pad(whose, 1, constant_values=-2)            # from the blocks round it too, but only those of the same piece
+    top = np.max([np.where(pw[a:a + mh, b:b + mw] == whose, p[a:a + mh, b:b + mw], 0) for a in range(3) for b in range(3)], 0)
     q = np.clip(np.ceil((np.log2(np.maximum(top, 1e-9)) + 14) / 20 * 255), 0, 255).astype(np.uint8); ceil[..., ch] = q
     # the ceiling as the page will see it: smoothed between its own texels
     y = np.clip((np.arange(H) + .5) / BL - .5, 0, mh - 1); x = np.clip((np.arange(W) + .5) / BL - .5, 0, mw - 1)

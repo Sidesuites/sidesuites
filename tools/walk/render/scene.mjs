@@ -7,11 +7,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { IN, loadShell, loadCatalog, layoutOf, hexLin, zoneAt } from './lib.mjs';
 import { buildPiece, refine, Mesh } from './mesher.mjs';
-import { finishOf } from './finish.mjs';
+import { finishOf, TINT } from './finish.mjs';
 import { SHELL_ALBEDO, DENSITY, SOLAR } from './look.mjs';
 
-/* ------------------------------------------------------------------ the shell's lightmap: every flat piece of it, repacked */
-export function packAtlas(shell, W = 2048, PAD = 3) {
+/* ------------------------------------------------------------------ the shell's lightmap: every flat piece of it, repacked.
+   Each piece has blocks of 8 texels to itself, a clear margin of 8 round it: maps.py keeps a brightness ceiling per block,
+   and a dark piece must not share one with a bright neighbour */
+export function packAtlas(shell, W = 2048, PAD = 8) {
   const aw = shell.man.atlas[0], ah = shell.man.atlas[1], charts = [];
   for (const b of shell.batches) {
     if (b.mode !== 'lm') continue;
@@ -30,7 +32,7 @@ export function packAtlas(shell, W = 2048, PAD = 3) {
     for (const c of flat) { const a = Math.abs(c.n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], k = dot(a, c.n), v = sub(a, c.n.map((x) => x * k)), l = Math.hypot(...v); c.v = v.map((x) => x / l); c.u = cross(c.v, c.n); c.L = new Map(); c.box = [1e9, 1e9, -1e9, -1e9]; for (const i of c.vs) { const p = P(i), q = [dot(p, c.u) / want, dot(p, c.v) / want]; c.L.set(i, q); c.box[0] = Math.min(c.box[0], q[0]); c.box[1] = Math.min(c.box[1], q[1]); c.box[2] = Math.max(c.box[2], q[0]); c.box[3] = Math.max(c.box[3], q[1]); } }
     const J = union(flat.length); for (let i = 0; i < flat.length; i++) for (let j = 0; j < i; j++) { const p = flat[i], q = flat[j]; if (dot(p.n, q.n) > 0.9995 && Math.abs(p.d - q.d) < 0.02 && p.box[0] < q.box[2] + 1 && q.box[0] < p.box[2] + 1 && p.box[1] < q.box[3] + 1 && q.box[1] < p.box[3] + 1) J.join(i, j); }
     const G = new Map(); flat.forEach((c, i) => { const r = J.find(i); if (!G.has(r)) G.set(r, new Map()); for (const [v, q] of c.L) G.get(r).set(v, q); });
-    const add = (L) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [u, v] of L.values()) { x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); } charts.push({ b, L, x0, y0, w: Math.ceil(x1 - x0) + 1 + 2 * PAD, h: Math.ceil(y1 - y0) + 1 + 2 * PAD }); };
+    const add = (L) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [u, v] of L.values()) { x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); } charts.push({ b, L, x0, y0, w: Math.ceil((x1 - x0 + 1 + 2 * PAD) / 8) * 8, h: Math.ceil((y1 - y0 + 1 + 2 * PAD) / 8) * 8 }); };
     for (const L of G.values()) add(L);
     /* the curved ones keep the way they were unrolled, at the scale we want */
     if (bent.length) {
@@ -43,13 +45,13 @@ export function packAtlas(shell, W = 2048, PAD = 3) {
   charts.sort((a, b) => b.h - a.h || b.w - a.w);
   const sky = new Int32Array(W); let H = 0;
   for (const c of charts) {
-    let bx = 0, by = 1e9; for (let x = 0; x + c.w <= W; x += 2) { let m = 0; for (let k = x; k < x + c.w; k++) { if (sky[k] > m) m = sky[k]; if (m >= by) break; } if (m < by) { by = m; bx = x; } }
+    let bx = 0, by = 1e9; for (let x = 0; x + c.w <= W; x += 8) { let m = 0; for (let k = x; k < x + c.w; k++) { if (sky[k] > m) m = sky[k]; if (m >= by) break; } if (m < by) { by = m; bx = x; } }
     c.x = bx; c.y = by; for (let k = bx; k < bx + c.w; k++) sky[k] = by + c.h; H = Math.max(H, by + c.h);
   }
   H = Math.ceil(H / 8) * 8;
   for (const b of shell.batches) if (b.mode === 'lm') b.lm = new Float32Array(b.nv * 2);
   for (const c of charts) for (const [i, q] of c.L) { let u = q[0] - c.x0 + PAD + 0.5, v = q[1] - c.y0 + PAD + 0.5; if (c.rot) [u, v] = [v, u]; c.b.lm[i * 2] = c.x + u; c.b.lm[i * 2 + 1] = c.y + v; }
-  return { W, H, charts: charts.length };
+  return { W, H, charts: charts.length, rects: charts.map((c) => [c.x, c.y, c.w, c.h]) };
 }
 
 /* a shell batch cut finer, so light carried by its points can change across it */
@@ -86,7 +88,16 @@ export function mend(shell) {
     const C = [], at = (i) => [0, 1, 2].map((k) => b.pos[i * 3 + k]); for (let i = 0; i < b.nv; i++) { const p = at(i); let c = C.find((c) => Math.hypot(...p.map((v, k) => v - c.p[k])) < 8 * IN); if (!c) C.push(c = { p, v: [], lo: [...p], hi: [...p] }); c.v.push(i); p.forEach((v, k) => { c.lo[k] = Math.min(c.lo[k], v); c.hi[k] = Math.max(c.hi[k], v); }); }
     for (const c of C) { const m = c.lo.map((v, k) => (v + c.hi[k]) / 2); let out = 0; for (const i of c.v) out += at(i).reduce((s, v, k) => s + (v - m[k]) * b.nrm[i * 3 + k], 0); if (out > 0) continue; const S = new Set(c.v); for (const i of c.v) for (let k = 0; k < 3; k++) b.nrm[i * 3 + k] *= -1; for (let t = 0; t < b.ni; t += 3) if (S.has(b.idx[t])) [b.idx[t + 1], b.idx[t + 2]] = [b.idx[t + 2], b.idx[t + 1]]; }
   }
-  shell.batches.push(quad('walnut', 'kit', [[0.4, 64.45, 0.75], [0.4, 65.05, 0.75], [0.4, 65.05, 34.3], [0.4, 64.45, 34.3]], [1, 0, 0]), quad('walnut', 'kit', [[0.4, 64.45, 34.3], [0.4, 65.05, 34.3], [0.4, 65.05, 82.9], [0.4, 64.45, 82.9]], [1, 0, 0]));
+  /* the wall under each window is a panel of its own in the model, lit another way and with seams that daylight finds; it, and a
+     slot left open beside the entry window, become part of the wall */
+  const far = shell.man.L - 0.35, under = (b) => b.mode === 'vtx' && b.mat === 'walnut' && b.ni === 6 && [0, 1, 2, 3].every((i) => { const x = b.pos[i * 3] / IN; return x < 0.5 || Math.abs(x - far) < 0.1; }) && b.nv <= 6;
+  shell.batches = shell.batches.filter((b) => !under(b));
+  for (const [x, s, rects] of [[0.35, 1, [[4.5, 65, 0.8, 34.3], [64.5, 65, 34.3, 82.8]]], [far, -1, [[38, 98, 0.75, 34.3]]]]) {
+    const wall = shell.batches.find((b) => b.mode === 'lm' && b.mat === 'walnut' && Array.from({ length: b.nv }, (_, i) => b.pos[i * 3] / IN).some((v) => Math.abs(v - x) < 0.02)), add = { pos: [], nrm: [], uv: [], uv2: [], idx: [] };
+    rects.forEach(([y0, y1, z0, z1], r) => { [[y0, z0], [y1, z0], [y1, z1], [y0, z1]].forEach(([y, z]) => { add.pos.push(x * IN, z * IN, -y * IN); add.nrm.push(s, 0, 0); add.uv.push(s * y, z); add.uv2.push(0, 0); }); const k = wall.nv + r * 4; add.idx.push(...(s > 0 ? [k, k + 1, k + 2, k, k + 2, k + 3] : [k, k + 2, k + 1, k, k + 3, k + 2])); });
+    for (const n of ['pos', 'nrm', 'uv', 'uv2', 'idx']) if (wall[n]) { const T = wall[n].constructor, was = Array.from(wall[n]).slice(0, n === 'idx' ? wall.ni : wall.nv * (n === 'pos' || n === 'nrm' ? 3 : 2)); wall[n] = T.from([...was, ...add[n]]); }
+    wall.nv += rects.length * 4; wall.ni += rects.length * 6;
+  }
   /* the stops the entry door closes against; they keep clear of the frame, whose far side is out in the daylight */
   const x = -6.72; for (const [y0, y1, z0, z1] of [[68.78, 103.22, 81.36, 81.96], [68.78, 68.84, 0.8, 81.34], [103.16, 103.22, 0.8, 81.34], [68.78, 103.22, 0.8, 1.33]]) shell.batches.push(quad('butter', 'kit', [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], [1, 0, 0]));
   /* its panes sit half way through the leaf: the sides of each opening are parted there, or daylight would run round them */
@@ -118,7 +129,7 @@ export function buildScene(unit, style, log = () => {}) {
   }
   for (const l of man.lights) lights.push({ type: l.wide ? 'ball' : 'disc', p: [l.pos[0] * IN, l.pos[2] * IN, -l.pos[1] * IN], n: [l.n[0], l.n[2], -l.n[1]], r: l.r * IN, lm: l.lm, c: l.color, ext: l.ext });
   /* ---- the furniture */
-  const ctx = loadCatalog(style), C = ctx.SSCatalog, L = layoutOf(unit, style, ctx);
+  const ctx = loadCatalog(style), C = ctx.SSCatalog, L = layoutOf(unit, style, ctx); for (const k in TINT) if (C.MATS[k]) C.MATS[k].color = TINT[k];
   let em = 0; const lamps = [], defs = {}, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   for (const it of L.items) {
     const def = C.ITEMS[it.type], a = (it.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), z0 = FF + (it.z || 0), zone = zoneAt(man, it.x, it.y).name;
@@ -137,7 +148,7 @@ export function buildScene(unit, style, log = () => {}) {
       const kind = md.kind === 'glass' || md.alpha < 1 && md.glassEdge ? 1 : g.glow || md.kind === 'glow' ? 3 : 0;
       const veil = lit && !kind && /shade|linen|silk|paper$/.test(g.mat), mt = addMat('f:' + g.mat + (veil ? ':shade' : ''), { alb: albedoOf(md), kind, trans: veil ? 0.42 : F.trans || 0, back: (veil ? (/^cabin_shade/.test(g.mat) ? 0.45 : 0.12) : F.back || 0) * IN, care: F.soft || F.organic ? 1 : 2 });      /* a shade glows with the light inside it */
       const mesh = { src: 'furn', item: it.id, type: it.type, mat: g.mat, matId: mt.id, zone, group: '', mode: 'vtx', nv, pos, nrm, uv, lm: null, idx: new Uint32Array(g.idx), two: g.two, pic, glow: g.glow };
-      defs[g.mat] = { c: md.color, r: md.rough, m: md.metal, e: md.env, k: md.kind, a: md.alpha, map: md.map, fin: md.cowhide ? 'fin_cowhide' : md.cane ? 'fin_cane' : undefined, tex: F.tex || undefined, tile: F.tile, n: F.nrm, sh: F.sheen || undefined, co: F.coat || undefined, tw: F.two || undefined };
+      defs[g.mat] = { c: md.color, r: md.rough, m: md.metal, e: md.env, k: md.kind, a: md.alpha, map: md.map, fin: md.cowhide ? 'fin_cowhide' : md.cane ? 'fin_cane' : undefined, tex: F.tex || undefined, tile: F.tile, n: F.nrm, tn: F.tone === 1 ? undefined : F.tone, sh: F.sheen || undefined, co: F.coat || undefined, tw: F.two || undefined };
       meshes.push(mesh); if (kind === 3) glows.push(mesh);
     }
     if (glows.length) {

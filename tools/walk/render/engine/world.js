@@ -39,7 +39,8 @@ export class World {
     for (let f = 0; f < 6; f++) { r.setRenderTarget(this.cubeRT, f); r.setClearColor(0, 1); r.clear(); } r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
     for (const z of man.zones) { this.zones[z.name].rt = this.pmrem.fromCubemap(this.cubeRT.texture); this.zones[z.name].u.tEnv.value = this.zones[z.name].rt.texture; }
     const s = man.sun.dir; this.shared.uSunD.value.copy(V(s[0], s[2], -s[1]).normalize());
-    this._doors(); this._shell(); this._sun(pics.leaves); this._still(); this.outside = garden(this, pics); this.ray = new Raycaster();
+    this._sun(pics.leaves); this._doors(); this._shell();      /* the sun first: which room it reaches decides how that room's surfaces are made */
+    this._still(); this.outside = garden(this, pics); this.ray = new Raycaster();
   }
 
   /* ---------------------------------------------------------------- rooms, doors, geometry */
@@ -127,7 +128,7 @@ export class World {
     const pic = furn ? this.tex[md.map] || this.tex[md.fin] : this.tex[X.map || md.map];
     if (pic) { d.MAP = 1; U.tMap = u(pic); const M = new Matrix3(); if (furn) { pic.updateMatrix(); M.copy(pic.matrix); } else { const t = X.map ? X.tile : Array.isArray(md.tile) ? md.tile : [md.tile || 1, md.tile || 1]; M.set(1 / t[0], 0, 0, 0, 1 / t[1], 0, 0, 0, 1); } U.uMapM = u(M); c.set(furn && (md.fin || md.map) ? (md.fin ? '#ffffff' : md.c || '#ffffff') : '#ffffff'); }
     const rel = X.tex || md.tex, R = rel && this.rel[rel];
-    if (R) { d.SURF = 1; const t = X.stile || md.tile || [12, 12], K = furn ? RELIEF[rel] || [1, 0.3, 0] : [X.n, X.tone, X.rv || 0]; U.tSurf = u(R); U.uSurf = u(new Vector4(1 / t[0], 1 / t[1], K[0] * (furn && md.n !== undefined ? md.n : 1), pic && furn ? K[1] * 0.6 : K[1])); U.uSurf2 = u(new Vector2(K[2], md.sh || 0)); if (md.sh) d.SHEEN = 1; }
+    if (R) { d.SURF = 1; const t = X.stile || md.tile || [12, 12], K = furn ? RELIEF[rel] || [1, 0.3, 0] : [X.n, X.tone, X.rv || 0]; U.tSurf = u(R); U.uSurf = u(new Vector4(1 / t[0], 1 / t[1], K[0] * (furn && md.n !== undefined ? md.n : 1), K[1] * (pic && furn ? 0.6 : 1) * (furn && md.tn !== undefined ? md.tn : 1))); U.uSurf2 = u(new Vector2(K[2], md.sh || 0)); if (md.sh) d.SHEEN = 1; }
     if (!ext && env > 0) { d.ENV = 1; U.tEnv = z.tEnv; U.uBoxMin = z.uBoxMin; U.uBoxMax = z.uBoxMax; U.uProbe = z.uProbe; U.uFx = z.uFx; if (mode === 'lm') for (const q of Object.values(this.zones)) if (q.def && Z.def) for (const [k, on] of [['A', q.def.box[1] === Z.def.box[0]], ['B', q.def.box[0] === Z.def.box[1]]]) if (on) { d['NEXT' + k] = 1; for (const n of ['tEnv', 'uBoxMin', 'uBoxMax', 'uProbe', 'uFx']) U[n + k] = q.u[n]; } if (rough < 0.8) { d.LAMPS = Z.name === 'liv' || Z.name === 'bed' ? 4 : 2; U.uLampP = z.uLampP; U.uLampC = z.uLampC; } }
     if (Z.name === this.sunZone) { d.SUN = 1; for (const k of ['tSun', 'tLeaf', 'uSunM', 'uSunD', 'uSunC', 'uSunK']) U[k] = s[k]; }
     if (X.mirror) { d.MIRROR = 1; U.tMirror = s.tMirror; U.uMir = s.uMir; }

@@ -158,13 +158,13 @@ def weave(N, nx, ny, seed, over=1, slub=.12, tone=.35, fuzz=.10, bend=1.6, two=0
     two: how far apart the two yarns' colours are"""
     r = np.random.default_rng(seed); y, x = np.mgrid[0:N, 0:N].astype(np.float32); X = (x + bend * noise(N, N, seed + 1, 1.5, 1, 1, 1, 14) + .4) * nx / N; Y = (y + bend * noise(N, N, seed + 2, 1.5, 1, 1, 1, 14) + .4) * ny / N; X %= nx; Y %= ny
     i = np.floor(X).astype(int) % nx; j = np.floor(Y).astype(int) % ny; fx = X - np.floor(X) - .5; fy = Y - np.floor(Y) - .5
-    sx = 1 + slub * noise(N, N, seed + 3, .9, .15, 9, 1, 200); sy = 1 + slub * noise(N, N, seed + 4, .9, 9, .15, 1, 200); px = np.sqrt(np.maximum(0, 1 - (fx * 2.02 / np.maximum(sx, .5)) ** 2)); py = np.sqrt(np.maximum(0, 1 - (fy * 2.02 / np.maximum(sy, .5)) ** 2))
+    sx = 1 + slub * noise(N, N, seed + 3, .9, .15, 9, 6, 200); sy = 1 + slub * noise(N, N, seed + 4, .9, 9, .15, 6, 200); px = np.sqrt(np.maximum(0, 1 - (fx * 2.02 / np.maximum(sx, .5)) ** 2)); py = np.sqrt(np.maximum(0, 1 - (fy * 2.02 / np.maximum(sy, .5)) ** 2))
     if over == 1: up = np.cos(np.pi * (Y - .5 + i)); un = np.cos(np.pi * (X - .5 + j))
     else: up = clip(1.6 * np.cos(np.pi * (Y - .5 + i) / over), -1, 1); un = -clip(1.6 * np.cos(np.pi * (X - .5 + j) / over), -1, 1) * -1
     a = px * (.56 + .44 * up); b = py * (.56 - .44 * (un if over == 1 else up)); h = np.maximum(a, b); top = a >= b; ti = r.standard_normal(nx)[i]; tj = r.standard_normal(ny)[j]; yarn = np.where(top, ti + two * 2.2, tj - two * 2.2)
-    f = noise(N, N, seed + 5, .3, 1, 1, 60, 256); h = clip(h * .82 + fuzz * .35 * f); t = tone * (.55 * (h - .55) * 1.6 + .20 * yarn + .20 * noise(N, N, seed + 6, 1.3, 1, 1, 1, 30)) + fuzz * .5 * f; return h, clip(t, -1, 1)
+    f = noise(N, N, seed + 5, .3, 1, 1, 60, 256); h = clip(h * .82 + fuzz * .35 * f); t = tone * (.55 * (h - .55) * 1.6 + .20 * yarn + .13 * noise(N, N, seed + 6, .8, 1, 1, 9, 48)) + fuzz * .5 * f; return h, clip(t, -1, 1)
 def linen(): save_relief(*weave(512, 96, 88, 201, 1, .26, .62, .16, 2.2), 'linen')
-def cotton(): h, t = weave(512, 170, 170, 211, 1, .1, .30, .10, 1.2); c = noise(512, 512, 218, 1.9, 1, 1, 2, 16); save_relief(clip(h * .22 + .39 + .13 * c), clip(t * .5 + .04 * c, -1, 1), 'cotton', 78)
+def cotton(): h, t = weave(512, 170, 170, 211, 1, .1, .30, .10, 1.2); c = noise(512, 512, 218, 1.9, 1, 1, 2, 16); save_relief(clip(h * .22 + .39 + .13 * c), clip(t * .5, -1, 1), 'cotton', 78)
 def cloth_weave(): save_relief(*weave(512, 64, 60, 221, 2, .16, .62, .16, 2.), 'weave')
 def tweed(): h, t = weave(512, 58, 54, 231, 2, .24, .66, .22, 2.6, .30); r = noise(512, 512, 239, .1, 1, 1, 60, 200); save_relief(h, clip(t + .55 * smooth(2.1, 3.1, r) - .45 * smooth(2.1, 3.1, -r), -1, 1), 'tweed')
 def loops(N, count, seed, rad, tube, lift=.5):
@@ -176,7 +176,7 @@ def loops(N, count, seed, rad, tube, lift=.5):
     return h, t
 def boucle(): h, t = loops(512, 5200, 241, (7, 14), 5.2); f = noise(512, 512, 242, .3, 1, 1, 70, 256); save_relief(clip(h * .92 + .03 * f), clip((h - .62) * 1.25 + t + .05 * f, -1, 1), 'boucle')
 def rug(): h, t = loops(512, 6200, 251, (3.2, 6.5), 4.4, .35); f = noise(512, 512, 252, .3, 1, 1, 70, 256); b = noise(512, 512, 253, 1.3, 1, 1, 2, 20); save_relief(clip(h * .9 + .05 * f), clip((h - .62) * 1.3 + t * 1.2 + .06 * f + .05 * b, -1, 1), 'rug')
-def velvet(): N = 512; f = noise(N, N, 261, .25, 1, 3., 60, 256); c = noise(N, N, 262, 1.1, 1, 1.5, 3, 30); save_relief(clip(.5 + .10 * f + .06 * c), clip(.15 * f + .15 * c, -1, 1), 'velvet', 78)
+def velvet(): N = 512; f = noise(N, N, 261, .25, 1, 3., 60, 256); c = noise(N, N, 262, .7, 1, 1.5, 9, 44); save_relief(clip(.5 + .10 * f + .05 * c), clip(.15 * f + .09 * c, -1, 1), 'velvet', 78)
 def fleece():
     N = 512; dx = noise(N, N, 271, 1.5, 1, 1, 3, 20) * 26; dy = noise(N, N, 272, 1.5, 1, 1, 3, 20) * 26; a = warp(noise(N, N, 273, .5, 1., 7., 14, 150), dx, dy); b = noise(N, N, 274, 1.3, 1, 1, 8, 30); save_relief(clip(.5 + .15 * a + .14 * b), clip(.22 * a + .24 * b, -1, 1), 'fleece', 80)
 def leather():
@@ -184,8 +184,8 @@ def leather():
     N = 512; r = np.random.default_rng(281); n = 2100; P = r.uniform(0, N, (n, 2)); g = 16; best = np.full((N, N), 1e9, np.float32); sec = best.copy(); who = np.zeros((N, N), int); m = 26; gy, gx = np.mgrid[-m:m + 1, -m:m + 1].astype(np.float32); s = r.uniform(.8, 1.25, n)
     for k in range(n):
         ix, iy = int(P[k, 0]), int(P[k, 1]); d = np.hypot(gx - (P[k, 0] - ix), gy - (P[k, 1] - iy)) * s[k]; q = np.ix_((iy + np.arange(-m, m + 1)) % N, (ix + np.arange(-m, m + 1)) % N); a, b = best[q], sec[q]; c = d < a; sec[q] = np.where(c, a, np.minimum(b, d)); best[q] = np.where(c, d, a); w = who[q]; who[q] = np.where(c, k, w)
-    e = sec - best; dome = smooth(0, 5.2, e); big = noise(N, N, 282, 1.6, 1, 1, 2, 12); fine = noise(N, N, 283, .5, 1, 1, 60, 220); lv = r.standard_normal(n)[who]
-    save_relief(clip(.26 + .55 * dome + .05 * lv + .05 * big + .03 * fine), clip(-.36 * (1 - dome) + .05 * lv + .20 * big + .10, -1, 1), 'leather', 80)
+    e = sec - best; dome = smooth(0, 5.2, e); big = noise(N, N, 282, .9, 1, 1, 7, 26); fine = noise(N, N, 283, .5, 1, 1, 60, 220); lv = r.standard_normal(n)[who]
+    save_relief(clip(.26 + .55 * dome + .05 * lv + .05 * big + .03 * fine), clip(-.36 * (1 - dome) + .05 * lv + .06 * big + .10, -1, 1), 'leather', 80)
 def hide(): N = 512; dx = noise(N, N, 291, 1.7, 1, 1, 1, 8) * 14; a = warp(noise(N, N, 292, .3, 1., 11., 30, 256), dx, dx * 0); b = warp(noise(N, N, 293, .9, 1., 5., 6, 60), dx, dx * 0); save_relief(clip(.5 + .16 * a + .07 * b), clip(.22 * a + .18 * b, -1, 1), 'hide', 78)
 
 # ------------------------------------------------------------------------------------------------ plants
