@@ -34,7 +34,7 @@ let live=root.classList.contains('live');
 
 const slot=$('#heroHouse'), slotHouse=$('.house',slot), slotImg=$('img',slotHouse), skyShade=$('.sky-shade',slot);
 const run=$('.yard-run'), yard=$('.yard'), world=$('.world'), soft=$('.shade-soft'), tight=$('.shade-tight');
-const acts=$('#heroActs'), hold=$('#heroHold'), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front'), flyTag=$('.fly .render-tag'), navBar=document.getElementById('nav');
+const acts=$('#heroActs'), note=$('.hero-es'), hold=$('#heroHold'), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front'), flyTag=$('.fly .render-tag'), navBar=document.getElementById('nav');
 
 /* ---------------------------------------------------------------- flight */
 // where the house stands in the yard's picture, as shares of the picture (tools: the cut-out is 1160 x 880 of 2000 x 1116)
@@ -107,7 +107,7 @@ function draw(s){
   if(at!==frontAt){ frontAt=at; flyFront.style.translate=flyTag.style.translate=at ? '0 '+at.toFixed(1)+'px' : ''; }
   // on a wide window the two actions stand beside the house, which grows on its way: after the first turn of the wheel they bow out.
   // On a phone nothing lies over them but a house in passing. (The small button under the house goes with the house)
-  const o=G.wide ? 1-smooth(seg(s,G.vh*.12,G.vh*.28)) : 1; dim(acts,o); dim(hold,G.wide ? o : 1-smooth(seg(g,0,.12)));
+  const o=G.wide ? 1-smooth(seg(s,G.vh*.12,G.vh*.28)) : 1; dim(acts,o); dim(note,o); dim(hold,G.wide ? o : 1-smooth(seg(g,0,.12)));
   skyShade.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+s+far).toFixed(1)+'px,0)';
   // (on a phone the sky's shadow is gone before it could fall on the words)
   skyShade.style.setProperty('--o',G.wide ? 1 : (1-smooth(seg(g,0,.12))).toFixed(3));
@@ -164,7 +164,7 @@ function takeOver(){
 }
 function release(){
   on=home=false; cancelAnimationFrame(raf); raf=0; last=0; grounded(false); scene.classList.remove('on','home'); setBeat('');
-  frontAt=0; [soft,tight,skyShade,acts,hold,flyTag].forEach(el=>el.removeAttribute('style'));
+  frontAt=0; [soft,tight,skyShade,acts,note,hold,flyTag].forEach(el=>el.removeAttribute('style'));
 }
 function setLive(b){
   b=b && canLive && !calm.matches && !shortQ.matches;
@@ -258,14 +258,15 @@ function toYard(){
   else if(!designing && left && left.w===innerWidth) by=r.top-left.y;
   else if(shortQ.matches && !(designing && besideQ.matches)){ const c=designing ? $('.paint-card').getBoundingClientRect() : acting, strip=Math.min(90,vh*.25); by=c.top<bar+strip || c.bottom>vh ? Math.min(c.bottom-vh+(designing ? 12 : 56),c.top-bar-strip) : 0; }
   else{ by=r.top-(wideQ.matches ? bar : bar-28); if(!designing && acting.bottom-by>vh+20) by=acting.bottom-vh+16; if(Math.abs(by)<12) by=0; }
-  if(by) scrollBy({top:by,behavior:calm.matches ? 'instant' : 'smooth'});
+  if(by) scrollBy({top:by,behavior:calm.matches || besideQ.matches ? 'instant' : 'smooth'});
 }
 let flip=-1e6; run.addEventListener('click',e=>{ if(e.detail && performance.now()-flip<450){ e.preventDefault(); e.stopPropagation(); } },true);   // (the second half of a double click would land on what has just come up there)
 function design(b){                                 // from the button, and back
   if(b && noPaint) return;                           // (the page itself sends that button to the 3D tool)
   flip=performance.now();
   if(b) left={w:innerWidth,y:run.getBoundingClientRect().top};
-  view(b); toYard(); (b ? backBtn : colorBtn).focus({preventScroll:true});
+  const turn=()=>{ view(b); toYard(); (b ? backBtn : colorBtn).focus({preventScroll:true}); };
+  if(besideQ.matches && !calm.matches) dissolve(turn); else turn();      // (there the page itself changes its height: a glide would pass over what stands below)
   if(!b && location.hash==='#design'){ history.replaceState(history.state,'',location.pathname+location.search); was=''; }   // (or a reload would open it again)
 }
 colorBtn.addEventListener('click',()=>design(true));
@@ -440,10 +441,14 @@ document.addEventListener('click',e=>{
     return;
   }
   e.preventDefault();
-  const jump=()=>{ root.classList.add('jump'); there(); settle(); requestAnimationFrame(()=>root.classList.remove('jump')); };
+  dissolve(()=>{ there(); settle(); });
+});
+// to another place at once, softly: the page dissolves from the one into the other
+function dissolve(f){
+  const jump=()=>{ root.classList.add('jump'); f(); requestAnimationFrame(()=>root.classList.remove('jump')); };
   if(document.startViewTransition){ document.startViewTransition(jump).ready.catch(()=>{}); return; }          // (skipped by the browser: the jump is made all the same)
   const main=$('#main'); main.classList.add('is-cut'); setTimeout(()=>{ jump(); requestAnimationFrame(()=>main.classList.remove('is-cut')); },150);
-});
+}
 
 /* ---------------------------------------------------------------- once: the fifteen-week ruler, the closing sun */
 $$('[data-once]').forEach(el=>{

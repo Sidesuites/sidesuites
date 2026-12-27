@@ -312,9 +312,10 @@ html.jump{scroll-behavior:auto!important}
 .live .paint{transition:visibility 0s .26s}
 .live .scene[data-view="design"] .paint{transition-delay:0s}
 .live .yard-copy>*{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .26s var(--ease-apple),transform .26s var(--ease-apple),filter .26s var(--ease-apple),visibility 0s .26s}
-.live .scene[data-beat="1"]:not([data-view]) .yard-copy>*{opacity:1;transform:none;filter:none;transition:opacity .6s var(--ease-enter),transform .8s var(--ease-enter),filter .6s var(--ease-enter),visibility 0s;transition-delay:calc(var(--i,0)*70ms),calc(var(--i,0)*70ms),calc(var(--i,0)*70ms),0s}
+.live .scene[data-beat="1"]:not([data-view]) .yard-copy>*{opacity:1;transform:none;filter:none;transition:opacity .6s var(--ease-enter),transform .8s var(--ease-enter),filter .6s var(--ease-enter),visibility 0s;transition-delay:calc(var(--i,0)*70ms + 70ms),calc(var(--i,0)*70ms + 70ms),calc(var(--i,0)*70ms + 70ms),0s}
 .live .paint-card{opacity:0;transform:translateY(18px);transition:opacity .24s var(--ease-apple),transform .26s var(--ease-apple)}
 .live .scene[data-beat="1"][data-view="design"] .paint-card{opacity:1;transform:none;transition:opacity .5s var(--ease-enter) .1s,transform .75s var(--ease-enter) .1s}
+.live .scene[data-view="design"] .yard-copy>*{transition-duration:.13s,.26s,.13s,0s}.live .scene:not([data-view]) .paint-card{transition-duration:.11s,.26s}   /* (the one that leaves is gone before the other can be read) */
 /* on a phone the house scrolls with the hero, and sets down on the lawn as soon as its place there is in view */
 @media not all and (min-aspect-ratio:5/4) and (min-width:600px){
   /* a control reached by keyboard stops below the picture that stays put under the bar, not behind it */
@@ -878,8 +879,8 @@ html:not(.js) .shots-nav,html:not(.js) #formHint{display:none}
 @media (max-width:639.98px){
   .js .nav-actions{display:grid;justify-items:end}
   .js .nav-actions>*{grid-area:1/1}
-  .js .nav-cta,.js .lang-bar{transition:opacity .25s var(--ease-apple),visibility 0s linear 0s,background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
-  .js .nav:not(.past-hero) .nav-cta,.js .nav.past-hero .lang-bar{opacity:0;visibility:hidden;transition-delay:0s,.25s,0s,0s}
+  .js .nav-cta,.js .lang-bar{transition:opacity .22s var(--ease-apple) .11s,visibility 0s linear .11s,background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}   /* (they share a place: the one is gone before the other comes) */
+  .js .nav:not(.past-hero) .nav-cta,.js .nav.past-hero .lang-bar{opacity:0;visibility:hidden;transition:opacity .11s linear,visibility 0s linear .11s}
   .js .nav:not(.past-hero) .menu .lang{display:none}   /* (the bar's own is there) */
 }
 @media (min-width:640px) and (max-width:899.98px){.js .menu .lang{display:none}}
@@ -898,7 +899,7 @@ main{transition:opacity .3s var(--ease-apple)}
   .sw i{transition:none}
   .sw:hover i{transform:none}
   .faq-ic{transition:none}
-  .js .nav-cta,.js .lang-bar{transition:none}
+  .js .nav .nav-cta,.js .nav .lang-bar{transition:none!important}
 }
 @media (forced-colors:active){
   .sw input:focus-visible+i{outline:3px solid CanvasText;outline-offset:8px}
@@ -1468,7 +1469,7 @@ const I18N = { en:{}, es:{
   shots_h2:'Echa un vistazo.', shots_all:'Diseña la tuya',
   cta_color:'Elige tus colores', paint_back:'Volver al patio', yard_h2:'Va detrás de la casa que ya tienes.',
   yard_fact:'En la imagen: The&nbsp;Marcos, una&nbsp;habitación, $99,999 más&nbsp;instalación.',
-  yard_p:'Mira si es probable que aprueben una ADU en tu lote de Miami-Dade o Broward. Es gratis. Decide tu ciudad o condado.',
+  yard_p:'Mira si es probable que aprueben una ADU en tu lote de Miami-Dade o Broward. Es gratis. Tu ciudad o condado decide.',
   home_h2:'Casas modernas, terminadas y asequibles.',
   stmt_p:'Una casa terminada, de estilo moderno de mediados de siglo, para tu patio. La cocina completa, el baño y los electrodomésticos vienen incluidos; tú traes los muebles.',
   walk_h2:'Recórrela.', walk_lead:'Dos distribuciones, los mismos acabados. Elige una y entra: arrastra para mirar, toca el piso para caminar, abre las puertas. La cocina y el baño vienen completos.',
