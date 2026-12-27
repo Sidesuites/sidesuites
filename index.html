@@ -199,8 +199,8 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 /* the words change by themselves, so there is a way to stop them: small, under the house, in the empty corner of its picture */
 .hero-hold{position:absolute;left:50%;bottom:-4px;width:44px;height:44px;margin-left:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
 .hero-hold[hidden]{display:none}
-.hero-hold i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(245,245,247,.16);transition:background-color .15s var(--ease-apple)}
-@media (hover:hover){.hero-hold:hover i{background:rgba(245,245,247,.28)}}
+.hero-hold i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#272728;transition:background-color .15s var(--ease-apple)}   /* (solid: on a phone held sideways it lies partly on the house, and its sign must read on a white wall too) */
+@media (hover:hover){.hero-hold:hover i{background:#454545}}
 .hero-hold svg{grid-area:1/1;width:10px;height:10px;fill:currentColor}
 .hero-hold .go,.hero-hold.is-held .stop{visibility:hidden}
 .hero-hold.is-held .go{visibility:visible}
