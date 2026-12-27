@@ -398,7 +398,7 @@ const title=$('#heroTitle'), line=$('.sl'), words=$$('.sl-w>span');
 const COATS=[BASE,'green-terracotta-white-terracotta','blue-mustard-blue-white','red-white-white-white'];   // sets no picture elsewhere on the site wears
 const STAY=3400;                                    // from one change to the next
 let wi=0, wTimer=0, shown=true;
-const may=()=>!calm.matches && !held && !hold.hidden && shown && !document.hidden;   // (never without the button that stops it)
+const may=()=>!calm.matches && !held && !hold.hidden && shown && !document.hidden;   // (never without the control that stops it: out of sight, for the Tab key and a screen reader)
 function arm(ms){ clearTimeout(wTimer); wTimer=may() ? setTimeout(turn,ms||STAY) : 0; }
 // the next word waits for its colours, so that the two change as one (a painter that does not answer is not waited for long)
 function turn(){

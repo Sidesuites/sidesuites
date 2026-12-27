@@ -132,7 +132,7 @@
     yr: function (v) { return usd(v) + ' a year'; }, pm: function (v) { return usd(v) + ' a month'; }
   };
   var MAIN = [
-    ['cost', 'Total cost, all in', 120000, 170000, 1000, 'usd'],
+    ['cost', 'Total cost, all in', 100000, 170000, 1000, 'usd'],
     ['cash', 'Cash from your pocket', 0, 60000, 500, 'usd'],
     ['rent', 'Monthly rent', 900, 3000, 5, 'usd'],
     ['rate', 'Loan rate', 5, 13, 0.125, 'pct']

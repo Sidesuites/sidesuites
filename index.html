@@ -131,9 +131,8 @@ if(location.hash.length>1 || n && (n.type==='reload' || n.type==='back_forward')
 :root{
   --tag-bg:var(--paper-2); --tag-ink:var(--ink);
   --bar:calc(var(--nav-h) + env(safe-area-inset-top,0px));   /* the top bar, with a notch's inset */
-  --stage:var(--paper);                                       /* the opening's ground: plain white (the owner's choice), and plain black on a device set to dark */
+  --stage:#FFFFFF;                                            /* the opening's ground: plain white, on a device set to dark as well (the owner's choice) */
 }
-@media (prefers-color-scheme:dark){:root{--stage:#000}}
 p{margin:0}
 h2{font-size:var(--t-h2);margin:0}
 h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
@@ -177,14 +176,16 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .house canvas.coat-in{animation:coat-in 1.1s cubic-bezier(.4,0,.3,1) both}
 @keyframes coat-in{from{opacity:0}}
 
-/* the hero: plain white, two words, the house on its soft shadow, and one action for each visitor. On a device set to dark, where
-   the page below is dark too, the same on plain black: 19.29, 13.04 and 8.16:1 */
+/* the hero: plain white, two words, the house on its soft shadow, and one action for each visitor. It is the same on a device set
+   to dark, where the page below is dark: there it takes back the light page's ink (14.97, 8.28 and 5.31:1), buttons and focus ring */
 .hero{grid-row:1;position:relative;min-height:calc(var(--v) - var(--peek));background:var(--stage);color:var(--ink);
   box-shadow:0 2px 0 var(--stage)}   /* a little under the backyard too: where the two meet on part of a screen pixel, the page's own ground would show as a hairline */
 @media (prefers-color-scheme:dark){
-  .hero{--ink:#F5F5F7;--text-2:#C9CCD1;--muted:#A1A1A6;--focus:var(--yellow)}
-  .hero .btn-dark{--bg:#F5F5F7;--fg:var(--dark);--bg-h:#FFFFFF;--bg-a:#D8DBE0}
+  .hero{--ink:#14283E;--text-2:#3D5066;--muted:#5D6D7E;--navy:#13283F;--focus:#14283E;color-scheme:light}
+  .hero .btn-primary{--bd:rgba(20,40,62,.14)}
+  .hero .btn-dark{--bg:var(--navy);--fg:#FFFFFF;--bg-h:#1D3958;--bg-a:#25456A}
 }
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){.hero{--text-2:#24384E;--muted:#3D5066}}
 .hero-in{position:relative;display:flex;flex-direction:column;align-items:center;min-height:inherit;padding:calc(var(--bar) + var(--top)) var(--gut-r) clamp(18px,calc(var(--v)*.03),30px) var(--gut-l);text-align:center}
 .slogan{margin:0;font-size:var(--fs);line-height:.94;letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
 /* "Side" and its four words. "home" is in the line, the others lie over it; the line glides to stay in the middle as they change */
@@ -204,13 +205,13 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
    way. (Left to scroll and set back by the script, a shadow trembles at every turn of the wheel. The lawn's: .shade-hold) */
 .shade-pin{display:none;position:sticky;top:0;height:0;pointer-events:none}
 .shade-pin i{position:absolute;display:block}
-@media (prefers-color-scheme:dark){.hero-shade{display:none}}   /* (on black there is none to see) */
-/* the words change by themselves, so there is a way to stop them: small, under the house, in the empty corner of its picture */
-.hero-hold{position:absolute;left:50%;bottom:-4px;width:44px;height:44px;margin-left:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+/* the words change by themselves, so there is a way to stop them. The owner wants no button in sight: it is there for a screen reader
+   and for the Tab key, and is drawn, small, under the house, only while the keyboard stands on it. (Reduce Motion stops the words) */
+.hero-hold{position:absolute;left:50%;bottom:-4px;width:44px;height:44px;margin-left:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;-webkit-clip-path:inset(50%);clip-path:inset(50%)}
+.hero-hold:focus-visible{-webkit-clip-path:none;clip-path:none}
 .hero-hold[hidden]{display:none}
 .hero-hold i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--hold);transition:background-color .15s var(--ease-apple)}   /* (solid: on a phone held sideways it lies partly on the house, and its sign must read on every wall) */
 .hero-hold{--hold:#E8EBEE;--hold-h:#D5D9DE}
-@media (prefers-color-scheme:dark){.hero-hold{--hold:#272728;--hold-h:#454545}}
 @media (hover:hover){.hero-hold:hover i{background:var(--hold-h)}}
 .hero-hold svg{grid-area:1/1;width:10px;height:10px;fill:currentColor}
 .hero-hold .go,.hero-hold.is-held .stop{visibility:hidden}
@@ -1313,7 +1314,7 @@ main{transition:opacity .3s var(--ease-apple)}
       <h2 id="faqTitle" class="reveal" data-i18n="faq_h">Common questions</h2>
       <div class="faq-list">
         <details class="faq-item"><summary><span data-i18n="q1">How much does a Sidesuites ADU cost?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a1"><strong>$89,999 for The Cesar and $99,999 for The Marcos</strong>, finished, appliances included. Installation is billed separately: it varies by location, is estimated around <strong>$30,000</strong>, and is quoted for your lot. <a href="/adu-cost/">Full breakdown here</a>.</p></div></details>
-        <details class="faq-item"><summary><span data-i18n="q2">What’s billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until the quote for your lot says otherwise. All in, with permits and impact fees, the estimated total is $120,000–$150,000 and varies by location.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q2">What’s billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until the quote for your lot says otherwise.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>About 15 weeks</strong> from order to installed. This is an estimate, not a guaranteed date. Permitting and sitework on your lot can change it.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q4">Where do you build?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a4">Miami-Dade and Broward counties today: Check My Lot covers every address in both. Orlando is next, then Jacksonville and Tampa.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. You borrow against your home’s value after the Sidesuites ADU is built, up to $750,000, and you keep your first mortgage. The estimated total, all in, is <strong>$120,000–$150,000</strong> and varies by location. It covers the Sidesuites ADU with its grill station, awning, steps and slab, plus installation, architectural fees, planning and permitting, impact fees and GC fees. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
@@ -1538,7 +1539,7 @@ const I18N = { en:{}, es:{
   off_label:'Tu oficial de préstamos', off_role:'Oficial de préstamos hipotecarios, RenoFi', off_cta:'Conoce a Jon', alt_jon:'Jon Hawes, oficial de préstamos de RenoFi',
   faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas (en&nbsp;inglés)',
   q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$89,999 por The Cesar y $99,999 por The Marcos</strong>, terminadas, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí (en&nbsp;inglés)</a>.',
-  q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu lote diga otra cosa. Todo incluido, con permisos y tarifas de impacto, el total estimado es de $120,000–$150,000 y varía según la ubicación.',
+  q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu lote diga otra cosa.',
   q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>Unas 15 semanas</strong> del pedido a la instalación. Es un estimado, no una fecha garantizada. Los permisos y la obra en tu lote pueden cambiarlo.',
   q4:'¿Dónde construyen?', a4:'Hoy en los condados de Miami-Dade y Broward: Check My Lot cubre todas las direcciones de ambos. Orlando sigue, luego Jacksonville y Tampa.',
   q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. Tu préstamo se basa en el valor de tu casa después de construir la ADU Sidesuites, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido, es de <strong>$120,000–$150,000</strong> y varía según la ubicación. Cubre la ADU Sidesuites con su estación de parrilla, toldo, escalones y losa, más la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general. <a href="#lending">Mira cuánto puedes pedir prestado</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí (en&nbsp;inglés)</a>.',
