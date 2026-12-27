@@ -59,7 +59,11 @@ one-bedroom's futon folded down) and each style in `walkthrough/styles/index.jso
    and writes it as four pictures.
 4. `pack.mjs` thins the furniture where neither its shape nor its light needs the points, cuts flat faces along the edges
    of the shadows on them, and packs it. `--shell` packs the walls, once per unit, and closes their seams. A change here
-   needs no new light: `node pack.mjs <work folder>/<unit>-<look> ../../../walkthrough/<unit>/baked <look>`.
+   needs no new light: `node pack.mjs <work folder>/<unit>-<look> ../../../walkthrough/<unit>/baked <look>`, then step 5.
+5. `uncover.py` gives light back to what the open doors cover. The light is worked out with the inside doors open, so the
+   wall behind the sliding bath door (and, in the one-bedroom, the floor under the open bedroom door) comes out black, and
+   closing the door would show it. It takes the light from the front of the door. Run on a finished look it changes nothing:
+   `python uncover.py ../../../walkthrough <unit>:<look>`.
 
 ## The files the page loads
 
@@ -86,6 +90,7 @@ together. Light is in thousands of lux. At a point it is three square roots and 
 - The settings of the picture (exposure, contrast, colour) are in `LOOK` at the top of `world.js`.
 - The brightness follows the view, as a camera's does: half by the light in the rooms ahead, half by how bright the view
   itself is. Windows and lamps do not count. `LOOK.mid` is how bright a view should come out, `LOOK.meter` how firmly.
+  `LOOK.porch` is how far the open entry door goes along with the garden's brightness, so that it keeps its yellow.
   `LOOK.max` is as far as it opens by day, `LOOK.maxNight` at night, when every lamp may be off and only the moon is left.
 - While anything moves, a frame goes straight to the screen. At rest, sixteen frames, each shifted by part of a pixel,
   are added up for clean edges and soft reflections.

@@ -22,3 +22,4 @@ for j in "${jobs[@]}"; do
   echo "$j done in $((SECONDS - t0)) s"; [[ " $units " == *" $unit "* ]] || units="$units $unit"
 done
 for u in $units; do node pack.mjs --shell "$u" "../../../walkthrough/$u/baked"; done
+"$py" uncover.py ../../../walkthrough "${jobs[@]}"        # the wall and the floor that the open doors cover

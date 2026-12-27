@@ -173,6 +173,7 @@ button:active{background:var(--fill-a);transform:scale(.97);transition-duration:
 
 /* ---------- help, tooltips, the toast ---------- */
 #help{left:var(--gap);bottom:calc(var(--gap) + 64px);padding:14px 16px;max-width:340px;font-size:14px;color:var(--text-2);animation:rise .5s var(--enter) both .9s}
+#help[data-keep="1"]{animation-duration:.3s;animation-delay:0s}      /* opened with the ? button: at once */
 #help h2{margin:0 0 9px;font:600 13px/1.2 var(--font);color:#fff}
 #help ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 #help li{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:baseline;line-height:1.35}
@@ -277,7 +278,33 @@ body.embed.load-up #bClose{pointer-events:auto}
 }
 /* a phone: no help card during the walk, it covers too much of the view (the loading screen says how to move, and the
    ? button still opens it; walk.js starts it closed) */
-@media (max-width:820px){ #help:not([data-keep="1"]){display:none} }
+@media (max-width:820px), (pointer:coarse) and (max-height:500px){ #help:not([data-keep="1"]){display:none} }
+/* a tablet, or a phone on its side: the walking stick has the corner, so the help card stands beside it */
+@media (pointer:coarse) and (min-width:821px){ #help{left:calc(var(--gap) + 128px)} }
+/* a phone on its side: the stick has the corner and the toolbar stands beside it in one row, so the title card above them
+   stays clear; the help card and the toast stand right above the toolbar */
+@media (pointer:coarse) and (min-width:655px) and (max-height:500px){
+  #stick{width:104px;height:104px;bottom:var(--gap)}
+  #help{top:auto;bottom:calc(var(--gap) + 66px);left:calc(var(--gap) + 128px);z-index:3}   /* (over the stick, under the open list of styles) */
+  #flash{top:auto;bottom:calc(var(--gap) + 66px)}
+}
+@media (pointer:coarse) and (min-width:655px) and (max-width:820px) and (max-height:500px){ #bar{left:auto;flex-wrap:nowrap} }
+/* (with the browser's own bars in view it is lower still: the title card drops its size line, the plan its sentence about the outlets) */
+@media (pointer:coarse) and (min-width:561px) and (max-height:339.98px){ #title{padding-bottom:10px;gap:8px} #title .meta{display:none} }
+@media (pointer:coarse) and (min-width:821px) and (max-height:379.98px){ #legend p{display:none} }
+@media (pointer:coarse) and (min-width:821px) and (max-height:339.98px){ #side .cap{margin-top:6px} #legend{margin-top:6px;padding-top:7px;gap:3px 14px} }
+/* (a small old phone: no room beside the toolbar, so the stick and the help card stand above it) */
+@media (pointer:coarse) and (min-width:561px) and (max-width:654.98px) and (max-height:500px){
+  #stick{width:96px;height:96px;bottom:calc(var(--gap) + 62px)}
+  #title{z-index:1}                /* (where the two still meet, the card's buttons come first) */
+  #help{top:auto;bottom:calc(var(--gap) + 66px);left:calc(var(--gap) + 120px);z-index:3}
+}
+/* a low window: the styles open beside the title card, in two columns, not in the strip that is left below it */
+@media (min-width:561px) and (max-height:500px){
+  .style-pick{position:static}
+  .style-btn{position:relative}   /* (its touch area stays its own) */
+  .style-menu{left:calc(100% + 8px);right:auto;top:0;grid-template-columns:repeat(2,1fr);width:396px;max-width:calc(100vw - 100% - 2 * var(--gap) - 8px);max-height:calc(100vh - 2 * var(--gap));max-height:calc(100dvh - 2 * var(--gap))}
+}
 /* a phone (and any window too narrow for the tour, the furniture and the tools in one row): the two named actions
    share the second row, the icon tools take the third; the stick and the toast clear the taller bar */
 @media (max-width:560px){

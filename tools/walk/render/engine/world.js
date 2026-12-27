@@ -13,7 +13,7 @@ import { garden } from './garden.js';
 
 export const LOOK = {
   key: 4.1, bias: 0.985, min: 0.3, max: 160, maxNight: 1500, /* exposure: key / light^bias, within limits; at night the eye opens further */
-  ext: 0.22, extMirror: 4,                                  /* how bright the garden is kept, and how much brighter in reflections */
+  ext: 0.22, extMirror: 4, porch: 0.76,                     /* how bright the garden is kept, how much brighter in reflections, and how far the open entry door goes along with it */
   sun: [92, 84, 71], sunShow: 0.17,                         /* the sun's own light (1000 lux), and how much of it the eye is shown */
   night: 4e-4, moon: 85,                                    /* moonlight, as a share of the day's; and from which exposure on the moonlit garden is held back */
   local: 0.20, adapt: 0.72, power: 1.6, sat: 1.30, vivid: 0.95,
@@ -136,7 +136,7 @@ export class World {
     const furn = o.furn, md = furn || this.man.materials[name] || {}, X = furn ? {} : SHELL[name] || {}, lamp = o.lamp !== undefined && furn, Z = this.zones[zone] || this.zones.ext, ext = Z === this.zones.ext;
     const key = [furn ? 'f' : 's', name, Z.name, mode, o.door || '', lamp ? o.lamp : '', o.two ? 2 : '', o.uvk || ''].join('|'); if (this.matCache[key]) return this.matCache[key];
     const kind = furn ? md.k : md.kind, c = new Color(X.c || (furn ? md.c : md.color) || '#cccccc'), rough = X.r !== undefined ? X.r : furn ? md.r : md.rough, metal = furn ? md.m : md.metal, env = X.e !== undefined ? X.e : 1, d = {}, s = this.shared, z = Z.u, u = (v) => ({ value: v });
-    const U = { uExp: s.uExp, uWB: s.uWB, uOut: s.uOut, uSeed: s.uSeed, uDay: s.uDay, uElec: s.uElec, tFld: s.tFld, uFld: s.uFld, uLvl: s.uLvl, uFx: z.uFx, uCol: u(c), uRME: u(V(rough === undefined ? 0.6 : rough, metal || 0, env)), uUvK: u(mode === 'lm' ? 1 : 1 / (o.uvk || 64)), uGain: ext ? this.gain.ext : this.gain.one };
+    const U = { uExp: s.uExp, uWB: s.uWB, uOut: s.uOut, uSeed: s.uSeed, uDay: s.uDay, uElec: s.uElec, tFld: s.tFld, uFld: s.uFld, uLvl: s.uLvl, uFx: z.uFx, uCol: u(c), uRME: u(V(rough === undefined ? 0.6 : rough, metal || 0, env)), uUvK: u(mode === 'lm' ? 1 : 1 / (o.uvk || 64)), uGain: ext ? this.gain.ext : o.door === 'door1' ? this._porch() : this.gain.one };
     if (mode === 'lm') { d.LM = 1; for (const k of ['tDay', 'tElec', 'tCeil', 'tDir']) U[k] = s[k]; } else if (mode === 'door') { d.DOOR = 1; U.uDoorT = this.doors[o.door].uT; }
     /* the picture on it: a file of the shell's, or one that the furniture code draws */
     const pic = furn ? this.tex[md.map] || this.tex[md.fin] : this.tex[X.map || md.map];
@@ -202,6 +202,8 @@ export class World {
     const k = 1 - Math.exp(-dt / (want < this.exposure * 0.5 ? 0.14 : 0.45)), was = this.exposure;      /* an eye takes to sudden light much faster than to the dark */
     this.wb.lerp(w, k); this.exposure = Math.exp(Math.log(was) + (Math.log(want) - Math.log(was)) * k); if (Math.abs(this.exposure - want) < want * 0.004) this.exposure = want; this._gains(); return Math.abs(was - this.exposure) > 1e-5 * was;
   }
+  /* the entry door swings out into the daylight: as it opens, its brightness goes over from that of the rooms to nearly that of the garden */
+  _porch() { const g = this.gain, t = this.doors.door1.uT; return { get value() { return g.one.value * Math.pow(g.ext.value / g.one.value, LOOK.porch * t.value); } }; }
   _gains() {
     const s = this.shared; s.uExp.value = this.exposure; s.uWB.value.copy(this.wb); s.uLvl.value.z = Math.pow(LOOK.key / this.exposure, 1 / LOOK.bias); s.uLvl.value.w = this.fixedExposure ? 0 : LOOK.local;
     const e = this._garden(LOOK.ext, this.exposure); this.extShow = e; this.gain.ext.value = e; this._sunFor(this.exposure);
