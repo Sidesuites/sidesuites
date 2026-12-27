@@ -5,9 +5,10 @@
 
    FLIGHT   Scrolling carries the house from its place in the hero to a hover over the lawn. Setting down is not tied to
             the scroll: once its place on the lawn is in the window, the house goes there in its own time and drops the last
-            bit, as a heavy thing does, and its shadow closes under it. From then on it belongs to the lawn and rides the
-            rest of the way with it, so that a visitor who stops early finds it standing, not hanging. Only transform and
-            opacity change, and the loop runs only while something moves. html.live (set in the head) turns all this on; without it the page is still: the house in
+            bit, as a heavy thing does, and its shadow closes under it. From then on it belongs to the lawn and goes where the
+            lawn goes, so that a visitor who stops early finds it standing, and one who goes back a little does not see it hop;
+            it lifts off only when its place leaves the window again. Only transform and opacity change, and the loop runs only
+            while something moves. html.live (set in the head) turns all this on; without it the page is still: the house in
             the sky, then the yard with the house already standing in it.
    WORDS    "Side home" drops through neighbor, income and hustle once, each word landing on the one before and bringing
             its colours, then rests. All of it ends within five seconds. A tap or the pointer on the letters drops the next
@@ -31,33 +32,33 @@ let live=root.classList.contains('live');
 
 const slot=$('#heroHouse'), slotHouse=$('.house',slot), slotImg=$('img',slotHouse), skyShade=$('.sky-shade',slot);
 const run=$('.yard-run'), yard=$('.yard'), world=$('.world'), soft=$('.shade-soft'), tight=$('.shade-tight');
-const heroCopy=$('.hero-copy'), heroTag=$('.render-tag',slot), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front');
+const heroCopy=$('.hero-copy'), heroTag=$('.render-tag',slot), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front'), flyTag=$('.fly .render-tag'), navBar=document.getElementById('nav');
 
 /* ---------------------------------------------------------------- flight */
 // where the house stands in the yard's picture, as shares of the picture (tools: the cut-out is 1160 x 880 of 2000 x 1116)
 const AT={x:.226, y:.15771, w:.58}, FRONT={x:.222, y:.15233, w:.611};
 // cur: the point of the ground the house is over, in the window; h: how high above it (1 hovers, 0 stands);
-// g: how much of the way from the scroll's own path to its place on the lawn it has gone; turn: the furthest scroll since it went down, or the least since it rose
-let G=null, on=false, raf=0, last=0, cur=null, h=1, g=0, turn=0, stillT=0, drop=null, extra=0, beat='';
+// g: how much of the way from the scroll's own path to its place on the lawn it has gone
+let G=null, on=false, raf=0, last=0, cur=null, h=1, g=0, drop=null, extra=0, beat='', landed=false, offAt=-1e6, frontAt=0;
 
 function measure(){
   scene.classList.add('measuring');
   const s=scene.getBoundingClientRect(), a=slotHouse.getBoundingClientRect(), c=heroCopy.getBoundingClientRect(), y=yard.getBoundingClientRect(), w=world.getBoundingClientRect(), r=run.getBoundingClientRect();
   scene.classList.remove('measuring');
   const pin=parseFloat(getComputedStyle(yard).top)||0, X=w.left-y.left, Y=pin+w.top-y.top;
-  G={wide:wideQ.matches, top:s.top+scrollY, vh:Math.max(320,innerHeight),
+  G={wide:wideQ.matches, top:s.top+scrollY, vh:Math.max(320,innerHeight), bar:navBar ? navBar.offsetHeight : 68,
     R:{x:a.left-s.left, y:a.top-s.top, w:a.width},
     L:{x:X+AT.x*w.width, y:Y+AT.y*w.height, w:AT.w*w.width},
     F:{x:X+FRONT.x*w.width, y:Y+FRONT.y*w.height, w:FRONT.w*w.width},
     P:r.top-s.top-pin};                       // the scroll at which the yard comes to rest
   G.U=G.P+r.height-y.height;                  // and the one at which it leaves
   G.lift=G.wide ? cl(G.vh*.055,26,64) : cl(G.vh*.03,14,26);
-  G.read=Math.max(G.P*.03,c.bottom-s.top-G.vh+12);   // the scroll by which all of the hero's words have been on the screen
-  // how far short of its rest the yard may be when the house sets down on it. On a wide window: its place is in view but for the
-  // nearest corner. On a phone: the hero's words are gone behind it. And how far short when the words under the picture come in
+  G.read=Math.max(G.P*.07,c.bottom-s.top-G.vh+12);   // the scroll by which all of the hero's words have been on the screen (and one notch of a wheel leaves them be)
+  // how far short of its rest the yard may be when the house sets down on it: its place is in view (on a wide window, but for the
+  // nearest corner). And, on a phone, how far short when the words under the picture come in
   const tall=G.L.w*.7586, feet=G.L.y+tall;
-  G.near=G.wide ? cl(G.vh-feet+tall*.14,G.vh*.03,G.vh*.3) : cl(Math.min(G.vh-feet-24,G.P-(c.bottom-s.top-feet)-8),0,G.vh*.26);
-  G.words=Math.max(G.near,G.vh*.2,G.vh-pin-y.height-110);
+  G.near=G.wide ? cl(G.vh-feet+tall*.14,G.vh*.03,G.vh*.3) : cl(G.vh-feet-24,0,G.P-Math.max(1,G.R.y-G.L.y)*1.5);
+  G.words=Math.max(G.vh*.2,G.vh-pin-y.height-36);
   scene.style.setProperty('--rest',G.P.toFixed(2)+'px');
   flyHouse.style.width=G.L.w+'px';
   // the plants and steps end where the lawn does: what the picture's lower edge cuts off is cut off here too
@@ -72,19 +73,14 @@ function aim(s){
   const way=Math.max(1,R.y-L.y), e=smooth(seg(s,0,way*1.25)), y=s<way*.5 ? R.y-s : s<way*1.5 ? L.y+(way*1.5-s)*(way*1.5-s)/(2*way) : L.y;
   return {x:mix(R.x,L.x,e), y:R.y<L.y ? mix(R.y,L.y,e) : y, w:mix(R.w,L.w,e), up:smooth(seg(s,way*.6,way*1.7))};
 }
-// Down it goes once its place is in view, and it stays until the visitor turns back: then it lifts at once, and sets down again when
-// they turn round, or stop. (A turn is a few pixels at least, so that a hand resting on the wheel cannot make it bounce; the beats too)
-function wantsDown(s){
-  const give=Math.max(12,G.vh*.02);
-  if(drop && drop.down){ turn=Math.max(turn,Math.min(s,G.P)); return s>=turn-give; }
-  turn=Math.min(turn,s); return s>=G.P-G.near && s>=turn+(turn>0 ? give*1.5 : 0) || s>=G.P;
-}
+// down it goes once its place is in view, and there it stays until its place has left it again, by a good margin
+const wantsDown=s=>s>=G.P-G.near-(drop && drop.down ? G.vh*.07 : 0);
 // which words are on: none, the yard's, or the panel's. On a phone the words stand under the picture and come in with it
 const beatAt=(s,down)=>!G.wide ? (s>=G.P-G.words-(beat==='1' ? .06*G.vh : 0) ? '1' : '0') : !down ? '0' : noPaint || (s-G.P)/G.vh<(beat==='2' ? .74 : .82) ? '1' : '2';
 function setBeat(b){ if(b!==beat){ beat=b; scene.dataset.beat=b; } }
 const ground=under=>({x:mix(cur.x,G.L.x,g), y:mix(cur.y,G.L.y+under,g), w:mix(cur.w,G.L.w,g)});
 function draw(s){
-  const {R,L}=G, under=Math.max(0,G.P-s), {x,y,w}=ground(under), k=w/L.w, hgt=cur.up*h, up=G.lift*hgt, sc=k*(1+.014*hgt);
+  const {R,L}=G, under=Math.max(0,G.P-s), {x,y,w}=ground(under), k=w/L.w, hgt=cur.up*h, up=Math.min(G.lift*hgt,Math.max(0,y-G.bar-4)), sc=k*(1+.014*hgt);   // (never up behind the bar)
   // (standing, its layer is the lawn's and not the window's: .landed in the page's styles)
   flyHouse.style.transform='translate3d('+(x-L.w*(sc-k)/2).toFixed(2)+'px,'+(y-up+extra-(landed ? under : 0)).toFixed(2)+'px,0) scale('+sc.toFixed(4)+')';
   // the shadow stays on the ground under the house: first the sky's, then the lawn's, which slides in beneath it
@@ -92,23 +88,27 @@ function draw(s){
   soft.style.transform='translate3d('+(x-L.x-far*.35).toFixed(1)+'px,'+(y-L.y-under+far).toFixed(1)+'px,0)';
   soft.style.opacity=(.62-.2*hgt).toFixed(3);
   tight.style.opacity=(.75*(1-h)*(1-h)*cur.up).toFixed(3);
+  // lifting off, the steps, the plants and the credit fade on the lawn, where they belong, and not at its place in the window
+  const at=landed ? 0 : performance.now()-offAt<400 ? under : frontAt;
+  if(at!==frontAt){ frontAt=at; flyFront.style.translate=flyTag.style.translate=at ? '0 '+at.toFixed(1)+'px' : ''; }
   // on a wide window the house passes over where the hero's small print was: the words bow out first
   // (on a phone only the picture's credit does, as the house rides up over it)
-  const show=G.wide ? 1-smooth(seg(s,G.read,G.read+G.P*(innerWidth<1440 ? .2 : .3))) : 1; fadeCopy(show,G.wide ? show : 1-smooth(seg(s,4,64)));
+  const show=G.wide ? 1-smooth(seg(s,G.read,G.read+G.P*(innerWidth<1440 ? .16 : .26))) : 1; fadeCopy(show,G.wide ? show : 1-smooth(seg(s,4,64)));
   skyShade.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+s+far).toFixed(1)+'px,0)';
   // (on a phone the yard is a band, not the whole window: the sky's shadow is gone before it could fall on the words)
   skyShade.style.setProperty('--o',G.wide ? 1 : (1-smooth(seg(s,0,Math.max(1,R.y-L.y)*1.1))).toFixed(3));
-  // and the veil of sky behind the house, which the hero's words fade into, reaches down to its feet as it grows
-  if(!G.wide) slot.style.setProperty('--vy',Math.max(0,cur.y-up-Math.max(R.y-s,L.y)+(cur.w-R.w)*.7586).toFixed(1)+'px');
+  // and the veil of sky behind the house, which the hero's words fade into, reaches down to its feet as it grows. When it leaves for
+  // the lawn the words come back
+  if(!G.wide){ slot.style.setProperty('--vy',Math.max(0,cur.y-up-Math.max(R.y-s,L.y)+(cur.w-R.w)*.7586).toFixed(1)+'px'); slot.style.setProperty('--vo',(1-smooth(seg(g,.05,.7))).toFixed(3)); }
 }
 function fadeCopy(o,tag){ heroCopy.style.opacity=o<1 ? o.toFixed(3) : ''; heroCopy.style.pointerEvents=o<.2 ? 'none' : ''; heroTag.style.opacity=tag<1 ? tag.toFixed(3) : ''; }
-// the drop: over to its place on the lawn, a fall that gathers speed, a short rebound, rest. Lifting off is slower and has no bounce.
+// the drop: over to its place on the lawn, a fall that gathers speed, a short rebound, rest. Lifting off is slower and has no bounce:
+// it leaves at the lawn's own pace, and comes over to where the scroll has it by then
 function dropStep(now,s){
   const down=wantsDown(s), under=cl(G.P-s,0,G.P);
   if(!drop || drop.down!==down){
-    if(!down && drop){ Object.assign(cur,ground(under)); g=0; }              // it leaves from where it is
-    const way=down ? Math.min(620,220+under*2.4) : 0;                         // the further its place, the longer it takes to get there
-    drop={down,t:now,from:h,g,way,wait:under>8 ? way*.42 : 0}; turn=Math.min(s,G.P); if(!down) grounded(false);
+    const way=down ? Math.min(680,220+under*2.4) : Math.min(760,460+under*.6);   // the further it has to go, the longer it takes
+    drop={down,t:now,from:h,g,way,wait:down && under>8 ? way*.42 : 0}; if(!down) grounded(false);
   }
   const d=now-drop.t;
   if(drop.down){
@@ -120,15 +120,14 @@ function dropStep(now,s){
     const b=grounded(true) ? (drop.hit=now) && 0 : now-(drop.hit||0);
     h=b<180 ? .05*Math.sin(Math.PI*b/180) : 0; return b<180;
   }
-  const e=cl(d/560,0,1); h=mix(drop.from,1,smooth(Math.pow(e,.85)));
+  const e=cl(d/drop.way,0,1); g=drop.g*(1-smooth(e)); h=mix(drop.from,1,smooth(Math.pow(e,.8)));
   return e<1;
 }
-let landed=false;
-function grounded(b){ if(landed===b) return false; landed=b; scene.classList.toggle('landed',b); return true; }
+function grounded(b){ if(landed===b) return false; landed=b; if(!b) offAt=performance.now(); scene.classList.toggle('landed',b); return true; }
 function frame(now){
   raf=0; if(!on || !G) return;
   const s=scrollY-G.top, dt=Math.min(50,last ? now-last : 16); last=now;
-  const t=aim(cl(s,0,G.P+1)), k=1-Math.exp(-dt/(drop && !drop.down && now-drop.t<700 ? 150 : 80)); let moving=false;
+  const t=aim(cl(s,0,G.P+1)), k=1-Math.exp(-dt/80); let moving=false;
   for(const p of ['x','y','w','up']){ const d=t[p]-cur[p]; if(Math.abs(d)>(p==='up'?.002:.05)){ cur[p]+=d*k; moving=true; } else cur[p]=t[p]; }
   if(extra){ extra*=1-k; if(Math.abs(extra)<.1) extra=0; else moving=true; }
   if(dropStep(now,s)) moving=true;
@@ -136,17 +135,12 @@ function frame(now){
   setBeat(beatAt(s,landed));
   if(moving) raf=requestAnimationFrame(frame); else last=0;
 }
-// turned back, and stopped with the lawn still in view: it does not stay in the air
-function still(){
-  clearTimeout(stillT);
-  if(on && G && drop && !drop.down && scrollY-G.top>=G.P-G.near) stillT=setTimeout(()=>{ turn=-1e6; wake(); },650);
-}
 function wake(){ if(on && !raf && !document.hidden) raf=requestAnimationFrame(frame); }
 // no travel: the scene as it stands at this scroll (first paint, a jump, a new window size)
 function settle(){
   if(!on || !G) return;
   const s=scrollY-G.top, down=s>=G.P-G.near;
-  cur=aim(cl(s,0,G.P+1)); h=down?0:1; g=1-h; drop={down,t:-1e6,from:h,g,way:1,wait:0}; turn=Math.min(s,G.P); extra=0; grounded(down);
+  cur=aim(cl(s,0,G.P+1)); h=down?0:1; g=1-h; drop={down,t:-1e6,from:h,g,way:1,wait:0}; extra=0; grounded(down);
   setBeat(beatAt(s,down)); draw(cl(s,0,G.P)); wake();
 }
 // the house passes from the hero's box to the layer that can move, exactly where it is and in the colours it wears
@@ -158,7 +152,7 @@ function takeOver(){
 }
 function release(){
   on=false; cancelAnimationFrame(raf); raf=0; last=0; grounded(false); scene.classList.remove('on'); setBeat('');
-  [soft,tight,skyShade,heroCopy,heroTag,slot].forEach(el=>el.removeAttribute('style'));
+  frontAt=0; [soft,tight,skyShade,heroCopy,heroTag,slot,flyTag].forEach(el=>el.removeAttribute('style'));
 }
 function setLive(b){
   b=b && canLive && !calm.matches && !shortQ.matches;
@@ -183,7 +177,7 @@ function boot(){
   };
   if(im.decode) im.decode().then(go,go); else go();
 }
-addEventListener('scroll',()=>{ wake(); still(); },{passive:true});
+addEventListener('scroll',wake,{passive:true});
 document.addEventListener('visibilitychange',wake);
 let rsW=innerWidth, rsH=innerHeight, rsT=0;
 function resized(){ if(!on) return; measure(); settle(); }
@@ -195,7 +189,7 @@ addEventListener('resize',()=>{
 });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(on){ measure(); settle(); } });
 if('ResizeObserver' in window){ let hh=0; new ResizeObserver(()=>{ const n=run.offsetTop; if(n!==hh){ hh=n; resized(); } }).observe($('.hero')); }
-[calm,shortQ].forEach(q=>listen(q,()=>setLive(true)));
+[calm,shortQ].forEach(q=>listen(q,()=>{ setLive(true); if(calm.matches) rest(); }));
 listen(wideQ,resized);
 let printing=false, printY=0;
 addEventListener('beforeprint',()=>{ printing=live; printY=scrollY; if(live) setLive(false); houses.forEach(o=>refresh(o,false,true)); });
@@ -208,7 +202,7 @@ addEventListener('keydown',e=>{
   const way=e.key==='PageDown' || e.key===' ' && !e.shiftKey ? 1 : e.key==='PageUp' || e.key===' ' ? -1 : 0;
   if(!way || e.target.closest && e.target.closest('button,input,select,textarea,summary,dialog,[contenteditable]')) return;
   const s=scrollY-G.top, stops=[0,G.P+.14*G.vh,G.P+.95*G.vh], to=way>0 ? stops.find(y=>y>s+8) : stops.reverse().find(y=>y<s-8);
-  if(to===undefined || s-to>G.vh) return;
+  if(to===undefined || way<0 && s>G.U+8) return;        // (coming up from the sections below: an ordinary page, until the scene fills the window)
   e.preventDefault(); scrollTo({top:G.top+to,behavior:'smooth'});
 });
 
@@ -386,11 +380,14 @@ document.addEventListener('click',e=>{
   if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a=e.target.closest && e.target.closest('a[href*="#"]'); if(!a || a.target || a.hasAttribute('data-loan')) return;
   const u=new URL(a.href); if(u.origin!==location.origin || u.pathname!==location.pathname || u.hash.length<2) return;
-  const to=document.getElementById(u.hash.slice(1)); if(!to || calm.matches) return;
-  const same=u.search===location.search; if(!same && u.search) return;
-  if(Math.abs(to.getBoundingClientRect().top)<innerHeight*1.6 && !scene.contains(to)) return;   // near: the browser's own glide
+  const to=document.getElementById(u.hash.slice(1)), same=u.search===location.search; if(!to || !same && u.search) return;
+  const there=()=>{ if(location.hash===u.hash) to.scrollIntoView(); else location.hash=u.hash; };
+  if(calm.matches || Math.abs(to.getBoundingClientRect().top)<innerHeight*1.6 && !scene.contains(to)){   // near: the browser's own glide
+    if(!same){ e.preventDefault(); there(); }           // (an address with ?utm_… or ?fbclid: to the browser the link is another page, and it would load it)
+    return;
+  }
   e.preventDefault();
-  const jump=()=>{ root.classList.add('jump'); if(location.hash===u.hash) to.scrollIntoView(); else location.hash=u.hash; settle(); requestAnimationFrame(()=>root.classList.remove('jump')); };
+  const jump=()=>{ root.classList.add('jump'); there(); settle(); requestAnimationFrame(()=>root.classList.remove('jump')); };
   if(document.startViewTransition){ document.startViewTransition(jump); return; }
   const main=$('#main'); main.classList.add('is-cut'); setTimeout(()=>{ jump(); requestAnimationFrame(()=>main.classList.remove('is-cut')); },150);
 });

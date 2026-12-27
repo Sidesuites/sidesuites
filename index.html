@@ -137,7 +137,7 @@ p{margin:0}
 h2{font-size:var(--t-h2);margin:0}
 h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .lead{font-size:var(--t-lead);line-height:1.55;color:var(--text-2);max-width:var(--measure)}
-.sec{padding-block:var(--pad)}
+.sec{padding-block:var(--pad);scroll-margin-top:-18px}   /* a link lands with the section's edge just under the bar (sections start on fractions of a pixel): it has air of its own */
 /* a section's head: the heading on the left, its words on the column-8 line, both standing on one foot line */
 .head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.4rem 24px;align-items:end;margin-bottom:clamp(2.25rem,4.6vw,4rem)}
 .head>*{grid-column:1/span 7;min-width:0}
@@ -198,7 +198,7 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .act{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem 1rem;padding-block:.8rem;border-top:1px solid var(--line)}
 .hero-q{font-size:.9375rem;line-height:1.38;color:var(--ink);max-width:21rem;text-wrap:pretty}
 .hero-note{font-size:.8125rem;line-height:1.45;color:var(--muted);max-width:26rem;text-wrap:balance}
-.hero-note:empty{display:none}
+.hero-note:empty,.foot-es:empty{display:none}
 .act .hero-note{grid-column:1/-1}
 .q-s{display:none}
 /* phones: the two audiences side by side under one line, renters first (the script beside them puts them so), in fewer words */
@@ -242,7 +242,7 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 
 /* the paint panel: four parts, six colours each, on the picture itself */
 .paint{grid-row:3;position:relative;background:var(--paper);padding:.35rem var(--gut-r) clamp(1.5rem,5vw,2.5rem) var(--gut-l)}
-html:not(.js) .paint,.no-paint .paint{display:none}   /* nothing here can repaint the house: no swatches */
+html:not(.js) .paint,html.no-paint .paint{display:none!important}   /* nothing here can repaint the house: no swatches */
 .paint-head{display:flex;align-items:center;justify-content:space-between;gap:.25rem 1rem;min-height:44px}
 .paint-head h2{font-size:clamp(1.65rem,1.45rem + .8vw,2rem);line-height:1.1;letter-spacing:-.018em}
 .paint-3d{display:inline-flex;align-items:center;gap:.4em;min-height:44px;font-size:1rem;white-space:nowrap}
@@ -281,7 +281,8 @@ html:not(.js) .paint,.no-paint .paint{display:none}   /* nothing here can repain
 html.jump{scroll-behavior:auto!important}
 .live .yard-run{scroll-margin-top:-60px}
 .live .paint-at{bottom:calc(var(--sh) - 44px)}
-/* on a phone the house waits under the bar while the hero's words pass beneath it: they fade out into the sky at its feet */
+/* on a phone the house rides up over the hero's words, which fade out into the sky at its feet, and sets down on the lawn as soon
+   as its place there is in view: the words are back then */
 @media not all and (min-aspect-ratio:5/4) and (min-width:600px){
   /* a short phone (html.low, set in the head): the slogan on one line, as wide as the page ("Side neighbor" is 5.62 of its
      size), and the house keeps its width */
@@ -291,7 +292,7 @@ html.jump{scroll-behavior:auto!important}
   .hero-acts .btn,.yard-copy .btn{scroll-margin-top:calc(var(--sh) - 8px)}
   .live .slogan{position:relative;z-index:4}   /* the tail of the g in "neighbor" lies on the roof, not behind it */
   .live .hero-house{position:sticky;top:calc(var(--bar) - 28px + var(--wy) + var(--wh)*.15771);z-index:1}
-  .live .hero-house::before{content:"";position:absolute;z-index:-1;inset:-220px -50vw -14px;transform:translateY(var(--vy,0px));background:linear-gradient(var(--sky) calc(100% - 26px),transparent)}
+  .live .hero-house::before{content:"";position:absolute;z-index:-1;inset:-220px -50vw -14px;transform:translateY(var(--vy,0px));opacity:var(--vo,1);background:linear-gradient(var(--sky) calc(100% - 26px),transparent)}
   .live .measuring .hero-house{position:relative;top:auto}
   .live .hero-copy{padding-bottom:16px}.live .hero-in{padding-bottom:calc(clamp(20px,3.4vh,40px) - 16px)}   /* the veil reaches past the last line of the words */
   /* the words under the picture come into focus as the house comes down */
@@ -402,7 +403,7 @@ html.jump{scroll-behavior:auto!important}
 
 /* ---------- THE HOME: the two models, both drawn to one scale and seen from above, with their prices ---------- */
 .head-side{display:grid;gap:1.4rem}
-@media (min-aspect-ratio:5/4) and (min-width:600px){.live .home{position:relative;z-index:1;margin-top:-28px;border-radius:28px 28px 0 0;background:var(--paper)}}
+@media (min-aspect-ratio:5/4) and (min-width:600px){.live .home{position:relative;z-index:1;margin-top:-28px;scroll-margin-top:-46px;border-radius:28px 28px 0 0;background:var(--paper)}}
 .plans{display:grid;gap:clamp(3rem,6vw,5rem)}
 .plan-frame{position:relative;overflow:hidden;border-radius:3px;background:#5E4B41;aspect-ratio:1720/561;--iw:116.28%;--il:-11.28%;--it:-11.76%;
   box-shadow:0 1px 2px rgba(20,40,62,.12),0 34px 56px -30px rgba(20,40,62,.5)}
@@ -727,7 +728,7 @@ html:not(.js) .shots-nav,html:not(.js) #formHint{display:none}
 .rail-ph picture,.rail-ph img{display:block;width:100%;height:100%}
 .rail-ph img{object-fit:cover}
 .shots-rail:focus-visible{outline-offset:-3px}
-.rail-ph .render-tag{left:auto;right:14px;top:12px;bottom:auto;color:#fff}
+.rail-ph .render-tag,.room-ph .render-tag{left:auto;right:14px;top:12px;bottom:auto;color:#fff}
 .rail-ph .on-sky{color:rgba(20,40,62,.92);text-shadow:0 0 3px rgba(255,255,255,.6)}
 @media (max-width:519.98px){.shots-acts,.shots-all{width:100%}}
 
@@ -1052,7 +1053,7 @@ main{transition:opacity .3s var(--ease-apple)}
           </div>
           <div class="plan-cap">
             <div class="plan-id"><h3 id="planCesar">The Cesar</h3><p class="plan-size" data-i18n="size_studio"><span>Studio, 1&nbsp;bath</span><wbr><span>352&nbsp;sq&nbsp;ft</span><wbr><span>11&nbsp;×&nbsp;32&nbsp;ft&nbsp;inside</span></p></div>
-            <p class="plan-line" data-i18n="line_studio">One open room past the bath. For cities that cap backyard homes at 400 square feet.</p>
+            <p class="plan-line" data-i18n="line_studio">One open room past the bath. The right one for the City of Miami, and for cities that cap backyard homes at 400 square feet.</p>
             <p class="plan-cost"><span class="plan-price">$89,999</span><span class="price-extra" data-i18n="price_extra">Home price; installation extra</span></p>
           </div>
         </article>
@@ -1069,15 +1070,16 @@ main{transition:opacity .3s var(--ease-apple)}
         <p class="lead" data-i18n="walk_lead">Two layouts, the same finishes. Pick one and walk in: drag to look, tap the floor to walk, open the doors. The kitchen and the bath come complete.</p>
       </div>
     </div>
-    <!-- To swap in new pictures, replace the files at the same paths (img/home/interior-cesar-dining-{480,720,1000,1500}.{jpg,webp}
+    <!-- Two renders, so each carries the credit. To swap in new pictures, replace the files at the same paths (img/home/interior-cesar-dining-{480,720,1000,1500}.{jpg,webp}
          and img/home/interior-marcos-living-…) with the same portrait proportions, about 4:5; nothing here changes. -->
     <div class="rooms">
       <a class="room unit" href="/walkthrough/studio/" data-unit="studio" aria-labelledby="walkCesar" aria-describedby="walkCesarSize">
         <div class="room-ph">
           <picture>
             <source type="image/webp" srcset="/img/home/interior-cesar-dining-480.webp 480w, /img/home/interior-cesar-dining-720.webp 720w, /img/home/interior-cesar-dining-1000.webp 998w, /img/home/interior-cesar-dining-1500.webp 1500w" sizes="(min-width: 720px) 49vw, 84vw">
-            <img src="/img/home/interior-cesar-dining-720.jpg" srcset="/img/home/interior-cesar-dining-480.jpg 480w, /img/home/interior-cesar-dining-720.jpg 720w, /img/home/interior-cesar-dining-1000.jpg 998w, /img/home/interior-cesar-dining-1500.jpg 1500w" sizes="(min-width: 720px) 49vw, 84vw" width="998" height="1250" loading="lazy" decoding="async" alt="The Cesar's dining corner: an oval wood table with four cane-back chairs in caramel leather on a round blue and rust rug, a geometric print on the walnut wall under the curved white ceiling, and daylight from a tall window onto the yard and the butter-yellow front door with five glass panes" data-i18n-alt="alt_int_cesar">
+            <img src="/img/home/interior-cesar-dining-720.jpg" srcset="/img/home/interior-cesar-dining-480.jpg 480w, /img/home/interior-cesar-dining-720.jpg 720w, /img/home/interior-cesar-dining-1000.jpg 998w, /img/home/interior-cesar-dining-1500.jpg 1500w" sizes="(min-width: 720px) 49vw, 84vw" width="998" height="1250" loading="lazy" decoding="async" alt="The Cesar's dining corner: an oval wood table with four cane-back chairs in caramel leather on a round blue and rust rug, a geometric print on the walnut wall under the curved white ceiling, and daylight from a tall window onto the yard and the butter-yellow front door with five glass panes. A Sidesuites render." data-i18n-alt="alt_int_cesar">
           </picture>
+          <span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span>
           <span class="btn btn-primary btn-lg"><span id="walkCesar" data-i18n="walk_in_studio">Walk into The Cesar</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span>
         </div>
         <div class="room-cap"><h3>The Cesar</h3><span class="room-size" id="walkCesarSize" data-i18n="model_studio">Studio&nbsp;· 352&nbsp;sq&nbsp;ft</span></div>
@@ -1086,8 +1088,9 @@ main{transition:opacity .3s var(--ease-apple)}
         <div class="room-ph">
           <picture>
             <source type="image/webp" srcset="/img/home/interior-marcos-living-480.webp 480w, /img/home/interior-marcos-living-720.webp 720w, /img/home/interior-marcos-living-1000.webp 988w, /img/home/interior-marcos-living-1500.webp 1500w" sizes="(min-width: 720px) 49vw, 84vw">
-            <img src="/img/home/interior-marcos-living-720.jpg" srcset="/img/home/interior-marcos-living-480.jpg 480w, /img/home/interior-marcos-living-720.jpg 720w, /img/home/interior-marcos-living-1000.jpg 988w, /img/home/interior-marcos-living-1500.jpg 1500w" sizes="(min-width: 720px) 49vw, 84vw" width="988" height="1250" loading="lazy" decoding="async" alt="The Marcos' living room: a caramel leather sofa under a framed abstract print on the walnut wall, a cowhide lounge chair, two round wood side tables with a candle and books on a red grid rug, a potted plant under the curved white ceiling, and at the right an open yellow door to the bath" data-i18n-alt="alt_int_marcos">
+            <img src="/img/home/interior-marcos-living-720.jpg" srcset="/img/home/interior-marcos-living-480.jpg 480w, /img/home/interior-marcos-living-720.jpg 720w, /img/home/interior-marcos-living-1000.jpg 988w, /img/home/interior-marcos-living-1500.jpg 1500w" sizes="(min-width: 720px) 49vw, 84vw" width="988" height="1250" loading="lazy" decoding="async" alt="The Marcos' living room: a caramel leather sofa under a framed abstract print on the walnut wall, a cowhide lounge chair, two round wood side tables with a candle and books on a red grid rug, a potted plant under the curved white ceiling, and at the right an open yellow door to the bath. A Sidesuites render." data-i18n-alt="alt_int_marcos">
           </picture>
+          <span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span>
           <span class="btn btn-primary btn-lg"><span id="walkMarcos" data-i18n="walk_in_onebedroom">Walk into The Marcos</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span>
         </div>
         <div class="room-cap"><h3>The Marcos</h3><span class="room-size" id="walkMarcosSize" data-i18n="model_onebedroom">One&nbsp;bedroom&nbsp;· 407&nbsp;sq&nbsp;ft</span></div>
@@ -1261,7 +1264,7 @@ main{transition:opacity .3s var(--ease-apple)}
         <details class="faq-item"><summary><span data-i18n="q2">What’s billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until your site-plan quote says otherwise.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>About 15 weeks</strong> from order to installed. This is an estimate, not a guaranteed date. Permitting and sitework on your lot can change it.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q4">Where do you build?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a4">Miami-Dade and Broward counties today: Check My Lot covers every address in both. Orlando is next, then Jacksonville and Tampa.</p></div></details>
-        <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. RenoFi lends on your home’s value after the Sidesuites ADU is built, up to $750,000, and you keep your first mortgage. The estimated total, all in (the Sidesuites ADU, installation, architectural fees, planning and permitting, impact fees and GC fees), is <strong>$115,000–$150,000</strong> and varies by location. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. You borrow against your home’s value after the Sidesuites ADU is built, up to $750,000, and you keep your first mortgage. The estimated total, all in (the Sidesuites ADU, installation, architectural fees, planning and permitting, impact fees and GC fees), is <strong>$115,000–$150,000</strong> and varies by location. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q6">Can I check whether my lot qualifies?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a6">Yes, for every address in Miami-Dade and Broward counties today. <a href="/check-my-lot/">Check My Lot</a> is free and instant: we check zoning, the lot and the city’s rules, and rate both Sidesuites models, The&nbsp;Cesar and The&nbsp;Marcos, as Highly likely, Likely or Unlikely.</p></div></details>
       </div>
       <p class="faq-all"><a class="arrow-link" href="/faq/"><span data-i18n="faq_all">All questions</span><span class="al-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a></p>
@@ -1327,7 +1330,7 @@ main{transition:opacity .3s var(--ease-apple)}
           <li data-i18n="ro_jax">Jacksonville</li>
           <li data-i18n="ro_tpa">Tampa</li>
         </ul>
-          <p data-i18n="res_out">Outside Miami-Dade and Broward? Send it too, and we’ll tell you when we build near you.</p>
+          <p data-i18n="res_out">Outside Miami-Dade and Broward? Send your address too, and we’ll tell you when we build near you.</p>
         </div>
       </div>
       <div class="res-now">
@@ -1402,6 +1405,7 @@ main{transition:opacity .3s var(--ease-apple)}
       </div>
     </div>
     <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="foot-legal foot-es" data-i18n="foot_es"></p>
     <p class="foot-legal">© 2026 Sidesuites · <a href="/team-login/" style="color:inherit" data-i18n="foot_login">Team login</a></p>
   </div>
   <p class="sr-only" id="copyStatus" aria-live="polite"></p>
@@ -1448,7 +1452,7 @@ const I18N = { en:{}, es:{
   sheet_aria:'Recorrido en 3D', walk_close:'Cerrar el recorrido', walk_load:'Cargando los espacios', walk_furn:'Trayendo los muebles', walk_tip:'Arrastra para mirar. Toca el piso para caminar. Toca una puerta para abrirla.', walk_lost:'El recorrido no cargó. Revisa tu conexión.', walk_again:'Intentar de nuevo',
   shots_prev:'Foto anterior', shots_next:'Foto siguiente', foot_login:'Acceso del equipo',
   size_studio:'<span>Estudio, 1&nbsp;baño</span><wbr><span>352&nbsp;pies²</span><wbr><span>11&nbsp;×&nbsp;32&nbsp;pies por&nbsp;dentro</span>', size_onebedroom:'<span>Una&nbsp;habitación, 1&nbsp;baño</span><wbr><span>407&nbsp;pies²</span><wbr><span>11&nbsp;×&nbsp;37&nbsp;pies por&nbsp;dentro</span>',
-  line_studio:'Un solo espacio abierto pasando el baño. Para ciudades que limitan las casas de patio a 400 pies cuadrados.',
+  line_studio:'Un solo espacio abierto pasando el baño. Es la indicada para la ciudad de Miami y para ciudades que limitan las casas de patio a 400 pies cuadrados.',
   line_onebedroom:'La habitación queda al fondo, detrás de la sala, con su propia puerta.',
   walk_in_studio:'Entra a The Cesar', walk_in_onebedroom:'Entra a The Marcos',
   walk_hint:'Se abre en pantalla completa y está en inglés.', walk_keys:'Usa el ratón o las flechas; Esc para cerrar.',
@@ -1460,18 +1464,18 @@ const I18N = { en:{}, es:{
   plan_h2:'Mejor construida. A un precio para todos.',
   alt_plan_a:'El plano de The Marcos, el modelo de una habitación: la puerta da a la cocina, el baño queda en el medio, luego la sala y una habitación con su propia puerta y ventanas al fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
   alt_plan_b:'El plano de The Cesar, el estudio: la puerta da a la cocina, el baño queda en el medio y un solo espacio abierto llega hasta las ventanas del fondo. Paredes de nogal, mostradores de acero inoxidable y puertas amarillo mantequilla.',
-  plan_note:'Unas 15&nbsp;semanas del pedido a la instalación, como estimado. $999 guardan tu lugar, totalmente reembolsables. Puede adaptarse a la ADA.',
+  plan_note:'Unas 15&nbsp;semanas del pedido a la instalación, como estimado. Con $999 reservas tu lugar, totalmente reembolsables. Puede adaptarse a la ADA.',
   how_h2:'Unas 15 semanas del pedido a la instalación.', how_lead:'Es un estimado, no una fecha garantizada. Los permisos y la obra en tu lote pueden cambiarlo.',
   s1_b:'Check My Lot', s1_tag:'Gratis, al instante', s1_s:'Escribe tu dirección y recibe al instante un estimado con registros públicos. No es la confirmación final: <a href="#reserve">envíanos la dirección</a> y la confirmamos con un plano del sitio en 48 horas.',
   s2_b:'Reserva', s2_tag:'$999, totalmente reembolsables', s2_s:'Solo cuando tu dirección califique. Recibes tu número en la fila y el precio de tu casa, fijado: $89,999 por The Cesar, $99,999 por The Marcos.',
-  s3_b:'Permisos y construcción', s3_tag:'Semanas 1 a 14, aprox.', s3_s:'Nos encargamos de planos, permisos y obra en sitio. Recibes una fecha.',
+  s3_b:'Permisos y construcción', s3_tag:'Semanas 1 a 14, aprox.', s3_s:'Nos encargamos de los planos, los permisos y la obra en tu lote. Recibes una fecha.',
   s4_b:'Llaves en mano', s4_tag:'Semana 15, aprox.', s4_s:'Múdate, o entrega las llaves a quien vaya a vivir en ella.',
   price_h2:'<span class="ln">Un precio para cada casa.</span> <span class="ln">La instalación, cotizada para tu lote.</span>',
   model_studio:'Estudio&nbsp;· 352&nbsp;pies²', model_onebedroom:'Una&nbsp;habitación&nbsp;· 407&nbsp;pies²',
-  alt_int_cesar:'El comedor de The Cesar: una mesa ovalada de madera con cuatro sillas de rejilla y cuero caramelo sobre una alfombra redonda azul y óxido, un cuadro geométrico en la pared de nogal bajo el techo blanco curvo, y la luz de una ventana alta hacia el patio y de la puerta principal amarillo mantequilla con cinco vidrios',
-  alt_int_marcos:'La sala de The Marcos: un sofá de cuero caramelo bajo un cuadro abstracto enmarcado en la pared de nogal, una butaca de piel de vaca, dos mesitas redondas de madera con una vela y libros sobre una alfombra roja cuadriculada, una planta en maceta bajo el techo blanco curvo y, a la derecha, una puerta amarilla abierta hacia el baño',
+  alt_int_cesar:'El comedor de The Cesar: una mesa ovalada de madera con cuatro sillas de rejilla y cuero caramelo sobre una alfombra redonda azul y óxido, un cuadro geométrico en la pared de nogal bajo el techo blanco curvo, y la luz de una ventana alta hacia el patio y de la puerta principal amarillo mantequilla con cinco vidrios. Render de Sidesuites.',
+  alt_int_marcos:'La sala de The Marcos: un sofá de cuero caramelo bajo un cuadro abstracto enmarcado en la pared de nogal, una butaca de piel de vaca, dos mesitas redondas de madera con una vela y libros sobre una alfombra roja cuadriculada, una planta en maceta bajo el techo blanco curvo y, a la derecha, una puerta amarilla abierta hacia el baño. Render de Sidesuites.',
   eq1_b:'Tu casa', eq1_s:'The Cesar o The Marcos, terminada. Electrodomésticos incluidos; los muebles, no.', eq2_b:'Instalación', eq2_s:'Se cobra aparte. Varía según el lugar. Se estima en alrededor de $30,000.',
-  eq3_b:'Tu número', eq3_s:'Empieza con Check My Lot. Luego te cotizamos la instalación para tu lote, gratis.',
+  eq3_b:'Tu precio', eq3_s:'Empieza con Check My Lot. Luego te cotizamos la instalación para tu lote, gratis.',
   eq3_note:'Antes de los costos propios de tu lote (permisos, preparación del terreno y conexiones), que detalla la cotización de tu plano.', price_extra:'Precio de la casa; instalación aparte', price_foot:'La mayoría la financia.', see_how:'Mira cómo',
   lend_eyebrow:'Nuestro socio de financiamiento', lend_h2:'Financia tu ADU Sidesuites con RenoFi.',
   lend_lead:'Con RenoFi, tu capacidad de préstamo puede basarse en lo que valdrá tu casa una vez construida la ADU Sidesuites, no solo en el capital que tienes hoy, y conservas tu primera hipoteca y su tasa. Sin desembolsos por etapas ni inspecciones: el dinero llega al cierre.',
@@ -1486,10 +1490,10 @@ const I18N = { en:{}, es:{
   q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu plano del sitio diga otra cosa.',
   q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>Unas 15 semanas</strong> del pedido a la instalación. Es un estimado, no una fecha garantizada. Los permisos y la obra en tu lote pueden cambiarlo.',
   q4:'¿Dónde construyen?', a4:'Hoy en los condados de Miami-Dade y Broward: Check My Lot cubre todas las direcciones de ambos. Orlando sigue, luego Jacksonville y Tampa.',
-  q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. RenoFi presta según el valor de tu casa después de construir la ADU Sidesuites, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido (la ADU Sidesuites, la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general), es de <strong>$115,000–$150,000</strong> y varía según la ubicación. <a href="#lending">Mira cuánto puedes pedir prestado</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí (en&nbsp;inglés)</a>.',
+  q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. Tu préstamo se basa en el valor de tu casa después de construir la ADU Sidesuites, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido (la ADU Sidesuites, la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general), es de <strong>$115,000–$150,000</strong> y varía según la ubicación. <a href="#lending">Mira cuánto puedes pedir prestado</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí (en&nbsp;inglés)</a>.',
   q6:'¿Puedo revisar si mi lote califica?', a6:'Sí, para todas las direcciones de los condados de Miami-Dade y Broward hoy. <a href="/check-my-lot/">Check My Lot</a> es gratis y al instante: revisamos la zonificación, el lote y las reglas de la ciudad, y calificamos ambos modelos de Sidesuites, The&nbsp;Cesar y The&nbsp;Marcos, como <span lang="en">Highly likely</span>, <span lang="en">Likely</span> o <span lang="en">Unlikely</span> (muy probable, probable o poco probable).',
   res_eyebrow:'Únete a la lista de espera', res_h2:'Entra a la lista. Recibe un plano del sitio.',
-  res_lead:'Unirte es gratis. Envía tu dirección: la confirmamos con un plano del sitio y respondemos en 48 horas.', res_now:'¿Quieres una primera respuesta ya? Check My Lot te da un estimado al instante, aunque por ahora está en inglés.', res_out:'¿Fuera de Miami-Dade y Broward? Envíala también y te avisamos cuando construyamos cerca de ti.', f_zip:'Código postal',
+  res_lead:'Unirte es gratis. Envía tu dirección: la confirmamos con un plano del sitio y respondemos en 48 horas.', res_now:'¿Quieres una primera respuesta ya? Check My Lot te da un estimado al instante, aunque por ahora está en inglés.', res_out:'¿Fuera de Miami-Dade y Broward? Envía tu dirección también y te avisamos cuando construyamos cerca de ti.', f_zip:'Código postal',
   res_cml:'Revisa mi lote ahora', rollout_aria:'Dónde construimos',
   ro_now:'Miami-Dade y Broward, ahora', ro_orl:'Orlando, después', ro_jax:'Jacksonville', ro_tpa:'Tampa',
   f_address:'Dirección', f_more_hint:'Escribe tu dirección y aparece el resto, con una casilla para reservar tu lugar.', f_more_hint_loan:'Escribe tu dirección. Ya anotamos que quieres financiamiento y te avisamos cuando abra.', f_name:'Nombre', f_name_ph:'Tu nombre', f_email:'Correo', f_email_ph:'tu@ejemplo.com',
@@ -1504,7 +1508,7 @@ const I18N = { en:{}, es:{
   msg_ok_t:'Ya estás en la lista.', msg_ok:'Revisamos la dirección y respondemos en 48 horas. Gratis.',
   msg_err_t:'No se pudo enviar desde aquí.', msg_err:'Envía los mismos datos a', copy_details:'Copiar mis datos', copied:'Copiado', copied_live:'Correo copiado.', copy:'Copiar<span class="sr-only"> correo</span>', sending:'Enviando…', select_copy:'No se puede copiar desde aquí. El correo está seleccionado para que lo copies.', details_fail:'No se puede copiar desde aquí. Toca el correo para enviar tus datos.',
   close_h:'Mira si una ADU Sidesuites cabe en tu patio.',
-  foot_h_site:'Explora', foot_cml:'Check My Lot', foot_g1:'Guía de ADU en Florida', foot_g2:'Costo de una ADU', foot_g3:'Leyes de Florida', foot_g4:'Preguntas frecuentes', foot_g5:'Recursos',
+  foot_h_site:'Explora', foot_es:'Las guías y la página para agendar están en inglés por ahora.', foot_cml:'Check My Lot', foot_g1:'Guía de ADU en Florida', foot_g2:'Costo de una ADU', foot_g3:'Leyes de Florida', foot_g4:'Preguntas frecuentes', foot_g5:'Recursos',
   foot_reply:'Respondemos en 48 horas.', foot_line:'Miami, Florida · Socio de Sailed Homes',
   lang_btn:'EN', lang_aria:'EN, switch to English'
 }};
@@ -1558,8 +1562,16 @@ function setLang(l, save=true){
     return Math.max(1, Math.floor((inner+g)/(w+g)))*(w+g);
   };
   const sync=() => { const off=(b,x)=>x?b.setAttribute('aria-disabled','true'):b.removeAttribute('aria-disabled'); off(btns[0],rail.scrollLeft<4); off(btns[1],rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-4); };
-  btns.forEach(b => b.addEventListener('click', () => { if(b.getAttribute('aria-disabled')==='true') return; rail.scrollBy({left:+b.dataset.dir*step(), behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }));
-  rail.addEventListener('scroll', sync, {passive:true}); addEventListener('load', () => { sync(); addEventListener('resize', sync); });
+  let to=null, rest=0;                                  // the stop the row is heading for, until it has come to rest
+  btns.forEach(b => b.addEventListener('click', () => {
+    const w=step(), end=Math.ceil((rail.scrollWidth-rail.clientWidth)/w-.02), at=to===null ? Math.round(rail.scrollLeft/w) : to, n=Math.min(end,Math.max(0,at+ +b.dataset.dir));
+    if(n===at || b.getAttribute('aria-disabled')==='true') return;
+    to=n; rail.scrollTo({left:n*w, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }));
+  const settled=() => { to=null; };
+  rail.addEventListener('scroll', () => { sync(); clearTimeout(rest); rest=setTimeout(settled,180); }, {passive:true});
+  ['pointerdown','wheel','keydown'].forEach(e => rail.addEventListener(e, settled, {passive:true}));
+  addEventListener('load', () => { sync(); addEventListener('resize', sync); });
 })();
 /* the other language comes in as one soft cut, and what is being read stays where it is (its words are longer or shorter) */
 $$('.lang').forEach(lb => lb.addEventListener('click', () => {
@@ -2001,9 +2013,11 @@ function revealMore(){
 fAddress.addEventListener('input',revealMore);
 /* A street on its own, which is what a phone fills in, is enough in the address: the ZIP is then asked for in a field of its own */
 const STREET=/\d+\S*\s+\S*[A-Za-zÀ-ÿ]/, zipField=$('#zipField'), fZip=$('#fZip');
-const placed=v=>/\b\d{5}(-\d{4})?\b/.test(v.replace(/^\s*\d+\S*/,'')) || /,\s*\S/.test(v);      // a ZIP (not the house number), or a comma and a city
+const hasZip=v=>/\b\d{5}(-\d{4})?\b/.test(v.replace(/^\s*\d+\S*/,''));      // (not the house number)
+const UNIT=/^(#|(apt|apartment|apto|apartamento|unit|unidad|suite|ste|lot|lote|bldg|building|edificio|fl|floor|piso|rm|room)\b|\d+\s*[a-z]?$|[a-z]$)/i;
+const placed=v=>hasZip(v) || v.split(',').slice(1).some(p=>p.trim() && !UNIT.test(p.trim()));      // a ZIP, or a comma and a city
 function askZip(){
-  const v=fAddress.value.trim(), need=v.length>=5 && STREET.test(v) && !placed(v), opens=need && zipField.hidden;
+  const v=fAddress.value.trim(), need=v.length>=5 && STREET.test(v) && !hasZip(v) && (!placed(v) || !!fZip.value.trim()), opens=need && zipField.hidden;
   zipField.hidden=!need;
   if(opens && zipField.animate && !motionPref.matches) zipField.animate([{height:0,opacity:0,marginBottom:'-1.1rem',overflow:'clip'},{height:zipField.offsetHeight+'px',opacity:1,marginBottom:0,overflow:'clip'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
 }
@@ -2037,8 +2051,11 @@ Object.keys(CHECKS).forEach(id=>{
   el.addEventListener('blur',()=>{ if(!el.value.trim() || (id==='fAddress' && formMore.hidden)) return; if(ptrInForm) pendingBlur.add(id); else check(id); });
 });
 langHooks.push(()=>{ $$('.field-err').forEach(er=>{ if(er.dataset.key) er.textContent=t(er.dataset.key); }); });
-function btnLabel(){ submitBtn.innerHTML = '<span>'+t(fHold.checked?'submit_reserve':'submit_check')+'</span>'+ARROW_IC; }
+let sending=false, say=null;                              // on its way; and what the message under the button says, to say it again in the other language
+langHooks.push(()=>{ if(say) say(true); });
+function btnLabel(){ submitBtn.innerHTML = sending ? t('sending') : '<span>'+t(fHold.checked?'submit_reserve':'submit_check')+'</span>'+ARROW_IC; }
 fHold.addEventListener('change', btnLabel); langHooks.push(btnLabel);
+addEventListener('pageshow',()=>{ revealMore(); askZip(); btnLabel(); });          // after Back, or in a tab brought back, the browser fills the fields without a word
 function fieldsText(fd){ return ['address','name','email'].map(k=>`${k}: ${fd.get(k)||''}`).join('\n')+`\nuse: ${USE_LABELS[fd.get('use')]||'Not said'}\npayment: ${PAY_LABELS[fd.get('payment')]||''}\nreserve: ${fd.get('hold')?'yes':'no'}\nlanguage: ${LANG}`; }
 // Return goes on to the next empty field and sends from the last one; an error shows only under the field it is about
 const STEPS=[fAddress,fZip,$('#fName'),$('#fEmail')];
@@ -2058,24 +2075,31 @@ form.addEventListener('submit', async e=>{
   const fd=new FormData(form); if(fd.get('botcheck')) return;
   if(!zipField.hidden) fd.set('address',fd.get('address').trim()+', '+fd.get('zip').trim());
   const hold=fHold.checked;
-  submitBtn.setAttribute('aria-disabled','true'); const oldLabel=submitBtn.innerHTML; submitBtn.textContent=t('sending');
+  submitBtn.setAttribute('aria-disabled','true'); sending=true; btnLabel();
+  const done=()=>{ clearTimeout(late); sending=false; submitBtn.removeAttribute('aria-disabled'); btnLabel(); };
+  const stop=window.AbortController ? new AbortController() : null, late=setTimeout(()=>{ if(stop) stop.abort(); },20000);          // nobody waits longer than this for an answer
   if(window.SSTeam) SSTeam.log('waitlist',{Name:fd.get('name'),Email:fd.get('email'),Address:fd.get('address'),Use:USE_LABELS[fd.get('use')]||'Not said',Payment:PAY_LABELS[fd.get('payment')]||'',Reserve:hold?'Yes':'No',Language:LANG,Source:'Home page'});
   const body={access_key:WEB3FORMS_KEY, subject: hold?'Sidesuites reservation':'Sidesuites address check', from_name:'Sidesuites website', address:fd.get('address'), name:fd.get('name'), email:fd.get('email'), use:USE_LABELS[fd.get('use')]||'Not said', payment:PAY_LABELS[fd.get('payment')]||'', reserve: hold?'Yes, $999 refundable after the address passes':'No', language:LANG};
   try{
-    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:stop ? stop.signal : undefined,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
     const j=await r.json(); if(!r.ok || !j.success) throw new Error(j.message||'Could not send');
     form.reset(); setUse(currentUse,false); revealMore(); askZip(); Object.keys(CHECKS).forEach(id=>setErr(id,null));
-    submitBtn.removeAttribute('aria-disabled'); btnLabel();
-    showMsg('ok', t(hold?'msg_ok_hold_t':'msg_ok_t'), t(hold?'msg_ok_hold':'msg_ok')); msg.tabIndex=-1; msg.focus({preventScroll:true});
+    done();
+    say=again=>showMsg('ok', t(hold?'msg_ok_hold_t':'msg_ok_t'), t(hold?'msg_ok_hold':'msg_ok'), again); say(); msg.tabIndex=-1; msg.focus({preventScroll:true});
   }catch(err){
-    submitBtn.removeAttribute('aria-disabled'); submitBtn.innerHTML=oldLabel;
+    done();
     const mail='mailto:contact@sidesuites.com?subject=Sidesuites&body='+encodeURIComponent('Sidesuites\n'+fieldsText(fd));
-    showMsg('err', t('msg_err_t'), `${t('msg_err')} <span class="copyline"><a href="${mail}">contact@sidesuites.com</a><button type="button" class="copy-btn" id="copyDetails">${t('copy_details')}</button></span>`);
-    const cb=$('#copyDetails'); if(cb){ cb.addEventListener('click', async ev=>{ ev.stopPropagation(); try{ await navigator.clipboard.writeText('Sidesuites\n'+fieldsText(fd)); cb.textContent=t('copied'); }catch(e2){ cb.textContent=t('details_fail'); } }); }
+    say=again=>{
+      showMsg('err', t('msg_err_t'), `${t('msg_err')} <span class="copyline"><a href="${mail}">contact@sidesuites.com</a><button type="button" class="copy-btn" id="copyDetails">${t('copy_details')}</button></span>`, again);
+      const cb=$('#copyDetails'); if(cb){ cb.addEventListener('click', async ev=>{ ev.stopPropagation(); try{ await navigator.clipboard.writeText('Sidesuites\n'+fieldsText(fd)); cb.textContent=t('copied'); }catch(e2){ cb.textContent=t('details_fail'); } }); }
+    };
+    say();
   }
 });
-function clearMsg(){ msg.className='form-msg'; msg.innerHTML=''; }
-function showMsg(kind,title,html){ msg.className='form-msg '+kind; msg.innerHTML=`<b>${title}</b><div>${html}</div>`; msg.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'nearest'}); }
+function clearMsg(){ say=null; msg.className='form-msg'; msg.innerHTML=''; }
+function showMsg(kind,title,html,again){ msg.className='form-msg '+kind; msg.innerHTML=`<b>${title}</b><div>${html}</div>`; if(!again) msg.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'nearest'}); }
+
+$$('a[href="#design"]').forEach(a=>a.addEventListener('click',()=>{ if(document.documentElement.classList.contains('no-paint')) a.href='/design/'; }));
 
 /* ---------------- boot ---------------- */
 let savedLang=null, savedUse=null; try{ savedLang=localStorage.getItem('sidesuite-lang'); savedUse=localStorage.getItem('sidesuite-use'); }catch(e){}
