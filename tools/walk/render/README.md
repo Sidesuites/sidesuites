@@ -52,9 +52,11 @@ one-bedroom's futon folded down) and each style in `walkthrough/styles/index.jso
    - `mesher.mjs` turns the catalog's parts into detailed shapes; `upholstery.mjs`, `bedding.mjs` and `plants.mjs` take
      over buttoned backs and rolled arms, beds and cushions (cloth that is let fall), and plants.
    - `finish.mjs` says what each material is made of, and `look.mjs` how light each surface is, plus the day outside.
+     `TINT` in `finish.mjs` holds the few colours that were taken from the site's own pictures instead of the catalog.
 2. `bake.cpp` works out the light: `--gather` rays per texel of wall, `--points` per point of furniture, `--bounce` and
    `--passes` for what surfaces pass on. Direct sunlight is left out of the result, since the page draws it.
-3. `maps.py` cleans the light on walls, floors and ceilings and writes it as four pictures.
+3. `maps.py` cleans the light on walls, floors and ceilings (leaks and stray dots at their edges first, then the grain)
+   and writes it as four pictures.
 4. `pack.mjs` thins the furniture where neither its shape nor its light needs the points, and packs it. `--shell` does
    the same for the walls, once per unit.
 
@@ -81,7 +83,11 @@ together. Light is in thousands of lux. At a point it is three square roots and 
 `world.js` draws, `glsl.js` holds the surface shader, `garden.js` the view outside, `surfaces.js` the shell's materials.
 
 - The settings of the picture (exposure, contrast, colour) are in `LOOK` at the top of `world.js`.
+- The brightness follows the view, as a camera's does: half by the light in the rooms ahead, half by how bright the view
+  itself is. Windows and lamps do not count. `LOOK.mid` is how bright a view should come out, `LOOK.meter` how firmly.
 - While anything moves, a frame goes straight to the screen. At rest, sixteen frames, each shifted by part of a pixel,
   are added up for clean edges and soft reflections.
+- A machine that cannot keep up while walking first loses the floor's live reflection, then some sharpness. One that cannot
+  store fine shades of light does without reflections. Phones start without the floor's.
 - `walk.js` and `furn.js` talk to the engine through `window.__wt`. The engine was rebuilt from its published bundle,
   which was all there was of it, and keeps the same names, start-up steps and error messages.

@@ -16,7 +16,7 @@ export const LOOK = {
   ext: 0.22, extMirror: 4,                                  /* how bright the garden is kept, and how much brighter in reflections */
   sun: [92, 84, 71], sunShow: 0.17,                         /* the sun's own light (1000 lux), and how much of it the eye is shown */
   night: 4e-4, local: 0.20, adapt: 0.72, power: 1.6, sat: 1.30, vivid: 0.95,
-  mid: 0.42, meter: 0.6                                     /* the brightness a view is brought toward, and how far */
+  mid: 0.47, meter: 0.6                                     /* the brightness a view is brought toward, and how far */
 };
 const STILL = 16, V = (x, y, z) => new Vector3(x, y, z);
 ShaderChunk.kfilm = FILM.replace(/LOOK_POWER/g, LOOK.power.toFixed(3)).replace(/LOOK_SAT/g, LOOK.sat.toFixed(3)).replace(/LOOK_VIVID/g, LOOK.vivid.toFixed(3));
@@ -41,8 +41,8 @@ export class World {
     for (const z of man.zones) this._zone(z.name, z, z.box, z.probe);
     this._zone('ext', null, [-4e4, 4e4, -4e4, 4e4, -4e4, 4e4], [0, 0, 0]);
     this.pmrem = new PMREMGenerator(r); this.cubeRT = new WebGLCubeRenderTarget(256, { type: HalfFloatType, generateMipmaps: false, magFilter: LinearFilter, minFilter: LinearFilter }); this.cubeCam = new CubeCamera(0.03, 900, this.cubeRT);
-    for (let f = 0; f < 6; f++) { r.setRenderTarget(this.cubeRT, f); r.setClearColor(0, 1); r.clear(); } r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
-    for (const z of man.zones) { this.zones[z.name].rt = this.pmrem.fromCubemap(this.cubeRT.texture); this.zones[z.name].u.tEnv.value = this.zones[z.name].rt.texture; }
+    if (this.half) for (let f = 0; f < 6; f++) { r.setRenderTarget(this.cubeRT, f); r.setClearColor(0, 1); r.clear(); } r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
+    const none = this.half ? null : new WebGLCubeRenderTarget(1); for (const z of man.zones) { this.zones[z.name].rt = none || this.pmrem.fromCubemap(this.cubeRT.texture); this.zones[z.name].u.tEnv.value = this.zones[z.name].rt.texture; }
     const s = man.sun.dir; this.shared.uSunD.value.copy(V(s[0], s[2], -s[1]).normalize());
     this._sun(pics.leaves); this._doors(); this._shell();      /* the sun first: which room it reaches decides how that room's surfaces are made */
     this._still(); this.outside = garden(this, pics); this.ray = new Raycaster();
@@ -93,7 +93,7 @@ export class World {
   /* put a look's rooms on show: its light on the shell, and the small parts lit by it. The furniture waits for furnish() */
   showLook(L) {
     if (this.look === L) return; const s = this.shared; this.furnish(null);
-    for (const m of this.parts) { m.removeFromParent(); m.geometry.dispose(); } this.parts = []; for (const d in this.doors) this.doors[d].meshes = [];
+    for (const m of this.parts) m.removeFromParent(); this.parts = []; for (const q of this.pending || []) q.g.dispose(); for (const d in this.doors) this.doors[d].meshes = [];      /* the furniture's shapes go as well, not only those of the rooms */
     this.look = L; s.tDay.value = L.tDay; s.tElec.value = L.tElec; s.tCeil.value = L.tCeil; s.tDir.value = L.tDir; this._field(L);
     this.pending = this._lookParts(L); for (const q of this.pending) if (q.p.src === 'shell' && !(this.outside.length && q.p.zone === 'ext' && /^(grass|ground_far|fence|concrete)$/.test(q.p.mat))) this.parts.push(this._mount(q, false, L));
     this._lamps(false); this.queueProbes(); this.sunDirty = this.mirrorDirty = true; this.applyLighting(0, true); this.restart();
@@ -169,7 +169,7 @@ export class World {
   applyLighting(dt, force) {
     const to = (v, t, k) => (v < t ? Math.min(t, v + dt * k) : Math.max(t, v - dt * k)), was = this.transitioning; this.dayT = to(this.dayT, this.dayTarget, 1 / 1.6); this.lightT = to(this.lightT, this.lightTarget, 1 / 0.35); if (!was && !force) return false;
     const n = 1 - this.dayT, a = Math.pow(LOOK.night, n), s = this.shared, e = this.lightT; s.uDay.value.set(a * (1 - 0.45 * n), a * (1 - 0.25 * n), a); s.uElec.value.setScalar(e); s.uLvl.value.x = a; s.uLvl.value.y = e;
-    for (const k in this.zones) { const z = this.zones[k]; if (!z.def || z.Eday === undefined) continue; z.eNow = z.Eday * a + z.Eelec * e; z.u.uFx.value.y = Math.max(1e-6, 0.5 * z.eNow); z.u.uFx.value.x = this.capturing ? 0 : Math.min(4, z.eNow / z.eCap); for (const C of z.u.uLampC.value) if (C.k) C.set(C.k.x * e, C.k.y * e, C.k.z * e, C.k.w * e); }
+    for (const k in this.zones) { const z = this.zones[k]; if (!z.def || z.Eday === undefined) continue; z.eNow = z.Eday * a + z.Eelec * e; z.u.uFx.value.y = Math.max(1e-6, 0.5 * z.eNow); z.u.uFx.value.x = this.capturing || !this.half ? 0 : Math.min(4, z.eNow / z.eCap); for (const C of z.u.uLampC.value) if (C.k) C.set(C.k.x * e, C.k.y * e, C.k.z * e, C.k.w * e); }
     const led = {}; for (const l of this.man.lights) { const r = l.r * IN; led[l.zone] = l.lm / 1000 / Math.PI / (l.wide ? 2 * Math.PI * r * 2.9 * IN + Math.PI * r * r : Math.PI * r * r); }
     for (const { m, zone } of this.ledMats) { const v = Math.min(60, led[zone] || 20) * e; m.uniforms.uGlow.value.set(v, v * 0.86, v * 0.68); } for (const g of this.glowMats) g.m.uniforms.uGlow.value.copy(g.k).multiplyScalar(g.lit ? e : 0.2 + this.dayT * 0.8);
     this.mirrorDirty = true; if (was && !this.transitioning) this.queueProbes(); this.restart(); return true;
@@ -199,7 +199,9 @@ export class World {
   queueProbes(names) { for (const n of names || Object.keys(this.zones)) if (this.zones[n] && this.zones[n].def && !this.probeQueue.includes(n)) this.probeQueue.push(n); }
   captureNext() { const n = this.probeQueue.shift(); if (n) this.captureProbes([n]); return this.probeQueue.length; }
   captureProbes(names) {
-    const r = this.renderer, s = this.shared, hid = []; if (this.sunDirty) this._drawSun(); this.capturing = true; this.applyLighting(0, true); s.uOut.value = -1; const mir = s.uMir.value.w; s.uMir.value.w = 0;
+    const r = this.renderer, s = this.shared, hid = []; if (this.sunDirty) this._drawSun();
+    if (!this.half) { this.probeQueue.length = 0; r.setRenderTarget(null); this.applyLighting(0, true); this._gains(); return; }      /* a machine that cannot keep fine shades of light does without reflections; steel shows grey there */
+    this.capturing = true; this.applyLighting(0, true); s.uOut.value = -1; const mir = s.uMir.value.w; s.uMir.value.w = 0;
     for (const o of this.helpers) if (o.visible) { o.visible = false; hid.push(o); } for (const { m } of this.ledMats) { m.uniforms.uGlow.value.multiplyScalar(0.02); }           /* lamps draw their own glints */
     for (const n of names || Object.keys(this.zones)) {
       const z = this.zones[n]; if (!z || !z.def) continue; const x = this._want(z.eNow || 1); this.gain.ext.value = Math.pow(Math.min(1, LOOK.extMirror * LOOK.ext / x), this.dayT);

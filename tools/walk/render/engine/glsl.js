@@ -2,12 +2,12 @@
    from the light maps or from the points; the sun's own beam, the reflections and the highlights are drawn live. The
    picture is developed right here (exposure, white balance, film curve), so edges are smoothed as they are seen. */
 export const VERT = /* glsl */`
-varying vec3 vW; varying vec3 vN; varying vec2 vUv; uniform float uUvK;
+varying vec3 vW; centroid varying vec3 vN; varying vec2 vUv; uniform float uUvK;
 #ifdef LM
-attribute vec2 aLm; varying vec2 vLm;
+attribute vec2 aLm; centroid varying vec2 vLm;
 #else
 attribute vec4 aDay; attribute vec4 aElec; attribute vec4 aDd; attribute vec4 aDe;
-varying vec3 vDay; varying vec3 vElec; varying vec3 vDd; varying vec3 vDe;
+centroid varying vec3 vDay; centroid varying vec3 vElec; centroid varying vec3 vDd; centroid varying vec3 vDe;
 #ifdef DOOR
 attribute vec4 bDay; attribute vec4 bElec; attribute vec4 bDd; attribute vec4 bDe; uniform float uDoorT;
 #endif
@@ -58,14 +58,15 @@ export const FRAG = /* glsl */`
 float kHash( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1130 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x * 7.13 ); }
 float kVal( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kHash( i ), kHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kHash( i + vec2( 0.0, 1.0 ) ), kHash( i + 1.0 ), f.x ), f.y ); }
 #endif
-varying vec3 vW; varying vec3 vN; varying vec2 vUv;
+/* centroid: where only the rim of a triangle touches a pixel, the light and the normal are read inside the triangle, not beside it */
+varying vec3 vW; centroid varying vec3 vN; varying vec2 vUv;
 #include <kfilm>
 uniform vec3 uDay; uniform vec3 uElec; uniform vec3 uCol; uniform vec3 uRME; uniform vec4 uFx; uniform float uGain;
 uniform sampler2D tFld; uniform vec4 uFld; uniform vec4 uLvl;
 #ifdef LM
-varying vec2 vLm; uniform sampler2D tDay; uniform sampler2D tElec; uniform sampler2D tCeil; uniform sampler2D tDir;
+centroid varying vec2 vLm; uniform sampler2D tDay; uniform sampler2D tElec; uniform sampler2D tCeil; uniform sampler2D tDir;
 #else
-varying vec3 vDay; varying vec3 vElec; varying vec3 vDd; varying vec3 vDe;
+centroid varying vec3 vDay; centroid varying vec3 vElec; centroid varying vec3 vDd; centroid varying vec3 vDe;
 #endif
 #ifdef MAP
 uniform sampler2D tMap; uniform mat3 uMapM;

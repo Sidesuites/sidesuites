@@ -20,19 +20,28 @@ export async function pack(url, types) {
   }
   head.data = out; return head;
 }
-async function bitmap(url, flip) { return createImageBitmap(await (await get(url)).blob(), { imageOrientation: flip ? 'flipY' : 'from-image', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }
+/* A picture's points, exactly as they are in the file, the bottom row first if `flip`. Browsers do this away from the page's
+   own thread; Safari (and every browser on an iPhone, the ones inside other apps too) does it faithfully only from version
+   17, Firefox from 98 (three.js draws the same line). Before that, and wherever it fails, an ordinary image is used and
+   turned over on its way to the graphics card (`turn`) */
+const UA = navigator.userAgent, since = (re) => +((re.exec(UA) || [])[1] || 0), FAST = typeof createImageBitmap === 'function' && (/applewebkit/i.test(UA) && !/chrome|android/i.test(UA) ? (since(/version\/(\d+)/i) || since(/ os (\d+)_/i)) >= 17 : !/firefox/i.test(UA) || since(/firefox\/(\d+)/i) >= 98);
+async function bitmap(url, flip) {
+  const blob = await (await get(url)).blob(), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; if (flip) o.imageOrientation = 'flipY';
+  if (FAST) { try { return { im: await createImageBitmap(blob, o), turn: false }; } catch { /* the ordinary way, then */ } }
+  const im = new Image(), u = URL.createObjectURL(blob); im.src = u; try { await im.decode(); } finally { URL.revokeObjectURL(u); } return { im, turn: flip };
+}
 /* a picture that repeats across a surface */
 export async function picture(url, srgb, aniso) {
-  const t = new Texture(await bitmap(url, true)); t.flipY = false; t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = aniso; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true; return t;
+  const { im, turn } = await bitmap(url, true), t = new Texture(im); t.flipY = turn; t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = aniso; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true; return t;
 }
 /* baked light, read as it is */
-async function light(url) { const t = new Texture(await bitmap(url, false)); t.flipY = false; t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.minFilter = t.magFilter = LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; }
+async function light(url) { const t = new Texture((await bitmap(url, false)).im); t.flipY = false; t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.minFilter = t.magFilter = LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; }
 
 /* a surface's fine relief: a grey picture with the height on the left half and the tone on the right, turned here into
    what the shader reads (slope in red and green, tone in blue, roughness change in alpha) */
 export async function relief(url, aniso) {
-  const im = await bitmap(url, true), w = im.width / 2, h = im.height, cv = document.createElement('canvas'); cv.width = im.width; cv.height = h;
-  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, h).data, W = im.width, o = new Uint8Array(w * h * 4);
+  const { im, turn } = await bitmap(url, true), w = im.width / 2, h = im.height, cv = document.createElement('canvas'); cv.width = im.width; cv.height = h;
+  const g = cv.getContext('2d', { willReadFrequently: true }); if (turn) g.setTransform(1, 0, 0, -1, 0, h); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, h).data, W = im.width, o = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) { const yu = ((y + h - 1) % h) * W, yd = ((y + 1) % h) * W, y0 = y * W; for (let x = 0; x < w; x++) {
     const l = d[(y0 + ((x + w - 1) % w)) * 4], r = d[(y0 + ((x + 1) % w)) * 4], u = d[(yu + x) * 4], n = d[(yd + x) * 4], k = (y * w + x) * 4, t = d[(y0 + w + x) * 4], c = d[(y0 + x) * 4];
     o[k] = Math.max(0, Math.min(255, 127.5 - (r - l) * 0.5 + 0.5)); o[k + 1] = Math.max(0, Math.min(255, 127.5 - (n - u) * 0.5 + 0.5)); o[k + 2] = t; o[k + 3] = c; } }
