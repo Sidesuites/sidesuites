@@ -195,7 +195,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);f
 img,svg,video,canvas{display:block;max-width:100%}
 [hidden]{display:none!important}
 p{text-wrap:pretty}
-h1,h2,h3{text-wrap:balance}
+h1,h2,h3,.faq-item summary{text-wrap:balance}
 strong,b{font-weight:600}
 .wrap{max-width:var(--max);margin-inline:auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
 .nobr{white-space:nowrap}
@@ -317,7 +317,7 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
    and lift 2px on hover; the current page is plaster with a yellow dot; "Join the waitlist" is a plaster outline,
    "Check my lot" the yellow pill with walnut-ink words. The bar is opaque (no blur), so Reduce Transparency sees
    the same bar. Below 900px the links fold into a panel under the bar; "Join the waitlist" moves into it, and the
-   five-colour stripe moves from the bar's foot to the open panel's foot (its bottom border, outside the panel's scroll). */
+   five-colour stripe goes down with the panel, from the bar's foot to the panel's own. */
 .nav{
   --ink:var(--nav-fg); --text-2:var(--nav-fg); --line:var(--nav-line); --red-ink:var(--nav-accent);
   --link:var(--nav-fg); --link-hover:var(--nav-accent); --focus:var(--nav-accent);
@@ -325,7 +325,7 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
   position:sticky;top:0;z-index:30;color:var(--nav-fg);background:var(--nav-bg);border-bottom:0;padding-top:env(safe-area-inset-top,0px);color-scheme:dark}
 /* the logo's five colours, edge to edge along the bar's bottom (the footer closes with the same five) */
 .nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;pointer-events:none;background:var(--nav-stripe)}
-@media (forced-colors:active){.nav{border-bottom:1px solid CanvasText}.nav:not(:has(.menu.open))::after{display:none}}   /* the open menu's scrim stays (a tap on it closes the menu) */
+@media (forced-colors:active){.nav{border-bottom:1px solid CanvasText}.nav::after{display:none}}
 .nav-bar{display:flex;align-items:center;gap:1rem;min-height:var(--nav-h);position:relative}
 .menu{display:flex;align-items:center;gap:.75rem;margin-inline:auto}
 /* the html scroll-padding must not apply to the nav's own controls (focusing one would scroll the page) */
@@ -356,24 +356,24 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
 .menu-btn{display:none;width:44px;height:44px;flex:none;border-radius:12px;border:1.5px solid var(--nav-bd);background:transparent;color:var(--nav-fg);cursor:pointer;place-items:center;padding:0;transition:background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
 @media (hover:hover){.lang:hover,.menu-btn:hover{background:var(--nav-fill-h)}}
 .lang:active,.menu-btn:active{background:var(--nav-fill-a);transform:scale(.97)}
-.menu-btn svg{width:22px;height:22px}
-.menu-btn .x{display:none}
-.menu-btn[aria-expanded="true"] .bars{display:none}
-.menu-btn[aria-expanded="true"] .x{display:block}
+.menu-btn svg{grid-area:1/1;width:22px;height:22px}
+.menu-btn .x,.menu-btn[aria-expanded="true"] .bars{opacity:0;rotate:-45deg}
+.menu-btn[aria-expanded="true"] .x{opacity:1;rotate:none}
 @media (max-width:899.98px){
   .menu-btn{display:grid}
   .nav-actions{margin-left:auto}
   .menu-only{display:list-item}
   .js .menu{display:none}
-  .menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:.75rem;margin:0;background:var(--nav-bg);padding:1rem var(--gut-r) 1.25rem var(--gut-l);border-bottom:4px solid var(--nav-edge);border-image:var(--nav-stripe) 0 0 1;box-shadow:0 24px 40px -8px rgba(30,22,17,.4);max-height:calc(100dvh - var(--nav-h) - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:1rem 1.25rem}
+  .menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:.75rem;margin:0;background:var(--nav-stripe) left bottom/100% 4px no-repeat var(--nav-bg);padding:1rem var(--gut-r) calc(1.25rem + 4px) var(--gut-l);max-height:calc(100dvh - var(--nav-h) - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:1rem 1.25rem}
   .js .menu.open{display:flex}
-  .menu,.menu .nav-links a,.menu .lang{scroll-margin-top:0}
-  /* dim the page under the open panel; a tap on the dim closes the menu (see the menu script). The bar's stripe is this
-     same pseudo-element, so it leaves the bar's foot while the panel's own stripe edges the panel */
-  .nav:has(.menu.open)::after{content:"";position:absolute;top:100%;left:0;right:0;height:calc(100dvh - 100%);background:rgba(20,40,62,.35);z-index:-1;pointer-events:auto;cursor:default}
+  .menu,.menu .nav-links a,.menu .lang{scroll-margin-top:-12px}   /* (the script gives the first link the focus while it is still settling in: the page must not scroll for it) */
+  /* dim the page under the open panel; a tap on the dim closes the menu (its target is the bar itself: see the menu script) */
+  .nav::before{content:"";position:absolute;top:100%;left:0;right:0;height:calc(100dvh - 100%);background:rgba(20,40,62,.35);z-index:-1;cursor:default;opacity:0;visibility:hidden}
+  .nav:has(.menu.open)::before{opacity:1;visibility:visible}
+  .nav:has(.menu.open)::after{opacity:0}   /* the stripe has left the bar's foot */
   .nav-links{flex-direction:column;align-items:stretch;gap:0}
   .nav-links li{border-bottom:1px solid var(--nav-line)}
-  .nav-links a{display:flex;justify-content:flex-start;min-height:56px;padding:0 .25rem;font-size:1.15rem;font-weight:500;color:var(--nav-fg);border-radius:0}
+  .nav-links a{display:flex;justify-content:flex-start;min-height:56px;padding:0;font-size:1.15rem;font-weight:500;color:var(--nav-fg);border-radius:0}
   .nav-links a[aria-current]::after{left:auto;right:.5rem;bottom:auto;top:50%;margin:-2.5px 0 0}
   .lang{align-self:flex-start}
   html:not(.js) .menu{position:static;box-shadow:none;border:0;padding-inline:0;width:100%;order:3;max-height:none;background:none}
@@ -382,8 +382,24 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
   html:not(.js) .nav{position:relative}   /* not sticky, and still the stripe's containing block */
 }
 @media (max-width:899.98px) and (hover:hover){.nav-links a:hover{color:var(--nav-accent)}}
-@media (max-width:899.98px) and (prefers-color-scheme:dark){.nav:has(.menu.open)::after{background:rgba(0,0,0,.5)}}
-@media (max-width:899.98px) and (forced-colors:active){.menu{border-image:none;border-bottom:1px solid CanvasText}}
+@media (max-width:899.98px) and (prefers-color-scheme:dark){.nav::before{background:rgba(0,0,0,.5)}}
+@media (max-width:899.98px) and (forced-colors:active){.menu{border-bottom:1px solid CanvasText}}
+/* The bar grows down over the page: its foot, five colours and all, comes down as the panel's, and the words settle in behind it.
+   Closing, it goes back up into the bar. The ground that moves is a layer of its own (::before); at rest the panel's own ground
+   takes its place, for a window so short that the panel scrolls. Under Reduce Motion the menu is simply there, or not. */
+@media (max-width:899.98px) and (prefers-reduced-motion:no-preference){
+  .js .menu{display:flex;visibility:hidden;isolation:isolate;background-color:transparent;background-size:100% 0;transition:visibility 0s .28s}
+  .js .menu.open{visibility:visible;background-color:var(--nav-bg);background-size:100% 4px;transition:background-color 0s .4s,background-size 0s .4s}
+  .js .menu::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--nav-stripe) left bottom/100% 4px no-repeat var(--nav-bg);transform:translateY(-100%);transition:transform .28s cubic-bezier(.5,0,.75,.6)}
+  .js .menu.open::before{transform:none;transition:transform .4s var(--ease-enter)}
+  .js .menu>*{opacity:0;translate:0 -10px;transition:opacity .12s linear,translate 0s .28s,background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+  .js .menu.open>*{opacity:1;translate:none;transition:opacity .28s ease-out .08s,translate .46s var(--ease-enter) .04s,background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
+  .nav::before{transition:opacity .28s ease-out,visibility 0s .28s}
+  .nav:has(.menu.open)::before{transition:opacity .3s ease-out}
+  .nav::after{transition:opacity 0s .28s}
+  .nav:has(.menu.open)::after{transition:none}
+  .menu-btn svg{transition:opacity .2s ease-out,rotate .3s var(--ease-enter)}
+}
 /* small phones: smaller lockup and pill so every gap stays >= 8px and the menu button keeps its gutter */
 @media (max-width:399.98px){
   .nav-bar{gap:.5rem}
@@ -450,6 +466,7 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
 html:not(.js) .copy-btn,html:not(.js) .lang{display:none}
 .footer .stripe{margin:clamp(3rem,6vw,4rem) 0 1.25rem}
 .foot-legal{font-size:13px;color:var(--foot-2)}
+@media (hover:hover){.footer .foot-legal a:hover{color:var(--foot-hover)!important}}   /* (its resting colour is set in the page, on the link itself) */
 @media (max-width:759.98px){
   .foot-grid{grid-template-columns:minmax(0,1fr)}
   .foot-kicker,.foot-tag{text-align:left}

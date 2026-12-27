@@ -188,7 +188,7 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 @keyframes hero-set{from{transform:translateY(-26px)}}
 .sky-shade{position:absolute;left:-38.97%;top:-42.73%;width:172.41%;height:172.27%;max-width:none;opacity:calc(var(--so)*var(--o,1));--so:.2;pointer-events:none}
 @media (prefers-color-scheme:dark){.sky-shade{--so:.5}}
-.hero .render-tag{color:var(--muted);text-shadow:none;left:2%;bottom:0}   /* the empty corner of the house's box */
+.hero .render-tag{color:var(--muted);text-shadow:none;left:0;bottom:0}   /* the empty corner of the house's box */
 .hero-copy{position:relative;margin-top:auto;padding-top:clamp(.6rem,2vh,1.5rem)}
 .hero-tag{font:italic 400 clamp(1.55rem,1.2rem + 1.5vw,2.35rem)/1.1 var(--font-display);letter-spacing:-.015em}
 .hero-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.05rem .45rem;margin-top:.5rem;font-size:1.0625rem;line-height:1.35;color:var(--text-2)}
@@ -629,13 +629,13 @@ html.sheet-open{overflow:hidden}
 @media (max-width:430px){.est-sum b{font-size:clamp(1.4rem,6vw,1.7rem)}}   /* the range stays on one line on a phone, and beside the words on a small laptop */
 @media (min-width:900px) and (max-width:1120px){.est-sum b{font-size:1.5rem}}
 @media (max-width:400px){.lend-mock{padding:1.1rem}.est-list{grid-template-columns:minmax(0,1fr)}.lend-media{min-height:400px}}
-@media (max-width:349.98px){.rf-facts{column-gap:16px}.rf-facts b{font-size:2.05rem}}
+@media (max-width:374.98px){.rf-facts{column-gap:16px}.rf-facts b{font-size:2.05rem}}
 
 @media (max-width:359.98px){#lending .btn-lg{padding-inline:1rem;font-size:1rem}#lending .btn-lg .btn-ic{display:none}}   /* the smallest phones: the label stays on one line */
 
 /* ---------- HOW IT WORKS: fifteen weeks on one ruler, in the logo's five colours: two steps before the clock starts,
    the weeks we work (one mark a week), and the keys ---------- */
-.how{padding-top:0}
+.how{padding-top:0;scroll-margin-top:calc(var(--pad) - 18px)}   /* (its air belongs to the section before it) */
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr) minmax(0,2.4fr);gap:0 6px}
 .step{display:grid;grid-template-rows:auto auto auto auto 1fr;align-content:start;min-width:0}
 .step-bar{height:14px;border-radius:3px;background:var(--c);transform-origin:0 50%}
@@ -652,6 +652,7 @@ html.sheet-open{overflow:hidden}
 .step.wait .step-bar{transform:scaleX(0)}
 .step.run .step-bar{transition:transform .55s var(--ease-enter)}
 .s-build.run .step-bar{transition-duration:1s}
+@supports (grid-template-rows:subgrid){@media (min-width:900px){.step{grid-row:1/span 5;grid-template-rows:subgrid}}}   /* one line of headings, however long a tag is */
 @media (min-width:900px){.s-res.run .step-bar{transition-delay:.16s}.s-build.run .step-bar{transition-delay:.32s}.s-keys.run .step-bar{transition-delay:1s}}
 @media (max-width:899.98px){
   /* one under another, still on the ruler: a dot for each step before the clock starts, the fourteen weeks across the page,
@@ -727,7 +728,8 @@ html:not(.js) .shots-nav,html:not(.js) #formHint{display:none}
 .rail-ph img{object-fit:cover}
 .shots-rail:focus-visible{outline-offset:-3px}
 .rail-ph .render-tag,.room-ph .render-tag{left:auto;right:14px;top:12px;bottom:auto;color:#fff}
-.rail-ph .on-sky{color:rgba(20,40,62,.92);text-shadow:0 0 3px rgba(255,255,255,.6)}
+.rail-ph .on-sky,.room-ph .on-sky{color:rgba(20,40,62,.92);text-shadow:0 0 3px rgba(255,255,255,.6)}
+.rail-ph .at-left,.room-ph .at-left{left:14px;right:auto}   /* where the right-hand corner is too busy to read on */
 @media (max-width:519.98px){.shots-acts,.shots-all{width:100%}}
 
 /* ---------- FAQ: the head on the left, open rows on the right ---------- */
@@ -810,6 +812,7 @@ html:not(.js) .shots-nav,html:not(.js) #formHint{display:none}
 .form-msg .copy-btn:active{background:color-mix(in srgb,currentColor 20%,transparent)}
 @media (max-width:899.98px){.res-grid{row-gap:2rem}.res-words,.res-side,.res-now{grid-column:1/-1;grid-row:auto}}
 @media (max-width:560px){.form-foot .btn{width:100%}}
+@media (max-width:389.98px){#fAddress::placeholder{font-size:.86em}}
 
 /* ---------- CLOSING: the offer once more, on walnut. The owner's yellow circle is the sun behind the house, in the colours
    the visitor picked; the orange half-disc rises beside it. They come up once, as the scene opens. ---------- */
@@ -858,7 +861,9 @@ html:not(.js) .shots-nav,html:not(.js) #formHint{display:none}
   .js .nav-actions>*{grid-area:1/1}
   .js .nav-cta,.js .lang-bar{transition:opacity .25s var(--ease-apple),visibility 0s linear 0s,background-color .15s var(--ease-apple),transform .12s var(--ease-apple)}
   .js .nav:not(.past-hero) .nav-cta,.js .nav.past-hero .lang-bar{opacity:0;visibility:hidden;transition-delay:0s,.25s,0s,0s}
+  .js .nav:not(.past-hero) .menu .lang{display:none}   /* (the bar's own is there) */
 }
+@media (min-width:640px) and (max-width:899.98px){.js .menu .lang{display:none}}
 /* a link to a section far down the page cuts to it softly instead of flying through everything between (js/scene.js) */
 main.is-cut{opacity:0;transition:opacity .14s var(--ease-apple)}
 main{transition:opacity .3s var(--ease-apple)}
@@ -1088,7 +1093,7 @@ main{transition:opacity .3s var(--ease-apple)}
             <source type="image/webp" srcset="/img/home/interior-marcos-living-480.webp 480w, /img/home/interior-marcos-living-720.webp 720w, /img/home/interior-marcos-living-1000.webp 988w, /img/home/interior-marcos-living-1500.webp 1500w" sizes="(min-width: 720px) 49vw, 84vw">
             <img src="/img/home/interior-marcos-living-720.jpg" srcset="/img/home/interior-marcos-living-480.jpg 480w, /img/home/interior-marcos-living-720.jpg 720w, /img/home/interior-marcos-living-1000.jpg 988w, /img/home/interior-marcos-living-1500.jpg 1500w" sizes="(min-width: 720px) 49vw, 84vw" width="988" height="1250" loading="lazy" decoding="async" alt="The Marcos' living room: a caramel leather sofa under a framed abstract print on the walnut wall, a cowhide lounge chair, two round wood side tables with a candle and books on a red grid rug, a potted plant under the curved white ceiling, and at the right an open yellow door to the bath. A Sidesuites render." data-i18n-alt="alt_int_marcos">
           </picture>
-          <span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span>
+          <span class="render-tag on-sky at-left" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span>
           <span class="btn btn-primary btn-lg"><span id="walkMarcos" data-i18n="walk_in_onebedroom">Walk into The Marcos</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></span>
         </div>
         <div class="room-cap"><h3>The Marcos</h3><span class="room-size" id="walkMarcosSize" data-i18n="model_onebedroom">One&nbsp;bedroom&nbsp;· 407&nbsp;sq&nbsp;ft</span></div>
@@ -1202,10 +1207,10 @@ main{transition:opacity .3s var(--ease-apple)}
         <p class="lead" data-i18n="how_lead">This is an estimate, not a guaranteed date. Permitting and sitework on your lot can change it.</p>
       </div>
       <ol class="steps">
-        <li class="step s-lot" data-once=".35"><span class="step-bar" aria-hidden="true"></span><span class="weeks none" aria-hidden="true"></span><p class="step-tag" data-i18n="s1_tag">Free, instant</p><h3><a href="/check-my-lot/" data-i18n="s1_b">Check My Lot</a></h3><p class="s" data-i18n="s1_s">Type your address and get an instant estimate from public records. It is not the final confirmation: <a href="#reserve">send us the address</a> and we confirm it with a site plan within 48 hours.</p></li>
-        <li class="step s-res" data-once=".35"><span class="step-bar" aria-hidden="true"></span><span class="weeks none" aria-hidden="true"></span><p class="step-tag" data-i18n="s2_tag">$999, fully refundable</p><h3 data-i18n="s2_b">Reserve</h3><p class="s" data-i18n="s2_s">Only once your address passes. You get your number in line and your home’s price, locked: $89,999 for The Cesar, $99,999 for The Marcos.</p></li>
-        <li class="step s-build" data-once=".35"><span class="step-bar" aria-hidden="true"></span><span class="weeks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span></span><p class="step-tag" data-i18n="s3_tag">About weeks 1 to 14</p><h3 data-i18n="s3_b">We permit it and build it</h3><p class="s" data-i18n="s3_s">We handle plans, permits and sitework. You get a date.</p></li>
-        <li class="step s-keys" data-once=".35"><span class="step-bar" aria-hidden="true"></span><span class="weeks one" aria-hidden="true"><span>15</span></span><p class="step-tag" data-i18n="s4_tag">About week 15</p><h3 data-i18n="s4_b">Keys in hand</h3><p class="s" data-i18n="s4_s">Move in, or hand the keys to whoever it’s for.</p></li>
+        <li class="step s-lot" data-once=".16"><span class="step-bar" aria-hidden="true"></span><span class="weeks none" aria-hidden="true"></span><p class="step-tag" data-i18n="s1_tag">Free, instant</p><h3><a href="/check-my-lot/" data-i18n="s1_b">Check My Lot</a></h3><p class="s" data-i18n="s1_s">Type your address and get an instant estimate from public records. It is not the final confirmation: <a href="#reserve">send us the address</a> and we confirm it with a site plan within 48 hours.</p></li>
+        <li class="step s-res" data-once=".16"><span class="step-bar" aria-hidden="true"></span><span class="weeks none" aria-hidden="true"></span><p class="step-tag" data-i18n="s2_tag">$999, fully refundable</p><h3 data-i18n="s2_b">Reserve</h3><p class="s" data-i18n="s2_s">Only once your address passes. You get your number in line and your home’s price, locked: $89,999 for The Cesar, $99,999 for The Marcos.</p></li>
+        <li class="step s-build" data-once=".16"><span class="step-bar" aria-hidden="true"></span><span class="weeks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span></span><p class="step-tag" data-i18n="s3_tag">About weeks 1 to 14</p><h3 data-i18n="s3_b">We permit it and build it</h3><p class="s" data-i18n="s3_s">We handle plans, permits and sitework. You get a date.</p></li>
+        <li class="step s-keys" data-once=".16"><span class="step-bar" aria-hidden="true"></span><span class="weeks one" aria-hidden="true"><span>15</span></span><p class="step-tag" data-i18n="s4_tag">About week 15</p><h3 data-i18n="s4_b">Keys in hand</h3><p class="s" data-i18n="s4_s">Move in, or hand the keys to whoever it’s for.</p></li>
       </ol>
     </div>
   </section>
@@ -1248,7 +1253,7 @@ main{transition:opacity .3s var(--ease-apple)}
       <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-1-drone-640.webp 640w, /img/colorways/colorway-1-drone-960.webp 960w, /img/colorways/colorway-1-drone-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-1-drone-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a terracotta front door, a bone white roof and a yellow awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal terracota, un techo blanco hueso y un toldo amarillo. Render de Sidesuites."></picture><span class="render-tag on-sky" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
       <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-7-door-640.webp 640w, /img/colorways/colorway-7-door-960.webp 960w, /img/colorways/colorway-7-door-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-7-door-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light green walls and a terracotta front door. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes verde claro y una puerta principal terracota. Render de Sidesuites."></picture><span class="render-tag" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
       <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-11-back-640.webp 640w, /img/colorways/colorway-11-back-960.webp 960w, /img/colorways/colorway-11-back-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-11-back-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with red walls. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes rojas. Render de Sidesuites."></picture><span class="render-tag on-sky" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
-      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-8-entry-640.webp 640w, /img/colorways/colorway-8-entry-960.webp 960w, /img/colorways/colorway-8-entry-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-8-entry-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a mustard front door and a white awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal mostaza y un toldo blanco. Render de Sidesuites."></picture><span class="render-tag on-sky" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
+      <li><div class="rail-ph"><picture><source type="image/webp" srcset="/img/colorways/colorway-8-entry-640.webp 640w, /img/colorways/colorway-8-entry-960.webp 960w, /img/colorways/colorway-8-entry-1440.webp 1440w" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw"><img src="/img/colorways/colorway-8-entry-960.jpg" sizes="(min-width: 640px) min(84vw, 118vh, 1040px), 115vw" width="960" height="536" loading="lazy" decoding="async" alt="A Sidesuites ADU with light blue walls, a mustard front door and a white awning. A Sidesuites render." data-alt-es="Una ADU Sidesuites con paredes azul claro, una puerta principal mostaza y un toldo blanco. Render de Sidesuites."></picture><span class="render-tag on-sky at-left" aria-hidden="true" data-i18n="render_tag">Sidesuites render</span></div></li>
       <!-- rail:end -->
     </ul>
   </section>
@@ -1279,7 +1284,7 @@ main{transition:opacity .3s var(--ease-apple)}
       </div>
       <div class="res-side">
       <form class="form" id="reserveForm" novalidate>
-        <div class="field"><label for="fAddress" data-i18n="f_address">Address</label><input id="fAddress" name="address" type="text" autocomplete="street-address" enterkeyhint="next" placeholder="123 Sidesuites St, Miami, FL 33130" aria-describedby="formHint fAddressErr" required><p class="field-err" id="fAddressErr" role="alert" hidden></p></div>
+        <div class="field"><label for="fAddress" data-i18n="f_address">Address</label><input id="fAddress" name="address" type="text" autocomplete="street-address" enterkeyhint="next" placeholder="123 Sidesuites St, Miami 33130" aria-describedby="formHint fAddressErr" required><p class="field-err" id="fAddressErr" role="alert" hidden></p></div>
         <p class="form-hint" id="formHint" data-i18n="f_more_hint">Type your address and the rest appears, with a box to reserve your spot.</p>
         <div class="form-more" id="formMore" hidden>
           <div class="field" id="zipField" hidden><label for="fZip" data-i18n="f_zip">ZIP code</label><input id="fZip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" enterkeyhint="next" maxlength="10" placeholder="33130" aria-describedby="fZipErr"><p class="field-err" id="fZipErr" hidden></p></div>
@@ -1321,7 +1326,7 @@ main{transition:opacity .3s var(--ease-apple)}
         <noscript><p class="form-hint">Email your address to <a href="mailto:contact@sidesuites.com">contact@sidesuites.com</a> and we reply within 48 hours.</p></noscript>
         <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
       </form>
-        <script>/* Back: the form is as open as it was left before the browser looks for its place on the page */(function(){ try{ var o=sessionStorage.getItem('sidesuite-form'), g=function(i){ return document.getElementById(i); }; if(o && performance.getEntriesByType('navigation')[0].type==='back_forward'){ g('formMore').hidden=false; g('formHint').hidden=true; g('zipField').hidden=o!=='zip'; } }catch(e){} })();</script>
+        <script>/* Back, and a reload: the form is as open as it was left before the browser looks for its place on the page */(function(){ try{ var o=(history.state||{}).form, n=performance.getEntriesByType('navigation')[0].type, g=function(i){ return document.getElementById(i); }; if(o && (n==='back_forward' || n==='reload')){ g('formMore').hidden=false; g('formHint').hidden=true; g('zipField').hidden=o!=='zip'; } }catch(e){} })();</script>
         <div class="res-where">
         <ul class="rollout" aria-label="Where we build" data-i18n-aria="rollout_aria">
           <li class="now" data-i18n="ro_now">Miami-Dade &amp; Broward, now</li>
@@ -1577,7 +1582,7 @@ $$('.lang').forEach(lb => lb.addEventListener('click', () => {
   const y = 120, at = scrollY > 40 && $$('main > section').filter(x => x.getBoundingClientRect().top <= y).pop(), r = at && at.getBoundingClientRect();
   const f = r && Math.min(1, (y - r.top)/r.height), past = r && Math.max(0, y - r.bottom);
   const go = () => { setLang(LANG==='en'?'es':'en'); if(at){ const n = at.getBoundingClientRect(); scrollBy({top:n.top + f*n.height + past - y, behavior:'instant'}); } };
-  if(document.startViewTransition && !motionPref.matches) document.startViewTransition(go).ready.catch(() => {}); else go();
+  if(document.startViewTransition && !motionPref.matches && !(window.ssMoving && ssMoving())) document.startViewTransition(go).ready.catch(() => {}); else go();   // (a house on its way would be seen twice)
 }));
 
 /* ---------------- mobile menu ---------------- */
@@ -2004,7 +2009,11 @@ langHooks.push(()=>{ if(furnStatus) furnStatus.textContent=''; });
 
 /* ---------------- join the waitlist: inline validation, then send ---------------- */
 const fAddress=$('#fAddress'), formMore=$('#formMore'), formHint=$('#formHint');
-let kept; function keepOpen(){ const o=formMore.hidden ? '' : zipField.hidden ? 'open' : 'zip'; if(o!==kept) try{ sessionStorage.setItem('sidesuite-form',kept=o); }catch(e){} }
+// how far the form is open, noted on this visit's own entry in the history (a link within the page makes a new one); Back and a reload read it
+function keepOpen(){ const o=formMore.hidden ? '' : zipField.hidden ? 'open' : 'zip', s=history.state; if((s && s.form || '')!==o) try{ history.replaceState(Object.assign({},s,{form:o}),''); }catch(e){} }
+addEventListener('hashchange',keepOpen);
+// the form as open as the address asks for. Opened from that note while the browser has kept no address, it stays open
+const follow=()=>{ if(!formMore.hidden && !fAddress.value.trim()) return; revealMore(); askZip(); };
 function revealMore(){
   const has=fAddress.value.trim().length>=5, opens=has && formMore.hidden, from=formHint.offsetHeight;
   formMore.hidden=!has; formHint.hidden=has; keepOpen();
@@ -2016,7 +2025,7 @@ const STREET=/\d+\S*\s+\S*[A-Za-zÀ-ÿ]/, zipField=$('#zipField'), fZip=$('#fZip
 // a ZIP: five digits once the street has begun (before that they are the house number)
 const hasZip=v=>{ const m=STREET.exec(v); return /(^|\D)\d{5}(-\d{4})?\b/.test(m ? v.slice(m.index+m[0].length) : v); };
 // a town: after a comma, three letters or more and no number in it, and neither a part of a building nor the state
-const NO_TOWN=/^(?:(apt|apartment|apto|apartamento|depto|dpto|departamento|unit|unidad|suite|ste|lot|lote|bldg|building|edificio|floor|piso|room|rear|back|front|atr[aá]s|fondo|garage|garaje|upstairs|downstairs|penthouse)\b|((florida|fla?|usa?|united states|estados unidos)\W*)+$)/i;
+const NO_TOWN=/^(?:(apt|apartment|apto|apartamento|depto|dpto|departamento|unit|unidad|suite|ste|lot|lote|bldg|building|edificio|floor|piso|room|rear|back|front|atr[aá]s|fondo|garage|garaje|upstairs|downstairs|penthouse|backyard|patio|casita|guest\s?house|main\s?house|planta|(?:first|second|third|fourth|fifth|ground|main|upper|lower|top)\s+(?:floor|level|unit)|(?:primer|segund|tercer)[oa]?\s+(?:piso|planta))\b|((florida|fla?|usa?|united states|estados unidos)\W*)+$)/i;
 const placed=v=>hasZip(v) || v.split(',').slice(1).some(p=>/[a-zà-ÿ]{3}/i.test(p) && !/[\d#]/.test(p) && !NO_TOWN.test(p.trim()));
 function askZip(){
   const v=fAddress.value.trim(), need=v.length>=5 && STREET.test(v) && !hasZip(v) && (!placed(v) || !!fZip.value.trim()), opens=need && zipField.hidden;
@@ -2058,20 +2067,20 @@ let sending=false, say=null;                              // on its way; and wha
 langHooks.push(()=>{ if(say) say(true); });
 function btnLabel(){ submitBtn.style.minWidth = sending ? submitBtn.offsetWidth+'px' : ''; submitBtn.innerHTML = sending ? t('sending') : '<span>'+t(fHold.checked?'submit_reserve':'submit_check')+'</span>'+ARROW_IC; }
 fHold.addEventListener('change', btnLabel); langHooks.push(btnLabel);
-addEventListener('pageshow',()=>{ revealMore(); askZip(); btnLabel(); });          // after Back, or in a tab brought back, the browser fills the fields without a word
+addEventListener('pageshow',()=>{ follow(); btnLabel(); });          // after Back, or in a tab brought back, the browser fills the fields without a word
 function fieldsText(fd){ return ['address','name','email'].map(k=>`${k}: ${fd.get(k)||''}`).join('\n')+`\nuse: ${USE_LABELS[fd.get('use')]||'Not said'}\npayment: ${PAY_LABELS[fd.get('payment')]||''}\nreserve: ${fd.get('hold')?'yes':'no'}\nlanguage: ${LANG}`; }
 // Return goes on to the next empty field and sends from the last one; an error shows only under the field it is about
 const STEPS=[fAddress,fZip,$('#fName'),$('#fEmail')];
 form.addEventListener('keydown',e=>{
   const i=STEPS.indexOf(e.target); if(i<0 || e.isComposing || (e.key!=='Enter' && (e.key!=='Tab' || e.shiftKey || i))) return;
-  if(i<2){ revealMore(); askZip(); } if(e.key==='Tab') return;          // (Tab: the ZIP's field is there to go to)
+  if(i<2) follow(); if(e.key==='Tab') return;          // (Tab: the ZIP's field is there to go to)
   if(check(e.target.id)){ e.preventDefault(); return; }
   const next=STEPS.slice(i+1).find(f=>f.offsetParent && !f.value.trim());
   if(next){ e.preventDefault(); next.focus(); }
 });
 form.addEventListener('submit', async e=>{
   e.preventDefault(); if(submitBtn.getAttribute('aria-disabled')==='true') return;          // on its way already
-  clearMsg(); revealMore(); askZip();
+  clearMsg(); follow();
   const ids = formMore.hidden ? ['fAddress'] : Object.keys(CHECKS);
   const bad = ids.filter(id=>check(id));
   if(bad.length){ document.getElementById(bad[0]).focus(); return; }

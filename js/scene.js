@@ -55,18 +55,47 @@ function measure(){
     P:r.top-s.top-pin};                       // the scroll at which the yard comes to rest
   G.U=G.P+r.height-y.height;                  // and the one at which it leaves
   G.lift=G.wide ? cl(G.vh*.055,26,64) : cl(G.vh*.03,14,26);
-  G.read=Math.max(G.P*.07,124,c.bottom-s.top-G.vh+12);   // the scroll by which all of the hero's words have been on the screen (and one notch of a wheel leaves them be)
   // how far short of its rest the yard may be when the house sets down on it: its place is in view but for the nearest corner. On a
-  // phone it leaves while it is itself still in view up there (nearly half of it), if half of its place can be seen by then.
+  // phone it leaves while it is itself still in view up there (nearly half of it), if half of its place can be seen by then; on the
+  // smallest, where that would leave a stretch of the page with no house in the window, a third of its place will do.
+  // It stays until its place has left the window again, by a good margin, and there is some of its place in the hero to go back to.
   // And, on a phone, how far short when the words under the picture come in
-  const tall=G.L.w*.7586, feet=G.L.y+tall;
-  G.near=G.wide ? cl(G.vh-feet+tall*.14,G.vh*.03,G.vh*.3) : cl(cl(G.P-(G.R.y+G.R.w*.417-G.bar),G.vh-feet+tall*.2,G.vh-feet+tall*.5),0,G.P-72);
+  const tall=G.L.w*.7586, feet=G.L.y+tall, below=G.vh-feet, out=G.R.y+G.R.w*.7586-G.bar-40;
+  G.near=G.wide ? cl(below+tall*.14,G.vh*.03,G.vh*.3) : cl(Math.max(cl(G.P-(G.R.y+G.R.w*.417-G.bar),below+tall*.2,below+tall*.5),Math.min(G.P-out,below+tall*.67)),0,G.P-72);
+  G.stay=G.P-G.near-G.vh*.07; if(!G.wide) G.stay=Math.max(8,Math.min(G.stay,out));
   G.words=Math.max(G.vh*.2,G.vh-pin-y.height-36);
+  // the hero's words, line by line: they stay for one notch of a wheel at least, and until all of them have been on the screen; after
+  // that they go as the house reaches them (from far to end, in room between the two), and by gone nothing brings them back
+  G.lines=[]; G.read=Math.max(112,c.bottom-s.top-G.vh+12);
+  if(G.wide){
+    $$('.hero-tag,.price-line,.price-cav,.hero-q,.hero-note,.btn',heroCopy).forEach(e=>{
+      const t=document.createRange(); t.selectNodeContents(e);
+      for(const q of e.matches('.btn') ? [e.getBoundingClientRect()] : t.getClientRects()) if(q.width>2) G.lines.push([q.right-s.left,q.top-s.top]);
+    });
+    const at=q=>{ const a=aim(q), m=above(a,a.up); return room(m.x,m.y,m.w,q); };
+    G.far=Math.min(30,at(G.read)); G.end=G.far-(G.far>0 ? 60 : 40); for(G.gone=G.read; G.gone<G.P && at(G.gone)>G.end;) G.gone+=4;
+  }
   scene.style.setProperty('--rest',G.P.toFixed(2)+'px');
   flyHouse.style.width=G.L.w+'px';
   // the plants and steps end where the lawn does: what the picture's lower edge cuts off is cut off here too
   const cut=G.F.y+G.F.w*flyFront.getAttribute('height')/flyFront.getAttribute('width')-pin-y.height;
   flyFront.style.cssText='left:'+G.F.x+'px;top:'+G.F.y+'px;width:'+G.F.w+'px;clip-path:inset(0 0 '+(cut>0 ? cut+1 : 0).toFixed(1)+'px)';
+}
+// the left outline of the house's picture, [across, down] in shares of its width: the roof's peak, its corner, the eave, the wall, the near corner
+const LEFT=[[.276,.008],[.009,.039],[.015,.082],[.032,.094],[.063,.292],[.662,.751]];
+const leftAt=q=>{ let i=1; while(i<LEFT.length-1 && q>LEFT[i][1]) i++; const [a,p]=LEFT[i-1], [b,r]=LEFT[i]; return mix(a,b,cl((q-p)/(r-p),0,1)); };
+// the room between the hero's words and the house, drawn at x, y with the width w; below nought, so much of a line lies under it, or
+// will: a line above its roof counts too, as on the way back the house comes up from below and passes over it
+function room(x,y,w,s){
+  let least=1e4;
+  for(const [r,t] of G.lines){ const p=(t-s-y)/w; if(p<=.751) least=Math.min(least,x+w*leftAt(Math.max(.039,p))-r); }
+  return least;
+}
+// how its picture is drawn, hovering over a point of the ground: never up behind the bar. On a phone, where it comes out from under
+// the bar at full speed, the height comes in over several times its own length: all at once, it would hold the roof there for a moment
+function above({x,y,w},hgt){
+  const k=w/G.L.w, sc=k*(1+.014*hgt), low=G.bar+4, up=G.wide ? Math.min(G.lift*hgt,Math.max(0,y-low)) : G.lift*hgt*smooth(seg(y,low,low+G.lift*5));
+  return {x:x-G.L.w*(sc-k)/2, y:y-up, w:G.L.w*sc, sc, up};
 }
 // where the scroll wants the house (hovering: the drop is added in draw)
 function aim(s){
@@ -75,18 +104,18 @@ function aim(s){
   // on a phone it stays with the page: it has only risen a little by the time it leaves for the lawn
   const off=P-G.near; return {x:R.x, y:R.y-s, w:R.w, up:smooth(seg(s,off*.3,off))};
 }
-// down it goes once its place is in view, and there it stays until its place has left it again, by a good margin
-const wantsDown=s=>s>=G.P-G.near-(drop && drop.down ? G.vh*.07 : 0);
+// down it goes once its place is in view, and there it stays until its place has left it again (measure says when)
+const wantsDown=s=>s>=(drop && drop.down ? G.stay : G.P-G.near);
 // which words are on: none, the yard's, or the panel's. On a phone the words stand under the picture and come in with it
 const beatAt=(s,down)=>!G.wide ? (s>=G.P-G.words-(beat==='1' ? .06*G.vh : 0) ? '1' : '0') : !down ? '0' : noPaint || (s-G.P)/G.vh<(beat==='2' ? .74 : .82) ? '1' : '2';
 function setBeat(b){ if(b!==beat){ beat=b; scene.dataset.beat=b; } }
 const ground=under=>({x:mix(cur.x,G.L.x,g), y:mix(cur.y,G.L.y+under,g), w:mix(cur.w,G.L.w,g)});
 function draw(s){
   const there=!G.wide && !g && !(drop && drop.down); if(there!==home){ home=there; scene.classList.toggle('home',there); }
-  const {R,L}=G, under=Math.max(0,G.P-s), {x,y,w}=ground(under), k=w/L.w, hgt=cur.up*h, up=Math.min(G.lift*hgt,Math.max(0,y-G.bar-4)), sc=k*(1+.014*hgt);   // (never up behind the bar)
+  const {R,L}=G, under=Math.max(0,G.P-s), spot=ground(under), {x,y}=spot, hgt=cur.up*h, pic=above(spot,hgt), up=pic.up;
   // (standing, its layer is the lawn's and not the window's, and on a phone, in its place in the sky, the hero's: .landed and .home
   // in the page's styles. So the browser itself scrolls it, with the page)
-  flyHouse.style.transform='translate3d('+(x-L.w*(sc-k)/2).toFixed(2)+'px,'+(y-up+extra-(landed ? under : home ? -s : 0)).toFixed(2)+'px,0) scale('+sc.toFixed(4)+')';
+  flyHouse.style.transform='translate3d('+pic.x.toFixed(2)+'px,'+(pic.y+extra-(landed ? under : home ? -s : 0)).toFixed(2)+'px,0) scale('+pic.sc.toFixed(4)+')';
   // the shadow stays on the ground under the house: first the sky's, then the lawn's, which slides in beneath it
   const far=up*1.15+hgt*8;
   soft.style.transform='translate3d('+(x-L.x-far*.35).toFixed(1)+'px,'+(y-L.y-under+far).toFixed(1)+'px,0)';
@@ -95,16 +124,16 @@ function draw(s){
   // lifting off, the steps, the plants and the credit fade on the lawn, where they belong, and not at its place in the window
   const at=landed ? 0 : performance.now()-offAt<400 ? under : frontAt;
   if(at!==frontAt){ frontAt=at; flyFront.style.translate=flyTag.style.translate=at ? '0 '+at.toFixed(1)+'px' : ''; }
-  // on a wide window the house passes over where the hero's small print was: the words bow out first, and on the way back they wait
-  // until it has left them, so it is the house's own place that counts, not the scroll's. (The picture's credit goes at once: the
-  // house is over it first.) On a phone nothing lies over the words but a house in passing: only the credit goes, with the house
-  if(G.wide) fadeCopy(1-smooth(seg(s+y-R.y+(R.x-x)*.8,G.read,G.read+G.P*(innerWidth<1440 ? .16 : .21))),1-smooth(seg(s,4,64)));
+  // on a wide window the house passes over where the hero's words were: they bow out as it reaches them, and on the way back they
+  // wait until it has left them, so it is the room between the two that counts, not the scroll. (The picture's credit goes at once:
+  // the house is over it first.) On a phone nothing lies over the words but a house in passing: only the credit goes, with the house
+  if(G.wide) fadeCopy(Math.min(smooth(seg(room(pic.x,pic.y,pic.w,s),G.end,G.far)),1-seg(s,G.gone,G.gone+40)),1-smooth(seg(s,4,64)));
   else fadeCopy(1,1-smooth(seg(g,0,.12)));
   skyShade.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+s+far).toFixed(1)+'px,0)';
   // (on a phone the sky's shadow is gone before it could fall on the words)
   skyShade.style.setProperty('--o',G.wide ? 1 : (1-smooth(seg(g,0,.12))).toFixed(3));
 }
-function fadeCopy(o,tag){ heroCopy.style.opacity=o<1 ? o.toFixed(3) : ''; heroCopy.style.pointerEvents=o<.2 ? 'none' : ''; heroTag.style.opacity=tag<1 ? tag.toFixed(3) : ''; }
+function fadeCopy(o,tag){ heroCopy.style.opacity=o<1 ? o.toFixed(3) : ''; heroCopy.style.pointerEvents=o<.06 ? 'none' : ''; heroTag.style.opacity=tag<1 ? tag.toFixed(3) : ''; }
 // the drop: over to its place on the lawn, a fall that gathers speed, a short rebound, rest. Lifting off is slower and has no bounce:
 // it leaves at the lawn's own pace, and comes over to where the scroll has it by then
 function dropStep(now,s){
@@ -139,6 +168,7 @@ function frame(now){
   if(moving) raf=requestAnimationFrame(frame); else last=0;
 }
 function wake(){ if(on && !raf && !document.hidden) raf=requestAnimationFrame(frame); }
+window.ssMoving=()=>on && !!raf;                        // (the language switch asks: a cross-fade would show a flying house twice)
 // no travel: the scene as it stands at this scroll (first paint, a jump)
 function settle(){
   if(!on || !G) return;
@@ -339,7 +369,7 @@ function recall(){
 }
 function remembered(){ const c=recall(); if(!c || c===coat){ if(c) own=true; return false; } own=true; stopWords(); setCoat(c); seenTool=c; return true; }
 addEventListener('pageshow',e=>{ if(e.persisted) remembered(); });
-new MutationObserver(label).observe(root,{attributes:true,attributeFilter:['lang']});
+new MutationObserver(()=>{ label(); if(on){ measure(); wake(); } }).observe(root,{attributes:true,attributeFilter:['lang']});
 
 /* ---------------------------------------------------------------- words */
 const title=$('#heroTitle'), side=$('.sl-s'), words=$$('.sl-w>span');
@@ -395,8 +425,8 @@ if('IntersectionObserver' in window) new IntersectionObserver(es=>{ if(!es[es.le
 let mine=-1e6;                                          // (a link's own change of address is neither)
 addEventListener('popstate',()=>{
   if(calm.matches || performance.now()-mine<400) return;
-  const y=scrollY; root.classList.add('jump'); void root.offsetWidth;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{ root.classList.remove('jump'); if(Math.abs(scrollY-y)>innerHeight*.5) settle(); }));
+  const y=scrollY, look=()=>{ if(Math.abs(scrollY-y)>innerHeight*.5) settle(); }; root.classList.add('jump'); void root.offsetWidth;
+  requestAnimationFrame(()=>{ look(); requestAnimationFrame(()=>{ root.classList.remove('jump'); look(); }); });
 });
 document.addEventListener('click',e=>{
   if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
