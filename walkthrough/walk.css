@@ -1,6 +1,6 @@
 /* =====================================================================
    Sidesuites 3D walkthrough: the chrome around the render.
-   The render (app.js, geo.json, the light maps and textures) is the DD-9 build and is not touched here.
+   The render (app.js, with the light in <unit>/baked, tex and garden) is built by tools/walk/render and is not touched here.
    This file only dresses the floating layer: one navy glass material for every panel, the site's type
    (Newsreader for the unit's name, Hanken Grotesk for everything read and pressed), the butter yellow of
    the front door for the one primary state, pill controls that never lift (hover shifts the fill, a press

@@ -15,8 +15,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Hanken Grotesk and Newsreader are the site's; Barlow Condensed is the engine's plan lettering, kept so the plan draws as built -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Newsreader:opsz,wght@6..72,400&family=Barlow+Condensed:wght@600&display=swap">
-<link rel="preload" href="unit.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="../walk.css?v=20261214">
+<!-- the engine asks for its files under its own ?v=, so these carry the same one -->
+<link rel="preload" href="unit.json?v=20261226" as="fetch" crossorigin><link rel="preload" href="baked/shell.bin?v=20261226" as="fetch" crossorigin>
+<link rel="stylesheet" href="../walk.css?v=20261226">
 </head>
 <body data-unit="one-bedroom">
 <div id="app">
@@ -98,8 +99,8 @@
     </ul>
   </div>
 </div>
-<script src="../walk.js?v=20261214"></script>
-<script src="../app.js?v=20261214b"></script>
+<script src="../walk.js?v=20261226"></script>
+<script src="../app.js?v=20261226"></script>
 <script src="/js/portfolio-back.js" defer></script>
 </body>
 </html>

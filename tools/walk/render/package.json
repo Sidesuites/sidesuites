@@ -1,0 +1,17 @@
+{
+  "name": "sidesuites-walkthrough-render",
+  "private": true,
+  "type": "module",
+  "description": "Builds the 3D walkthrough: the engine (walkthrough/app.js) and the baked rooms (walkthrough/<unit>/baked).",
+  "scripts": {
+    "build": "esbuild engine/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../../../walkthrough/app.js",
+    "watch": "esbuild engine/main.js --bundle --format=iife --target=es2020 --sourcemap --watch --outfile=../../../walkthrough/app.js"
+  },
+  "devDependencies": {
+    "delaunator": "5.0.1",
+    "esbuild": "0.25.12",
+    "fflate": "0.8.2",
+    "meshoptimizer": "0.25.0",
+    "three": "0.187.0"
+  }
+}

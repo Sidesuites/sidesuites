@@ -14,6 +14,16 @@ file gives them plain descriptive names instead (`RENAME` in the script: a bed i
 repository never spells a product's, maker's or store's name, and the build stays reproducible from the planner's
 file alone. The layouts (`walkthrough/*/layout.json`) and `walkthrough/decor.js` use the plain names.
 
+## The picture and the light: `render/`
+
+The engine (`walkthrough/app.js`) and the light in every room (`walkthrough/<unit>/baked/`) are built by the scripts in
+[`render/`](render/README.md). **After a change to a layout, a style, the catalog or a room, the light of the looks it is in
+has to be worked out again** (`render/rebuild.sh`, about 3 minutes a look on four cores). Until then the page still works, but a piece
+that no longer stands where its light was worked out is drawn the simple way.
+
+`entry_window.py`, `felt_*.py`, `flush_ceiling.py` and `kitchen_walls.py` made the present walls and ceilings in `geo.json` and
+`unit.json`, which `render/` reads. Their light pictures (`lm_*.png`) are no longer loaded by the page.
+
 ## After the planner's catalog changes
 
 ```sh
@@ -35,7 +45,7 @@ The same input always gives the same bytes.
 ## The identity rule
 
 `walkthrough/catalog.js` must equal the script's output for the planner's catalog, byte for byte.
-Do not edit `walkthrough/catalog.js` by hand: change the planner's catalog and run the script again.
+Do not edit `walkthrough/catalog.js` by hand: change the planner's catalog and run the script again, then the light (above).
 
 ## Interior styles: two checks
 
