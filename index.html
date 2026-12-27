@@ -1619,10 +1619,7 @@ document.addEventListener('click', e => { if(menuOpen() && (!nav.contains(e.targ
 // close when keyboard focus moves to a control outside the nav (not on window blur or a click on the panel itself)
 nav.addEventListener('focusout', e => { if(e.relatedTarget && !nav.contains(e.relatedTarget) && menuOpen()) setMenu(false); });
 const wide = window.matchMedia('(min-width: 900px)');
-const onWide = () => {
-  if(wide.matches) setMenu(false);
-  if(navMenu.getAnimations) navMenu.getAnimations({subtree:true}).forEach(a => a.finish());   // a tablet turned upright: the bar's links are put away at once, not seen fading on the black
-};
+const onWide = () => { if(wide.matches) setMenu(false); };
 if(wide.addEventListener) wide.addEventListener('change', onWide); else if(wide.addListener) wide.addListener(onWide);
 
 /* the hero's two audiences: renters first on phones (the homeowners' own button is beside it, and in the top bar once the hero is past), homeowners
