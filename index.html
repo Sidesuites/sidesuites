@@ -295,7 +295,7 @@ html:not(.js) .paint,html.no-paint .paint{display:none!important}   /* nothing h
 .landed .fly-pin{margin-top:var(--rest)}   /* standing on the lawn, the house goes where the lawn goes: this is the yard's own place */
 .home .fly-pin{position:relative}   /* and in its place in the sky (on a phone), where the hero goes */
 .house.fly-house{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.fly-front{position:absolute;display:block;max-width:none;height:auto;opacity:0;transition:opacity .22s var(--ease-apple)}
+.fly-front{position:absolute;display:block;max-width:none;height:auto;opacity:0;transition:opacity .22s var(--ease-apple);will-change:transform}
 .landed .fly-front{opacity:1;transition-duration:.5s}
 .fly .render-tag{z-index:4;opacity:0;transition:opacity .22s var(--ease-apple)}
 .landed .fly .render-tag{opacity:1;transition:none}   /* it takes the place of the yard's own, there and then */
@@ -413,6 +413,7 @@ html.jump{scroll-behavior:auto!important}
   .scene[data-view="design"] .yard-ph img{width:var(--lw);left:calc((var(--lw) - var(--ww))*-.3594);top:calc((var(--lw) - var(--ww))*-.3988)}
   .scene[data-view="design"] .yard .render-tag{right:calc(var(--pw) + 12px)}
   .scene[data-view="design"] .paint{z-index:6;justify-self:end;width:var(--pw);height:var(--sh);padding:.3rem max(1rem,env(safe-area-inset-right)) .3rem 1rem;overflow-y:auto;background:var(--paper)}
+  .scene[data-view="design"] .yard-copy{height:var(--sh);padding:0;overflow:hidden}   /* the words, out of sight, leave no empty strip under the picture */
   .scene[data-view="design"] .paint-head h2{font-size:1.5rem;white-space:nowrap}
   .scene[data-view="design"] .prows{display:block}
   .scene[data-view="design"] .prow{grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:.5rem;padding-top:0;min-height:44px}
@@ -1880,16 +1881,29 @@ function showWalk(slug, from, im){
 function frameWalk(){                                // the walkthrough itself: out of sight and out of reach until its rooms are open
   const fr=document.createElement('iframe'); walkIs='waiting';
   fr.title=t('sheet_aria'); fr.allow='fullscreen'; fr.allowFullscreen=true; fr.inert=true; fr.src=walkURL(walkUnit,true);
-  fr.addEventListener('load',()=>{ let ok=false; try{ ok=!!fr.contentDocument.getElementById('load'); }catch(e){} if(!ok && fr.isConnected) walkLost(); });
-  $('.sheet-ph',sheet).after(fr);
+  // each page the frame opens (the other home, picked inside, is one too): the page itself may be missing, or one of its two scripts
+  fr.addEventListener('load',()=>{
+    if(!fr.isConnected) return;
+    let d=null; try{ d=fr.contentDocument; }catch(e){}
+    const w=fr.contentWindow, runs=()=>!!(w.__THREE__ || w.__wt || d.getElementById('loadbar').style.transform);
+    if(!d || !d.getElementById('load') || !d.body.classList.contains('embed')) walkLost();
+    else if(!runs()) setTimeout(()=>{ if(fr.isConnected && fr.contentDocument===d && !runs()) walkLost(); },2500);
+    else if(walkIs==='in') watchWalk(fr);
+  });
+  $('.sheet-ph',sheet).after(fr); watchWalk(fr);
+}
+function watchWalk(fr){                              // until its rooms are open, or say they cannot be
   clearInterval(walkLook); walkLook=setInterval(()=>{
     let d=null; try{ d=fr.contentDocument; }catch(e){}
-    const scr=d && d.getElementById('load'); if(walkIs!=='waiting' || !scr) return;
+    const scr=d && d.getElementById('load'); if((walkIs!=='waiting' && walkIs!=='in') || !scr) return;
     const b=d.body.classList, far=d.getElementById('loadbar'), m=far && /scaleX\(([\d.]+)\)/.exec(far.style.transform), bar=$('.sheet-bar i',sheet), say=$('.sheet-say',sheet);
     if(m && bar) bar.style.transform='scaleX('+m[1]+')';
     if(m && say && +m[1]>=.95 && b.contains('furn-wait') && !say.dataset.furn){ say.dataset.furn=1; say.textContent=t('walk_furn'); }
-    if(scr.classList.contains('err')) walkIn(fr);                                             // (it says itself what went wrong)
-    else if(b.contains('embed') && !b.contains('load-up')){ scr.style.setProperty('visibility','hidden','important'); walkIn(fr); }
+    if(scr.classList.contains('err')){ if(/did not load/.test(d.getElementById('loadmsg').textContent)) walkLost(); else walkIn(fr); }   // (a browser without 3D graphics: the walkthrough says so itself)
+    else if(b.contains('embed') && !b.contains('load-up')){
+      if(walkIs==='in'){ clearInterval(walkLook); return; }                                    // the other home has its own way in
+      scr.style.setProperty('visibility','hidden','important'); walkIn(fr);
+    }
   },80);
 }
 function walkIn(fr){                                 // the rooms come in over the picture, and the keys are theirs
@@ -1897,7 +1911,8 @@ function walkIn(fr){                                 // the rooms come in over t
   try{ fr.contentWindow.focus(); }catch(e){}
   walkWait=setTimeout(()=>{ if(walkIs==='in') $$('.sheet-card,.sheet-tip',sheet).forEach(e=>e.remove()); },700);
 }
-function walkLost(){                                 // the page did not come (no connection, say): the card says so and offers to try again
+const walkFailed=()=>{ try{ return $('iframe',sheet).contentDocument.getElementById('load').classList.contains('err'); }catch(e){ return true; } };
+function walkLost(){                                 // it did not come (no connection, say): the card says so and offers to try again
   if(walkIs==='leaving') return;
   clearInterval(walkLook); clearTimeout(walkWait); walkIs='waiting'; sheet.classList.remove('is-in');
   const fr=$('iframe',sheet); if(fr) fr.remove(); waitCard(true); $('.sheet-again',sheet).focus();
@@ -1949,8 +1964,9 @@ if(sheet){
   window.addEventListener('message',e=>{ if(e.origin!==location.origin || !e.data || e.data.source!=='sidesuites-walk') return;
     if(e.data.type==='close') closeWalk();
     // the walkthrough's own Furnished toggle ("furnished"), and the state it reports with each model ("unit"), set the page's
-    // state too, so the pictures behind the sheet match what was last seen in it
-    else if(sheet.open && (e.data.type==='furnished' || e.data.type==='unit' || e.data.type==='style')){
+    // state too, so the pictures behind the sheet match what was last seen in it (nothing was seen in one that did not open:
+    // it reports empty rooms, and the page stays as it was)
+    else if(sheet.open && walkIs==='in' && !walkFailed() && (e.data.type==='furnished' || e.data.type==='unit' || e.data.type==='style')){
       if(HOMES[e.data.unit] && e.data.unit!==walkUnit){ walkUnit=e.data.unit; const c=$('img',roomPh(walkUnit)), im=$('.sheet-ph img',sheet); if(im) im.src=c.currentSrc||c.src; }   // the other home, picked inside: its picture lies under the rooms now
       if(okStyle(e.data.style) && e.data.style!==walkStyle){ walkStyle=e.data.style; $$('.unit').forEach(a=>{ a.href=walkURL(a.dataset.unit,false); }); }
       if(typeof e.data.furnished==='boolean') setFurnished(e.data.furnished, true);

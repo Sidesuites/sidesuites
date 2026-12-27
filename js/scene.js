@@ -88,7 +88,8 @@ function aim(s){
 const wantsDown=s=>s>=(drop && drop.down ? G.stay : G.P-G.near);
 // whether the backyard's words are on. On a phone they stand under the picture and come in with it; on a wide window, with the house
 const beatAt=(s,down)=>(G.wide ? down : s>=G.P-G.words-(beat==='1' ? .06*G.vh : 0)) ? '1' : '0';
-function setBeat(b){ if(b!==beat){ beat=b; scene.dataset.beat=b; } }
+// (scrolled away, the swatches let go of the keyboard: the arrow keys are the page's again)
+function setBeat(b){ if(b!==beat){ beat=b; scene.dataset.beat=b; if(b==='0' && panel.contains(document.activeElement)) document.activeElement.blur(); } }
 const ground=under=>({x:mix(cur.x,G.L.x,g), y:mix(cur.y,G.L.y+under,g), w:mix(cur.w,G.L.w,g)});
 function draw(s){
   const there=!G.wide && !g && !(drop && drop.down); if(there!==home){ home=there; scene.classList.toggle('home',there); }
@@ -207,7 +208,8 @@ addEventListener('resize',()=>{
   if(on && G.wide!==wideQ.matches) cut();             // (before anything here asks for the new layout)
   // a phone's address bar sliding away changes only the height, and nothing here is sized by it
   if(innerWidth===rsW && Math.abs(innerHeight-rsH)<140){ if(on && wideQ.matches){ measure(); wake(); } return; }
-  rsW=innerWidth; rsH=innerHeight; clearTimeout(rsT); resized(); rsT=setTimeout(resized,220);
+  rsW=innerWidth; rsH=innerHeight; clearTimeout(rsT); resized();
+  rsT=setTimeout(()=>{ resized(); const r=run.getBoundingClientRect(); if(designing && r.top<innerHeight*.9 && r.bottom>innerHeight*.3) toYard(); },220);   // (the colours stay in sight when a phone is turned)
 });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(on){ measure(); settle(); } });
 if('ResizeObserver' in window){ let hh=0; new ResizeObserver(()=>{ const n=run.offsetTop; if(n!==hh){ hh=n; resized(); } }).observe($('.hero')); }
@@ -231,8 +233,9 @@ addEventListener('keydown',e=>{
 
 /* a keyboard visitor reaching the words or the swatches while the scene shows something else: go to them, with no travel */
 scene.addEventListener('focusin',e=>{
-  if(!on || !G.wide || !e.target.matches(':focus-visible')) return;
+  if(!on || !e.target.matches(':focus-visible')) return;
   const go=y=>{ scrollTo({top:G.top+y,behavior:'instant'}); settle(); };
+  if(!G.wide){ if(e.target===hold && g>0) go(0); return; }          // (on a phone all but the small button under the house stays with the page)
   if(acts.contains(e.target) || e.target===hold){ if(scrollY-G.top>G.vh*.12) go(0); }
   else if((copy.contains(e.target) || panel.contains(e.target)) && (beat!=='1' || scrollY-G.top>G.U+8)) go(G.P+.08*G.vh);
 });
@@ -257,17 +260,21 @@ function toYard(){
   else{ by=r.top-(wideQ.matches ? bar : bar-28); if(!designing && acting.bottom-by>vh+20) by=acting.bottom-vh+16; if(Math.abs(by)<12) by=0; }
   if(by) scrollBy({top:by,behavior:calm.matches ? 'instant' : 'smooth'});
 }
+let flip=-1e6; run.addEventListener('click',e=>{ if(e.detail && performance.now()-flip<450){ e.preventDefault(); e.stopPropagation(); } },true);   // (the second half of a double click would land on what has just come up there)
 function design(b){                                 // from the button, and back
   if(b && noPaint) return;                           // (the page itself sends that button to the 3D tool)
+  flip=performance.now();
   if(b) left={w:innerWidth,y:run.getBoundingClientRect().top};
   view(b); toYard(); (b ? backBtn : colorBtn).focus({preventScroll:true});
-  if(!b && location.hash==='#design') history.replaceState(history.state,'',location.pathname+location.search);   // (or a reload would open it again)
+  if(!b && location.hash==='#design'){ history.replaceState(history.state,'',location.pathname+location.search); was=''; }   // (or a reload would open it again)
 }
 colorBtn.addEventListener('click',()=>design(true));
 backBtn.addEventListener('click',()=>design(false));
 panel.addEventListener('keydown',e=>{ if(e.key==='Escape' && !e.defaultPrevented){ e.preventDefault(); design(false); } });
-const byHash=()=>{ if(location.hash==='#design'){ left=null; view(true); } else if(location.hash==='#backyard') view(false); };
-addEventListener('hashchange',byHash);
+// an address with #design opens the colours; Back from there closes them again (a link to another part leaves them as they are)
+let was='';
+const byHash=()=>{ const h=location.hash; if(h==='#design'){ left=null; view(true); } else if(h==='#backyard' || was==='#design' && performance.now()-mine>400) view(false); was=h; };
+addEventListener('popstate',byHash); addEventListener('hashchange',byHash);
 
 /* ---------------------------------------------------------------- coat */
 const PARTS=['walls','door','roof','awning'], BASE='mustard-white-mustard-green', TOOL_DEFAULT='blue-terracotta-white-mustard';
@@ -378,7 +385,7 @@ function recall(){
   if(tool && tool!==seenTool && (mine || tool!==TOOL_DEFAULT)) return tool;
   return mine;
 }
-function remembered(){ const c=recall(); if(!c) return; own=true; if(c!==coat){ setCoat(c); seenTool=c; } }
+function remembered(){ const c=recall(); if(!c) return; own=true; if(c!==coat) setCoat(c); keep(); }
 addEventListener('pageshow',e=>{ if(e.persisted){ remembered(); arm(); } });
 new MutationObserver(()=>{ label(); if(on){ measure(); wake(); } }).observe(root,{attributes:true,attributeFilter:['lang']});
 
@@ -425,8 +432,9 @@ document.addEventListener('click',e=>{
   const a=e.target.closest && e.target.closest('a[href*="#"]'); if(!a || a.target || a.hasAttribute('data-loan')) return;
   const u=new URL(a.href); if(u.origin!==location.origin || u.pathname!==location.pathname || u.hash.length<2) return;
   const to=document.getElementById(u.hash.slice(1)), same=u.search===location.search; if(!to || !same && u.search) return;
-  mine=performance.now(); if(to.id==='design'){ left=null; view(true); } else if(to.id==='backyard') view(false);
-  const there=()=>{ mine=performance.now(); if(location.hash===u.hash) to.scrollIntoView(); else location.hash=u.hash; };
+  mine=performance.now(); if(location.hash===u.hash) byHash();
+  // (the address first: with it the browser notes where the page stands, for the way back, and the colours may change its height)
+  const there=()=>{ mine=performance.now(); if(location.hash===u.hash) to.scrollIntoView(); else{ location.hash=u.hash; byHash(); } };
   if(calm.matches || Math.abs(to.getBoundingClientRect().top)<innerHeight*1.6 && !scene.contains(to)){   // near: the browser's own glide
     if(!same){ e.preventDefault(); there(); }           // (an address with ?utm_… or ?fbclid: to the browser the link is another page, and it would load it)
     return;
