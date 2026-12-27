@@ -534,9 +534,9 @@ main:not(.is-furnished) .empty-shot.is-loaded{opacity:1;visibility:visible;trans
 .walk-foot p+p{margin-top:.5rem;color:var(--inv-muted);font-size:.9375rem}
 .styles{--d:clamp(1.5rem,2.4vw,2.2rem);grid-column:7/-1;list-style:none;margin:0 0 0 calc(var(--d)*-1);padding:0;clip-path:inset(-1rem -100vw -1rem var(--d));   /* a dot stands before each name; the one that would open a line is cut off */
   text-wrap:balance;font:400 clamp(1.4rem,1.1rem + .95vw,1.95rem)/1.35 var(--font-display);letter-spacing:-.015em;color:#fff}
-.styles li{display:inline-block;white-space:nowrap}
+.styles li{display:inline-block;white-space:nowrap;max-width:100%}
 .styles li::before{content:"";display:inline-block;width:var(--d);height:6px;vertical-align:.2em;background:radial-gradient(circle at 50% 50%,var(--yellow) 2.6px,transparent 3.2px)}
-.styles a{display:inline-block;color:inherit;font-weight:inherit}
+.styles a{display:inline-block;max-width:calc(100% - var(--d) + 1px);white-space:normal;color:inherit;font-weight:inherit}   /* (a name wraps only where it is wider than the whole line) */
 @media (hover:hover){.styles a:hover{color:var(--yellow)}}
 .styles a:active{color:var(--yellow)}
 @media (max-width:899.98px){.walk-foot>:first-child,.styles{grid-column:1/-1}}
@@ -671,7 +671,10 @@ html.sheet-open{overflow:hidden}
 @media (min-width:900px) and (max-width:1120px){.est-sum b{font-size:1.5rem}}
 @media (min-width:1120.02px) and (max-width:1219.98px){.est-sum b{font-size:1.9rem}}
 @media (max-width:400px){.lend-mock{padding:1.1rem}.est-list{grid-template-columns:minmax(0,1fr)}.lend-media{min-height:400px}}
-@media (max-width:639.98px){.rf-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.rf-facts b{overflow-wrap:anywhere}}
+/* (text the visitor has enlarged, on a phone: the plans one below the other, the four facts in one column, and the estimate stays inside its card) */
+@media (max-width:14em){.plans{grid-template-columns:minmax(0,1fr);gap:2.5rem 0}.term{min-width:0}.term>b{font-size:min(1.9rem,12vw);overflow-wrap:anywhere}.eq-list div{flex-wrap:wrap}.furn-btn{font-size:min(1rem,6vw);padding-inline:min(1.4rem,5vw)}.rf-contact a{overflow-wrap:anywhere;min-width:0}}
+@media (max-width:19.5em){.rf-facts{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:18.5em){.rf-facts b{overflow-wrap:anywhere}.lend-media{padding-inline:14px}.lend-mock{padding:20px 16px}.est-sum{padding:16px 14px}.lend-mock .mock-head,.est-foot{flex-wrap:wrap}.est-list li{hyphens:auto}}
 @media (max-width:374.98px){.rf-facts{column-gap:16px}.rf-facts b{font-size:2.05rem}}
 
 @media (max-width:359.98px){#lending .btn-lg{padding-inline:1rem;font-size:1rem}#lending .btn-lg .btn-ic{display:none}}   /* the smallest phones: the label stays on one line */
@@ -902,7 +905,7 @@ html:not(.js) .shots-nav,html:not(.js) #formHint{display:none}
   .js .nav:not(.past-hero) .nav-cta,.js .nav.past-hero .lang-bar{opacity:0;visibility:hidden;transition:opacity .11s linear,visibility 0s linear .11s}
   .js .nav:not(.past-hero) .menu .lang{display:none}   /* (the bar's own is there) */
 }
-@media (max-width:18.5em){.js .nav .nav-cta,.js .nav .lang-bar{font-size:15px;padding-inline:15px}}   /* (a phone with enlarged text: the menu's button stays on the screen) */
+@media (max-width:18.5em),(min-width:400px) and (max-width:22em){.js .nav .nav-cta,.js .nav .lang-bar{font-size:15px;padding-inline:15px}}   /* (a phone with enlarged text: the menu's button stays on the screen) */
 @media (min-width:640px) and (max-width:899.98px){.js .menu .lang{display:none}}
 /* a link to a section far down the page cuts to it softly instead of flying through everything between (js/scene.js) */
 main.is-cut{opacity:0;transition:opacity .14s var(--ease-apple)}
@@ -935,6 +938,7 @@ main{transition:opacity .3s var(--ease-apple)}
   .scene .yard-copy{height:auto!important;padding-top:calc(var(--sh) + 1.5rem)!important}   /* black words: under the picture, not on it */
   .scene .yard-copy>*{visibility:visible!important}
   .scene{margin-top:0;--bar:0px}
+  .yard{position:relative!important;top:auto!important}   /* (held in the window on the screen, it would slide down the sheet) */
   .hero{background:none;box-shadow:none;min-height:0;--ink:#14283E;--text-2:#3D5066;--muted:#3D5066}
   .hero-in{min-height:0}
   .hero-house{margin-top:1.4rem}
@@ -1309,7 +1313,7 @@ main{transition:opacity .3s var(--ease-apple)}
       <h2 id="faqTitle" class="reveal" data-i18n="faq_h">Common questions</h2>
       <div class="faq-list">
         <details class="faq-item"><summary><span data-i18n="q1">How much does a Sidesuites ADU cost?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a1"><strong>$89,999 for The Cesar and $99,999 for The Marcos</strong>, finished, appliances included. Installation is billed separately: it varies by location, is estimated around <strong>$30,000</strong>, and is quoted for your lot. <a href="/adu-cost/">Full breakdown here</a>.</p></div></details>
-        <details class="faq-item"><summary><span data-i18n="q2">What’s billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until the quote for your lot says otherwise. All in, the estimated total is $120,000–$150,000 and varies by location.</p></div></details>
+        <details class="faq-item"><summary><span data-i18n="q2">What’s billed separately?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a2">Installation. It varies by location, so we quote it for your lot. The estimate is around $30,000. Permits, site prep and utility tie-ins also depend on your lot: budget for these on top of the home and installation until the quote for your lot says otherwise. All in, with permits and impact fees, the estimated total is $120,000–$150,000 and varies by location.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q3">How long does it take to get a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a3"><strong>About 15 weeks</strong> from order to installed. This is an estimate, not a guaranteed date. Permitting and sitework on your lot can change it.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q4">Where do you build?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a4">Miami-Dade and Broward counties today: Check My Lot covers every address in both. Orlando is next, then Jacksonville and Tampa.</p></div></details>
         <details class="faq-item"><summary><span data-i18n="q5">How do I finance a Sidesuites ADU?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span></summary><div class="faq-body"><p data-i18n="a5">Through <strong>RenoFi, our financing partner</strong>. You borrow against your home’s value after the Sidesuites ADU is built, up to $750,000, and you keep your first mortgage. The estimated total, all in, is <strong>$120,000–$150,000</strong> and varies by location. It covers the Sidesuites ADU with its grill station, awning, steps and slab, plus installation, architectural fees, planning and permitting, impact fees and GC fees. <a href="#lending">See what you can borrow</a>. Other paths, like a HELOC, a cash-out refinance or an FHA 203(k): <a href="/adu-financing/">compare them here</a>.</p></div></details>
@@ -1534,7 +1538,7 @@ const I18N = { en:{}, es:{
   off_label:'Tu oficial de préstamos', off_role:'Oficial de préstamos hipotecarios, RenoFi', off_cta:'Conoce a Jon', alt_jon:'Jon Hawes, oficial de préstamos de RenoFi',
   faq_h:'Preguntas frecuentes', faq_all:'Todas las preguntas (en&nbsp;inglés)',
   q1:'¿Cuánto cuesta una ADU Sidesuites?', a1:'<strong>$89,999 por The Cesar y $99,999 por The Marcos</strong>, terminadas, con electrodomésticos incluidos. La instalación se cobra aparte: varía según el lugar, se estima en alrededor de <strong>$30,000</strong> y se cotiza para tu lote. <a href="/adu-cost/">Desglose completo aquí (en&nbsp;inglés)</a>.',
-  q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu lote diga otra cosa. Todo incluido, el total estimado es de $120,000–$150,000 y varía según la ubicación.',
+  q2:'¿Qué se cobra aparte?', a2:'La instalación. Varía según el lugar, así que la cotizamos para tu lote. El estimado es de alrededor de $30,000. Los permisos, la preparación del terreno y las conexiones de servicios también dependen de tu lote: inclúyelos en tu presupuesto, además de la casa y la instalación, hasta que la cotización de tu lote diga otra cosa. Todo incluido, con permisos y tarifas de impacto, el total estimado es de $120,000–$150,000 y varía según la ubicación.',
   q3:'¿Cuánto tiempo toma recibir una ADU Sidesuites?', a3:'<strong>Unas 15 semanas</strong> del pedido a la instalación. Es un estimado, no una fecha garantizada. Los permisos y la obra en tu lote pueden cambiarlo.',
   q4:'¿Dónde construyen?', a4:'Hoy en los condados de Miami-Dade y Broward: Check My Lot cubre todas las direcciones de ambos. Orlando sigue, luego Jacksonville y Tampa.',
   q5:'¿Cómo financio una ADU Sidesuites?', a5:'Con <strong>RenoFi, nuestro socio de financiamiento</strong>. Tu préstamo se basa en el valor de tu casa después de construir la ADU Sidesuites, hasta $750,000, y conservas tu primera hipoteca. El total estimado, todo incluido, es de <strong>$120,000–$150,000</strong> y varía según la ubicación. Cubre la ADU Sidesuites con su estación de parrilla, toldo, escalones y losa, más la instalación, los honorarios de arquitectura, la planificación y los permisos, las tarifas de impacto y los honorarios del contratista general. <a href="#lending">Mira cuánto puedes pedir prestado</a>. Otros caminos, como un HELOC, un refinanciamiento con retiro de efectivo o un FHA 203(k): <a href="/adu-financing/">compáralos aquí (en&nbsp;inglés)</a>.',
@@ -1831,7 +1835,7 @@ if('IntersectionObserver' in window){
    the sheet with it, and the page behind stays where it was. Closed by its own controls (Close, Esc), the sheet takes
    its entry away itself. Nothing inside the frame adds entries (the walkthrough switches models with location.replace
    when embedded), so that entry stays the current one for as long as the sheet is open. */
-const sheet=$('#walkSheet'); let sheetFrom=null, sheetHist=false, sheetBack=false, sheetY=0, furnished=true, walkStyle='sidesuites';
+const sheet=$('#walkSheet'); let sheetFrom=null, sheetHist=false, sheetBack=false, sheetY=0, sheetW=0, furnished=true, walkStyle='sidesuites';
 const okStyle = v => typeof v==='string' && /^[a-z][a-z0-9-]{0,31}$/.test(v);
 // a model's walkthrough address: the page itself (furnished is its default; furnished=0 once the state is off), or the
 // sheet's (?embed=1, which always says which: furnished=1 or furnished=0). Both carry the interior style last picked in
@@ -1893,7 +1897,7 @@ function openWalk(slug, from){
 }
 function showWalk(slug, from, im){
   const ph=roomPh(slug), grows=!!(im.naturalWidth && from && from.contains(ph) && im.animate && window.DOMMatrix && !motionPref.matches);
-  sheetFrom=from||null; sheetY=window.scrollY; sheetBack=false; walkUnit=slug; walkIs='opening';
+  sheetFrom=from||null; sheetY=window.scrollY; sheetW=window.innerWidth; sheetBack=false; walkUnit=slug; walkIs='opening';
   try{ history.pushState({walkSheet:1},''); sheetHist=true; }catch(e){ sheetHist=false; }   // the entry Back will take away
   sheet.className='walk-sheet '+(grows ? 'is-flying' : 'is-fading');
   sheet.innerHTML='<div class="sheet-ph" aria-hidden="true"></div>'; $('.sheet-ph',sheet).appendChild(im); waitCard();
@@ -1950,6 +1954,12 @@ function closeWalk(atOnce){
   if(!sheet || !sheet.open || walkIs==='leaving') return;
   const no=walkNo, end=()=>{ if(no===walkNo && sheet.open) sheet.close(); }, im=$('.sheet-ph img',sheet);
   walkIs='leaving'; clearInterval(walkLook); clearTimeout(walkWait);
+  // a phone turned, or a window resized, meanwhile: the card is at another height now, and the page goes back to it there, unless it is in sight as it is
+  if(sheetFrom && window.innerWidth!==sheetW){
+    const c=sheetFrom.getBoundingClientRect(), mid=(c.top+c.bottom)/2;
+    if(mid<80 || mid>window.innerHeight-80) sheetFrom.scrollIntoView({block:c.height>window.innerHeight-90 ? 'end' : 'center',behavior:'instant'});
+    sheetY=window.scrollY;
+  }
   if(atOnce || motionPref.matches || !im || !im.animate){ end(); return; }
   document.documentElement.classList.remove('sheet-open'); sheet.classList.add('is-out');
   if(flight){                                        // still growing: back from where it is

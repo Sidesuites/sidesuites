@@ -65,6 +65,7 @@ function measure(){
   G.near=G.wide ? cl(below+tall*.14,G.vh*.03,G.vh*.3) : cl(Math.max(G.P-even,Math.min(G.P-out,below+tall*.67)),0,G.P-72);
   G.stay=G.P-G.near-G.vh*.07; if(!G.wide) G.stay=Math.max(8,Math.min(G.stay,out));
   G.words=Math.max(G.vh*.2,G.vh-pin-y.height-36);
+  G.acts=G.wide ? Math.max(0,acts.getBoundingClientRect().bottom-s.top-G.vh+16) : 0;      // how far below the window the two actions begin: only with text the visitor has enlarged
   scene.style.setProperty('--rest',G.P.toFixed(2)+'px');
   flyHouse.style.width=G.L.w+'px';
   shadeBox.style.cssText='left:'+G.R.x+'px;top:'+G.R.y+'px;width:'+G.R.w+'px;height:'+G.R.w*880/1160+'px';
@@ -109,7 +110,7 @@ function draw(s){
   if(at!==frontAt){ frontAt=at; flyFront.style.translate=flyTag.style.translate=at ? '0 '+at.toFixed(1)+'px' : ''; }
   // on a wide window the two actions stand beside the house, which grows on its way: after the first turn of the wheel they bow out.
   // On a phone nothing lies over them but a house in passing. (The small button under the house goes with the house)
-  const o=G.wide ? 1-smooth(seg(s,G.vh*.12,G.vh*.28)) : 1; dim(acts,o); dim(note,o); dim(hold,G.wide ? o : 1-smooth(seg(g,0,.12)));
+  const bow=from=>1-smooth(seg(s-from,G.vh*.12,G.vh*.28)), o=G.wide ? bow(G.acts) : 1; dim(acts,o); dim(note,o); dim(hold,G.wide ? bow(0) : 1-smooth(seg(g,0,.12)));
   // (on a phone the white's is the hero's own, which goes with the page, and is gone before it could fall on the words)
   if(G.wide) shadeHeld.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+far).toFixed(1)+'px,0)';
   else{ shade.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+s+far).toFixed(1)+'px,0)'; shade.style.setProperty('--o',(1-smooth(seg(g,0,.12))).toFixed(3)); }
@@ -238,7 +239,7 @@ scene.addEventListener('focusin',e=>{
   if(!on || !e.target.matches(':focus-visible')) return;
   const go=y=>{ scrollTo({top:G.top+y,behavior:'instant'}); settle(); };
   if(!G.wide){ if(e.target===hold && g>0) go(0); return; }          // (on a phone all but the small button under the house stays with the page)
-  if(acts.contains(e.target) || e.target===hold){ if(scrollY-G.top>G.vh*.12) go(0); }
+  if(acts.contains(e.target) || e.target===hold){ if(G.acts || scrollY-G.top>G.vh*.12) go(e.target===hold ? 0 : G.acts); }
   else if((copy.contains(e.target) || panel.contains(e.target)) && (beat!=='1' || scrollY-G.top>G.U+8)) go(G.P+.08*G.vh);
 });
 
