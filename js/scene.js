@@ -57,12 +57,12 @@ function measure(){
   G.U=G.P+r.height-y.height;                  // and the one at which it leaves
   G.lift=G.wide ? cl(G.vh*.055,26,64) : cl(G.vh*.03,14,26);
   // how far short of its rest the yard may be when the house sets down on it: its place is in view but for the nearest corner. On a
-  // phone it leaves while it is itself still in view up there (nearly half of it), if half of its place can be seen by then; on the
-  // smallest, where that would leave a stretch of the page with no house in the window, a third of its place will do.
+  // phone it leaves when as much of it has gone under the bar as is still missing of its place at the window's foot; on the smallest,
+  // where that would leave a stretch of the page with no house in the window, a third of its place will do.
   // It stays until its place has left the window again, by a good margin, and there is some of its place in the hero to go back to.
   // And, on a phone, how far short when the words under the picture come in
-  const tall=G.L.w*.7586, feet=G.L.y+tall, below=G.vh-feet, out=G.R.y+G.R.w*.7586-G.bar-40;
-  G.near=G.wide ? cl(below+tall*.14,G.vh*.03,G.vh*.3) : cl(Math.max(cl(G.P-(G.R.y+G.R.w*.417-G.bar),below+tall*.2,below+tall*.5),Math.min(G.P-out,below+tall*.67)),0,G.P-72);
+  const tall=G.L.w*.7586, below=G.vh-G.L.y-tall, high=G.R.w*.7586, sky=G.R.y-G.bar, out=sky+high-40, even=((G.P-below)*high+sky*tall)/(high+tall);
+  G.near=G.wide ? cl(below+tall*.14,G.vh*.03,G.vh*.3) : cl(Math.max(G.P-even,Math.min(G.P-out,below+tall*.67)),0,G.P-72);
   G.stay=G.P-G.near-G.vh*.07; if(!G.wide) G.stay=Math.max(8,Math.min(G.stay,out));
   G.words=Math.max(G.vh*.2,G.vh-pin-y.height-36);
   scene.style.setProperty('--rest',G.P.toFixed(2)+'px');
@@ -111,7 +111,7 @@ function draw(s){
   // (on a phone the sky's shadow is gone before it could fall on the words)
   skyShade.style.setProperty('--o',G.wide ? 1 : (1-smooth(seg(g,0,.12))).toFixed(3));
 }
-function dim(el,o){ el.style.opacity=o<1 ? o.toFixed(3) : ''; el.style.pointerEvents=o<.06 ? 'none' : ''; }
+function dim(el,o){ el.style.opacity=o<1 ? o.toFixed(3) : ''; el.style.pointerEvents=o<.06 ? 'none' : ''; el.style.setProperty('--press',o<.06 ? 'none' : 'auto'); }      // what cannot be seen cannot be pressed
 // the drop: over to its place on the lawn, a fall that gathers speed, a short rebound, rest. Lifting off is slower and has no bounce:
 // it leaves at the lawn's own pace, and comes over to where the scroll has it by then
 function dropStep(now,s){
@@ -248,22 +248,25 @@ function view(b){
 // the picture and what stands with it, in full: only if they are not. (On a phone on its side the panel stands beside the picture and
 // the words under it; in other small, wide windows both are under it, and some of the picture stays in sight)
 const besideQ=matchMedia('(min-aspect-ratio: 8/5) and (min-width: 600px) and (max-height: 539.98px)');
+let left=null;                                       // where the backyard stood when its button was pressed: the way back leads there
 function toYard(){
-  const r=run.getBoundingClientRect(), vh=innerHeight, bar=navBar ? navBar.offsetHeight : 68; let by=0;
-  if(shortQ.matches && !(designing && besideQ.matches)){ const c=(designing ? $('.paint-card') : $('.yard-acts')).getBoundingClientRect(); by=c.top<bar+90 || c.bottom>vh ? Math.min(c.bottom-vh+(designing ? 12 : 56),c.top-bar-90) : 0; }
-  else if(on && G.wide){ const s=scrollY-G.top; if(s<G.P-1 || s>G.U) by=G.P+.08*G.vh-s; }
-  else{ by=r.top-(wideQ.matches ? bar : bar-28); if(Math.abs(by)<12) by=0; }
+  const r=run.getBoundingClientRect(), vh=innerHeight, bar=navBar ? navBar.offsetHeight : 68, acting=$('.yard-acts').getBoundingClientRect(); let by=0;
+  if(on && G.wide){ const s=scrollY-G.top; if(s<G.P-1 || s>G.U) by=G.P+.08*G.vh-s; }
+  else if(!designing && left && left.w===innerWidth) by=r.top-left.y;
+  else if(shortQ.matches && !(designing && besideQ.matches)){ const c=designing ? $('.paint-card').getBoundingClientRect() : acting, strip=Math.min(90,vh*.25); by=c.top<bar+strip || c.bottom>vh ? Math.min(c.bottom-vh+(designing ? 12 : 56),c.top-bar-strip) : 0; }
+  else{ by=r.top-(wideQ.matches ? bar : bar-28); if(!designing && acting.bottom-by>vh+20) by=acting.bottom-vh+16; if(Math.abs(by)<12) by=0; }
   if(by) scrollBy({top:by,behavior:calm.matches ? 'instant' : 'smooth'});
 }
 function design(b){                                 // from the button, and back
   if(b && noPaint) return;                           // (the page itself sends that button to the 3D tool)
+  if(b) left={w:innerWidth,y:run.getBoundingClientRect().top};
   view(b); toYard(); (b ? backBtn : colorBtn).focus({preventScroll:true});
   if(!b && location.hash==='#design') history.replaceState(history.state,'',location.pathname+location.search);   // (or a reload would open it again)
 }
 colorBtn.addEventListener('click',()=>design(true));
 backBtn.addEventListener('click',()=>design(false));
 panel.addEventListener('keydown',e=>{ if(e.key==='Escape' && !e.defaultPrevented){ e.preventDefault(); design(false); } });
-const byHash=()=>{ if(location.hash==='#design') view(true); else if(location.hash==='#backyard') view(false); };
+const byHash=()=>{ if(location.hash==='#design'){ left=null; view(true); } else if(location.hash==='#backyard') view(false); };
 addEventListener('hashchange',byHash);
 
 /* ---------------------------------------------------------------- coat */
@@ -384,7 +387,7 @@ const title=$('#heroTitle'), line=$('.sl'), words=$$('.sl-w>span');
 const COATS=[BASE,'green-terracotta-white-terracotta','blue-mustard-blue-white','red-white-white-white'];   // sets no picture elsewhere on the site wears
 const STAY=3400;                                    // from one change to the next
 let wi=0, wTimer=0, shown=true;
-const may=()=>!calm.matches && !held && shown && !document.hidden;
+const may=()=>!calm.matches && !held && !hold.hidden && shown && !document.hidden;   // (never without the button that stops it)
 function arm(ms){ clearTimeout(wTimer); wTimer=may() ? setTimeout(turn,ms||STAY) : 0; }
 // the next word waits for its colours, so that the two change as one (a painter that does not answer is not waited for long)
 function turn(){
@@ -422,7 +425,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest && e.target.closest('a[href*="#"]'); if(!a || a.target || a.hasAttribute('data-loan')) return;
   const u=new URL(a.href); if(u.origin!==location.origin || u.pathname!==location.pathname || u.hash.length<2) return;
   const to=document.getElementById(u.hash.slice(1)), same=u.search===location.search; if(!to || !same && u.search) return;
-  mine=performance.now(); if(to.id==='design') view(true); else if(to.id==='backyard') view(false);
+  mine=performance.now(); if(to.id==='design'){ left=null; view(true); } else if(to.id==='backyard') view(false);
   const there=()=>{ mine=performance.now(); if(location.hash===u.hash) to.scrollIntoView(); else location.hash=u.hash; };
   if(calm.matches || Math.abs(to.getBoundingClientRect().top)<innerHeight*1.6 && !scene.contains(to)){   // near: the browser's own glide
     if(!same){ e.preventDefault(); there(); }           // (an address with ?utm_… or ?fbclid: to the browser the link is another page, and it would load it)

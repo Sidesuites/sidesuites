@@ -479,7 +479,7 @@ html:not(.js) .copy-btn,html:not(.js) .lang{display:none}
   .foot-contact{grid-column:8/-1}
 }
 @media (max-width:359.98px){
-  .foot-nav{grid-template-columns:minmax(0,1fr)}
+  .foot-nav{grid-template-columns:minmax(0,1fr);row-gap:1.75rem}
 }
 
 /* ============ FIELD ERRORS ============

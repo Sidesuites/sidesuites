@@ -3,7 +3,7 @@ Run from the repo root: python3 tools/pages/make_pages.py"""
 import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 src = (ROOT / 'resources/index.html').read_text(encoding='utf-8')
-head_end = src.index('<link rel="stylesheet" href="/css/pages.css">') + len('<link rel="stylesheet" href="/css/pages.css">')
+head_end = re.search(r'<link rel="stylesheet" href="/css/pages\.css[^"]*">', src).end()
 body_start = src.index('<main id="main" tabindex="-1">')
 main_end = src.index('</main>') + len('</main>')
 head, chrome_top, tail = src[:head_end], src[head_end:body_start], src[main_end:]

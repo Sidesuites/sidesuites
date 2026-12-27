@@ -60,8 +60,8 @@ After a change, raise the `?v=` number on `app.js`, `design.css` and `unit.json`
 ## The pictures
 
 `tools/colorways/make_images.py` makes the site sizes of the 15 colorway pictures (5 colorways x front, aerial,
-back) from the CW-2 finals. They are renders, not photographs, and every page that shows one labels it
-"Sidesuites render" on the picture. `tools/colorways/make_cw3.py` makes the sizes of the CW-3 photographs (more
+back) from the CW-2 finals. They are renders, not photographs, and their alt text says so. On the picture itself
+the words "Sidesuites render" stand in one place only, the home page's backyard scene. `tools/colorways/make_cw3.py` makes the sizes of the CW-3 photographs (more
 angles of colorways 1 to 5, and colorways 6 to 12, whose front-corner photograph is the fallback picture here when a
 browser has no 3D), and they appear on the site's pages, the home's colorway row and the Sidenet app (there is no public photo gallery).
 

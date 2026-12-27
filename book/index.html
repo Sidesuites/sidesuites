@@ -26,13 +26,13 @@
 <script>document.documentElement.classList.add('js');/* iOS Safari shows :active press states only when a touch listener exists */document.addEventListener('touchstart',function(){},{passive:true})</script>
 <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css?v=20261227">
 <script src="/js/circles.js" defer></script>
 <meta name="theme-color" content="#2B2019" media="(prefers-contrast: more) and (prefers-color-scheme: dark)">
 <meta name="theme-color" content="#211912" media="(prefers-contrast: more)">
 <meta name="theme-color" content="#2B2019" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#36291F" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="/css/pages.css">
+<link rel="stylesheet" href="/css/pages.css?v=20261227">
 <script src="/js/team-api.js"></script>
 <style>
   .bk{max-width:var(--max);margin-inline:auto;padding:clamp(2rem,4vw,3.5rem) var(--gut-r) var(--pad) var(--gut-l)}
@@ -62,6 +62,7 @@
   .bk-msg a{color:inherit;font-weight:600}
   .bk-hours{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:1.25rem 0 0;padding:0;list-style:none;color:var(--text-2)}
   .bk-hours b{color:var(--ink)}
+  @media (min-width:1024px){.bk-hours{grid-column:8/-1}}
   .hp{position:absolute;left:-9999px}
   .bk-done h2{font-size:1.5rem}
 </style>
