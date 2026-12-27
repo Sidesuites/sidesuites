@@ -32,7 +32,7 @@ const cl=(v,a,b)=>v<a?a:v>b?b:v, seg=(t,a,b)=>cl((t-a)/(b-a),0,1), smooth=x=>x*x
 const lang=()=>root.lang==='es'?'es':'en';
 let live=root.classList.contains('live');
 
-const slot=$('#heroHouse'), slotHouse=$('.house',slot), slotImg=$('img',slotHouse), shade=$('.hero-shade',slot);
+const slot=$('#heroHouse'), slotHouse=$('.house',slot), slotImg=$('img',slotHouse), shade=$('.hero-shade',slot), shadePin=$('.shade-pin'), shadeBox=$('i',shadePin), shadeHeld=$('img',shadeBox);
 const run=$('.yard-run'), yard=$('.yard'), world=$('.world'), soft=$('.shade-soft'), tight=$('.shade-tight');
 const acts=$('#heroActs'), note=$('.hero-es'), hold=$('#heroHold'), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front'), flyTag=$('.fly .render-tag'), navBar=document.getElementById('nav');
 
@@ -67,6 +67,7 @@ function measure(){
   G.words=Math.max(G.vh*.2,G.vh-pin-y.height-36);
   scene.style.setProperty('--rest',G.P.toFixed(2)+'px');
   flyHouse.style.width=G.L.w+'px';
+  shadeBox.style.cssText='left:'+G.R.x+'px;top:'+G.R.y+'px;width:'+G.R.w+'px;height:'+G.R.w*880/1160+'px';
   // the plants and steps end where the lawn does: what the picture's lower edge cuts off is cut off here too
   const cut=G.F.y+G.F.w*flyFront.getAttribute('height')/flyFront.getAttribute('width')-pin-y.height;
   flyFront.style.cssText='left:'+G.F.x+'px;top:'+G.F.y+'px;width:'+G.F.w+'px;clip-path:inset(0 0 '+(cut>0 ? cut+1 : 0).toFixed(1)+'px)';
@@ -97,9 +98,10 @@ function draw(s){
   // (standing, its layer is the lawn's and not the window's, and on a phone, in its place in the hero, the hero's: .landed and .home
   // in the page's styles. So the browser itself scrolls it, with the page)
   flyHouse.style.transform='translate3d('+pic.x.toFixed(2)+'px,'+(pic.y+extra-(landed ? under : home ? -s : 0)).toFixed(2)+'px,0) scale('+pic.sc.toFixed(4)+')';
-  // the shadow stays on the ground under the house: first the white's, then the lawn's, which slides in beneath it
+  // the shadow stays on the ground under the house: first the white's, then the lawn's, which slides in beneath it. Both are held in the
+  // window, as the house is, and go over to the lawn with it (.shade-pin and .shade-hold in the page's styles)
   const far=up*1.15+hgt*8;
-  soft.style.transform='translate3d('+(x-L.x-far*.35).toFixed(1)+'px,'+(y-L.y-under+far).toFixed(1)+'px,0)';
+  soft.style.transform='translate3d('+(x-L.x-far*.35).toFixed(1)+'px,'+(y-L.y-(landed ? under : 0)+far).toFixed(1)+'px,0)';
   soft.style.opacity=(.62-.2*hgt).toFixed(3);
   tight.style.opacity=(.75*(1-h)*(1-h)*cur.up).toFixed(3);
   // lifting off, the steps, the plants and the credit fade on the lawn, where they belong, and not at its place in the window
@@ -108,9 +110,9 @@ function draw(s){
   // on a wide window the two actions stand beside the house, which grows on its way: after the first turn of the wheel they bow out.
   // On a phone nothing lies over them but a house in passing. (The small button under the house goes with the house)
   const o=G.wide ? 1-smooth(seg(s,G.vh*.12,G.vh*.28)) : 1; dim(acts,o); dim(note,o); dim(hold,G.wide ? o : 1-smooth(seg(g,0,.12)));
-  shade.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+s+far).toFixed(1)+'px,0)';
-  // (on a phone the white's shadow is gone before it could fall on the words)
-  shade.style.setProperty('--o',G.wide ? 1 : (1-smooth(seg(g,0,.12))).toFixed(3));
+  // (on a phone the white's is the hero's own, which goes with the page, and is gone before it could fall on the words)
+  if(G.wide) shadeHeld.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+far).toFixed(1)+'px,0)';
+  else{ shade.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+s+far).toFixed(1)+'px,0)'; shade.style.setProperty('--o',(1-smooth(seg(g,0,.12))).toFixed(3)); }
 }
 function dim(el,o){ el.style.opacity=o<1 ? o.toFixed(3) : ''; el.style.pointerEvents=o<.06 ? 'none' : ''; el.style.setProperty('--press',o<.06 ? 'none' : 'auto'); }      // what cannot be seen cannot be pressed
 // the drop: over to its place on the lawn, a fall that gathers speed, a short rebound, rest. Lifting off is slower and has no bounce:
@@ -164,7 +166,7 @@ function takeOver(){
 }
 function release(){
   on=home=false; cancelAnimationFrame(raf); raf=0; last=0; grounded(false); scene.classList.remove('on','home'); setBeat('');
-  frontAt=0; [soft,tight,shade,acts,note,hold,flyTag].forEach(el=>el.removeAttribute('style'));
+  frontAt=0; [soft,tight,shade,shadeHeld,acts,note,hold,flyTag].forEach(el=>el.removeAttribute('style'));
 }
 function setLive(b){
   b=b && canLive && !calm.matches && !shortQ.matches;

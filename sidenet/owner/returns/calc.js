@@ -132,7 +132,7 @@
     yr: function (v) { return usd(v) + ' a year'; }, pm: function (v) { return usd(v) + ' a month'; }
   };
   var MAIN = [
-    ['cost', 'Total cost, all in', 100000, 170000, 1000, 'usd'],
+    ['cost', 'Total cost, all in', 120000, 170000, 1000, 'usd'],
     ['cash', 'Cash from your pocket', 0, 60000, 500, 'usd'],
     ['rent', 'Monthly rent', 900, 3000, 5, 'usd'],
     ['rate', 'Loan rate', 5, 13, 0.125, 'pct']
@@ -231,7 +231,7 @@
         var out = form.querySelector('[data-out="' + x.name + '"]'); if (out) out.textContent = F[x.dataset.fmt](+x.value);
       });
       var m = MODELS[o.model];
-      el.querySelector('[data-cost-hint]').textContent = m.name + ' is ' + usd(m.price) + '. With installation, architect, permits, impact fees and contractor, Sidesuites quotes $120,000–$150,000 for most lots.';
+      el.querySelector('[data-cost-hint]').textContent = m.name + ' is ' + usd(m.price) + '. With the grill station, awning, steps and slab, installation, architect, permits, impact fees and contractor, Sidesuites quotes $120,000–$150,000 for most lots.';
       el.querySelector('[data-rent-hint]').innerHTML = 'Typical in ' + L.fmrWhere + ': <b>' + usd(L.fmr - L.util) + '</b>' + (L.util ? ' + utilities' : '') + '. Sidenet limit: <b>' + usd(L.max) + '</b>' + (L.util ? ' + utilities' : '') + '.';
       state = o;
       draw(model(o), o, L);
@@ -328,7 +328,7 @@
       var y1 = R.years[0], taxable = y1.rent - y1.empty - y1.fee - y1.tax - y1.insurance - y1.upkeep - y1.util - y1.interest - R.depreciation;
       var cap = L.cap;
       var items = [
-        ['The cost', usd(o.cost) + ' all in: ' + m.name + ' (' + usd(m.price) + '), installation, architect, permits, impact fees and the contractor. Sidesuites quotes $120,000–$150,000 depending on the lot.'],
+        ['The cost', usd(o.cost) + ' all in: ' + m.name + ' (' + usd(m.price) + '), its grill station, awning, steps and slab, installation, architect, permits, impact fees and the contractor. Sidesuites quotes $120,000–$150,000 depending on the lot.'],
         ['The loan', 'You pay ' + usd(Math.min(o.cash, o.cost)) + '. The loan covers the other ' + usd(Math.max(0, o.cost - o.cash)) + (o.closing ? ' plus ' + usd(R.closingCost) + ' of closing costs (' + F.pct(o.closing) + ')' : '') + ': ' + usd(R.loan) + ' at ' + F.pct(o.rate) + ' for ' + o.term + ' years, ' + usd(R.payment) + ' a month. Payments start about a month after closing, so you make about ' + o.build + ' while the Sidesuites ADU is built and permitted. Sidesuites’ lending partner RenoFi lends on your home’s value after the Sidesuites ADU is built; its ADU loans run about 8.5%–11% (2026). A HELOC (7.5%–9.5%) can cost less if you have equity.'],
         ['The rent', 'Typical rent for a ' + m.kind + ' in ' + L.fmrWhere + ' is ' + usd(L.fmr) + ' a month with utilities (HUD Fair Market Rent, FY' + FMR.fy + (cap && cap.byZip ? ', by ZIP code' : '') + ').' + (cap ? ' Sidenet keeps rent plus utilities at or under ' + usd(cap.gross) + ' so renters can afford it: ' + (cap.floored ? '' : 'the lower of ') + '30% of income at ' + cap.pct + '% of the area median (' + usd(cap.byIncome) + ', HUD FY' + cap.fy + ')' + (cap.byZip ? (cap.floored ? '. HUD’s typical rent for ' + cap.zip + ' (' + usd(cap.byZip) + ') is too low to cover a new Sidesuites ADU, so only the income limit applies there' : ' and HUD’s typical rent for ' + cap.zip + ' (' + usd(cap.byZip) + ')') : ' and, once you enter your ZIP code, HUD’s typical rent there') + '.' : '') + ' The renter’s $200 perk is paid by Sidesuites, not you.'],
         ['Empty weeks', F.pct(o.vacancy) + ' of the rent, about ' + Math.round(o.vacancy / 100 * 365) + ' days a year between renters. Sidenet members waiting near you help keep this low.'],
