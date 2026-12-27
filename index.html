@@ -6,8 +6,9 @@
 <script>/* .js: script runs. .live: the opening scene may move (motion is welcome, the window is tall enough, the browser has lvh and overflow:clip); js/scene.js runs it.
    .low: a short phone, where the slogan takes one line; asked at load and when the width changes, not as the browser's own bar comes and goes */
 (function(d,m){ d.classList.add('js'); (window.ssLow=function(){ d.classList.toggle('low',innerWidth<600 && innerHeight<innerWidth*1.85); })(); if(m && window.CSS && CSS.supports && CSS.supports('height','1lvh') && CSS.supports('overflow-x','clip') && !m('(prefers-reduced-motion: reduce)').matches && !m('(min-aspect-ratio: 5/4) and (max-height: 539.98px), (min-aspect-ratio: 5/4) and (max-width: 799.98px)').matches) d.classList.add('live');
-/* a link straight to a part of the page lands there at once, without gliding through everything above it */
-if(location.hash.length>1){ d.classList.add('jump'); addEventListener('load',function(){ setTimeout(function(){ d.classList.remove('jump'); },400); }); } })(document.documentElement,window.matchMedia && window.matchMedia.bind(window));
+/* a link straight to a part of the page, a reload and the Back button land in their place at once, without gliding through everything above it */
+var n=window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+if(location.hash.length>1 || n && (n.type==='reload' || n.type==='back_forward')){ d.classList.add('jump'); addEventListener('load',function(){ setTimeout(function(){ d.classList.remove('jump'); },400); }); } })(document.documentElement,window.matchMedia && window.matchMedia.bind(window));
 /* iOS Safari shows :active press states only when a touch listener exists */document.addEventListener('touchstart',function(){},{passive:true})</script>
 <title>Sidesuites · Neighbors with benefits</title>
 <meta name="description" content="Sidesuites: mid-century modern backyard homes from $89,999, finished with appliances included. The Cesar, a 352 sq ft studio, is $89,999; The Marcos, a 407 sq ft one-bedroom, is $99,999. Building in Miami-Dade & Broward. Check your lot free and instantly.">
@@ -267,12 +268,14 @@ html:not(.js) .paint,html.no-paint .paint{display:none!important}   /* nothing h
 .fly{display:none;pointer-events:none}
 .fly-pin{position:sticky;top:0;height:calc(var(--bar) - 28px + var(--sh))}
 .landed .fly-pin{margin-top:var(--rest)}   /* standing on the lawn, the house goes where the lawn goes: this is the yard's own place */
+.home .fly-pin{position:relative}   /* and in its place in the sky (on a phone), where the hero goes */
 .house.fly-house{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .fly-front{position:absolute;display:block;max-width:none;height:auto;opacity:0;transition:opacity .22s var(--ease-apple)}
 .landed .fly-front{opacity:1;transition-duration:.5s}
 .fly .render-tag{z-index:4;opacity:0;transition:opacity .22s var(--ease-apple)}
-.landed .fly .render-tag{opacity:1;transition-duration:.5s}
+.landed .fly .render-tag{opacity:1;transition:none}   /* it takes the place of the yard's own, there and then */
 .landed .yard .render-tag{visibility:hidden}
+.cut .yard-copy>*,.cut .paint-card,.cut .fly-front,.cut .fly .render-tag{transition:none!important}   /* the layout has just changed, or the motion been switched on: nothing fades over from before */
 .live .scene.on .fly{display:block;grid-row:1/3;position:relative;z-index:3}
 .scene.on .hero-house .house{opacity:0}
 .scene.on .hero-house .house img{animation:none}
@@ -281,8 +284,7 @@ html:not(.js) .paint,html.no-paint .paint{display:none!important}   /* nothing h
 html.jump{scroll-behavior:auto!important}
 .live .yard-run{scroll-margin-top:-60px}
 .live .paint-at{bottom:calc(var(--sh) - 44px)}
-/* on a phone the house rides up over the hero's words, which fade out into the sky at its feet, and sets down on the lawn as soon
-   as its place there is in view: the words are back then */
+/* on a phone the house scrolls with the hero, and sets down on the lawn as soon as its place there is in view */
 @media not all and (min-aspect-ratio:5/4) and (min-width:600px){
   /* a short phone (html.low, set in the head): the slogan on one line, as wide as the page ("Side neighbor" is 5.62 of its
      size), and the house keeps its width */
@@ -291,10 +293,6 @@ html.jump{scroll-behavior:auto!important}
   /* a button reached by keyboard stops below the picture that stays put under the bar, not behind it */
   .hero-acts .btn,.yard-copy .btn{scroll-margin-top:calc(var(--sh) - 8px)}
   .live .slogan{position:relative;z-index:4}   /* the tail of the g in "neighbor" lies on the roof, not behind it */
-  .live .hero-house{position:sticky;top:calc(var(--bar) - 28px + var(--wy) + var(--wh)*.15771);z-index:1}
-  .live .hero-house::before{content:"";position:absolute;z-index:-1;inset:-220px -50vw -14px;transform:translateY(var(--vy,0px));opacity:var(--vo,1);background:linear-gradient(var(--sky) calc(100% - 26px),transparent)}
-  .live .measuring .hero-house{position:relative;top:auto}
-  .live .hero-copy{padding-bottom:16px}.live .hero-in{padding-bottom:calc(clamp(20px,3.4vh,40px) - 16px)}   /* the veil reaches past the last line of the words */
   /* the words under the picture come into focus as the house comes down */
   .live .yard-copy>*{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .28s var(--ease-apple),transform .28s var(--ease-apple),filter .28s var(--ease-apple)}
   .live .scene[data-beat="1"] .yard-copy>*{opacity:1;transform:none;filter:none;transition:opacity .6s var(--ease-enter),transform .8s var(--ease-enter),filter .6s var(--ease-enter);transition-delay:calc(var(--i,0)*70ms)}
@@ -338,7 +336,7 @@ html.jump{scroll-behavior:auto!important}
   .price-cav{font-size:1rem}
   .hero-acts{margin-top:clamp(1rem,3vh,1.9rem);max-width:clamp(22rem,calc(var(--F)*.42),40rem);grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(1.25rem,2.2vw,2.25rem)}
   .act{border-top:0;padding-block:0}
-  .hero-q{max-width:17.5rem}
+  .hero-q{max-width:17.5rem}#heroRent .hero-q{max-width:13em}   /* (its lines end before the house, one notch of the wheel down too) */
   .hero-note{max-width:17.5rem}
   .hero-house,.live .hero-house{position:absolute;margin:0;width:var(--hw);left:var(--hx);top:calc(var(--bar) + (var(--v) - var(--bar) - var(--hw)*.7586)*.4)}
   .hero .render-tag{left:auto;right:4%}
@@ -1323,6 +1321,7 @@ main{transition:opacity .3s var(--ease-apple)}
         <noscript><p class="form-hint">Email your address to <a href="mailto:contact@sidesuites.com">contact@sidesuites.com</a> and we reply within 48 hours.</p></noscript>
         <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
       </form>
+        <script>/* Back: the form is as open as it was left before the browser looks for its place on the page */(function(){ try{ var o=sessionStorage.getItem('sidesuite-form'), g=function(i){ return document.getElementById(i); }; if(o && performance.getEntriesByType('navigation')[0].type==='back_forward'){ g('formMore').hidden=false; g('formHint').hidden=true; g('zipField').hidden=o!=='zip'; } }catch(e){} })();</script>
         <div class="res-where">
         <ul class="rollout" aria-label="Where we build" data-i18n-aria="rollout_aria">
           <li class="now" data-i18n="ro_now">Miami-Dade &amp; Broward, now</li>
@@ -2005,23 +2004,27 @@ langHooks.push(()=>{ if(furnStatus) furnStatus.textContent=''; });
 
 /* ---------------- join the waitlist: inline validation, then send ---------------- */
 const fAddress=$('#fAddress'), formMore=$('#formMore'), formHint=$('#formHint');
+let kept; function keepOpen(){ const o=formMore.hidden ? '' : zipField.hidden ? 'open' : 'zip'; if(o!==kept) try{ sessionStorage.setItem('sidesuite-form',kept=o); }catch(e){} }
 function revealMore(){
   const has=fAddress.value.trim().length>=5, opens=has && formMore.hidden, from=formHint.offsetHeight;
-  formMore.hidden=!has; formHint.hidden=has;
+  formMore.hidden=!has; formHint.hidden=has; keepOpen();
   if(opens && formMore.animate && !motionPref.matches) formMore.animate([{height:from+'px',opacity:0,overflow:'clip'},{height:formMore.offsetHeight+'px',opacity:1,overflow:'clip'}],{duration:460,easing:'cubic-bezier(.32,.72,0,1)'});
 }
 fAddress.addEventListener('input',revealMore);
 /* A street on its own, which is what a phone fills in, is enough in the address: the ZIP is then asked for in a field of its own */
 const STREET=/\d+\S*\s+\S*[A-Za-zÀ-ÿ]/, zipField=$('#zipField'), fZip=$('#fZip');
-const hasZip=v=>/\b\d{5}(-\d{4})?\b/.test(v.replace(/^\s*\d+\S*/,''));      // (not the house number)
-const UNIT=/^(#|(apt|apartment|apto|apartamento|unit|unidad|suite|ste|lot|lote|bldg|building|edificio|fl|floor|piso|rm|room)\b|\d+\s*[a-z]?$|[a-z]$)/i;
-const placed=v=>hasZip(v) || v.split(',').slice(1).some(p=>p.trim() && !UNIT.test(p.trim()));      // a ZIP, or a comma and a city
+// a ZIP: five digits once the street has begun (before that they are the house number)
+const hasZip=v=>{ const m=STREET.exec(v); return /(^|\D)\d{5}(-\d{4})?\b/.test(m ? v.slice(m.index+m[0].length) : v); };
+// a town: after a comma, three letters or more and no number in it, and neither a part of a building nor the state
+const NO_TOWN=/^(?:(apt|apartment|apto|apartamento|depto|dpto|departamento|unit|unidad|suite|ste|lot|lote|bldg|building|edificio|floor|piso|room|rear|back|front|atr[aá]s|fondo|garage|garaje|upstairs|downstairs|penthouse)\b|((florida|fla?|usa?|united states|estados unidos)\W*)+$)/i;
+const placed=v=>hasZip(v) || v.split(',').slice(1).some(p=>/[a-zà-ÿ]{3}/i.test(p) && !/[\d#]/.test(p) && !NO_TOWN.test(p.trim()));
 function askZip(){
   const v=fAddress.value.trim(), need=v.length>=5 && STREET.test(v) && !hasZip(v) && (!placed(v) || !!fZip.value.trim()), opens=need && zipField.hidden;
-  zipField.hidden=!need;
+  zipField.hidden=!need; if(!need) setErr('fZip',null); keepOpen();
   if(opens && zipField.animate && !motionPref.matches) zipField.animate([{height:0,opacity:0,marginBottom:'-1.1rem',overflow:'clip'},{height:zipField.offsetHeight+'px',opacity:1,marginBottom:0,overflow:'clip'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
 }
-fAddress.addEventListener('change',askZip);
+let zipLate=false; const askLater=()=>{ if(ptrInForm) zipLate=true; else askZip(); };
+fAddress.addEventListener('change',askLater); fZip.addEventListener('change',askLater);
 const form=$('#reserveForm'), msg=$('#formMsg'), submitBtn=$('#submitBtn'), fHold=$('#fHold');
 const WEB3FORMS_KEY='771e2aee-e235-4471-bb98-3729b756df6f';
 const PAY_LABELS={unsure:'Not sure yet',cash:'Cash',partners:'A loan through Sidesuites partners',bank:'A loan through their bank'};
@@ -2041,7 +2044,7 @@ function check(id){ const key=CHECKS[id](document.getElementById(id).value.trim(
 // A press inside the form (Send, the Reserve box) blurs the field first. Showing its error right then would move the
 // pressed control before the click lands, so a blur caused by a pointer press is checked after that press's click.
 let ptrInForm=false; const pendingBlur=new Set();
-function flushBlur(){ ptrInForm=false; pendingBlur.forEach(check); pendingBlur.clear(); }
+function flushBlur(){ ptrInForm=false; if(zipLate){ zipLate=false; askZip(); } pendingBlur.forEach(check); pendingBlur.clear(); }
 form.addEventListener('pointerdown',()=>{ ptrInForm=true; });
 document.addEventListener('click',()=>{ if(ptrInForm) setTimeout(flushBlur); },true);
 document.addEventListener('pointercancel',()=>{ if(ptrInForm) setTimeout(flushBlur); },true);
@@ -2053,7 +2056,7 @@ Object.keys(CHECKS).forEach(id=>{
 langHooks.push(()=>{ $$('.field-err').forEach(er=>{ if(er.dataset.key) er.textContent=t(er.dataset.key); }); });
 let sending=false, say=null;                              // on its way; and what the message under the button says, to say it again in the other language
 langHooks.push(()=>{ if(say) say(true); });
-function btnLabel(){ submitBtn.innerHTML = sending ? t('sending') : '<span>'+t(fHold.checked?'submit_reserve':'submit_check')+'</span>'+ARROW_IC; }
+function btnLabel(){ submitBtn.style.minWidth = sending ? submitBtn.offsetWidth+'px' : ''; submitBtn.innerHTML = sending ? t('sending') : '<span>'+t(fHold.checked?'submit_reserve':'submit_check')+'</span>'+ARROW_IC; }
 fHold.addEventListener('change', btnLabel); langHooks.push(btnLabel);
 addEventListener('pageshow',()=>{ revealMore(); askZip(); btnLabel(); });          // after Back, or in a tab brought back, the browser fills the fields without a word
 function fieldsText(fd){ return ['address','name','email'].map(k=>`${k}: ${fd.get(k)||''}`).join('\n')+`\nuse: ${USE_LABELS[fd.get('use')]||'Not said'}\npayment: ${PAY_LABELS[fd.get('payment')]||''}\nreserve: ${fd.get('hold')?'yes':'no'}\nlanguage: ${LANG}`; }
@@ -2061,7 +2064,7 @@ function fieldsText(fd){ return ['address','name','email'].map(k=>`${k}: ${fd.ge
 const STEPS=[fAddress,fZip,$('#fName'),$('#fEmail')];
 form.addEventListener('keydown',e=>{
   const i=STEPS.indexOf(e.target); if(i<0 || e.isComposing || (e.key!=='Enter' && (e.key!=='Tab' || e.shiftKey || i))) return;
-  if(!i){ revealMore(); askZip(); } if(e.key==='Tab') return;          // (Tab: the ZIP's field is there to go to)
+  if(i<2){ revealMore(); askZip(); } if(e.key==='Tab') return;          // (Tab: the ZIP's field is there to go to)
   if(check(e.target.id)){ e.preventDefault(); return; }
   const next=STEPS.slice(i+1).find(f=>f.offsetParent && !f.value.trim());
   if(next){ e.preventDefault(); next.focus(); }
