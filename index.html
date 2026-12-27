@@ -115,14 +115,14 @@ if(location.hash.length>1 || n && (n.type==='reload' || n.type==='back_forward')
    Sidesuites home, v6: "set down". Page styles only: tokens, type, links, buttons, logo, nav, footer, stripe, focus and
    the .on-walnut / .on-navy grounds come from /css/site.css.
 
-   The opening is one scene, no cuts: the house stands on a flat sky under the slogan, whose last word changes by itself
+   The opening is one scene, no cuts: the house stands on plain black under the slogan, whose last word changes by itself
    and brings its colours; scrolling, the house lifts and grows, the backyard slides in under it and it sets down behind the
    home that is already there. The words come with it, and "Customize colorway" opens the paint panel in their place.
    /js/scene.js moves the one house (transform and opacity only) and /js/coat.js paints it. html.live, set in the head, turns the
    scrolling scene on; without it (Reduce Motion, no script, a very short window, an old browser, paper) the same markup
-   is a calm page: the house in the sky, then the backyard with the house already standing in it.
+   is a calm page: the house on black, then the backyard with the house already standing in it.
 
-   Grounds, top to bottom: sky, the backyard, white (the two homes, drawn to one scale), navy (walk through it), concrete
+   Grounds, top to bottom: black, the backyard, white (the two homes, drawn to one scale), navy (walk through it), concrete
    (the price), white (lending with its brand-blue circle panel, the 15 weeks), concrete (what's it for), white (the
    photographs), concrete (questions), white (the waitlist), walnut (the offer, once more), the navy footer.
    One small "Sidesuites render" credit, on the backyard the house lands in; the other pictures carry none (the owner's
@@ -131,9 +131,8 @@ if(location.hash.length>1 || n && (n.type==='reload' || n.type==='back_forward')
 :root{
   --tag-bg:var(--paper-2); --tag-ink:var(--ink);
   --bar:calc(var(--nav-h) + env(safe-area-inset-top,0px));   /* the top bar, with a notch's inset */
-  --sky:#CDDFEB;                                              /* the opening ground: the light blue of the walls swatch */
+  --black:#000;                                              /* the opening's ground, by day and by night: every coat stands out on it, the pale ones too */
 }
-@media (prefers-color-scheme:dark){:root{--sky:#17324A}}
 p{margin:0}
 h2{font-size:var(--t-h2);margin:0}
 h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
@@ -148,7 +147,7 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .btn svg{flex:none}
 
 /* ---------- THE SCENE ----------
-   A grid of two rows: the hero (sky) and the backyard. On a wide window (landscape, from 600px) the backyard is a
+   A grid of two rows: the hero (black) and the backyard. On a wide window (landscape, from 600px) the backyard is a
    full-window stage that stays put for a moment after the landing, with its words on the lawn. On a phone or an upright
    tablet the picture is a band under the bar and the words stand under it. "Customize colorway" puts the paint panel in
    the words' own place and the panel's back arrow brings the words again: one spot, nothing further down the page.
@@ -177,10 +176,11 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .house canvas.coat-in{animation:coat-in 1.1s cubic-bezier(.4,0,.3,1) both}
 @keyframes coat-in{from{opacity:0}}
 
-/* the hero: a flat sky, two words, the house, and one action for each visitor */
-.hero{--ink:var(--dark);--text-2:#2C4159;--muted:#41566D;--line:rgba(20,40,62,.2);--focus:var(--dark);
-  grid-row:1;position:relative;min-height:calc(var(--v) - var(--peek));background:var(--sky);color:var(--ink)}
-@media (prefers-color-scheme:dark){.hero{--ink:#F5F2EB;--text-2:#D5E0EA;--muted:#B4C4D3;--line:rgba(245,242,235,.24);--focus:var(--yellow)}}
+/* the hero: plain black, two words, the house, and one action for each visitor. On the black: 19.29, 13.04 and 8.16:1 */
+.hero{--ink:#F5F5F7;--text-2:#C9CCD1;--muted:#A1A1A6;--focus:var(--yellow);
+  grid-row:1;position:relative;min-height:calc(var(--v) - var(--peek));background:var(--black);color:var(--ink);color-scheme:dark}
+.hero .btn-primary{--bd:transparent}
+.hero .btn-dark{--bg:#F5F5F7;--fg:var(--dark);--bg-h:#FFFFFF;--bg-a:#D8DBE0}
 .hero-in{position:relative;display:flex;flex-direction:column;align-items:center;min-height:inherit;padding:calc(var(--bar) + var(--top)) var(--gut-r) clamp(18px,calc(var(--v)*.03),30px) var(--gut-l);text-align:center}
 .slogan{margin:0;font-size:var(--fs);line-height:.94;letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
 /* "Side" and its four words. "home" is in the line, the others lie over it; the line glides to stay in the middle as they change */
@@ -195,13 +195,11 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .hero-house{position:relative;margin:auto 0;width:max(11rem,min(calc(100% + 1.1*var(--gut)),46rem,calc(var(--ww)*.53),calc((var(--v) - var(--peek) - var(--bar) - var(--top) - var(--fs)*.94 - var(--ts)*1.2 - var(--need))*1.318)))}
 .hero-house .house img{animation:hero-set 1.1s var(--ease-enter) both}
 @keyframes hero-set{from{transform:translateY(-22px)}}
-.sky-shade{position:absolute;left:-38.97%;top:-42.73%;width:172.41%;height:172.27%;max-width:none;opacity:calc(var(--so)*var(--o,1));--so:.2;pointer-events:none}
-@media (prefers-color-scheme:dark){.sky-shade{--so:.5}}
 /* the words change by themselves, so there is a way to stop them: small, under the house, in the empty corner of its picture */
 .hero-hold{position:absolute;left:50%;bottom:-4px;width:44px;height:44px;margin-left:-22px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
 .hero-hold[hidden]{display:none}
-.hero-hold i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(20,40,62,.1);background:color-mix(in srgb,currentColor 10%,transparent);transition:background-color .15s var(--ease-apple)}
-@media (hover:hover){.hero-hold:hover i{background:rgba(20,40,62,.18);background:color-mix(in srgb,currentColor 18%,transparent)}}
+.hero-hold i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(245,245,247,.16);transition:background-color .15s var(--ease-apple)}
+@media (hover:hover){.hero-hold:hover i{background:rgba(245,245,247,.28)}}
 .hero-hold svg{grid-area:1/1;width:10px;height:10px;fill:currentColor}
 .hero-hold .go,.hero-hold.is-held .stop{visibility:hidden}
 .hero-hold.is-held .go{visibility:visible}
@@ -220,7 +218,7 @@ html[lang="es"] .scene{--need:13.2rem}
 @media (min-width:640px){.hero-acts{max-width:40rem;gap:.9rem 2rem}.hero-q{font-size:.9375rem}.act .btn{justify-self:center}}
 
 /* the backyard: one picture, the house's two shadows on its lawn, and (when nothing moves) the house and its front row */
-.yard-run{grid-row:2;position:relative;display:grid;grid-template-columns:minmax(0,1fr);background:linear-gradient(var(--sky) 0 80px,var(--paper) 0)}
+.yard-run{grid-row:2;position:relative;display:grid;grid-template-columns:minmax(0,1fr);background:linear-gradient(var(--black) 0 80px,var(--paper) 0)}
 .yard,.yard-copy,.paint{grid-area:1/1;min-width:0}
 .yard{position:relative;z-index:1;align-self:start;height:var(--sh);overflow:hidden;border-radius:28px 28px 0 0;background:linear-gradient(#4A5228,#66713C 40%)}
 .world{position:absolute;left:var(--wx);top:var(--wy);width:var(--ww);height:var(--wh)}
@@ -289,11 +287,11 @@ html:not(.js) .paint,html.no-paint .paint{display:none!important}   /* nothing h
 .paint-note{margin-top:.6rem;font-size:.8125rem;line-height:1.45;color:var(--muted);max-width:34rem}
 @media (forced-colors:active){.sw i,.dots i{forced-color-adjust:none}.sw input:checked+i{outline:3px solid Highlight;outline-offset:3px}}
 
-/* the one house that moves (js/scene.js): over the sky and the lawn, under the words and the panel */
+/* the one house that moves (js/scene.js): over the black and the lawn, under the words and the panel */
 .fly{display:none;pointer-events:none}
 .fly-pin{position:sticky;top:0;height:calc(var(--bar) - 28px + var(--sh))}
 .landed .fly-pin{margin-top:var(--rest)}   /* standing on the lawn, the house goes where the lawn goes: this is the yard's own place */
-.home .fly-pin{position:relative}   /* and in its place in the sky (on a phone), where the hero goes */
+.home .fly-pin{position:relative}   /* and in its first place (on a phone), where the hero goes */
 .house.fly-house{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .fly-front{position:absolute;display:block;max-width:none;height:auto;opacity:0;transition:opacity .22s var(--ease-apple);will-change:transform}
 .landed .fly-front{opacity:1;transition-duration:.5s}
@@ -916,6 +914,7 @@ main{transition:opacity .3s var(--ease-apple)}
   .scene .yard-copy>*{visibility:visible!important}
   .scene{margin-top:0;--bar:0px}
   .hero{background:none;min-height:0;--ink:#14283E;--text-2:#3D5066;--muted:#3D5066}
+  .hero .btn-primary{--bd:rgba(20,40,62,.14)}
   .hero-in{min-height:0}
   .hero-house{margin-top:1.4rem}
   .yard-run{background:none;break-inside:avoid}
@@ -958,7 +957,7 @@ main{transition:opacity .3s var(--ease-apple)}
 </header>
 
 <main id="main" tabindex="-1" class="is-furnished">
-  <!-- THE SCENE: one house, one move (js/scene.js). The hero is its place in the sky, the backyard its place on the lawn,
+  <!-- THE SCENE: one house, one move (js/scene.js). The hero is its first place, the backyard its place on the lawn,
        and .fly the one house that travels between them. Everything here also stands on its own with nothing moving. -->
   <div class="scene" id="scene">
     <section class="hero" id="top" aria-labelledby="heroTitle">
@@ -966,7 +965,6 @@ main{transition:opacity .3s var(--ease-apple)}
         <h1 class="slogan" id="heroTitle" lang="en"><span class="sr-only">Side home. Side neighbor. Side income. Side hustle. Sidesuites.</span><span class="sl" aria-hidden="true">Side <span class="sl-w"><span class="on">home</span><span>neighbor</span><span>income</span><span>hustle</span></span></span></h1>
         <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
         <div class="hero-house" id="heroHouse">
-          <img class="sky-shade" src="/img/home/yard/shadow-soft.webp" alt="" width="500" height="379" decoding="async">
           <div class="house"><img src="/img/home/yard/house-1160.webp" srcset="/img/home/yard/house-760.webp 760w, /img/home/yard/house-1160.webp 1160w, /img/home/yard/house-1740.webp 1740w" sizes="(min-aspect-ratio: 5/4) and (min-width: 600px) min(66vw, 112vh), 92vw" width="1160" height="880" fetchpriority="high" alt="A Sidesuites one-bedroom: painted walls with wood trim, a front door with five glass panes, a standing seam roof and an awning over the outdoor kitchen. A Sidesuites render." data-i18n-alt="alt_house"></div>
           <button type="button" class="hero-hold" id="heroHold" hidden><i><svg class="stop" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><svg class="go" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1l8 5-8 5z"/></svg></i></button>
         </div>
