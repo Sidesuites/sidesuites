@@ -1,6 +1,6 @@
 /* Sidesuites home: the opening scene, "set down" (markup and styles in /index.html).
 
-   One house, one move. It stands on plain black under the slogan; as the page scrolls it lifts and grows, the backyard
+   One house, one move. It stands on plain white under the slogan; as the page scrolls it lifts and grows, the backyard
    slides in under it, and it sets down on the lawn behind the home that is already there. Then it takes the visitor's colours.
 
    FLIGHT   On a wide window scrolling carries the house from its place in the hero to a hover over the lawn; on an upright
@@ -9,7 +9,7 @@
             shadow closes under it. From then on it belongs to the lawn and goes where the lawn goes, so that a visitor who stops
             early finds it standing, and one who goes back a little does not see it hop; it lifts off only when its place leaves
             the window again. Only transform and opacity change, and the loop runs only while something moves. html.live (set in the head) turns all this on; without it the page is still: the house on
-            black, then the yard with the house already standing in it.
+            white, then the yard with the house already standing in it.
    WORDS    "Side home" becomes neighbor, income, hustle and home again by itself, softly, each word with its colours on the
             house. It goes on while the slogan is on the screen and holds where it is when it is not; the small button under the
             house stops it. With Reduce Motion it stays "Side home".
@@ -32,7 +32,7 @@ const cl=(v,a,b)=>v<a?a:v>b?b:v, seg=(t,a,b)=>cl((t-a)/(b-a),0,1), smooth=x=>x*x
 const lang=()=>root.lang==='es'?'es':'en';
 let live=root.classList.contains('live');
 
-const slot=$('#heroHouse'), slotHouse=$('.house',slot), slotImg=$('img',slotHouse);
+const slot=$('#heroHouse'), slotHouse=$('.house',slot), slotImg=$('img',slotHouse), shade=$('.hero-shade',slot);
 const run=$('.yard-run'), yard=$('.yard'), world=$('.world'), soft=$('.shade-soft'), tight=$('.shade-tight');
 const acts=$('#heroActs'), note=$('.hero-es'), hold=$('#heroHold'), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front'), flyTag=$('.fly .render-tag'), navBar=document.getElementById('nav');
 
@@ -93,11 +93,11 @@ function setBeat(b){ if(b!==beat){ beat=b; scene.dataset.beat=b; if(b==='0' && p
 const ground=under=>({x:mix(cur.x,G.L.x,g), y:mix(cur.y,G.L.y+under,g), w:mix(cur.w,G.L.w,g)});
 function draw(s){
   const there=!G.wide && !g && !(drop && drop.down); if(there!==home){ home=there; scene.classList.toggle('home',there); }
-  const {L}=G, under=Math.max(0,G.P-s), spot=ground(under), {x,y}=spot, hgt=cur.up*h, pic=above(spot,hgt), up=pic.up;
+  const {R,L}=G, under=Math.max(0,G.P-s), spot=ground(under), {x,y}=spot, hgt=cur.up*h, pic=above(spot,hgt), up=pic.up;
   // (standing, its layer is the lawn's and not the window's, and on a phone, in its place in the hero, the hero's: .landed and .home
   // in the page's styles. So the browser itself scrolls it, with the page)
   flyHouse.style.transform='translate3d('+pic.x.toFixed(2)+'px,'+(pic.y+extra-(landed ? under : home ? -s : 0)).toFixed(2)+'px,0) scale('+pic.sc.toFixed(4)+')';
-  // the lawn's shadow stays on the ground under the house, and slides in beneath it (on the black there is none to see)
+  // the shadow stays on the ground under the house: first the white's, then the lawn's, which slides in beneath it
   const far=up*1.15+hgt*8;
   soft.style.transform='translate3d('+(x-L.x-far*.35).toFixed(1)+'px,'+(y-L.y-under+far).toFixed(1)+'px,0)';
   soft.style.opacity=(.62-.2*hgt).toFixed(3);
@@ -108,6 +108,9 @@ function draw(s){
   // on a wide window the two actions stand beside the house, which grows on its way: after the first turn of the wheel they bow out.
   // On a phone nothing lies over them but a house in passing. (The small button under the house goes with the house)
   const o=G.wide ? 1-smooth(seg(s,G.vh*.12,G.vh*.28)) : 1; dim(acts,o); dim(note,o); dim(hold,G.wide ? o : 1-smooth(seg(g,0,.12)));
+  shade.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+s+far).toFixed(1)+'px,0)';
+  // (on a phone the white's shadow is gone before it could fall on the words)
+  shade.style.setProperty('--o',G.wide ? 1 : (1-smooth(seg(g,0,.12))).toFixed(3));
 }
 function dim(el,o){ el.style.opacity=o<1 ? o.toFixed(3) : ''; el.style.pointerEvents=o<.06 ? 'none' : ''; el.style.setProperty('--press',o<.06 ? 'none' : 'auto'); }      // what cannot be seen cannot be pressed
 // the drop: over to its place on the lawn, a fall that gathers speed, a short rebound, rest. Lifting off is slower and has no bounce:
@@ -161,7 +164,7 @@ function takeOver(){
 }
 function release(){
   on=home=false; cancelAnimationFrame(raf); raf=0; last=0; grounded(false); scene.classList.remove('on','home'); setBeat('');
-  frontAt=0; [soft,tight,acts,note,hold,flyTag].forEach(el=>el.removeAttribute('style'));
+  frontAt=0; [soft,tight,shade,acts,note,hold,flyTag].forEach(el=>el.removeAttribute('style'));
 }
 function setLive(b){
   b=b && canLive && !calm.matches && !shortQ.matches;

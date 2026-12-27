@@ -101,7 +101,7 @@ What carries over to Sidenet: rent collected in one pool and paid out by rules (
 
 `/sidenet/owner/returns/` (public, linked from the landing page and the owner sign-up page) and **Returns** in the owner app use the same script, `sidenet/owner/returns/calc.js`. It models every month from loan closing:
 
-- **Cost:** The Cesar $125,000 and The Marcos $140,000 all in by default (Sidesuites quotes $115,000–$150,000).
+- **Cost:** The Cesar $125,000 and The Marcos $140,000 all in by default (Sidesuites quotes $120,000–$150,000).
 - **Cash and loan:** $10,000 cash. The loan covers the rest plus 2% closing costs at 8.5% for 20 years (RenoFi ADU loans run 8.5%–11%, HELOCs 7.5%–9.5%). Loan payments start right away, and the 4 build months with no rent count as money the owner puts in.
 - **Rent:** defaults to HUD's FY2027 Fair Market Rent minus the renter's utilities. Miami-Dade: studio $1,953, one bedroom $2,121 (with utilities). Broward: $1,759 and $1,902. The slider stops at the Sidenet affordability limit.
 - **Costs:**
