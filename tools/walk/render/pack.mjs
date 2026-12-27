@@ -111,25 +111,41 @@ function calm(n, T, P, N, sets, passes) {
 }
 
 /* The light between three points is blended, so where a shadow crosses a flat face the way the face is cut into triangles shows: edges
-   that run across the shadow's border make teeth of it. Of the two ways to cut each pair of flat triangles this takes the one whose
-   edge joins the points that are lit more alike (a short edge counts less than a long one), until nothing changes. The points stay
-   where they are. */
-function turn(I, P, N, U, sets) {
+   that run across the shadow's border make teeth of it. Each pair of flat triangles can be cut in two ways. Where points were left out
+   between its corners (`seen`: the points there were at first) this takes the one that comes closer to the light on those: a narrow
+   bright line, as in the gap between two cabinet doors, must not be cut across. Elsewhere it takes the one whose edge joins the points
+   that are lit more alike (a short edge counts less than a long one). This goes on until nothing changes; the points stay where they are. */
+function turn(I, P, N, U, sets, seen) {
   const m = I.length / 3, T = Uint32Array.from(I), n = P.length / 3, E = new Map(), key = (a, b) => (a < b ? a * n + b : b * n + a), sub = (a, b) => [P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
   const G = sets.map(([L, x]) => Float32Array.from({ length: n }, (_, i) => Math.log2(1 + 4 * x * Math.max(0, L[i * 3] * 0.2126 + L[i * 3 + 1] * 0.7152 + L[i * 3 + 2] * 0.0722)))), far = (a, b) => { let s = 0; for (const g of G) s += Math.abs(g[a] - g[b]); return s * Math.hypot(...sub(a, b)) / IN; };
   for (let t = 0; t < m; t++) for (let k = 0; k < 3; k++) { const q = key(T[t * 3 + k], T[t * 3 + (k + 1) % 3]), e = E.get(q); if (e) e.push(t); else E.set(q, [t]); }
   const swap = (q, was, now) => { const e = E.get(q); e[e.indexOf(was)] = now; }; let turned = 0;
+  const C = 1.5 * IN, cell = new Map(), hash = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + z + 512; for (const i of seen) { const k = hash(...[0, 1, 2].map((z) => Math.floor(P[i * 3 + z] / C))), l = cell.get(k); if (l) l.push(i); else cell.set(k, [i]); }
+  const age = new Uint16Array(m), done = new Map();
+  /* how far the light in a triangle is from what the points between its corners had; ins: weights of the corners at such a point, or null */
+  const ins = (i, a, b, c, w) => { const p = sub(i, a), u = sub(b, a), v = sub(c, a), D = dot(cross(u, v), w); if (D < 1e-12) return null; const y = dot(cross(p, v), w) / D, z = dot(cross(u, p), w) / D; return y < -1e-4 || z < -1e-4 || y + z > 1.0001 ? null : [1 - y - z, y, z]; }, slip = (i, t, k) => { let s = 0; for (const g of G) s += Math.abs(g[i] - g[t[0]] * k[0] - g[t[1]] * k[1] - g[t[2]] * k[2]); return s; };
+  /* the light by both cuts against those points: [as it is, turned], or null where there are none */
+  const truth = (a, b, c, d, w) => {
+    const V = [a, b, c, d], lo = [0, 1, 2].map((z) => Math.floor((Math.min(...V.map((i) => P[i * 3 + z])) - 1e-5) / C)), hi = [0, 1, 2].map((z) => Math.floor((Math.max(...V.map((i) => P[i * 3 + z])) + 1e-5) / C)); let was = 0, now = 0, n = 0;
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) for (const i of cell.get(hash(x, y, z)) || []) {
+      if (i === a || i === b || i === c || i === d || Math.abs(dot(sub(i, a), w)) > 0.01 * IN || N[i * 3] * w[0] + N[i * 3 + 1] * w[1] + N[i * 3 + 2] * w[2] < 0.98) continue;
+      const k1 = ins(i, a, b, c, w), k2 = k1 ? null : ins(i, a, d, b, w); if (!k1 && !k2) continue; const k3 = ins(i, a, d, c, w), k4 = k3 ? null : ins(i, d, b, c, w); if (!k3 && !k4) continue;
+      was += k1 ? slip(i, [a, b, c], k1) : slip(i, [a, d, b], k2); now += k3 ? slip(i, [a, d, c], k3) : slip(i, [d, b, c], k4); n++;
+    }
+    return n ? [was, now] : null;
+  };
   for (let pass = 0; pass < 12; pass++) {
     let any = 0;
     for (const [q, e] of [...E]) {
       if (e.length !== 2 || E.get(q) !== e) continue; const [t, s] = e, k = [0, 1, 2].find((k) => key(T[t * 3 + k], T[t * 3 + (k + 1) % 3]) === q), a = T[t * 3 + k], b = T[t * 3 + (k + 1) % 3], c = T[t * 3 + (k + 2) % 3], j = [0, 1, 2].find((k) => T[s * 3 + k] === b && T[s * 3 + (k + 1) % 3] === a); if (j === undefined) continue; const d = T[s * 3 + (j + 2) % 3];
-      if (c === d || far(c, d) > far(a, b) * 0.93 - 0.06 || E.has(key(c, d))) continue;
+      if (c === d || E.has(key(c, d))) continue; const mark = age[t] * 65536 + age[s]; if (done.get(q) === mark) continue; done.set(q, mark);      /* looked at already, and nothing has moved since */
       const ab = sub(b, a), ac = sub(c, a), ad = sub(d, a), f = cross(ab, ac), g = cross(ad, ab), lf = Math.hypot(...f), lg = Math.hypot(...g); if (lf < 1e-9 || lg < 1e-9 || dot(f, g) < 0.99995 * lf * lg) continue; const w = f.map((v) => v / lf);
       if ([a, b, c, d].some((i) => N[i * 3] * w[0] + N[i * 3 + 1] * w[1] + N[i * 3 + 2] * w[2] < 0.995)) continue;
       /* how flat the triangles are, before and after: the four corners must bulge, and no needles */
       const cd = sub(d, c), h1 = dot(cross(ad, ac), w), h2 = dot(cross(sub(b, d), sub(c, d)), w), long = (...v) => Math.max(...v.map((x) => Math.hypot(...x))), old = Math.min(lf / long(ab, ac, sub(c, b)), lg / long(ab, ad, sub(d, b))), nw = Math.min(h1 / long(cd, ac, ad), h2 / long(cd, sub(c, b), sub(d, b))); if (h1 <= 0 || h2 <= 0 || nw < Math.min(old * 0.5, 0.012)) continue;
       const uu = dot(ab, ab), uv = dot(ab, ac), vv = dot(ac, ac), wu = dot(ad, ab), wv = dot(ad, ac), D = uv * uv - uu * vv, x = (uv * wv - vv * wu) / D, y = (uv * wu - uu * wv) / D; if ([0, 1].some((z) => Math.abs(U[a * 2 + z] + x * (U[b * 2 + z] - U[a * 2 + z]) + y * (U[c * 2 + z] - U[a * 2 + z]) - U[d * 2 + z]) > 0.03)) continue;
-      T.set([a, d, c], t * 3); T.set([d, b, c], s * 3); E.delete(q); E.set(key(c, d), [t, s]); swap(key(a, d), s, t); swap(key(b, c), t, s); any++;
+      const v = truth(a, b, c, d, w); if (v ? v[1] > v[0] * 0.97 - 0.05 : far(c, d) > far(a, b) * 0.93 - 0.06) continue;
+      T.set([a, d, c], t * 3); T.set([d, b, c], s * 3); age[t]++; age[s]++; E.delete(q); E.set(key(c, d), [t, s]); swap(key(a, d), s, t); swap(key(b, c), t, s); any++;
     }
     turned += any; if (!any) break;
   }
@@ -187,7 +203,7 @@ export function packLook(dir, out, look, o = {}) {
        (where two strips cross, say) do not make the middle covered */
     const spot = new Map(), at3 = (i) => { const g = (m.v0 + i) * 3, k = `${Math.round(pos[g] * 2e4)},${Math.round(pos[g + 1] * 2e4)},${Math.round(pos[g + 2] * 2e4)}`; let v = spot.get(k); if (v === undefined) spot.set(k, (v = spot.size)); return v; }, S3 = Uint32Array.from({ length: n }, (_, i) => at3(i)), rim = new Uint8Array(spot.size); for (const t of T) if (!(hid[t[0]] && hid[t[1]] && hid[t[2]])) for (const i of t) rim[S3[i]] = 1;
     let I = new Uint32Array(T.filter((t) => m.src !== 'furn' || !(hid[t[0]] && hid[t[1]] && hid[t[2]]) || rim[S3[t[0]]] || rim[S3[t[1]]] || rim[S3[t[2]]]).flat()); before += I.length / 3; if (!I.length) continue;
-    const P = pos.slice(m.v0 * 3, (m.v0 + n) * 3), tex = m.pic ? 2 : 0;
+    const P = pos.slice(m.v0 * 3, (m.v0 + n) * 3), tex = m.pic ? 2 : 0, all = new Set(I.filter((i) => !bad[i]));
     /* thin it: what counts is the shape, the way it faces and the light on it */
     const K = 5 + tex, A = new Float32Array(n * K); for (let i = 0; i < n; i++) { for (let z = 0; z < 3; z++) A[i * K + z] = nrm[(m.v0 + i) * 3 + z]; A[i * K + 3] = lg(lum(d0, i)); A[i * K + 4] = lg(lum(e0, i)); if (tex) { A[i * K + 5] = uv[(m.v0 + i) * 2] / 40; A[i * K + 6] = uv[(m.v0 + i) * 2 + 1] / 40; } }
     /* a flat face must not borrow the direction of its rounded edge (weight 0.1), nor a shadow be smeared (0.015 a stop);
@@ -201,7 +217,7 @@ export function packLook(dir, out, look, o = {}) {
     if (!ext) {
       const lit = () => [[own.d0, 7], [own.e0, 130], ...(al ? [[own.day, 7], [own.elec, 130]] : [])], [z, more] = zip(I, own.P, own.N, lit()); I = z; shared += more.length;
       if (more.length) for (const k in own) { const c = k === 'U' ? 2 : 3, A = own[k], B = new Float32Array(A.length + more.length * c); B.set(A); more.forEach(({ w: [a, b, t], from }, i) => { for (let z = 0; z < c; z++) B[A.length + i * c + z] = k === 'N' || k === 'U' ? B[a * c + z] + (B[b * c + z] - B[a * c + z]) * t : A[from * c + z]; }); own[k] = B; }
-      const [t, c] = turn(I, own.P, own.N, own.U, lit()); I = t; turned += c;
+      const [t, c] = turn(I, own.P, own.N, own.U, lit(), all); I = t; turned += c;
     }
     after += I.length / 3;
     let um = 0; for (const i of I) um = Math.max(um, Math.abs(own.U[i * 2]), Math.abs(own.U[i * 2 + 1])); const uk = m.src === 'shell' && um < 1.99 ? 16384 : Math.min(64, Math.pow(2, Math.floor(Math.log2(32767 / Math.max(um, 1e-6)))));      /* steps per inch; pictures laid 0 to 1 need finer ones */

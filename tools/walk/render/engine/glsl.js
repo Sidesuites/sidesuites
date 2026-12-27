@@ -31,7 +31,10 @@ void main() {
    1 develops it for the screen, 2 develops it but leaves it linear (for adding up still frames) */
 export const FILM = /* glsl */`
 uniform float uExp; uniform vec3 uWB; uniform float uOut; uniform float uSeed;
-float kNoise( vec2 p ) { return fract( 52.9829189 * fract( dot( p + 5.588238 * uSeed, vec2( 0.06711056, 0.00583715 ) ) ) ); }
+/* what turns the pattern of samples from one pixel to the next. uSeed is 0 while walking; the sixteen frames of a still picture take
+   sixteen even steps round the circle, each at another place within its ring, so that together they leave no pattern */
+float kNoise( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) + uSeed ); }
+float kRing() { return fract( 0.5 + 7.0 * uSeed ); }
 vec3 kFilm( vec3 c ) {
   /* AgX: colours lose their strength as they brighten, as on film, so a lamp or a sunlit wall runs to white without a hard edge */
   c = mat3( 0.842479062253094, 0.0423282422610123, 0.0423756549057051, 0.0784335999999992, 0.878468636469772, 0.0784336, 0.0792237451477643, 0.0791661274605434, 0.879142973793104 ) * max( c, vec3( 1e-6 ) );
@@ -155,8 +158,8 @@ void main() {
   if ( ns > 0.0 && dot( n0, uSunD ) > 0.0 && uSunC.g > 0.0 ) {
     vec4 q = uSunM * vec4( vW + n0 * 0.004, 1.0 ); vec3 p = q.xyz * 0.5 + 0.5;
     if ( p.x > 0.0 && p.x < 1.0 && p.y > 0.0 && p.y < 1.0 && p.z < 1.0 ) {
-      float s = 0.0, w = kNoise( gl_FragCoord.xy ) * 6.2831853, rr = max( uSunK.x * p.z, uSunK.y );
-      for ( int i = 0; i < 12; i ++ ) { float t = float( i ) * 2.3999632 + w, r = sqrt( ( float( i ) + 0.5 ) / 12.0 ) * rr; s += texture( tSun, vec3( p.xy + vec2( cos( t ), sin( t ) ) * r, p.z ) ); }
+      float s = 0.0, w = kNoise( gl_FragCoord.xy ) * 6.2831853, u = kRing(), rr = max( uSunK.x * p.z, uSunK.y );
+      for ( int i = 0; i < 12; i ++ ) { float t = float( i ) * 2.3999632 + w, r = sqrt( ( float( i ) + u ) / 12.0 ) * rr; s += texture( tSun, vec3( p.xy + vec2( cos( t ), sin( t ) ) * r, p.z ) ); }
       s *= texture2D( tLeaf, p.xy ).r / 12.0; vec3 sc = uSunC * s; E += sc * ns;
       vec3 h = normalize( uSunD + V ); float nh = max( dot( n, h ), 0.0 ), a2 = max( a * a, 1e-4 ), d = nh * nh * ( a2 - 1.0 ) + 1.0, k = a * 0.5;
       spec += sc * ns * a2 / ( PI * d * d ) * ( f0 + ( 1.0 - f0 ) * pow( 1.0 - max( dot( V, h ), 0.0 ), 5.0 ) ) * 0.25 / ( ( nv * ( 1.0 - k ) + k ) * ( ns * ( 1.0 - k ) + k ) );
@@ -178,9 +181,9 @@ void main() {
 #ifdef MIRROR
   if ( uMir.w > 0.5 ) {
     vec2 mu = gl_FragCoord.xy * uMir.xy; mu.x = 1.0 - mu.x; float dist = length( cameraPosition - vW ), h0 = textureLod( tMirror, mu, 0.0 ).a, h4 = textureLod( tMirror, mu, 4.0 ).a, hgt = 3.0 * mix( max( h0 - 1.0, 0.0 ), max( h4 - 1.0, 0.0 ), min( h4, 1.0 ) );
-    float tr = hgt / max( R.y, 0.06 ), sp = min( a * 1.15 * tr / ( dist + tr ) * uMir.z, 0.12 ) + 0.0008, mw = 0.0; vec3 ms = vec3( 0.0 ); float w0 = kNoise( gl_FragCoord.xy + 17.0 ) * 6.2831853, asp = uMir.x / uMir.y;
+    float tr = hgt / max( R.y, 0.06 ), sp = min( a * 1.15 * tr / ( dist + tr ) * uMir.z, 0.12 ) + 0.0008, mw = 0.0; vec3 ms = vec3( 0.0 ); float w0 = kNoise( gl_FragCoord.xy + 17.0 ) * 6.2831853, u0 = kRing(), asp = uMir.x / uMir.y;
     float ml = max( 0.0, log2( sp / ( uMir.y * 2.0 ) * 0.55 ) );
-    for ( int i = 0; i < 8; i ++ ) { float t = float( i ) * 2.3999632 + w0, r = sqrt( ( float( i ) + 0.5 ) / 8.0 ) * sp; vec4 q = textureLod( tMirror, mu + vec2( cos( t ) * asp * ( 0.3 + 0.7 * R.y ), sin( t ) ) * r, ml ); ms += q.rgb; mw += min( q.a, 1.0 ); }
+    for ( int i = 0; i < 8; i ++ ) { float t = float( i ) * 2.3999632 + w0, r = sqrt( ( float( i ) + u0 ) / 8.0 ) * sp; vec4 q = textureLod( tMirror, mu + vec2( cos( t ) * asp * ( 0.3 + 0.7 * R.y ), sin( t ) ) * r, ml ); ms += q.rgb; mw += min( q.a, 1.0 ); }
     env = mix( env, ms / max( mw, 0.05 ), smoothstep( 0.3, 1.6, mw ) );      /* beyond the foot of a wall the picture is empty, and does not count */
   }
 #endif

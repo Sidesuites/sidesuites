@@ -297,7 +297,7 @@ export class World {
     if (!this.half || this.n >= STILL) return false; const r = this.renderer; r.info.reset(); const W = this.size.x, H = this.size.y, s = this.shared;
     if (!this.stRT) { const o = { type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter }; this.stRT = new WebGLRenderTarget(W, H, { ...o, depthBuffer: true }); this.sumRT = new WebGLRenderTarget(W, H, { ...o, depthBuffer: false }); }
     if (this.sunDirty) this._drawSun(); if (this.mirrorDirty) { this._drawMirror(); this.mirrorDirty = false; }
-    const k = this.n++, hal = (i, b) => { let f = 1, v = 0; while (i > 0) { f /= b; v += f * (i % b); i = Math.floor(i / b); } return v; }; this.camera.setViewOffset(W, H, hal(k + 1, 2) - 0.5, hal(k + 1, 3) - 0.5, W, H); s.uOut.value = 2; s.uSeed.value = k + 1;
+    const k = this.n++, hal = (i, b) => { let f = 1, v = 0; while (i > 0) { f /= b; v += f * (i % b); i = Math.floor(i / b); } return v; }; this.camera.setViewOffset(W, H, hal(k + 1, 2) - 0.5, hal(k + 1, 3) - 0.5, W, H); s.uOut.value = 2; s.uSeed.value = hal(k, 2);
     r.setRenderTarget(this.stRT); r.clear(); r.render(this.scene, this.camera); this.camera.clearViewOffset(); s.uOut.value = 1; s.uSeed.value = 0; this.addQ.mat.uniforms.t.value = this.stRT.texture; this.addQ.mat.blendAlpha = 1 / (k + 1); r.setRenderTarget(this.sumRT); r.autoClear = false; r.render(this.addQ, this.quadCam); r.autoClear = true; r.setRenderTarget(null); if (this.n >= 4) this.present(); return true;
   }
   present() { const r = this.renderer; this.outQ.mat.uniforms.t.value = this.sumRT.texture; r.render(this.outQ, this.quadCam); this._overlay(this.camera); }
