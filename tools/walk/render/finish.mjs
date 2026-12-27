@@ -41,7 +41,7 @@ export function finishOf(C, mat) {
   if (!f) f = { ...base };
   if (m.wood && f.tex !== 'wood') f = { ...WOOD };
   if (f.tex === 'wood') { const n = parseInt((m.color || '#888888').slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], hi = Math.max(...c), lo = Math.min(...c);      /* paint hides the grain, polish fills it */
-    if (hi > 215 && hi - lo < 26) { f.tone = 0.16; f.nrm = 0.45; } else if ((m.rough ?? 0.5) < 0.43) { f.tone = 0.52; f.nrm = 0.15; } else if (hi < 60) f.tone = 0.6; else f.tone = 0.86; }
+    if (hi > 215 && hi - lo < 26) { f.tone = 0.16; f.nrm = 0.45; } else if ((m.rough ?? 0.5) < 0.43) { f.tone = 0.52; f.nrm = 0.04; } else if (hi < 60) f.tone = 0.6; else f.tone = 0.86; }
   Object.defineProperty(m, '_fin', { value: f, enumerable: false });
   return f;
 }
@@ -49,9 +49,9 @@ export function finishOf(C, mat) {
    too yellow once the light was real; scene.mjs puts them in the catalogue it works from, so that the page and the light agree */
 export const TINT = {
   victorian_mahogany: '#3f231a', victorian_cherry: '#532d20', victorian_cherry_dk: '#382017', rosewood: '#4b2c1f', victorian_walnut: '#452c1f', victorian_gilt: '#b58c50',
-  midcentury_tweed_olive: '#6a6947', midcentury_tweed_olive_dk: '#545339', midcentury_leather_brown: '#4f2b1c', leather_oxblood: '#41161a',
+  midcentury_tweed_olive: '#6b6341', midcentury_tweed_olive_dk: '#554e34', midcentury_leather_brown: '#4f2b1c', leather_oxblood: '#41161a',
   cabin_armoire: '#3f2719', cabin_armoire_alt: '#362115', cabin_pine: '#543927', cabin_pine_alt: '#4a3222', cabin_slab: '#452b1b', cabin_round: '#4a3121', cabin_ladderwood: '#5d4029', cabin_leather: '#673121', cabin_duvet: '#cabda6',
-  brutalist_oak_blk: '#1f1c19', swedish_bedlinen: '#e0d6c4', swedish_birch: '#dcc3a0', japanese_oak: '#cbae8a', japanese_oak_lt: '#c6a982'
+  swedish_bedlinen: '#e0d6c4', swedish_birch: '#dcc3a0', japanese_oak: '#cbae8a', japanese_oak_lt: '#c6a982'
 };
 /* the average colour (linear) of each picture that the furniture code draws, so that the light that bounces off a rug or a
    concrete block has its colour. Measured from the page; a picture that changes a lot needs a new number here */

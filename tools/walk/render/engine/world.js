@@ -12,10 +12,11 @@ import { SHELL, RELIEF } from './surfaces.js';
 import { garden } from './garden.js';
 
 export const LOOK = {
-  key: 4.1, bias: 0.985, min: 0.3, max: 160,                 /* exposure: key / light^bias */
+  key: 4.1, bias: 0.985, min: 0.3, max: 160, maxNight: 1500, /* exposure: key / light^bias, within limits; at night the eye opens further */
   ext: 0.22, extMirror: 4,                                  /* how bright the garden is kept, and how much brighter in reflections */
   sun: [92, 84, 71], sunShow: 0.17,                         /* the sun's own light (1000 lux), and how much of it the eye is shown */
-  night: 4e-4, local: 0.20, adapt: 0.72, power: 1.6, sat: 1.30, vivid: 0.95,
+  night: 4e-4, moon: 85,                                    /* moonlight, as a share of the day's; and from which exposure on the moonlit garden is held back */
+  local: 0.20, adapt: 0.72, power: 1.6, sat: 1.30, vivid: 0.95,
   mid: 0.47, meter: 0.6                                     /* the brightness a view is brought toward, and how far */
 };
 const STILL = 16, V = (x, y, z) => new Vector3(x, y, z);
@@ -44,7 +45,7 @@ export class World {
     if (this.half) for (let f = 0; f < 6; f++) { r.setRenderTarget(this.cubeRT, f); r.setClearColor(0, 1); r.clear(); } r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
     const none = this.half ? null : new WebGLCubeRenderTarget(1); for (const z of man.zones) { this.zones[z.name].rt = none || this.pmrem.fromCubemap(this.cubeRT.texture); this.zones[z.name].u.tEnv.value = this.zones[z.name].rt.texture; }
     const s = man.sun.dir; this.shared.uSunD.value.copy(V(s[0], s[2], -s[1]).normalize());
-    this._sun(pics.leaves); this._doors(); this._shell();      /* the sun first: which room it reaches decides how that room's surfaces are made */
+    this._sun(pics.leaves); this._doors(); this._shell(); this._lining();      /* the sun first: which room it reaches decides how that room's surfaces are made */
     this._still(); this.outside = garden(this, pics); this.ray = new Raycaster();
   }
 
@@ -67,6 +68,14 @@ export class World {
       const m = new Mesh(g, this.material(p.mat, p.zone, 'lm')); m.matrixAutoUpdate = false; m.userData.mat = p.mat; this.scene.add(m); if (p.mat === 'lvp' || p.mat === 'pan') this.floorMeshes.push(m);
     }
   }
+  /* Behind the rooms all is dark: two sheets, below the roof and below the floor, and the inner side of the siding, which has its openings
+     where they belong. A hairline between two surfaces (the drawing itself leaves one now and then) then shows as a shadow, not as a bright
+     thread of garden. */
+  _lining() {
+    const L = this.man.L, W = this.man.W, e = 6.6, P = [], g = new BufferGeometry(); this.dark = new MeshBasicMaterial({ color: 0, side: BackSide });
+    for (const [z, k] of [[117.5, 1], [-1, -1]]) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const c = k > 0 ? [a, b] : [b, a]; P.push((c[0] ? L + e : -e) * IN, z * IN, -(c[1] ? W + e : -e) * IN); }
+    g.setAttribute('position', new BufferAttribute(new Float32Array(P), 3)); const m = new Mesh(g, this.dark); m.matrixAutoUpdate = false; m.userData.noSun = true; this.scene.add(m); this.lining = m; this.outer.push(m);
+  }
   /* geometry of a look: one set of points shared by all its parts */
   _lookParts(L) {
     const D = L.data, n = L.nv, il = new InterleavedBuffer(D.dir, 8), A = { position: new BufferAttribute(D.pos, 4), normal: new BufferAttribute(D.nrm, 4, true), uv: new BufferAttribute(D.uv, 2), aDay: new BufferAttribute(D.day, 4, true), aElec: new BufferAttribute(D.elec, 4, true), aDd: new InterleavedBufferAttribute(il, 4, 0, true), aDe: new InterleavedBufferAttribute(il, 4, 4, true) }, I = new BufferAttribute(n > 65535 ? D.idx : new Uint16Array(D.idx), 1), out = [];
@@ -87,13 +96,13 @@ export class World {
   _mount(q, furn, L) {
     const { p, g, door, mode, at } = q, m = new Mesh(g, this.material(p.mat, p.zone, mode, { door: mode === 'door' ? p.group : null, furn: furn ? L.mats[p.mat] : null, lamp: p.lamp, two: p.two, lamps: L.lamps, uvk: p.uvk }));
     m.userData = { mat: p.mat, item: p.item, shell: !furn }; m.matrixAutoUpdate = false; m.matrix.copy(at);
-    if (door) { m.matrix.elements[12] -= door.pivot.x; m.matrix.elements[13] -= door.pivot.y; m.matrix.elements[14] -= door.pivot.z; door.group.add(m); door.meshes.push(m); } else this.scene.add(m); if (!furn && p.zone === 'ext') this.outer.push(m);
+    if (door) { m.matrix.elements[12] -= door.pivot.x; m.matrix.elements[13] -= door.pivot.y; m.matrix.elements[14] -= door.pivot.z; door.group.add(m); door.meshes.push(m); } else this.scene.add(m); if (!furn && p.zone === 'ext') { this.outer.push(m); if (p.mat === 'siding') { const b = new Mesh(g, this.dark); b.matrixAutoUpdate = false; b.userData.noSun = true; m.add(b); } }
     if (m.material.transparent) m.renderOrder = 5; return m;
   }
   /* put a look's rooms on show: its light on the shell, and the small parts lit by it. The furniture waits for furnish() */
   showLook(L) {
     if (this.look === L) return; const s = this.shared; this.furnish(null);
-    for (const m of this.parts) m.removeFromParent(); this.parts = []; for (const q of this.pending || []) q.g.dispose(); for (const d in this.doors) this.doors[d].meshes = [];      /* the furniture's shapes go as well, not only those of the rooms */
+    for (const m of this.parts) m.removeFromParent(); this.parts = []; this.outer = [this.lining]; for (const q of this.pending || []) q.g.dispose(); for (const d in this.doors) this.doors[d].meshes = [];      /* the furniture's shapes go as well, not only those of the rooms */
     this.look = L; s.tDay.value = L.tDay; s.tElec.value = L.tElec; s.tCeil.value = L.tCeil; s.tDir.value = L.tDir; this._field(L);
     this.pending = this._lookParts(L); for (const q of this.pending) if (q.p.src === 'shell' && !(this.outside.length && q.p.zone === 'ext' && /^(grass|ground_far|fence|concrete)$/.test(q.p.mat))) this.parts.push(this._mount(q, false, L));
     this._lamps(false); this.queueProbes(); this.sunDirty = this.mirrorDirty = true; this.applyLighting(0, true); this.restart();
@@ -133,7 +142,8 @@ export class World {
     const pic = furn ? this.tex[md.map] || this.tex[md.fin] : this.tex[X.map || md.map];
     if (pic) { d.MAP = 1; U.tMap = u(pic); const M = new Matrix3(); if (furn) { pic.updateMatrix(); M.copy(pic.matrix); } else { const t = X.map ? X.tile : Array.isArray(md.tile) ? md.tile : [md.tile || 1, md.tile || 1]; M.set(1 / t[0], 0, 0, 0, 1 / t[1], 0, 0, 0, 1); } U.uMapM = u(M); c.set(furn && (md.fin || md.map) ? (md.fin ? '#ffffff' : md.pc || md.c || '#ffffff') : '#ffffff'); }
     const rel = X.tex || md.tex, R = rel && this.rel[rel];
-    if (R) { d.SURF = 1; const t = X.stile || md.tile || [12, 12], K = furn ? RELIEF[rel] || [1, 0.3, 0] : [X.n, X.tone, X.rv || 0]; U.tSurf = u(R); U.uSurf = u(new Vector4(1 / t[0], 1 / t[1], K[0] * (furn && md.n !== undefined ? md.n : 1), K[1] * (pic && furn ? 0.6 : 1) * (furn && md.tn !== undefined ? md.tn : 1))); U.uSurf2 = u(new Vector2(K[2], md.sh || 0)); if (md.sh) d.SHEEN = 1; if (furn && rel === 'velvet') d.NAP = 1; }
+    if (R) { d.SURF = 1; const t = X.stile || md.tile || [12, 12], K = furn ? RELIEF[rel] || [1, 0.3, 0] : [X.n, X.tone, X.rv || 0]; U.tSurf = u(R); U.uSurf = u(new Vector4(1 / t[0], 1 / t[1], K[0] * (furn && md.n !== undefined ? md.n : 1), K[1] * (pic && furn ? 0.6 : 1) * (furn && md.tn !== undefined ? md.tn : 1))); U.uSurf2 = u(new Vector2(K[2] * (furn && rel === 'wood' && md.n !== undefined ? md.n : 1), md.sh || 0));      /* under a polish the grain shows in the colour only */
+      if (md.sh) d.SHEEN = 1; if (furn && rel === 'velvet') d.NAP = 1; }
     if (!ext && env > 0) { d.ENV = 1; U.tEnv = z.tEnv; U.uBoxMin = z.uBoxMin; U.uBoxMax = z.uBoxMax; U.uProbe = z.uProbe; U.uFx = z.uFx; if (mode === 'lm') for (const q of Object.values(this.zones)) if (q.def && Z.def) for (const [k, on] of [['A', q.def.box[1] === Z.def.box[0]], ['B', q.def.box[0] === Z.def.box[1]]]) if (on) { d['NEXT' + k] = 1; for (const n of ['tEnv', 'uBoxMin', 'uBoxMax', 'uProbe', 'uFx']) U[n + k] = q.u[n]; } if (rough < 0.8) { d.LAMPS = Z.name === 'liv' || Z.name === 'bed' ? 4 : 2; U.uLampP = z.uLampP; U.uLampC = z.uLampC; } }
     if (Z.name === this.sunZone) { d.SUN = 1; for (const k of ['tSun', 'tLeaf', 'uSunM', 'uSunD', 'uSunC', 'uSunK']) U[k] = s[k]; }
     if (X.mirror) { d.MIRROR = 1; U.tMirror = s.tMirror; U.uMir = s.uMir; }
@@ -168,7 +178,7 @@ export class World {
   get transitioning() { return this.dayT !== this.dayTarget || this.lightT !== this.lightTarget; }
   applyLighting(dt, force) {
     const to = (v, t, k) => (v < t ? Math.min(t, v + dt * k) : Math.max(t, v - dt * k)), was = this.transitioning; this.dayT = to(this.dayT, this.dayTarget, 1 / 1.6); this.lightT = to(this.lightT, this.lightTarget, 1 / 0.35); if (!was && !force) return false;
-    const n = 1 - this.dayT, a = Math.pow(LOOK.night, n), s = this.shared, e = this.lightT; s.uDay.value.set(a * (1 - 0.45 * n), a * (1 - 0.25 * n), a); s.uElec.value.setScalar(e); s.uLvl.value.x = a; s.uLvl.value.y = e;
+    const n = 1 - this.dayT, a = Math.pow(LOOK.night, n), s = this.shared, e = this.lightT; s.uDay.value.set(a * (1 - 0.56 * n), a * (1 - 0.32 * n), a); s.uElec.value.setScalar(e); s.uLvl.value.x = a; s.uLvl.value.y = e;
     for (const k in this.zones) { const z = this.zones[k]; if (!z.def || z.Eday === undefined) continue; z.eNow = z.Eday * a + z.Eelec * e; z.u.uFx.value.y = Math.max(1e-6, 0.5 * z.eNow); z.u.uFx.value.x = this.capturing || !this.half ? 0 : Math.min(4, z.eNow / z.eCap); for (const C of z.u.uLampC.value) if (C.k) C.set(C.k.x * e, C.k.y * e, C.k.z * e, C.k.w * e); }
     const led = {}; for (const l of this.man.lights) { const r = l.r * IN; led[l.zone] = l.lm / 1000 / Math.PI / (l.wide ? 2 * Math.PI * r * 2.9 * IN + Math.PI * r * r : Math.PI * r * r); }
     for (const { m, zone } of this.ledMats) { const v = Math.min(60, led[zone] || 20) * e; m.uniforms.uGlow.value.set(v, v * 0.86, v * 0.68); } for (const g of this.glowMats) g.m.uniforms.uGlow.value.copy(g.k).multiplyScalar(g.lit ? e : 0.2 + this.dayT * 0.8);
@@ -182,18 +192,24 @@ export class World {
     for (let i = -3; i <= 3; i++) { const c = Math.cos(yaw + i * 0.2), n = Math.sin(yaw + i * 0.2); for (let t = 0; t <= 240; t += 4) { const X = x + c * t, Y = y + n * t, a = Math.floor(X / 2), b = Math.floor(Y / 2); if (a < 0 || b < 0 || a >= W || b >= H || (t > 8 && (this.walls[b * W + a] || shut.some((q) => X > q[0] - 1 && X < q[1] + 1 && Y > q[2] - 1 && Y < q[3] + 1)))) break; const g = 1 / (1 + t / 130); s += Math.log(Math.max(1e-7, this.levelAt(X, Y))) * g; k += g; } }
     return Math.exp(s / k);
   }
-  _want(e) { return clamp(LOOK.key / Math.pow(Math.max(e, 1e-6), LOOK.bias), LOOK.min, LOOK.max); }
+  get most() { return LOOK.max * Math.pow(LOOK.maxNight / LOOK.max, 1 - this.dayT); }
+  _want(e) { return clamp(LOOK.key / Math.pow(Math.max(e, 1e-6), LOOK.bias), LOOK.min, this.most); }
   updateExposure(dt, e, zone, see = 0) {
     if (this.fixedExposure) { this.exposure = this.fixedExposure; this.wb.set(1, 1, 1); this._gains(); return false; }
-    let want = this._want(e); if (see) want *= clamp(Math.pow(LOOK.mid / (see * want), LOOK.meter), 0.6, 2.6); want = clamp(want, LOOK.min, LOOK.max); const z = this.zones[zone], w = V(1, 1, 1);      /* half by the light in the rooms ahead, half by how bright the view itself is */
+    let want = this._want(e); if (see) want *= clamp(Math.pow(LOOK.mid / (see * want), LOOK.meter), 0.6, 2.6); want = clamp(want, LOOK.min, this.most); const z = this.zones[zone], w = V(1, 1, 1);      /* half by the light in the rooms ahead, half by how bright the view itself is */
     if (z && z.Cday) { const c = this.shared.uDay.value, h = this.lightT; w.set(z.Cday[0] * c.x + z.Celec[0] * h, z.Cday[1] * c.y + z.Celec[1] * h, z.Cday[2] * c.z + z.Celec[2] * h); const p = LOOK.adapt * Math.max(this.dayT, this.lightT), lg = [w.x, w.y, w.z].map((v) => Math.log(Math.max(v, 1e-9))), warm = (lg[0] - lg[2]) / 2, green = lg[1] - (lg[0] + lg[2]) / 2; w.set(Math.exp(-p * warm), Math.exp(-0.95 * green), Math.exp(p * warm));      /* warm and cool light keep some of their colour, a green cast keeps none */ w.multiplyScalar(1 / (w.x * 0.2126 + w.y * 0.7152 + w.z * 0.0722)); w.x *= 1.02; w.z *= 0.965; }
     if (!this.exposureInit) { this.exposure = want; this.wb.copy(w); this.exposureInit = true; }
-    const k = 1 - Math.exp(-dt / 0.45), was = this.exposure; this.wb.lerp(w, k); this.exposure = Math.exp(Math.log(was) + (Math.log(want) - Math.log(was)) * k); if (Math.abs(this.exposure - want) < want * 0.004) this.exposure = want; this._gains(); return Math.abs(was - this.exposure) > 1e-5 * was;
+    const k = 1 - Math.exp(-dt / (want < this.exposure * 0.5 ? 0.14 : 0.45)), was = this.exposure;      /* an eye takes to sudden light much faster than to the dark */
+    this.wb.lerp(w, k); this.exposure = Math.exp(Math.log(was) + (Math.log(want) - Math.log(was)) * k); if (Math.abs(this.exposure - want) < want * 0.004) this.exposure = want; this._gains(); return Math.abs(was - this.exposure) > 1e-5 * was;
   }
   _gains() {
     const s = this.shared; s.uExp.value = this.exposure; s.uWB.value.copy(this.wb); s.uLvl.value.z = Math.pow(LOOK.key / this.exposure, 1 / LOOK.bias); s.uLvl.value.w = this.fixedExposure ? 0 : LOOK.local;
-    const e = Math.pow(LOOK.ext / this.exposure, this.dayT), sun = LOOK.sunShow * this.dayT * this.dayT * Math.min(1, 2.6 / this.exposure); this.extShow = e; this.gain.ext.value = e; s.uSunC.value.set(LOOK.sun[0] * sun, LOOK.sun[1] * sun, LOOK.sun[2] * sun);
+    const e = this._garden(LOOK.ext, this.exposure); this.extShow = e; this.gain.ext.value = e; this._sunFor(this.exposure);
   }
+  /* how much of the garden's light is shown to an eye set to `exposure`: a room by day is far darker than what its window shows, and a moonlit one too */
+  _garden(ext, exposure) { return Math.pow(Math.min(1, ext / exposure), this.dayT) * Math.pow(Math.min(1, LOOK.moon / exposure), 1 - this.dayT); }
+  /* the sun's patch as an eye set to `exposure` shows it: held back where the room is dim, or it would burn out */
+  _sunFor(exposure) { const k = LOOK.sunShow * this.dayT * this.dayT * Math.min(1, 2.6 / exposure); this.shared.uSunC.value.set(LOOK.sun[0] * k, LOOK.sun[1] * k, LOOK.sun[2] * k); }
 
   /* ---------------------------------------------------------------- reflections */
   queueProbes(names) { for (const n of names || Object.keys(this.zones)) if (this.zones[n] && this.zones[n].def && !this.probeQueue.includes(n)) this.probeQueue.push(n); }
@@ -204,7 +220,7 @@ export class World {
     this.capturing = true; this.applyLighting(0, true); s.uOut.value = -1; const mir = s.uMir.value.w; s.uMir.value.w = 0;
     for (const o of this.helpers) if (o.visible) { o.visible = false; hid.push(o); } for (const { m } of this.ledMats) { m.uniforms.uGlow.value.multiplyScalar(0.02); }           /* lamps draw their own glints */
     for (const n of names || Object.keys(this.zones)) {
-      const z = this.zones[n]; if (!z || !z.def) continue; const x = this._want(z.eNow || 1); this.gain.ext.value = Math.pow(Math.min(1, LOOK.extMirror * LOOK.ext / x), this.dayT);
+      const z = this.zones[n]; if (!z || !z.def) continue; const x = this._want(z.eNow || 1); this.gain.ext.value = this._garden(LOOK.extMirror * LOOK.ext, x); this._sunFor(x);
       this.cubeCam.position.copy(z.u.uProbe.value); this.cubeCam.update(r, this.scene); this.pmrem.fromCubemap(this.cubeRT.texture, z.rt); z.eCap = Math.max(1e-6, z.eNow); this._see(z, x);
     }
     for (const o of hid) o.visible = true; if (!names) this.probeQueue.length = 0; this.capturing = false; s.uOut.value = 1; s.uMir.value.w = mir; r.setRenderTarget(null); this.applyLighting(0, true); this._gains(); this.mirrorDirty = true; this.restart();

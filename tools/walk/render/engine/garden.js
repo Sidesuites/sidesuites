@@ -31,6 +31,7 @@ void main() {
 #else
   c = mix( c, vec3( 0.115, 0.235, 0.46 ), smoothstep( 0.90, 0.995, p.y ) );
 #endif
+  c = mix( c, vec3( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 1.0 - uDay.x / uDay.z );      /* by moonlight the eye sees little colour; by day this is nought */
   c = mix( c, 0.7 - 0.3 * log( max( 1.0 - ( c - 0.7 ) / 0.3, vec3( 0.02 ) ) ), step( 0.7, c ) ) * ${FULL.toFixed(1)} * uDay * uGain * uK;
   if ( uOut < 0.5 ) c = mix( vec3( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), c, 0.5 );      /* steel and glass should not turn green */
 #ifdef PLANTS

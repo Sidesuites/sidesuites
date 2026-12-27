@@ -53,9 +53,22 @@ export function seal(S) {
     for (let t = 0; t < b.ni; t += 3) { const v = [at(b.idx[t]), at(b.idx[t + 1]), at(b.idx[t + 2])]; add(v, v.map((q) => q.id)); }
     Object.assign(b, { nv: V.length, ni: T.length, pos: Float32Array.from(V.flatMap((v) => pts[v.id].map((x) => x * IN))), nrm: Float32Array.from(V.flatMap((v) => v.n)), uv: Float32Array.from(V.flatMap((v) => v.u)), lm: Float32Array.from(V.flatMap((v) => v.l)), idx: Uint32Array.from(T) }); b.ids = V.map((v) => v.id);
   });
-  /* the curved felt and the flat walls at its ends follow the same curve in different steps, up to 0.03 in apart: the felt runs on 0.15 in into the wall */
+  /* the curved felt and the flat walls at its ends follow the same curve in different steps, up to 0.03 in apart: a strip runs on from the
+     felt's end 0.15 in into the wall (moving the felt's own corners would part it from the panel below and the ceiling above) */
   const uses = new Map(), name = (a, b) => (a < b ? a + '_' + b : b + '_' + a); for (const b of L) for (let t = 0; t < b.ni; t++) { const n = t % 3 === 2 ? t - 2 : t + 1, k = name(b.ids[b.idx[t]], b.ids[b.idx[n]]); uses.set(k, (uses.get(k) || 0) + 1); }
-  for (const b of L) { if (/felt/.test(b.mat)) { const go = new Map(); for (let t = 0; t < b.ni; t++) { const n = t % 3 === 2 ? t - 2 : t + 1, o = t - (t % 3) + ((t % 3) + 2) % 3, [i, j, k] = [b.idx[t], b.idx[n], b.idx[o]], x = pts[b.ids[i]][0]; if (uses.get(name(b.ids[i], b.ids[j])) === 1 && Math.abs(x - pts[b.ids[j]][0]) < 0.001 && Math.abs(x - pts[b.ids[k]][0]) > 0.3) for (const v of [i, j]) go.set(v, Math.sign(x - pts[b.ids[k]][0])); } for (const [v, d] of go) b.pos[v * 3] += d * 0.15 * IN; skirt += go.size; } delete b.ids; }
+  for (const b of L) {
+    if (/felt/.test(b.mat)) {
+      const pos = [...b.pos], nrm = [...b.nrm], uv = [...b.uv], lm = [...b.lm], idx = [...b.idx], end = new Map();
+      const on = (v, d) => { let e = end.get(v); if (e === undefined) { e = pos.length / 3; end.set(v, e); pos.push(b.pos[v * 3] + d * 0.15 * IN, b.pos[v * 3 + 1], b.pos[v * 3 + 2]); nrm.push(b.nrm[v * 3], b.nrm[v * 3 + 1], b.nrm[v * 3 + 2]); uv.push(b.uv[v * 2], b.uv[v * 2 + 1]); lm.push(b.lm[v * 2], b.lm[v * 2 + 1]); } return e; };
+      for (let t = 0; t < b.ni; t++) {
+        const n = t % 3 === 2 ? t - 2 : t + 1, o = t - (t % 3) + ((t % 3) + 2) % 3, [i, j, k] = [b.idx[t], b.idx[n], b.idx[o]], x = pts[b.ids[i]][0], d = x - pts[b.ids[k]][0];
+        if (uses.get(name(b.ids[i], b.ids[j])) !== 1 || Math.abs(x - pts[b.ids[j]][0]) > 0.001 || Math.abs(d) < 0.3) continue;
+        const p = on(i, Math.sign(d)), q = on(j, Math.sign(d)); idx.push(j, i, p, j, p, q); skirt++;
+      }
+      Object.assign(b, { nv: pos.length / 3, ni: idx.length, pos: Float32Array.from(pos), nrm: Float32Array.from(nrm), uv: Float32Array.from(uv), lm: Float32Array.from(lm), idx: Uint32Array.from(idx) });
+    }
+    delete b.ids;
+  }
   return { cut, gone, skirt };
 }
 
@@ -65,7 +78,7 @@ export function packShell(unit, out) {
   const nv = P.length / 3, nrm = new Int16Array(nv * 4), lm = new Uint16Array(L.map((x) => Math.round(x * 65535)));
   for (let i = 0; i < nv; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) nrm[i * 4 + k] = Math.round(N[i * 3 + k] / l * 32767); }
   const n = file({ unit, atlas: [atlas.W, atlas.H], nv, ni: I.length, parts }, [{ name: 'pos', data: new Float32Array(P), count: nv, size: 12, mode: 'ATTRIBUTES' }, { name: 'nrm', data: nrm, count: nv, size: 8, mode: 'ATTRIBUTES' }, { name: 'uv', data: new Float32Array(U), count: nv, size: 8, mode: 'ATTRIBUTES' }, { name: 'lm', data: lm, count: nv, size: 4, mode: 'ATTRIBUTES' }, { name: 'idx', data: new Uint32Array(I), count: I.length, size: 4, mode: 'INDICES' }], path.join(out, 'shell.bin'));
-  console.log(`${unit} shell: ${nv} points, ${I.length / 3} triangles, ${(n / 1024).toFixed(0)} KB; ${mended.gone} slivers dropped, ${mended.cut} edges divided, ${mended.skirt} felt ends run into the wall`);
+  console.log(`${unit} shell: ${nv} points, ${I.length / 3} triangles, ${(n / 1024).toFixed(0)} KB; ${mended.gone} slivers dropped, ${mended.cut} edges divided, ${mended.skirt} strips run from the felt into the walls`);
 }
 
 /* the grid of light at standing height, which the page's eye adapts to. A cell inside a wardrobe, or in the gap behind one,
@@ -97,6 +110,49 @@ function calm(n, T, P, N, sets, passes) {
   }
 }
 
+/* The light between three points is blended, so where a shadow crosses a flat face the way the face is cut into triangles shows: edges
+   that run across the shadow's border make teeth of it. Of the two ways to cut each pair of flat triangles this takes the one whose
+   edge joins the points that are lit more alike (a short edge counts less than a long one), until nothing changes. The points stay
+   where they are. */
+function turn(I, P, N, U, sets) {
+  const m = I.length / 3, T = Uint32Array.from(I), n = P.length / 3, E = new Map(), key = (a, b) => (a < b ? a * n + b : b * n + a), sub = (a, b) => [P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const G = sets.map(([L, x]) => Float32Array.from({ length: n }, (_, i) => Math.log2(1 + 4 * x * Math.max(0, L[i * 3] * 0.2126 + L[i * 3 + 1] * 0.7152 + L[i * 3 + 2] * 0.0722)))), far = (a, b) => { let s = 0; for (const g of G) s += Math.abs(g[a] - g[b]); return s * Math.hypot(...sub(a, b)) / IN; };
+  for (let t = 0; t < m; t++) for (let k = 0; k < 3; k++) { const q = key(T[t * 3 + k], T[t * 3 + (k + 1) % 3]), e = E.get(q); if (e) e.push(t); else E.set(q, [t]); }
+  const swap = (q, was, now) => { const e = E.get(q); e[e.indexOf(was)] = now; }; let turned = 0;
+  for (let pass = 0; pass < 12; pass++) {
+    let any = 0;
+    for (const [q, e] of [...E]) {
+      if (e.length !== 2 || E.get(q) !== e) continue; const [t, s] = e, k = [0, 1, 2].find((k) => key(T[t * 3 + k], T[t * 3 + (k + 1) % 3]) === q), a = T[t * 3 + k], b = T[t * 3 + (k + 1) % 3], c = T[t * 3 + (k + 2) % 3], j = [0, 1, 2].find((k) => T[s * 3 + k] === b && T[s * 3 + (k + 1) % 3] === a); if (j === undefined) continue; const d = T[s * 3 + (j + 2) % 3];
+      if (c === d || far(c, d) > far(a, b) * 0.93 - 0.06 || E.has(key(c, d))) continue;
+      const ab = sub(b, a), ac = sub(c, a), ad = sub(d, a), f = cross(ab, ac), g = cross(ad, ab), lf = Math.hypot(...f), lg = Math.hypot(...g); if (lf < 1e-9 || lg < 1e-9 || dot(f, g) < 0.99995 * lf * lg) continue; const w = f.map((v) => v / lf);
+      if ([a, b, c, d].some((i) => N[i * 3] * w[0] + N[i * 3 + 1] * w[1] + N[i * 3 + 2] * w[2] < 0.995)) continue;
+      /* how flat the triangles are, before and after: the four corners must bulge, and no needles */
+      const cd = sub(d, c), h1 = dot(cross(ad, ac), w), h2 = dot(cross(sub(b, d), sub(c, d)), w), long = (...v) => Math.max(...v.map((x) => Math.hypot(...x))), old = Math.min(lf / long(ab, ac, sub(c, b)), lg / long(ab, ad, sub(d, b))), nw = Math.min(h1 / long(cd, ac, ad), h2 / long(cd, sub(c, b), sub(d, b))); if (h1 <= 0 || h2 <= 0 || nw < Math.min(old * 0.5, 0.012)) continue;
+      const uu = dot(ab, ab), uv = dot(ab, ac), vv = dot(ac, ac), wu = dot(ad, ab), wv = dot(ad, ac), D = uv * uv - uu * vv, x = (uv * wv - vv * wu) / D, y = (uv * wu - uu * wv) / D; if ([0, 1].some((z) => Math.abs(U[a * 2 + z] + x * (U[b * 2 + z] - U[a * 2 + z]) + y * (U[c * 2 + z] - U[a * 2 + z]) - U[d * 2 + z]) > 0.03)) continue;
+      T.set([a, d, c], t * 3); T.set([d, b, c], s * 3); E.delete(q); E.set(key(c, d), [t, s]); swap(key(a, d), s, t); swap(key(b, c), t, s); any++;
+    }
+    turned += any; if (!any) break;
+  }
+  return [T, turned];
+}
+
+/* Flat pieces laid side by side (the stiles and rails of a door) have their points at different heights along the seam, so the light
+   breaks there. Where a point of one lies on the edge of the other and is lit otherwise than the edge would have it, the edge takes it in.
+   Gives the triangles, and for each new point: the point whose place and light it has, and where on which edge it sits. */
+function zip(I, P, N, sets) {
+  const n = P.length / 3, C = 1.5 * IN, G = sets.map(([L, x]) => Float32Array.from({ length: n }, (_, i) => Math.log2(1 + 4 * x * Math.max(0, L[i * 3] * 0.2126 + L[i * 3 + 1] * 0.7152 + L[i * 3 + 2] * 0.0722)))), at = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  const cell = new Map(), seen = new Set(); for (const i of I) { if (seen.has(i)) continue; seen.add(i); const k = at(i).map((v) => Math.floor(v / C)).join(), c = cell.get(k); if (c) c.push(i); else cell.set(k, [i]); }
+  const uses = new Map(), name = (a, b) => (a < b ? a + '_' + b : b + '_' + a); for (let t = 0; t < I.length; t++) { const k = name(I[t], I[t % 3 === 2 ? t - 2 : t + 1]); uses.set(k, (uses.get(k) || 0) + 1); }
+  const more = [], out = [], V = (i) => (i < n ? { p: at(i), g: G.map((g) => g[i]), w: [i, i, 0] } : more[i - n]);
+  /* the point on an edge that differs most from what the edge says there */
+  const odd = (a, b, nm) => { const A = V(a), B = V(b), d = B.p.map((v, k) => v - A.p[k]), l = Math.hypot(...d); if (l < 0.5 * IN) return null; let best = null, most = 0.35; const lo = A.p.map((v, k) => Math.floor((Math.min(v, B.p[k]) - 0.001) / C)), hi = A.p.map((v, k) => Math.floor((Math.max(v, B.p[k]) + 0.001) / C));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) for (const i of cell.get(`${x},${y},${z}`) || []) { const q = at(i).map((v, k) => v - A.p[k]), t = (q[0] * d[0] + q[1] * d[1] + q[2] * d[2]) / (l * l); if (t * l < 0.1 * IN || (1 - t) * l < 0.1 * IN || Math.hypot(...q.map((v, k) => v - d[k] * t)) > 0.012 * IN || N[i * 3] * nm[0] + N[i * 3 + 1] * nm[1] + N[i * 3 + 2] * nm[2] < 0.99) continue; let e = 0; G.forEach((g, k) => { e += Math.abs(g[i] - A.g[k] - (B.g[k] - A.g[k]) * t); }); if (e > most) { most = e; best = [i, t]; } }
+    return best; };
+  const split = (t, open, depth) => { const nm = [0, 1, 2].map((k) => N[(t[0] < n ? t[0] : more[t[0] - n].w[0]) * 3 + k]); if (depth < 6) for (let k = 0; k < 3; k++) { if (!open[k]) continue; const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], o = odd(a, b, nm); if (!o) continue; const e = n + more.length; more.push({ p: at(o[0]), g: G.map((g) => g[o[0]]), w: [a, b, o[1]], from: o[0] }); split([a, e, c], [true, false, open[(k + 2) % 3]], depth + 1); split([e, b, c], [true, open[(k + 1) % 3], false], depth + 1); return; } out.push(...t); };
+  for (let t = 0; t < I.length; t += 3) split([I[t], I[t + 1], I[t + 2]], [0, 1, 2].map((k) => uses.get(name(I[t + k], I[t + (k + 1) % 3])) === 1), 0);
+  return [Uint32Array.from(out), more];
+}
+
 /* ------------------------------------------------------------------ everything lit by its points */
 /* The inch of the entry door's frame that the shut leaf covers. The light is worked out with that door shut, so points there see
    only a slit of daylight; when the door opens it would show. They take the light of the frame beside them, evened along it. */
@@ -113,7 +169,7 @@ export function packLook(dir, out, look, o = {}) {
   const NV = J.nv, NT = J.nt, bin = fs.readFileSync(path.join(dir, 'scene.bin')), take = (T, n, at) => new T(bin.buffer.slice(bin.byteOffset + at, bin.byteOffset + at + n * T.BYTES_PER_ELEMENT)); let at = 0; const nx = (T, n) => { const a = take(T, n, at); at += n * T.BYTES_PER_ELEMENT; return a; };
   const pos = nx(Float32Array, NV * 3), nrm = nx(Float32Array, NV * 3); const lm = nx(Float32Array, NV * 2); nx(Uint8Array, NV); at += (4 - (NV % 4)) % 4; const idx = nx(Uint32Array, NT * 3), uv = rd('uv.f32', Float32Array);
   const day = rd('v_day.f32', Float32Array), elec = rd('v_elec.f32', Float32Array), dd = rd('v_dday.f32', Float32Array), de = rd('v_delec.f32', Float32Array), back = rd('v_back.u8', Uint8Array);
-  const doors = {}, B = { pos: [], nrm: [], uv: [], day: [], elec: [], dir: [], idx: [], alt: [] }, parts = []; let nv = 0, before = 0, after = 0;
+  const doors = {}, B = { pos: [], nrm: [], uv: [], day: [], elec: [], dir: [], idx: [], alt: [] }, parts = []; let nv = 0, before = 0, after = 0, turned = 0, shared = 0;
   for (const n of J.doors || []) { const f = rd(`door_${n.name}.f32`, Float32Array), m = n.count; doors[n.name] = { map: new Map(n.verts.flatMap(([a, c], q) => { let base = 0; for (let k = 0; k < q; k++) base += n.verts[k][1]; return Array.from({ length: c }, (_, i) => [a + i, base + i]); })), day: f.subarray(0, m * 3), elec: f.subarray(m * 3, m * 6), dd: f.subarray(m * 6, m * 9), de: f.subarray(m * 9, m * 12), back: f.subarray(m * 12, m * 13) }; }
   const lum = (a, i) => a[i * 3] * 0.2126 + a[i * 3 + 1] * 0.7152 + a[i * 3 + 2] * 0.0722, lg = (x) => Math.log2(Math.max(x, 2e-4));
   for (const m of J.meshes) {
@@ -139,16 +195,24 @@ export function packLook(dir, out, look, o = {}) {
     const md = m.src === 'furn' ? J.defs[m.mat] || {} : {}, shiny = md.m > 0.5 && md.r < 0.4, wn = shiny ? 0.3 : 0.1, wl = o.light || 0.015;
     const w = [wn, wn, wn, wl, wl * 0.8, 0.1, 0.1].slice(0, K);
     if (I.length > 36 && !ext && !m.group) { const r = Simp.simplifyWithAttributes(I, P, 3, A, K, w, null, 3, shiny ? 0.0005 : /leaf|blossom/.test(m.mat) ? 0.0006 : o.err || 0.0012, ['ErrorAbsolute']); if (r[0].length >= 3) I = r[0]; }
+    /* the entry door's seal kept a hair's breadth clear of the frame while its light was worked out; now it reaches into it, or the day shows there as a bright thread */
+    if (m.src === 'shell' && m.mat === 'grille_dark' && m.zone === 'kit') for (let i = 0; i < n; i++) if (Math.abs(P[i * 3] / IN + 6.72) < 0.02) { const h = P[i * 3 + 1] / IN, y = -P[i * 3 + 2] / IN; P[i * 3 + 1] = (h > 81.9 ? 82.06 : h < 0.85 ? 0.7 : h) * IN; P[i * 3 + 2] = -(y < 68.8 ? 68.69 : y > 103.2 ? 103.31 : y) * IN; }
+    const own = { P, N: nrm.slice(m.v0 * 3, (m.v0 + n) * 3), U: uv.slice(m.v0 * 2, (m.v0 + n) * 2), d0, e0, dd0, de0, ...(al || {}) };
+    if (!ext) {
+      const lit = () => [[own.d0, 7], [own.e0, 130], ...(al ? [[own.day, 7], [own.elec, 130]] : [])], [z, more] = zip(I, own.P, own.N, lit()); I = z; shared += more.length;
+      if (more.length) for (const k in own) { const c = k === 'U' ? 2 : 3, A = own[k], B = new Float32Array(A.length + more.length * c); B.set(A); more.forEach(({ w: [a, b, t], from }, i) => { for (let z = 0; z < c; z++) B[A.length + i * c + z] = k === 'N' || k === 'U' ? B[a * c + z] + (B[b * c + z] - B[a * c + z]) * t : A[from * c + z]; }); own[k] = B; }
+      const [t, c] = turn(I, own.P, own.N, own.U, lit()); I = t; turned += c;
+    }
     after += I.length / 3;
-    let um = 0; for (const i of I) um = Math.max(um, Math.abs(uv[(m.v0 + i) * 2]), Math.abs(uv[(m.v0 + i) * 2 + 1])); const uk = m.src === 'shell' && um < 1.99 ? 16384 : Math.min(64, Math.pow(2, Math.floor(Math.log2(32767 / Math.max(um, 1e-6)))));      /* steps per inch; pictures laid 0 to 1 need finer ones */
+    let um = 0; for (const i of I) um = Math.max(um, Math.abs(own.U[i * 2]), Math.abs(own.U[i * 2 + 1])); const uk = m.src === 'shell' && um < 1.99 ? 16384 : Math.min(64, Math.pow(2, Math.floor(Math.log2(32767 / Math.max(um, 1e-6)))));      /* steps per inch; pictures laid 0 to 1 need finer ones */
     const re = Enc.reorderMesh(I, true, false), rm = re[0], cnt = re[1], base = nv, box = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; const inv = new Uint32Array(cnt); for (let i = 0; i < rm.length; i++) if (rm[i] !== 0xffffffff) inv[rm[i]] = i;
     const q4 = [0, 0, 0, 0];
     for (let j = 0; j < cnt; j++) {
-      const i = inv[j], g = m.v0 + i; for (let z = 0; z < 3; z++) { const v = P[i * 3 + z]; box[z] = Math.min(box[z], v); box[z + 3] = Math.max(box[z + 3], v); B.pos.push(clamp(Math.round((v - ORG[z]) / SCL), 0, 65535)); } B.pos.push(0);
-      const l = Math.hypot(nrm[g * 3], nrm[g * 3 + 1], nrm[g * 3 + 2]) || 1; B.nrm.push(nrm[g * 3] / l, nrm[g * 3 + 1] / l, nrm[g * 3 + 2] / l, 0); B.uv.push(i16(uv[g * 2] * uk), i16(uv[g * 2 + 1] * uk));
-      rgbe(d0[i * 3], d0[i * 3 + 1], d0[i * 3 + 2], q4, 0); B.day.push(...q4); rgbe(e0[i * 3], e0[i * 3 + 1], e0[i * 3 + 2], q4, 0); B.elec.push(...q4);
-      for (const s of [dd0, de0]) for (let z = 0; z < 4; z++) B.dir.push(z < 3 ? s8(s[i * 3 + z]) : 0);
-      if (al) { rgbe(al.day[i * 3], al.day[i * 3 + 1], al.day[i * 3 + 2], q4, 0); B.alt.push(...q4); rgbe(al.elec[i * 3], al.elec[i * 3 + 1], al.elec[i * 3 + 2], q4, 0); B.alt.push(...q4); for (const s of [al.dd, al.de]) for (let z = 0; z < 4; z++) B.alt.push(z < 3 ? s8(s[i * 3 + z]) & 255 : 0); }
+      const i = inv[j], N = own.N, U = own.U; for (let z = 0; z < 3; z++) { const v = own.P[i * 3 + z]; box[z] = Math.min(box[z], v); box[z + 3] = Math.max(box[z + 3], v); B.pos.push(clamp(Math.round((v - ORG[z]) / SCL), 0, 65535)); } B.pos.push(0);
+      const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; B.nrm.push(N[i * 3] / l, N[i * 3 + 1] / l, N[i * 3 + 2] / l, 0); B.uv.push(i16(U[i * 2] * uk), i16(U[i * 2 + 1] * uk));
+      const lit = (A) => { rgbe(A[i * 3], A[i * 3 + 1], A[i * 3 + 2], q4, 0); return q4; }; B.day.push(...lit(own.d0)); B.elec.push(...lit(own.e0));
+      for (const s of [own.dd0, own.de0]) for (let z = 0; z < 4; z++) B.dir.push(z < 3 ? s8(s[i * 3 + z]) : 0);
+      if (al) { B.alt.push(...lit(own.day)); B.alt.push(...lit(own.elec)); for (const s of [own.dd, own.de]) for (let z = 0; z < 4; z++) B.alt.push(z < 3 ? s8(s[i * 3 + z]) & 255 : 0); }
     }
     parts.push({ src: m.src, mat: m.mat, zone: m.zone, group: m.group || undefined, item: m.item, type: m.type, two: m.two || undefined, lamp: m.lamp, uvk: uk === 64 ? undefined : uk, i0: B.idx.length, ni: I.length, v0: base, nv: cnt, alt: al ? B.alt.length / 16 - cnt : undefined, box: box.map((x) => +x.toFixed(3)) });
     for (const i of I) B.idx.push(i + base); nv += cnt;
@@ -158,7 +222,7 @@ export function packLook(dir, out, look, o = {}) {
   st.push({ name: 'idx', data: new Uint32Array(B.idx), count: B.idx.length, size: 4, mode: 'TRIANGLES' }); if (B.alt.length) st.push({ name: 'alt', data: new Uint8Array(B.alt), count: B.alt.length / 16, size: 16, mode: 'ATTRIBUTES' }); st.push({ name: 'field', data: fl, count: fl.length / 8, size: 8, mode: 'ATTRIBUTES' });
   const n = file({ unit: J.unit, look, org: ORG, scl: SCL, nv, ni: B.idx.length, parts, items: J.items, field: J.field, lamps: J.lamps, mats: J.defs }, st, path.join(out, look + '.bin'));
   const by = {}; for (const s of st) by[s.name] = 0; const h = JSON.parse(fs.readFileSync(path.join(out, look + '.bin')).subarray(8, 8 + fs.readFileSync(path.join(out, look + '.bin')).readUInt32LE(4))); for (const s in h.streams) by[s] = Math.round(h.streams[s].len / 1024);
-  console.log(`${J.unit} ${look}: ${before} -> ${after} triangles, ${nv} points, ${parts.length} parts, ${(n / 1024).toFixed(0)} KB`, JSON.stringify(by)); return n;
+  console.log(`${J.unit} ${look}: ${before} -> ${after} triangles (${shared} seam points shared, ${turned} edges turned along the light), ${nv} points, ${parts.length} parts, ${(n / 1024).toFixed(0)} KB`, JSON.stringify(by)); return n;
 }
 const a = process.argv.slice(2);
 if (process.argv[1] && process.argv[1].endsWith('pack.mjs')) { if (a[0] === '--shell') packShell(a[1], a[2]); else packLook(a[0], a[1], a[2]); }
