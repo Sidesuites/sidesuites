@@ -709,15 +709,15 @@ html:not(.js) .copy-btn,html:not(.js) .lang{display:none}
 }
 
 /* ============ PAGE TO PAGE ============
-   Going from one page to another is one soft cut instead of a flash of white: the new page fades in over the old one and
-   the bar stays where it is. Browsers without view transitions, and Reduce Motion, get the plain page load. */
+   Going from one page to another is one soft cut instead of a flash of white: the new page fades in over the old one, which
+   stays whole until it is covered (fading both would let the white canvas shine through on black), and the bar stays where
+   it is. Browsers without view transitions, and Reduce Motion, get the plain page load. */
 @media (prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
   .nav{view-transition-name:bar}
-  ::view-transition-old(root){animation:.2s cubic-bezier(.25,.1,.25,1) both page-out}
+  ::view-transition-old(root){animation:none}
   ::view-transition-new(root){animation:.36s cubic-bezier(.22,1,.36,1) both page-in}
 }
-@keyframes page-out{to{opacity:0}}
 @keyframes page-in{from{opacity:0}}
 
 /* ============ PRINT ============ */
