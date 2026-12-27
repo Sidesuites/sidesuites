@@ -54,11 +54,11 @@ export function sheet(M, P, UV, o = {}) {
     let du = sub(at(i + 1, j), at(i - 1, j)), dv = sub(at(i, j + 1), at(i, j - 1));
     if (len(du) < 1e-7) du = sub(at(i + 1, (j + 1) % nv), at(i - 1, (j + 1) % nv));
     if (len(dv) < 1e-7) dv = sub(at((i + 1) % nu, j + 1), at((i + 1) % nu, j - 1));
-    const n = unit(cross(du, dv)); N[i].push(n);
+    const w = cross(du, dv), n = unit(w); N[i].push(len(w) > 1e-12 ? n : null); if (!N[i][j]) continue;      /* a row drawn together to a point has no slope of its own */
     if (o.normal) flip += dot(n, o.normal(i, j)); else if (o.center) flip += dot(n, sub(P[i][j], o.center));
   } }
   const s = flip < 0 ? -1 : 1;
-  for (let i = 0; i < nu; i++) { ids.push([]); for (let j = 0; j < nv; j++) ids[i].push(M.v(P[i][j], mul(N[i][j], s), UV[i][j])); }
+  for (let i = 0; i < nu; i++) { ids.push([]); for (let j = 0; j < nv; j++) ids[i].push(M.v(P[i][j], N[i][j] ? mul(N[i][j], s) : unit(o.normal ? o.normal(i, j) : o.center ? sub(P[i][j], o.center) : [0, 0, 1]), UV[i][j])); }
   for (let i = 0; i < nu - 1; i++) for (let j = 0; j < nv - 1; j++) {
     /* split each cell along its shorter diagonal */
     const a = ids[i][j], b = ids[i + 1][j], c = ids[i + 1][j + 1], d = ids[i][j + 1];
@@ -364,9 +364,9 @@ export function resample(P, n) {
 }
 const frames = (R) => R.map((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], ty = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(ty, tz) || 1; return { p, n: [-tz / l, ty / l] }; });
 function shell(get, p, F, seed) {
-  const M = get(p.mat, p), Fr = frames(resample(p.path, 240)), tot = p.path.reduce((s, q, i) => (i ? s + dist2(q, p.path[i - 1]) : 0), 0), nv = clamp(Math.round(tot / F.step * 1.5), 18, 72), hw = p.hw, th = p.th, pw = p.pw || 2.6, e = 2 / pw, dish = p.dish || 0, x0 = p.x0 || 0, taper = p.taper === undefined ? 0.55 : p.taper;
+  const M = get(p.mat, p), Fr = frames(resample(p.path, 240)), tot = p.path.reduce((s, q, i) => (i ? s + dist2(q, p.path[i - 1]) : 0), 0), rows = clamp(Math.round(tot / F.step * 1.5), 18, 72), hw = p.hw, th = p.th, pw = p.pw || 2.6, e = 2 / pw, dish = p.dish || 0, x0 = p.x0 || 0, taper = p.taper === undefined ? 0.55 : p.taper;
   const seg = clamp(Math.round(4 * hw / F.step), 24, 88), Fp = [], S = [0], jit = [hash(seed, 'u') * 61, hash(seed, 'v') * 83], soft = F.soft && th > 1;
-  for (let i = 0; i <= nv; i++) Fp.push(Fr[Math.round(240 * (0.5 - 0.5 * Math.cos(Math.PI * i / nv)))]);
+  for (const k of new Set(Array.from({ length: rows + 1 }, (_, i) => Math.round(240 * (0.5 - 0.5 * Math.cos(Math.PI * i / rows)))))) Fp.push(Fr[k]); const nv = Fp.length - 1;
   for (let i = 1; i <= nv; i++) S.push(S[i - 1] + dist2(Fp[i].p, Fp[i - 1].p));
   const total = S[nv], r = Math.min(p.r === undefined ? hw * 0.35 : p.r, hw * 0.98, total / 2), P = [], T = [];
   for (let i = 0; i <= nv; i++) {

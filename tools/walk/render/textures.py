@@ -81,22 +81,22 @@ def board(w, h, ppi, s, cathedral):
     tilt = r.uniform(.035, .075) * r.choice([-1, 1]) if cathedral else r.uniform(-.008, .008); wave = noise1(w, s + 5, 1.8, 1, 4) * .22 + noise1(w, s + 6, 1.4, 3, 12) * .06
     D = depth + (X - L / 2) * tilt + wave[None] * (1.5 if cathedral else .5); rad = np.sqrt((Y - mid + .12 * noise1(w, s + 7, 1.7, 1, 6)[None]) ** 2 + D * D) + .060 * slow(1, 1.5, .22, 1.) + .016 * slow(2, 1.2, .12, 1.)
     knots = []
-    for _ in range(int(r.choice([0, 1, 2], p=[.42, .43, .15]))):                                                             # knots, and the grain that runs round them
+    for _ in range(int(r.choice([0, 1, 2], p=[.62, .32, .06]))):                                                             # knots, and the grain that runs round them
         kx, ky, kr = r.uniform(.10, .90) * L, r.uniform(.15, .85) * B, r.uniform(.55, 1.25); q = np.hypot((X - kx) / 2.4, Y - ky) / kr; rad = rad + .34 * kr * np.exp(-(q / .46) ** 2); knots.append((q, np.hypot((X - kx) / 6.5, Y - ky) / kr))
     ph = rad / r.uniform(.24, .46); k = np.floor(ph).astype(int); t = ph - k; tab = r.random(4096); a = tab[k % 4096]; a2 = tab[(k + 1) % 4096]
     body = (a * (1 - smooth(.55, 1., t)) + a2 * smooth(.55, 1., t)) - .5; late = np.exp(-((1 - t) / .26) ** 1.5) * (.25 + a * a * 1.3) + np.exp(-(t / .12) ** 1.4) * (.25 + a * a * 1.3) * .8      # each ring darkens toward its end, some hardly at all
     show = smooth(-1.1, 1.2, slow(4, 1.3, .45, .8, 24)); pores = noise(h, w, s + 11, .22, 30., 1., 40, 1600)                    # the figure comes and goes along a board
-    smudge = .75 * slow(5, 1.1, 1.5, 1., 30) + .65 * slow(7, 1.2, .55, 1., 12); dark = smooth(.30, 2.5, smudge); pale = smooth(.4, 2.3, -smudge); vein = noise(h, w, s + 15, .75, 42., 1., 6, 240); mineral = smooth(1.5, 3.0, vein) * smooth(-.1, 1.3, slow(6, 1.2, .8, 1., 14))
-    fib = noise(h, w, s + 12, .5, 46., 1., 24, 1500); v = .63 + .022 * slow(3, 1.5, .5) + .060 * body - .120 * late * (.20 + .80 * show) - .165 * dark + .050 * pale - .15 * mineral + .019 * fib + .020 * noise(h, w, s + 14, .9, 60., 1., 3, 60)
+    smudge = .55 * slow(5, 1.3, .55, 1., 24) + .85 * slow(7, 1.4, .30, 1., 10); dark = smooth(.30, 2.8, smudge); pale = smooth(.4, 2.3, -smudge); vein = noise(h, w, s + 15, .75, 42., 1., 6, 240); mineral = smooth(1.5, 3.0, vein) * smooth(-.1, 1.3, slow(6, 1.2, .8, 1., 14))
+    fib = noise(h, w, s + 12, .5, 46., 1., 24, 1500); v = .63 + .022 * slow(3, 1.5, .5) + .060 * body - .128 * late * (.30 + .70 * show) - .075 * dark + .040 * pale - .075 * mineral + .019 * fib + .020 * noise(h, w, s + 14, .9, 60., 1., 3, 60)
     v = v - .050 * smooth(1.3, 2.8, pores) * (.30 + late)
-    for q, q2 in knots: v = v - .40 * np.exp(-(q / .15) ** 2) - .16 * np.exp(-(q / .32) ** 2) - .115 * np.exp(-(q2 / .52) ** 2) * (.55 + .45 * smooth(-1, 1.5, vein))
+    for q, q2 in knots: v = v - .30 * np.exp(-(q / .15) ** 2) - .13 * np.exp(-(q / .32) ** 2) - .115 * np.exp(-(q2 / .52) ** 2) * (.55 + .45 * smooth(-1, 1.5, vein))
     return v, pores
 def oak():
     N = 2048; ppi = N / 96; rows = 13; r = np.random.default_rng(5); v = np.zeros((N, N), np.float32); po = np.zeros((N, N), np.float32); tint = np.zeros((N, N, 3), np.float32); hgt = np.ones((N, N), np.float32); edge = np.round(np.linspace(0, N, rows + 1)).astype(int); last = 0; yy = np.arange(N) + .5; xx = np.arange(N) + .5; seam = np.zeros((N, N), np.float32)
     for j in range(rows):
         a, b = edge[j], edge[j + 1]; last = (last + r.uniform(12, 36)) % 48; off = int(last * ppi)
         for i in range(2):
-            w = N // 2; s = 1000 + j * 10 + i; bd, pr = board(w, b - a, ppi, s, r.random() < .55); cols = (np.arange(w) + off + i * w) % N; ix = np.ix_(range(a, b), cols); v[ix] = bd + r.normal(0, .042); po[ix] = pr; g = r.normal(0, 1); tint[ix] = np.array([.014, 0, -.030]) * g
+            w = N // 2; s = 1000 + j * 10 + i; bd, pr = board(w, b - a, ppi, s, r.random() < .55); cols = (np.arange(w) + off + i * w) % N; ix = np.ix_(range(a, b), cols); v[ix] = bd + r.normal(0, .046); po[ix] = pr; g = r.normal(0, 1); tint[ix] = np.array([.014, 0, -.030]) * g
             d = np.minimum(np.arange(w) + .5, w - np.arange(w) - .5) / ppi; hgt[ix] = np.minimum(hgt[ix], smooth(.0, .085, d)[None]); seam[ix] = np.maximum(seam[ix], np.exp(-(d / .036) ** 2)[None])
         d = np.minimum(np.abs(yy - a), np.abs(yy - b)); d = np.minimum(d, np.minimum(np.abs(yy - a - N), np.abs(yy - b + N))) / ppi; m = (yy > a) & (yy < b); hgt[m] = np.minimum(hgt[m], smooth(0, .085, d[m])[:, None]); seam[m] = np.maximum(seam[m], np.exp(-(d[m] / .036) ** 2)[:, None])
     c = ramp(v - .20 * seam, [(0, [.060, .036, .021]), (.2, [.140, .086, .050]), (.38, [.270, .184, .115]), (.52, [.395, .295, .200]), (.64, [.495, .392, .290]), (.78, [.585, .485, .375]), (1, [.70, .61, .50])]) * (1 + tint)

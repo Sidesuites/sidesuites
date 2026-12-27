@@ -27,7 +27,8 @@ void main() {
 }`;
 
 /* exposure, white balance and the film curve; shared by surfaces, sky and garden. uOut: 0 leaves the light as it is (for
-   reflections), 1 develops it for the screen, 2 develops it but leaves it linear (for adding up still frames) */
+   reflections), -1 does the same and marks windows and lamps with no alpha, so that the light meter passes over them,
+   1 develops it for the screen, 2 develops it but leaves it linear (for adding up still frames) */
 export const FILM = /* glsl */`
 uniform float uExp; uniform vec3 uWB; uniform float uOut; uniform float uSeed;
 float kNoise( vec2 p ) { return fract( 52.9829189 * fract( dot( p + 5.588238 * uSeed, vec2( 0.06711056, 0.00583715 ) ) ) ); }
@@ -53,6 +54,10 @@ vec4 kDevelop( vec3 c, float a ) {
 
 export const FRAG = /* glsl */`
 #define PI 3.14159265359
+#ifdef NAP
+float kHash( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1130 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x * 7.13 ); }
+float kVal( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kHash( i ), kHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kHash( i + vec2( 0.0, 1.0 ) ), kHash( i + 1.0 ), f.x ), f.y ); }
+#endif
 varying vec3 vW; varying vec3 vN; varying vec2 vUv;
 #include <kfilm>
 uniform vec3 uDay; uniform vec3 uElec; uniform vec3 uCol; uniform vec3 uRME; uniform vec4 uFx; uniform float uGain;
@@ -118,6 +123,12 @@ void main() {
   alb *= max( vec3( 0.0 ), 1.0 + ( kS.b * 2.0 - 1.0 ) * uSurf.w ); rough = clamp( rough + ( kS.b - 0.5 ) * uSurf2.x, 0.04, 1.0 );
 #endif
   alb = min( alb, vec3( 0.92 ) );
+#ifdef NAP
+  /* the pile of a velvet leans this way and that, in patches a hand has left */
+  vec2 kQ = vUv * vec2( 0.30, 0.44 ) + 1.5 * vec2( kVal( vUv * 0.21 + 7.0 ), kVal( vUv * 0.21 + 31.0 ) );
+  float kNap = kVal( kQ ) * 0.56 + kVal( kQ * 2.3 + 11.0 ) * 0.29 + kVal( kQ * 5.3 + 3.0 ) * 0.15; kNap = smoothstep( 0.24, 0.76, kNap ) * 2.0 - 1.0;
+  alb *= 1.0 + 0.09 * kNap;
+#endif
   float nv = clamp( dot( n, V ), 0.02, 1.0 );
 
   /* the light that has been worked out */
@@ -189,7 +200,11 @@ void main() {
   vec3 c = alb * ( 1.0 - metal * step( 1e-5, uFx.x ) ) * E / PI;      /* while the room is being taken for reflections, steel shows as grey rather than as black */
 #ifdef SHEEN
   /* cloth: the nap catches light toward the edge of a form */
-  c += E / PI * mix( alb, vec3( dot( alb, vec3( 0.333 ) ) ), 0.35 ) * ( uSurf2.y * pow( 1.0 - nv, 3.0 ) * 0.55 );
+  c += E / PI * mix( alb, vec3( dot( alb, vec3( 0.333 ) ) ), 0.35 ) * ( uSurf2.y * pow( 1.0 - nv, 3.0 ) * 0.55 )
+#ifdef NAP
+    * ( 1.0 + 0.2 * kNap )
+#endif
+    ;
 #endif
   c += spec;
 #ifdef GLOW
@@ -203,6 +218,9 @@ void main() {
   if ( uOut > 0.5 ) c *= pow( uLvl.z / max( dot( texture2D( tFld, vec2( vW.x + n0.x * uFld.z, -vW.z - n0.z * uFld.z ) * uFld.xy ).rg, uLvl.xy ), 1e-6 ), uLvl.w * uFx.w );
 #ifdef HEIGHT
   gl_FragColor = kDevelop( c, uOut < 0.5 ? 1.0 + min( max( vW.y - uFld.w, 0.0 ) / 3.0, 1.0 ) : alpha );
+#ifdef GLOW
+  if ( uOut < -0.5 ) gl_FragColor.a = 0.0;
+#endif
 #else
   gl_FragColor = kDevelop( c, alpha );
 #endif

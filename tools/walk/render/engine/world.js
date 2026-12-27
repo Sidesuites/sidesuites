@@ -15,10 +15,15 @@ export const LOOK = {
   key: 4.1, bias: 0.985, min: 0.3, max: 160,                 /* exposure: key / light^bias */
   ext: 0.22, extMirror: 4,                                  /* how bright the garden is kept, and how much brighter in reflections */
   sun: [92, 84, 71], sunShow: 0.17,                         /* the sun's own light (1000 lux), and how much of it the eye is shown */
-  night: 4e-4, local: 0.20, adapt: 0.72, power: 1.6, sat: 1.30, vivid: 0.95
+  night: 4e-4, local: 0.20, adapt: 0.72, power: 1.6, sat: 1.30, vivid: 0.95,
+  mid: 0.42, meter: 0.6                                     /* the brightness a view is brought toward, and how far */
 };
 const STILL = 16, V = (x, y, z) => new Vector3(x, y, z);
 ShaderChunk.kfilm = FILM.replace(/LOOK_POWER/g, LOOK.power.toFixed(3)).replace(/LOOK_SAT/g, LOOK.sat.toFixed(3)).replace(/LOOK_VIVID/g, LOOK.vivid.toFixed(3));
+
+/* a picture drawn over the whole target */
+const quad = (frag, U, o = {}) => { const m = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: frag, depthTest: false, depthWrite: false, ...o })); m.frustumCulled = false; const s = new Scene(); s.add(m); s.mat = m.material; return s; };
+const SEE = { nu: 48, nv: 24, lo: Math.log(0.02), hi: Math.log(1.2) };      /* a room's brightness by direction: how finely it is kept, and between which limits */
 
 export class World {
   constructor(canvas, man, shellPack, tex, reliefs, pics, coarse) {
@@ -32,7 +37,7 @@ export class World {
     this.dayT = this.dayTarget = this.lightT = this.lightTarget = 1; this.exposure = 1; this.exposureInit = false; this.fixedExposure = 0; this.wb = V(1, 1, 1); this.probeQueue = []; this.mirrorOn = !coarse && this.half; this.mirrorDirty = true; this.sunDirty = true; this.n = 0;
     const u = (v) => ({ value: v });
     this.shared = { uExp: u(1), uWB: u(V(1, 1, 1)), uOut: u(1), uSeed: u(0), uDay: u(V(1, 1, 1)), uElec: u(V(1, 1, 1)), tFld: u(null), uFld: u(new Vector4()), uLvl: u(new Vector4(1, 1, 1, 0)), tDay: u(null), tElec: u(null), tCeil: u(null), tDir: u(null), tSun: u(null), tLeaf: u(null), uSunM: u(new Matrix4()), uSunD: u(V(0, 1, 0)), uSunC: u(V(0, 0, 0)), uSunK: u(V(0, 0, 0)), tMirror: u(null), uMir: u(new Vector4()) };
-    this.gain = { one: u(1), ext: u(1) }; this.zones = {}; this.matCache = {}; this.ledMats = []; this.glowMats = []; this.doors = {}; this.floorMeshes = []; this.furniture = []; this.parts = []; this.look = null; this.helpers = [];
+    this.gain = { one: u(1), ext: u(1) }; this.zones = {}; this.matCache = {}; this.ledMats = []; this.glowMats = []; this.doors = {}; this.floorMeshes = []; this.outer = []; this.furniture = []; this.parts = []; this.look = null; this.helpers = [];
     for (const z of man.zones) this._zone(z.name, z, z.box, z.probe);
     this._zone('ext', null, [-4e4, 4e4, -4e4, 4e4, -4e4, 4e4], [0, 0, 0]);
     this.pmrem = new PMREMGenerator(r); this.cubeRT = new WebGLCubeRenderTarget(256, { type: HalfFloatType, generateMipmaps: false, magFilter: LinearFilter, minFilter: LinearFilter }); this.cubeCam = new CubeCamera(0.03, 900, this.cubeRT);
@@ -82,7 +87,7 @@ export class World {
   _mount(q, furn, L) {
     const { p, g, door, mode, at } = q, m = new Mesh(g, this.material(p.mat, p.zone, mode, { door: mode === 'door' ? p.group : null, furn: furn ? L.mats[p.mat] : null, lamp: p.lamp, two: p.two, lamps: L.lamps, uvk: p.uvk }));
     m.userData = { mat: p.mat, item: p.item, shell: !furn }; m.matrixAutoUpdate = false; m.matrix.copy(at);
-    if (door) { m.matrix.elements[12] -= door.pivot.x; m.matrix.elements[13] -= door.pivot.y; m.matrix.elements[14] -= door.pivot.z; door.group.add(m); door.meshes.push(m); } else this.scene.add(m);
+    if (door) { m.matrix.elements[12] -= door.pivot.x; m.matrix.elements[13] -= door.pivot.y; m.matrix.elements[14] -= door.pivot.z; door.group.add(m); door.meshes.push(m); } else this.scene.add(m); if (!furn && p.zone === 'ext') this.outer.push(m);
     if (m.material.transparent) m.renderOrder = 5; return m;
   }
   /* put a look's rooms on show: its light on the shell, and the small parts lit by it. The furniture waits for furnish() */
@@ -126,9 +131,9 @@ export class World {
     if (mode === 'lm') { d.LM = 1; for (const k of ['tDay', 'tElec', 'tCeil', 'tDir']) U[k] = s[k]; } else if (mode === 'door') { d.DOOR = 1; U.uDoorT = this.doors[o.door].uT; }
     /* the picture on it: a file of the shell's, or one that the furniture code draws */
     const pic = furn ? this.tex[md.map] || this.tex[md.fin] : this.tex[X.map || md.map];
-    if (pic) { d.MAP = 1; U.tMap = u(pic); const M = new Matrix3(); if (furn) { pic.updateMatrix(); M.copy(pic.matrix); } else { const t = X.map ? X.tile : Array.isArray(md.tile) ? md.tile : [md.tile || 1, md.tile || 1]; M.set(1 / t[0], 0, 0, 0, 1 / t[1], 0, 0, 0, 1); } U.uMapM = u(M); c.set(furn && (md.fin || md.map) ? (md.fin ? '#ffffff' : md.c || '#ffffff') : '#ffffff'); }
+    if (pic) { d.MAP = 1; U.tMap = u(pic); const M = new Matrix3(); if (furn) { pic.updateMatrix(); M.copy(pic.matrix); } else { const t = X.map ? X.tile : Array.isArray(md.tile) ? md.tile : [md.tile || 1, md.tile || 1]; M.set(1 / t[0], 0, 0, 0, 1 / t[1], 0, 0, 0, 1); } U.uMapM = u(M); c.set(furn && (md.fin || md.map) ? (md.fin ? '#ffffff' : md.pc || md.c || '#ffffff') : '#ffffff'); }
     const rel = X.tex || md.tex, R = rel && this.rel[rel];
-    if (R) { d.SURF = 1; const t = X.stile || md.tile || [12, 12], K = furn ? RELIEF[rel] || [1, 0.3, 0] : [X.n, X.tone, X.rv || 0]; U.tSurf = u(R); U.uSurf = u(new Vector4(1 / t[0], 1 / t[1], K[0] * (furn && md.n !== undefined ? md.n : 1), K[1] * (pic && furn ? 0.6 : 1) * (furn && md.tn !== undefined ? md.tn : 1))); U.uSurf2 = u(new Vector2(K[2], md.sh || 0)); if (md.sh) d.SHEEN = 1; }
+    if (R) { d.SURF = 1; const t = X.stile || md.tile || [12, 12], K = furn ? RELIEF[rel] || [1, 0.3, 0] : [X.n, X.tone, X.rv || 0]; U.tSurf = u(R); U.uSurf = u(new Vector4(1 / t[0], 1 / t[1], K[0] * (furn && md.n !== undefined ? md.n : 1), K[1] * (pic && furn ? 0.6 : 1) * (furn && md.tn !== undefined ? md.tn : 1))); U.uSurf2 = u(new Vector2(K[2], md.sh || 0)); if (md.sh) d.SHEEN = 1; if (furn && rel === 'velvet') d.NAP = 1; }
     if (!ext && env > 0) { d.ENV = 1; U.tEnv = z.tEnv; U.uBoxMin = z.uBoxMin; U.uBoxMax = z.uBoxMax; U.uProbe = z.uProbe; U.uFx = z.uFx; if (mode === 'lm') for (const q of Object.values(this.zones)) if (q.def && Z.def) for (const [k, on] of [['A', q.def.box[1] === Z.def.box[0]], ['B', q.def.box[0] === Z.def.box[1]]]) if (on) { d['NEXT' + k] = 1; for (const n of ['tEnv', 'uBoxMin', 'uBoxMax', 'uProbe', 'uFx']) U[n + k] = q.u[n]; } if (rough < 0.8) { d.LAMPS = Z.name === 'liv' || Z.name === 'bed' ? 4 : 2; U.uLampP = z.uLampP; U.uLampC = z.uLampC; } }
     if (Z.name === this.sunZone) { d.SUN = 1; for (const k of ['tSun', 'tLeaf', 'uSunM', 'uSunD', 'uSunC', 'uSunK']) U[k] = s[k]; }
     if (X.mirror) { d.MIRROR = 1; U.tMirror = s.tMirror; U.uMir = s.uMir; }
@@ -178,9 +183,9 @@ export class World {
     return Math.exp(s / k);
   }
   _want(e) { return clamp(LOOK.key / Math.pow(Math.max(e, 1e-6), LOOK.bias), LOOK.min, LOOK.max); }
-  updateExposure(dt, e, zone) {
+  updateExposure(dt, e, zone, see = 0) {
     if (this.fixedExposure) { this.exposure = this.fixedExposure; this.wb.set(1, 1, 1); this._gains(); return false; }
-    const want = this._want(e), z = this.zones[zone], w = V(1, 1, 1);
+    let want = this._want(e); if (see) want *= clamp(Math.pow(LOOK.mid / (see * want), LOOK.meter), 0.6, 2.6); want = clamp(want, LOOK.min, LOOK.max); const z = this.zones[zone], w = V(1, 1, 1);      /* half by the light in the rooms ahead, half by how bright the view itself is */
     if (z && z.Cday) { const c = this.shared.uDay.value, h = this.lightT; w.set(z.Cday[0] * c.x + z.Celec[0] * h, z.Cday[1] * c.y + z.Celec[1] * h, z.Cday[2] * c.z + z.Celec[2] * h); const p = LOOK.adapt * Math.max(this.dayT, this.lightT), lg = [w.x, w.y, w.z].map((v) => Math.log(Math.max(v, 1e-9))), warm = (lg[0] - lg[2]) / 2, green = lg[1] - (lg[0] + lg[2]) / 2; w.set(Math.exp(-p * warm), Math.exp(-0.95 * green), Math.exp(p * warm));      /* warm and cool light keep some of their colour, a green cast keeps none */ w.multiplyScalar(1 / (w.x * 0.2126 + w.y * 0.7152 + w.z * 0.0722)); w.x *= 1.02; w.z *= 0.965; }
     if (!this.exposureInit) { this.exposure = want; this.wb.copy(w); this.exposureInit = true; }
     const k = 1 - Math.exp(-dt / 0.45), was = this.exposure; this.wb.lerp(w, k); this.exposure = Math.exp(Math.log(was) + (Math.log(want) - Math.log(was)) * k); if (Math.abs(this.exposure - want) < want * 0.004) this.exposure = want; this._gains(); return Math.abs(was - this.exposure) > 1e-5 * was;
@@ -194,13 +199,33 @@ export class World {
   queueProbes(names) { for (const n of names || Object.keys(this.zones)) if (this.zones[n] && this.zones[n].def && !this.probeQueue.includes(n)) this.probeQueue.push(n); }
   captureNext() { const n = this.probeQueue.shift(); if (n) this.captureProbes([n]); return this.probeQueue.length; }
   captureProbes(names) {
-    const r = this.renderer, s = this.shared, hid = []; if (this.sunDirty) this._drawSun(); this.capturing = true; this.applyLighting(0, true); s.uOut.value = 0; const mir = s.uMir.value.w; s.uMir.value.w = 0;
+    const r = this.renderer, s = this.shared, hid = []; if (this.sunDirty) this._drawSun(); this.capturing = true; this.applyLighting(0, true); s.uOut.value = -1; const mir = s.uMir.value.w; s.uMir.value.w = 0;
     for (const o of this.helpers) if (o.visible) { o.visible = false; hid.push(o); } for (const { m } of this.ledMats) { m.uniforms.uGlow.value.multiplyScalar(0.02); }           /* lamps draw their own glints */
     for (const n of names || Object.keys(this.zones)) {
       const z = this.zones[n]; if (!z || !z.def) continue; const x = this._want(z.eNow || 1); this.gain.ext.value = Math.pow(Math.min(1, LOOK.extMirror * LOOK.ext / x), this.dayT);
-      this.cubeCam.position.copy(z.u.uProbe.value); this.cubeCam.update(r, this.scene); this.pmrem.fromCubemap(this.cubeRT.texture, z.rt); z.eCap = Math.max(1e-6, z.eNow);
+      this.cubeCam.position.copy(z.u.uProbe.value); this.cubeCam.update(r, this.scene); this.pmrem.fromCubemap(this.cubeRT.texture, z.rt); z.eCap = Math.max(1e-6, z.eNow); this._see(z, x);
     }
     for (const o of hid) o.visible = true; if (!names) this.probeQueue.length = 0; this.capturing = false; s.uOut.value = 1; s.uMir.value.w = mir; r.setRenderTarget(null); this.applyLighting(0, true); this._gains(); this.mirrorDirty = true; this.restart();
+  }
+  /* how bright the room is in every direction from its middle, read back small: what a camera's meter would go by.
+     Windows and lamps do not count (they are left without alpha): it is the room that should come out right */
+  _see(z, x) {
+    const r = this.renderer, { nu, nv } = SEE; if (!this.seeQ) {
+      this.seeRT = new WebGLRenderTarget(nu, nv, { depthBuffer: false, magFilter: NearestFilter, minFilter: NearestFilter }); this.seeCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      this.seeQ = quad('uniform samplerCube t; uniform vec3 k; varying vec2 vU; void main(){ float s = 0.0, n = 0.0; for ( int i = 0; i < 16; i++ ) { vec2 q = ( floor( vU * vec2( ' + nu + '.0, ' + nv + '.0 ) ) + ( vec2( mod( float( i ), 4.0 ), floor( float( i ) / 4.0 ) ) + 0.5 ) / 4.0 ) / vec2( ' + nu + '.0, ' + nv + '.0 ); float a = q.x * 6.2831853, e = ( q.y - 0.5 ) * 3.14159265; vec4 q4 = textureCube( t, vec3( cos( a ) * cos( e ), sin( e ), - sin( a ) * cos( e ) ) ); float w = step( 0.5, q4.a ); n += w; s += w * clamp( log( max( dot( q4.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * k.x, 1e-9 ) ), k.y, k.z ); } gl_FragColor = vec4( ( s / max( n, 1.0 ) - k.y ) / ( k.z - k.y ), n / 16.0, 0.0, 1.0 ); }', { t: { value: null }, k: { value: V(1, SEE.lo, SEE.hi) } }, { blending: NoBlending });
+    }
+    const px = new Uint8Array(nu * nv * 4), m = this.seeQ.mat.uniforms; m.t.value = this.cubeRT.texture; m.k.value.x = x; r.setRenderTarget(this.seeRT); r.render(this.seeQ, this.seeCam); r.readRenderTargetPixels(this.seeRT, 0, 0, nu, nv, px); r.setRenderTarget(null);
+    const n = nu * nv, A = (z.seen = new Float32Array(n)), B = (z.part = new Float32Array(n)); for (let i = 0; i < n; i++) { B[i] = px[i * 4 + 1] / 255; A[i] = B[i] * (SEE.lo + px[i * 4] / 255 * (SEE.hi - SEE.lo)); } z.xCap = x;
+  }
+  /* the mean brightness of the view from where one stands, in the room's own picture straightened for its walls; 0 if there is none */
+  viewLevel(zone, x, y, h, yaw, pitch) {
+    const z = this.zones[zone]; if (!z || !z.seen) return 0; const { nu, nv } = SEE, b = z.def.box, c = z.def.probe, p = [clamp(x, b[0] + 1, b[1] - 1), clamp(y, b[2] + 1, b[3] - 1), clamp(h, b[4] + 1, b[5] - 1)], ty = Math.tan(this.camera.fov * Math.PI / 360), tx = ty * this.camera.aspect, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); let s = 0, n = 0;
+    for (let j = -3; j <= 3; j++) for (let i = -5; i <= 5; i++) {
+      const u = i / 5.5 * tx, v = j / 3.5 * ty, f = cp - v * sp, d = [cy * f + sy * u, sy * f - cy * u, sp + v * cp]; let t = 1e9; for (let k = 0; k < 3; k++) if (Math.abs(d[k]) > 1e-6) t = Math.min(t, ((d[k] > 0 ? b[k * 2 + 1] : b[k * 2]) - p[k]) / d[k]);
+      const q = [p[0] + d[0] * t - c[0], p[1] + d[1] * t - c[1], p[2] + d[2] * t - c[2]], a = Math.atan2(q[1], q[0]) / (2 * Math.PI) + 1, e = Math.atan2(q[2], Math.hypot(q[0], q[1])) / Math.PI + 0.5, w = 1 - 0.5 * Math.max(Math.abs(i) / 5, Math.abs(j) / 3);
+      const U = (a % 1) * nu - 0.5, W = clamp(e * nv - 0.5, 0, nv - 1.001), iu = Math.floor(U), iv = Math.floor(W), fu = U - iu, fv = W - iv, g = (M) => { const at = (A, B) => M[B * nu + ((A + nu) % nu)]; return (at(iu, iv) * (1 - fu) + at(iu + 1, iv) * fu) * (1 - fv) + (at(iu, iv + 1) * (1 - fu) + at(iu + 1, iv + 1) * fu) * fv; }; s += w * g(z.seen); n += w * g(z.part);
+    }
+    return n < 1 ? 0 : Math.exp(s / n) / z.xCap * (z.eNow / z.eCap);
   }
   /* the room upside down, for the floor: the same view mirrored in it, with the height of what is seen kept beside its colour */
   _drawMirror() {
@@ -211,7 +236,8 @@ export class World {
     const c = this.mirCam, m = this.camera, F = new Matrix4().set(1, 0, 0, 0, 0, -1, 0, 2 * y, 0, 0, 1, 0, 0, 0, 0, 1); m.updateMatrixWorld(); c.matrixWorld.multiplyMatrices(F, m.matrixWorld); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.makeScale(-1, 1, 1).multiply(m.projectionMatrix); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     /* nothing below the floor: the near side of the view is laid along it */
     const P = c.projectionMatrix, n = new Vector4(0, 1, 0, -(y + 0.004)).applyMatrix4(new Matrix4().copy(c.matrixWorld).transpose()), k = n.clone().applyMatrix4(new Matrix4().copy(c.projectionMatrixInverse).transpose()), q = new Vector4(Math.sign(k.x), Math.sign(k.y), 1, 1).applyMatrix4(c.projectionMatrixInverse), e = P.elements; n.multiplyScalar(2 / n.dot(q)); e[2] = n.x - e[3]; e[6] = n.y - e[7]; e[10] = n.z - e[11]; e[14] = n.w - e[15];
-    const hid = []; for (const o of [...this.floorMeshes, ...this.helpers]) if (o.visible) { o.visible = false; hid.push(o); } s.uOut.value = 0; const g = this.gain.ext.value; this.gain.ext.value = Math.min(1, g * Math.pow(LOOK.extMirror, this.dayT)); s.uMir.value.w = 0; r.setRenderTarget(this.mirRT); r.setClearColor(0, 0); r.clear(); r.render(this.scene, c); r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
+    /* nor the outside of the house, which would show under the foot of a wall */
+    const hid = []; for (const o of [...this.floorMeshes, ...this.outer, ...this.helpers]) if (o.visible) { o.visible = false; hid.push(o); } s.uOut.value = 0; const g = this.gain.ext.value; this.gain.ext.value = Math.min(1, g * Math.pow(LOOK.extMirror, this.dayT)); s.uMir.value.w = 0; r.setRenderTarget(this.mirRT); r.setClearColor(0, 0); r.clear(); r.render(this.scene, c); r.setRenderTarget(null); r.setClearColor(0x0b0c0d, 1);
     for (const o of hid) o.visible = true; s.uOut.value = 1; this.gain.ext.value = g; s.uMir.value.set(1 / this.size.x, 1 / this.size.y, m.projectionMatrix.elements[5] * 0.5, 1);
   }
 
@@ -243,7 +269,6 @@ export class World {
   }
   _overlay(c) { if (!this.over.children.some((o) => o.visible)) return; const r = this.renderer; r.autoClear = false; r.render(this.over, c); r.autoClear = true; }
   _still() {
-    const quad = (frag, U, o = {}) => { const m = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: frag, depthTest: false, depthWrite: false, ...o })); m.frustumCulled = false; const s = new Scene(); s.add(m); s.mat = m.material; return s; };
     this.addQ = quad('uniform sampler2D t; varying vec2 vU; void main(){ gl_FragColor = vec4( texture2D( t, vU ).rgb, 1.0 ); }', { t: { value: null } }, { blending: CustomBlending, blendEquation: AddEquation, blendSrc: ConstantAlphaFactor, blendDst: OneMinusConstantAlphaFactor, transparent: true });
     this.outQ = quad('uniform sampler2D t; uniform float s; varying vec2 vU; void main(){ vec3 c = pow( max( texture2D( t, vU ).rgb, vec3( 0.0 ) ), vec3( 1.0 / 2.2 ) ); float n = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); gl_FragColor = vec4( c + ( n - 0.5 ) / 255.0, 1.0 ); }', { t: { value: null }, s: { value: 0 } }, { blending: NoBlending });
     this.quadCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);

@@ -15,8 +15,9 @@ const press = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
   const canvas = $('view'), bar = $('loadbar'), coarse = matchMedia('(pointer: coarse)').matches; let man, shellPack, first, tex = {}, rel = {}, pics = {}, world;
   /* what the page was asked for, so that only that interior is fetched: the empty rooms, the owner's furniture, or a style */
   const q = new URLSearchParams(location.search), style = q.get('style'), asked = q.get('furnished') === '0' ? 'empty' : style && /^[a-z][a-z0-9-]{0,31}$/.test(style) && style !== 'sidesuites' ? style : 'default';
+  let failed = false;
   try {
-    let done = 0, all = 0; const step = (p) => { all++; return p.then((v) => { done++; bar.style.transform = `scaleX(${0.05 + 0.9 * done / all})`; return v; }); };
+    let done = 0, all = 0; const step = (p) => { all++; return p.then((v) => { done++; if (!failed) bar.style.transform = `scaleX(${0.05 + 0.9 * done / all})`; return v; }); };      /* once something failed the bar stays: the page writes its progress over the message */
     const wants = new Set(), reliefs = new Set(); for (const k in SHELL) { if (SHELL[k].map) wants.add(SHELL[k].map); if (SHELL[k].tex) reliefs.add(SHELL[k].tex); }
     const soft = (p, name) => p.catch((e) => { console.warn('surface ' + name + ': ' + e.message); return null; });
     const jobs = [step(get('unit.json').then((r) => r.json()).then((m) => { man = m; })), step(shell('./').then((s) => { shellPack = s; })),
@@ -25,7 +26,7 @@ const press = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
       ...['front', 'front-plants', 'rear', 'rear-plants', 'leaves'].map((n) => step(soft(picture('../garden/' + n + '.webp', n !== 'leaves', 8), n)).then((v) => { if (v) pics[n] = v; })),
       ...['cooktop', 'devices'].map((n) => step(soft(picture(TEX + n + '.png', true, 16), n)).then((v) => { if (v) tex[n] = v; }))];
     await Promise.all(jobs);
-  } catch (e) { $('loadmsg').textContent = 'The model files did not load. Reload the page to try again.'; console.error(e); return; }
+  } catch (e) { failed = true; $('loadmsg').textContent = 'The model files did not load. Reload the page to try again.'; console.error(e); return; }
   const FF = man.FF; $('unit').textContent = man.title; $('sub').textContent = man.sub.replace(/ x /g, ' × ').replace(' - ', ' · '); await new Promise((r) => requestAnimationFrame(r));
   try { world = new World(canvas, man, shellPack, tex, rel, pics, coarse); world.showLook(first); } catch (e) { $('loadmsg').textContent = '3D graphics could not start in this browser. Try Chrome or Edge with hardware acceleration turned on.'; console.error(e); return; }
 
@@ -122,7 +123,7 @@ const press = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
     const k = 1 - Math.exp(-dt * 9); vel.f += (clamp(f, -1, 1) - vel.f) * k; vel.s += (clamp(s, -1, 1) - vel.s) * k; if (Math.abs(vel.f) < 0.004 && !f) vel.f = 0; if (Math.abs(vel.s) < 0.004 && !s) vel.s = 0; if (turn) { nav.yaw += turn * 1.75 * dt; go = true; }
     let df = vel.f * (keys.has('Shift') ? 96 : 58) * dt; const ds = vel.s * 50 * dt; if (wheel) { const w = Math.sign(wheel) * Math.min(Math.abs(wheel), 150 * dt); wheel -= w; df += w; }
     if (df || ds) { const c = Math.cos(nav.yaw), n = Math.sin(nav.yaw); nav.tryMove(c * df + n * ds, n * df - c * ds); go = true; }
-    if (nav.update(dt, now, keys.has('Shift'))) go = true; if (world.updateDoors(dt)) go = true; if (world.applyLighting(dt, false)) go = true; const z = nav.zoneAt(); if (world.updateExposure(dt, world.levelSeen(nav.x, nav.y, nav.yaw), z.name)) go = true; if (go) invalidate(2);
+    if (nav.update(dt, now, keys.has('Shift'))) go = true; if (world.updateDoors(dt)) go = true; if (world.applyLighting(dt, false)) go = true; const z = nav.zoneAt(); if (world.updateExposure(dt, world.levelSeen(nav.x, nav.y, nav.yaw), z.name, world.viewLevel(z.name, nav.x, nav.y, FF + nav.eye, nav.yaw, nav.pitch))) go = true; if (go) invalidate(2);
     if (draws <= 0) {
       moved = false;                                             /* at rest: a reflection to redo, or one more frame toward the finished picture */
       if (!eyeCam && !document.hidden) { if (world.probeQueue.length && !world.transitioning) { world.captureNext(); invalidate(1); } else if (!world.resting) { world.refine(); over = false; } else if (over && world.half) { world.present(); over = false; } else if (over) invalidate(1); } return;
@@ -133,6 +134,8 @@ const press = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
     /* a machine that cannot keep up: give up the floor's live reflection first, then some of the sharpness while moving */
     if (!TEST && moved && go) { slow = dt * 1000 > 34 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24) { slow = 0; if (world.mirrorOn) { world.mirrorOn = false; world.mirrorDirty = true; } else if (dpr > 0.62) { dpr = Math.max(0.62, dpr * 0.84); size(); } } } moved = true;
   }
+  /* a phone may take the graphics away while the page is in the background: when they come back, all that was drawn ahead is drawn again */
+  canvas.addEventListener('webglcontextrestored', () => { world.sunDirty = world.mirrorDirty = true; world.captureProbes(); world.restart(); invalidate(6); });
   world.captureProbes(); $('load').classList.add('done'); setTimeout(() => { $('load').hidden = true; }, 700); requestAnimationFrame(frame);
 
   window.__wt = {

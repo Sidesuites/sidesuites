@@ -44,7 +44,7 @@ export function upholsterOf(C, type, parts) {
   if (CURVED[type]) for (const p of parts) if (p.t === 'ext' && p.smooth === undefined) p.smooth = CURVED[type];
   if (DROP[type]) parts = parts.filter((p) => !DROP[type].includes(p._i));
   /* slices */
-  for (let i = 0; i < parts.length;) { let j = i + 1; const a = parts[i]; if (a.t === 'ext' && !a.hole) while (j < parts.length && parts[j].t === 'ext' && parts[j].mat === a.mat && (parts[j].plane || 'xy') === (a.plane || 'xy') && parts[j].pts.length === a.pts.length && Math.abs(parts[j].a0 - parts[j - 1].a1) < 0.08) j++; if (j - i >= 5) { const run = parts.slice(i, j); run.forEach((p) => gone.add(p)); add.push(sheetOf(run)); } i = j; }
+  for (let i = 0; i < parts.length;) { let j = i + 1; const a = parts[i]; if (a.t === 'ext' && !a.hole) while (j < parts.length && parts[j].t === 'ext' && parts[j].mat === a.mat && (parts[j].plane || 'xy') === (a.plane || 'xy') && parts[j].pts.length === a.pts.length && Math.abs(parts[j].a0 - parts[j - 1].a1) < 0.08 && Math.abs(parts[j].a0 - parts[j - 1].a0) > 1e-3) j++;      /* one on top of the other, not a row of dots */ if (j - i >= 5) { const run = parts.slice(i, j); run.forEach((p) => gone.add(p)); add.push(sheetOf(run)); } i = j; }
   /* a tube lying along a box of its own width is a rolled arm */
   for (const t of parts) { if (t.t !== 'tube' || t.r < 2.2 || !soft(t.mat) || t.pts.length !== 2 || Math.abs(t.pts[0][0] - t.pts[1][0]) > 0.01 || Math.abs(t.pts[0][2] - t.pts[1][2]) > 0.01) continue;
     const x = t.pts[0][0], z = t.pts[0][2], b = parts.find((p) => p.t === 'box' && p.mat === t.mat && Math.abs(p.c[0] - x) < 0.3 && Math.abs(p.s[0] / 2 - t.r) < 0.4 && Math.abs(p.c[2] + p.s[2] / 2 - z) < 0.6); if (!b) continue;

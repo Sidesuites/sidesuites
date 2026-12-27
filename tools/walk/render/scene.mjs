@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { IN, loadShell, loadCatalog, layoutOf, hexLin, zoneAt } from './lib.mjs';
 import { buildPiece, refine, Mesh } from './mesher.mjs';
-import { finishOf, TINT } from './finish.mjs';
+import { finishOf, TINT, PICTURE, plainUnder } from './finish.mjs';
 import { SHELL_ALBEDO, DENSITY, SOLAR } from './look.mjs';
 
 /* ------------------------------------------------------------------ the shell's lightmap: every flat piece of it, repacked.
@@ -98,8 +98,12 @@ export function mend(shell) {
     for (const n of ['pos', 'nrm', 'uv', 'uv2', 'idx']) if (wall[n]) { const T = wall[n].constructor, was = Array.from(wall[n]).slice(0, n === 'idx' ? wall.ni : wall.nv * (n === 'pos' || n === 'nrm' ? 3 : 2)); wall[n] = T.from([...was, ...add[n]]); }
     wall.nv += rects.length * 4; wall.ni += rects.length * 6;
   }
-  /* the stops the entry door closes against; they keep clear of the frame, whose far side is out in the daylight */
-  const x = -6.72; for (const [y0, y1, z0, z1] of [[68.78, 103.22, 81.36, 81.96], [68.78, 68.84, 0.8, 81.34], [103.16, 103.22, 0.8, 81.34], [68.78, 103.22, 0.8, 1.33]]) shell.batches.push(quad('butter', 'kit', [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], [1, 0, 0]));
+  /* the dark seal the entry door closes against; it keeps clear of the frame, whose far side is out in the daylight */
+  const x = -6.72; for (const [y0, y1, z0, z1] of [[68.78, 103.22, 81.36, 81.96], [68.78, 68.84, 0.8, 81.96], [103.16, 103.22, 0.8, 81.96], [68.78, 103.22, 0.8, 1.33]]) shell.batches.push(quad('grille_dark', 'kit', [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], [1, 0, 0]));
+  /* the frame round it runs from the room out into the day: its light picture stops beside the leaf, and what lies behind the leaf
+     and outside is lit point by point, or a sliver of daylight would be smeared back into the room */
+  const lip = -5.7; for (const b of shell.batches) if (b.mat === 'butter' && b.mode === 'lm' && b.zone === 'kit') for (let i = 0; i < b.nv; i++) if (b.pos[i * 3] < -6.5 * IN) b.pos[i * 3] = lip * IN;
+  for (const [a, e] of [[-6.81, -6.73], [-6.71, lip]]) { for (const [y, n] of [[68.75, 1], [103.25, -1]]) shell.batches.push(quad('butter', 'kit', [[a, y, 0.75], [e, y, 0.75], [e, y, 82], [a, y, 82]], [0, n, 0])); shell.batches.push(quad('butter', 'kit', [[a, 68.75, 82], [e, 68.75, 82], [e, 103.25, 82], [a, 103.25, 82]], [0, 0, -1])); }
   /* its panes sit half way through the leaf: the sides of each opening are parted there, or daylight would run round them */
   for (const b of shell.batches) if (b.mat === 'butter' && b.group === 'door1') {
     const V = { pos: [...b.pos.subarray(0, b.nv * 3)], nrm: [...b.nrm.subarray(0, b.nv * 3)], uv: [...b.uv.subarray(0, b.nv * 2)] }, T = []; let nv = b.nv;
@@ -146,9 +150,9 @@ export function buildScene(unit, style, log = () => {}) {
         } else { uv[i * 2] = g.uv[i * 2]; uv[i * 2 + 1] = g.uv[i * 2 + 1]; }
       }
       const kind = md.kind === 'glass' || md.alpha < 1 && md.glassEdge ? 1 : g.glow || md.kind === 'glow' ? 3 : 0;
-      const veil = lit && !kind && /shade|linen|silk|paper$/.test(g.mat), mt = addMat('f:' + g.mat + (veil ? ':shade' : ''), { alb: albedoOf(md), kind, trans: veil ? 0.42 : F.trans || 0, back: (veil ? (/^cabin_shade/.test(g.mat) ? 0.45 : 0.12) : F.back || 0) * IN, care: F.soft || F.organic ? 1 : 2 });      /* a shade glows with the light inside it */
+      const veil = lit && !kind && /shade|linen|silk|paper$/.test(g.mat), mt = addMat('f:' + g.mat + (veil ? ':shade' : ''), { alb: albedoOf(md, g.mat), kind, trans: veil ? 0.42 : F.trans || 0, back: (veil ? (/^cabin_shade/.test(g.mat) ? 0.45 : 0.12) : F.back || 0) * IN, care: F.soft || F.organic ? 1 : 2 });      /* a shade glows with the light inside it */
       const mesh = { src: 'furn', item: it.id, type: it.type, mat: g.mat, matId: mt.id, zone, group: '', mode: 'vtx', nv, pos, nrm, uv, lm: null, idx: new Uint32Array(g.idx), two: g.two, pic, glow: g.glow };
-      defs[g.mat] = { c: md.color, r: md.rough, m: md.metal, e: md.env, k: md.kind, a: md.alpha, map: md.map, fin: md.cowhide ? 'fin_cowhide' : md.cane ? 'fin_cane' : undefined, tex: F.tex || undefined, tile: F.tile, n: F.nrm, tn: F.tone === 1 ? undefined : F.tone, sh: F.sheen || undefined, co: F.coat || undefined, tw: F.two || undefined };
+      defs[g.mat] = { c: md.color, pc: md.map ? plainUnder(g.mat) : undefined, r: md.rough, m: md.metal, e: md.env, k: md.kind, a: md.alpha, map: md.map, fin: md.cowhide ? 'fin_cowhide' : md.cane ? 'fin_cane' : undefined, tex: F.tex || undefined, tile: F.tile, n: F.nrm, tn: F.tone === 1 ? undefined : F.tone, sh: F.sheen || undefined, co: F.coat || undefined, tw: F.two || undefined };
       meshes.push(mesh); if (kind === 3) glows.push(mesh);
     }
     if (glows.length) {
@@ -161,7 +165,7 @@ export function buildScene(unit, style, log = () => {}) {
   }
   return { unit, style, man, shell, atlas, meshes, mats: [...mats.values()], lights, lamps, defs, L, C, ctx };
 }
-export function albedoOf(md) { const c = hexLin(md.fallback || md.color); return c.map((x) => Math.min(0.88, x * (md.metal > 0.5 ? 0.8 : 1))); }
+export function albedoOf(md, mat = '') { const p = PICTURE[md.map || (md.cowhide ? 'fin_cowhide' : md.cane ? 'fin_cane' : '')], under = p && md.map ? hexLin(plainUnder(mat) || md.color) : [1, 1, 1], c = p ? p.map((x, i) => x * under[i]) : hexLin(md.fallback || md.color); return c.map((x) => Math.min(0.88, x * (md.metal > 0.5 ? 0.8 : 1))); }
 
 export function writeScene(S, dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -176,6 +180,8 @@ export function writeScene(S, dir) {
   const sun = S.man.sun.dir, sl = Math.hypot(...sun), T = [];
   T.push(`atlas ${S.atlas.W} ${S.atlas.H}`, `verts ${nv}`, `tris ${ni / 3}`);
   T.push(`sun ${sun[0] / sl} ${sun[2] / sl} ${-sun[1] / sl} ${SOLAR.sun.join(' ')}`, `sky ${SOLAR.zenith.join(' ')} ${SOLAR.horizon.join(' ')} ${SOLAR.glow}`);
+  /* one broken point would spread through every bounce of the light: stop here instead */
+  for (const m of S.meshes) for (let i = 0; i < m.nv; i++) if (!(Math.abs(m.pos[i * 3]) + Math.abs(m.pos[i * 3 + 1]) + Math.abs(m.pos[i * 3 + 2]) < 1e3 && Math.hypot(m.nrm[i * 3], m.nrm[i * 3 + 1], m.nrm[i * 3 + 2]) > 0.5)) throw new Error(`${m.src} ${m.type || ''} ${m.mat}: point ${i} has no place or no direction`);
   for (const m of S.mats) T.push(`mat ${m.id} ${m.kind} ${m.alb.map((x) => x.toFixed(4)).join(' ')} ${m.trans} ${m.back} ${m.care || 1} ${m.key}`);
   for (const l of S.lights) T.push(l.type === 'mesh' ? `lmesh ${l.id} ${l.lm} ${l.c.join(' ')}` : `l${l.type} ${l.p.join(' ')} ${l.n.join(' ')} ${l.r} ${l.lm} ${l.c.join(' ')}`);
   for (const m of S.meshes) if (m.src === 'shell' && S.man.materials[m.mat].kind === 'glass') {      /* the windows, as openings to aim at */

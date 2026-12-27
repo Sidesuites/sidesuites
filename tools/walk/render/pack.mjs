@@ -98,10 +98,20 @@ function calm(n, T, P, N, sets, passes) {
 }
 
 /* ------------------------------------------------------------------ everything lit by its points */
+/* The inch of the entry door's frame that the shut leaf covers. The light is worked out with that door shut, so points there see
+   only a slit of daylight; when the door opens it would show. They take the light of the frame beside them, evened along it. */
+function beside(J, rd, pos, idx, lm) {
+  const IN = 0.0254, W = J.atlas.W, ok = rd('lm_mask.u8', Uint8Array), maps = ['lm_day.f32', 'lm_elec.f32', 'lm_dday.f32', 'lm_delec.f32'].map((n) => rd(n, Float32Array)), T = [];
+  for (const m of J.meshes) if (m.src === 'shell' && m.mat === 'butter' && m.zone === 'kit' && m.mode === 'lm') for (let t = m.i0; t < m.i0 + m.ni; t += 3) T.push([idx[t], idx[t + 1], idx[t + 2]]);
+  const at = (p) => { for (const t of T) { const [a, b, c] = t.map((i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]), u = b.map((v, k) => v - a[k]), v = c.map((x, k) => x - a[k]), w = p.map((x, k) => x - a[k]), dot = (q, r) => q[0] * r[0] + q[1] * r[1] + q[2] * r[2], uu = dot(u, u), uv = dot(u, v), vv = dot(v, v), wu = dot(w, u), wv = dot(w, v), D = uv * uv - uu * vv; if (Math.abs(D) < 1e-14) continue;
+    const s = (uv * wv - vv * wu) / D, r = (uv * wu - uu * wv) / D; if (s < -1e-3 || r < -1e-3 || s + r > 1.001 || Math.hypot(...w.map((x, k) => x - s * u[k] - r * v[k])) > 0.002) continue;
+    const x = Math.floor((lm[t[0] * 2] * (1 - s - r) + lm[t[1] * 2] * s + lm[t[2] * 2] * r)), y = Math.floor((lm[t[0] * 2 + 1] * (1 - s - r) + lm[t[1] * 2 + 1] * s + lm[t[2] * 2 + 1] * r)), n = y * W + x; return ok[n] === 2 ? n : -1; } return -1; };
+  return (g, up) => { const s = new Float64Array(12); let c = 0; for (let a = -4; a <= 4; a += 0.25) for (const x of [-4.6, -4.3, -4]) { const n = at([x * IN, pos[g * 3 + 1] + (up ? 0 : a * IN), pos[g * 3 + 2] + (up ? a * IN : 0)]); if (n < 0) continue; c++; maps.forEach((A, j) => { for (let z = 0; z < 3; z++) s[j * 3 + z] += A[n * 3 + z]; }); } return c ? s.map((v) => v / c) : null; };
+}
 export function packLook(dir, out, look, o = {}) {
   const J = JSON.parse(fs.readFileSync(path.join(dir, 'scene.json'))), rd = (n, T) => { const b = fs.readFileSync(path.join(dir, n)); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
   const NV = J.nv, NT = J.nt, bin = fs.readFileSync(path.join(dir, 'scene.bin')), take = (T, n, at) => new T(bin.buffer.slice(bin.byteOffset + at, bin.byteOffset + at + n * T.BYTES_PER_ELEMENT)); let at = 0; const nx = (T, n) => { const a = take(T, n, at); at += n * T.BYTES_PER_ELEMENT; return a; };
-  const pos = nx(Float32Array, NV * 3), nrm = nx(Float32Array, NV * 3); nx(Float32Array, NV * 2); nx(Uint8Array, NV); at += (4 - (NV % 4)) % 4; const idx = nx(Uint32Array, NT * 3), uv = rd('uv.f32', Float32Array);
+  const pos = nx(Float32Array, NV * 3), nrm = nx(Float32Array, NV * 3); const lm = nx(Float32Array, NV * 2); nx(Uint8Array, NV); at += (4 - (NV % 4)) % 4; const idx = nx(Uint32Array, NT * 3), uv = rd('uv.f32', Float32Array);
   const day = rd('v_day.f32', Float32Array), elec = rd('v_elec.f32', Float32Array), dd = rd('v_dday.f32', Float32Array), de = rd('v_delec.f32', Float32Array), back = rd('v_back.u8', Uint8Array);
   const doors = {}, B = { pos: [], nrm: [], uv: [], day: [], elec: [], dir: [], idx: [], alt: [] }, parts = []; let nv = 0, before = 0, after = 0;
   for (const n of J.doors || []) { const f = rd(`door_${n.name}.f32`, Float32Array), m = n.count; doors[n.name] = { map: new Map(n.verts.flatMap(([a, c], q) => { let base = 0; for (let k = 0; k < q; k++) base += n.verts[k][1]; return Array.from({ length: c }, (_, i) => [a + i, base + i]); })), day: f.subarray(0, m * 3), elec: f.subarray(m * 3, m * 6), dd: f.subarray(m * 6, m * 9), de: f.subarray(m * 9, m * 12), back: f.subarray(m * 12, m * 13) }; }
@@ -114,10 +124,13 @@ export function packLook(dir, out, look, o = {}) {
     const heal = (arrs, bad) => { for (let pass = 0; pass < 14; pass++) { const acc = arrs.map(() => new Float64Array(n * 3)), c = new Float64Array(n); let left = 0; for (const t of T) for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3]; for (const [p, q] of [[a, b], [b, a]]) if (bad[p] && !bad[q]) { c[p]++; arrs.forEach((A, j) => { for (let z = 0; z < 3; z++) acc[j][p * 3 + z] += A[q * 3 + z]; }); } } for (let i = 0; i < n; i++) if (bad[i]) { if (c[i]) { arrs.forEach((A, j) => { for (let z = 0; z < 3; z++) A[i * 3 + z] = acc[j][i * 3 + z] / c[i]; }); bad[i] = 0; } else left++; } if (!left) break; } };
     const cut = (A) => A.slice(m.v0 * 3, (m.v0 + n) * 3), d0 = cut(day), e0 = cut(elec), dd0 = cut(dd), de0 = cut(de), bad = Uint8Array.from({ length: n }, (_, i) => (back[m.v0 + i] > 90 ? 1 : 0)), hid = Uint8Array.from({ length: n }, (_, i) => (back[m.v0 + i] > 235 ? 1 : 0));
     heal([d0, e0, dd0, de0], bad.slice());
+    if (m.src === 'shell' && m.mat === 'butter' && m.zone === 'kit' && !m.group) { let get = null; for (let i = 0; i < n; i++) { const g = m.v0 + i, x = pos[g * 3] / 0.0254; if (x < -6.72 || x > -5.69) continue; get = get || beside(J, rd, pos, idx, lm); const v = get(g, Math.abs(nrm[g * 3 + 1]) > 0.5); if (v) [d0, e0, dd0, de0].forEach((A, j) => { for (let z = 0; z < 3; z++) A[i * 3 + z] = v[j * 3 + z]; }); } }
     let al = null; if (D) { al = { day: new Float32Array(n * 3), elec: new Float32Array(n * 3), dd: new Float32Array(n * 3), de: new Float32Array(n * 3) }; const b2 = new Uint8Array(n); for (let i = 0; i < n; i++) { const q = D.map.get(m.v0 + i); for (let z = 0; z < 3; z++) for (const k of ['day', 'elec', 'dd', 'de']) al[k][i * 3 + z] = D[k][q * 3 + z]; b2[i] = D.back[q] > 90 ? 1 : 0; } heal([al.day, al.elec, al.dd, al.de], b2); }
     { const Pm = pos.subarray(m.v0 * 3, (m.v0 + n) * 3), Nm = nrm.subarray(m.v0 * 3, (m.v0 + n) * 3), k = m.src === 'shell' ? 7 : 3; if (!ext) { calm(n, T, Pm, Nm, [[d0, dd0], [e0, de0]], k); if (al) calm(n, T, Pm, Nm, [[al.day, al.dd], [al.elec, al.de]], k); } }
-    /* faces buried in something else are never seen */
-    let I = new Uint32Array(T.filter((t) => m.src !== 'furn' || !(hid[t[0]] && hid[t[1]] && hid[t[2]])).flat()); before += I.length / 3; if (!I.length) continue;
+    /* faces buried in something else are never seen; those right beside an open one stay, since three covered corners
+       (where two strips cross, say) do not make the middle covered */
+    const spot = new Map(), at3 = (i) => { const g = (m.v0 + i) * 3, k = `${Math.round(pos[g] * 2e4)},${Math.round(pos[g + 1] * 2e4)},${Math.round(pos[g + 2] * 2e4)}`; let v = spot.get(k); if (v === undefined) spot.set(k, (v = spot.size)); return v; }, S3 = Uint32Array.from({ length: n }, (_, i) => at3(i)), rim = new Uint8Array(spot.size); for (const t of T) if (!(hid[t[0]] && hid[t[1]] && hid[t[2]])) for (const i of t) rim[S3[i]] = 1;
+    let I = new Uint32Array(T.filter((t) => m.src !== 'furn' || !(hid[t[0]] && hid[t[1]] && hid[t[2]]) || rim[S3[t[0]]] || rim[S3[t[1]]] || rim[S3[t[2]]]).flat()); before += I.length / 3; if (!I.length) continue;
     const P = pos.slice(m.v0 * 3, (m.v0 + n) * 3), tex = m.pic ? 2 : 0;
     /* thin it: what counts is the shape, the way it faces and the light on it */
     const K = 5 + tex, A = new Float32Array(n * K); for (let i = 0; i < n; i++) { for (let z = 0; z < 3; z++) A[i * K + z] = nrm[(m.v0 + i) * 3 + z]; A[i * K + 3] = lg(lum(d0, i)); A[i * K + 4] = lg(lum(e0, i)); if (tex) { A[i * K + 5] = uv[(m.v0 + i) * 2] / 40; A[i * K + 6] = uv[(m.v0 + i) * 2 + 1] / 40; } }

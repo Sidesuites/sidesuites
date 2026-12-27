@@ -36,7 +36,7 @@ void main() {
 #ifdef PLANTS
   gl_FragColor = kDevelop( c, t.a );
 #else
-  gl_FragColor = kDevelop( c, uOut < 0.5 ? 1.0 + clamp( ( vH - uFloor ) / 3.0, 0.0, 1.0 ) : 1.0 );
+  gl_FragColor = kDevelop( c, uOut < -0.5 ? 0.0 : uOut < 0.5 ? 1.0 + clamp( ( vH - uFloor ) / 3.0, 0.0, 1.0 ) : 1.0 );
 #endif
 }`;
 

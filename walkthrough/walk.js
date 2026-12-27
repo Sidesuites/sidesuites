@@ -61,7 +61,7 @@
       var m = /scaleX\(([\d.]+)\)/.exec(bar.style.transform || '');
       if (!m) return;
       var p = Math.max(0, Math.min(100, Math.round((parseFloat(m[1]) - 0.05) / 0.9 * 100)));
-      if (p !== last) { last = p; msg.textContent = p >= 100 ? (holding ? 'Bringing in the furniture' : 'Opening the door') : 'Loading the rooms · ' + p + '%'; }
+      if (p !== last && !/did not load|could not start/.test(msg.textContent)) { last = p; msg.textContent = p >= 100 ? (holding ? 'Bringing in the furniture' : 'Opening the door') : 'Loading the rooms · ' + p + '%'; }
     }).observe(bar, { attributes: true, attributeFilter: ['style'] });
     /* the engine writes its own sentence here only when something fails */
     new MutationObserver(function(){

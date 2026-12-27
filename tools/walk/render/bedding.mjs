@@ -106,7 +106,9 @@ const filled = new Map();
 function fillPillow(w, h, t, seed, o = {}) {
   const key = [w, h, t, seed, JSON.stringify(o)].join(); if (filled.has(key)) return filled.get(key);
   const s = o.step || Math.max(0.62, Math.max(w, h) / 34), cut = 1.075 + 0.35 * t / (w + h), W = w * cut, H = h * cut, nu = Math.round(W / s) + 1, nv = Math.round(H / s) + 1, su = W / (nu - 1), sv = H / (nv - 1), K = new Cloth(), sd = seed * 50, ear = o.ear ?? 0.6;
-  const side = [1, -1].map((g) => weave(K, nu, nv, (i, j) => { const u = i / (nu - 1) * 2 - 1, v = j / (nv - 1) * 2 - 1, c = 1 - 0.095 * u * u * v * v * ear, bow = o.bow ?? 0.045; return [u * W / 2 * c * (1 + bow * (1 - v * v)), v * H / 2 * c * (1 + bow * (1 - u * u)), g * (0.25 * t * (1 - u ** 4) * (1 - v ** 4) + 0.02) + 0.25 * noise3(i * 0.16 + sd, j * 0.16, g * 3) * (1 - u ** 8) * (1 - v ** 8), 1]; }, { bend: o.bend ?? 0.10, shear: 0.25 }));
+  /* a cover with its corners cut round: the last `round` of each corner is drawn in to a quarter circle */
+  const R = o.round || 0, corner = (u, v, r, q) => { const a = (Math.abs(u) - 1 + r) / r, b = (Math.abs(v) - 1 + q) / q; if (!r || a <= 0 || b <= 0) return [u, v]; return [Math.sign(u) * (1 - r + r * a * Math.sqrt(1 - b * b / 2)), Math.sign(v) * (1 - q + q * b * Math.sqrt(1 - a * a / 2))]; };
+  const side = [1, -1].map((g) => weave(K, nu, nv, (i, j) => { const [u, v] = corner(i / (nu - 1) * 2 - 1, j / (nv - 1) * 2 - 1, 2 * R / w, 2 * R / h), c = 1 - 0.095 * u * u * v * v * ear, bow = o.bow ?? 0.045; return [u * W / 2 * c * (1 + bow * (1 - v * v)), v * H / 2 * c * (1 + bow * (1 - u * u)), g * (0.25 * t * (1 - u ** 4) * (1 - v ** 4) + 0.02) + 0.25 * noise3(i * 0.16 + sd, j * 0.16, g * 3) * (1 - u ** 8) * (1 - v ** 8), 1]; }, { bend: o.bend ?? 0.10, shear: 0.25 }));
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) if (i === 0 || j === 0 || i === nu - 1 || j === nv - 1) K.tie(side[0][i][j], side[1][i][j], 1, 0.03);
   /* four layers of cloth and a cord meet in the seam: it bends in one long bow, not in waves */
   if (o.seam) for (const E of [side[0].map((r) => r[0]), side[0].map((r) => r[nv - 1]), side[0][0], side[0][nu - 1]]) for (const n of [2, 4, 7, 12]) for (let i = 0; i + n < E.length; i++) K.tie(E[i], E[i + n], o.seam);
@@ -136,7 +138,7 @@ function pillow(M, F, place, turnN, o = {}) {
 const turner = (rx, rz) => { const cx = Math.cos(rx), sx = Math.sin(rx), cz = Math.cos(rz), sz = Math.sin(rz); return (v) => { const y = v[1] * cx - v[2] * sx, z = v[1] * sx + v[2] * cx; return [v[0] * cz - y * sz, v[0] * sz + y * cz, z]; }; };
 /* a pillow lying down (or leaning), or a cushion standing up, where the catalogue has one */
 function lay(M, p, i, o = {}) {
-  const up = p.s[2] > p.s[1] * 1.25, w = p.s[0], h = up ? p.s[2] : p.s[1], t = up ? p.s[1] : p.s[2], sd = hash('pillow', i, w), R = rng(sd), F = fillPillow(w, h, t, sd, { ear: 0.5, full: up ? 0.49 : 0.60, bend: up ? 0.12 : 0.10, lie: !up, seam: up ? 1 : 0, bow: up ? 0.03 : 0.05, dent: up ? null : [(R() - 0.5) * 0.18, 0.02 + (R() - 0.5) * 0.12, 0.04 + 0.07 * R()], ...o }), rx = (p.rx || 0) * D2R + (up ? Math.PI / 2 : 0), A = turner(rx, ((p.rz || 0) + (R() - 0.5) * (up ? 5 : 4)) * D2R);
+  const up = p.s[2] > p.s[1] * 1.25, w = p.s[0], h = up ? p.s[2] : p.s[1], t = up ? p.s[1] : p.s[2], sd = hash('pillow', i, w), R = rng(sd), F = fillPillow(w, h, t, sd, { ear: up ? 0.4 : 0.5, round: up ? Math.min(2.4, 0.15 * Math.min(w, h)) : 0, full: up ? 0.50 : 0.60, bend: up ? 0.12 : 0.10, lie: !up, seam: up ? 1 : 0, bow: up ? 0.03 : 0.05, dent: up ? null : [(R() - 0.5) * 0.18, 0.02 + (R() - 0.5) * 0.12, 0.04 + 0.07 * R()], ...o }), rx = (p.rx || 0) * D2R + (up ? Math.PI / 2 : 0), A = turner(rx, ((p.rz || 0) + (R() - 0.5) * (up ? 5 : 4)) * D2R);
   pillow(M, F, (q) => { const v = A(q); return [v[0] + p.c[0], v[1] + p.c[1], v[2] + p.c[2] + (o.dz || 0)]; }, A, { seed: sd, cord: o.cord });
 }
 
@@ -171,6 +173,6 @@ export function beddingOf(C, type, parts, get) {
   d.pillows.forEach((i) => { const p = P(i), low = p.c[2] - (Math.abs(Math.sin((p.rx || 0) * D2R)) * p.s[1] + Math.cos((p.rx || 0) * D2R) * p.s[2]) / 2; lay(get(p.mat, {}), p, i, { dz: clamp(top + 0.05 - low, -1.6, 1.6) }); });
   for (const i of d.stand || []) { const p = P(i); lay(get(p.mat, {}), p, i, {}); }
   /* small ones lean on the pillows behind them */
-  for (const i of d.small || []) { const p = P(i), l = d.lean; lay(get(p.mat, {}), { ...p, c: [p.c[0], p.c[1] + l.dy, p.c[2] + l.dz], rx: l.rx }, i, {}); }
+  for (const i of d.small || []) { const p = P(i), l = d.lean; lay(get(p.mat, {}), { ...p, c: [p.c[0], p.c[1] + l.dy, p.c[2] + l.dz], rx: l.rx }, i, { ear: 0.4, round: 1.6, full: 0.5, bend: 0.12, lie: false, seam: 1, bow: 0.03, dent: null }); }
   return parts.filter((p) => !gone.has(p._i));
 }

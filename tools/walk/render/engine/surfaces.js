@@ -10,7 +10,7 @@ export const SHELL = {
   ceil: { c: '#ece6da', tex: 'plaster', stile: [30, 30], n: 0.25, tone: 0.04, r: 0.9, e: 0.3 },
   pan: { map: 'pan', tile: [24, 24], tex: 'pan', stile: [24, 24], n: 0.8, tone: 0, r: 0.5, e: 1 },
   butter: { c: '#f4e8b9', tex: 'plaster', stile: [22, 22], n: 0.1, tone: 0.02, r: 0.36, e: 1 },
-  stainless: { c: '#dcdad6', tex: 'brushed', stile: [16, 8], n: 0.16, tone: 0.05, r: 0.3, e: 1 }, stainless_b: { c: '#dedcd8', tex: 'brushed', stile: [16, 8], n: 0.16, tone: 0.05, r: 0.27, e: 1 }, sink: { c: '#d2d0cc', tex: 'brushed', stile: [16, 8], n: 0.16, tone: 0.05, r: 0.33, e: 1 },
+  stainless: { c: '#dcdad6', tex: 'brushed', stile: [16, 8], n: 0.06, tone: 0.05, r: 0.34, e: 1 }, stainless_b: { c: '#dedcd8', tex: 'brushed', stile: [16, 8], n: 0.06, tone: 0.05, r: 0.31, e: 1 }, sink: { c: '#d2d0cc', tex: 'brushed', stile: [16, 8], n: 0.06, tone: 0.05, r: 0.343, e: 1 },
   siding: { e: 0.4 }, concrete: { tex: 'plaster', stile: [36, 36], n: 0.6, tone: 0.2, e: 0.3 }, toe: { r: 0.6, e: 0.6 }, appl_white: { r: 0.22, e: 1 }, porcelain: { r: 0.08, e: 1 }, trim: { r: 0.4, e: 0.8 }, winframe: { r: 0.35, e: 1 }, fixture: { r: 0.4, e: 1 }, walnut_edge: { r: 0.45, e: 0.8 }
 };
 /* how strongly each relief shows on furniture: slopes, tones, and how much its tone changes the roughness */
