@@ -250,14 +250,13 @@
       '<div class="chips" role="group" aria-label="Filter homes">' + chips.map(function (c) { return '<button class="chip" type="button" data-filter="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (list.length ? '<div class="homes">' + list.map(function (u) {
         var rent = SN.rentFor(u);
-        return '<button class="home" type="button" data-home="' + u.id + '"><div class="ph"><img src="' + u.photo + '" alt="" loading="lazy" width="720" height="540"><span class="pill">' + esc(u.available === 'Now' ? 'Available now' : 'From ' + u.available) + '</span>' + renderTag(u) + '</div>' +
+        return '<button class="home" type="button" data-home="' + u.id + '"><div class="ph"><img src="' + u.photo + '" alt="" loading="lazy" width="720" height="540"><span class="pill">' + esc(u.available === 'Now' ? 'Available now' : 'From ' + u.available) + '</span></div>' +
           '<div class="meta"><div><div class="t">' + esc(u.model) + ' · ' + esc(u.area) + '</div><div class="s">' + esc(u.kind) + ' · ' + u.sqft + ' sq ft</div>' + stars(u.ownerId) + '</div><div class="price"><b class="num">' + usd(rent - SN.PERK) + '/mo</b><s class="num">' + usd(rent) + '</s><small>' + utilText(u) + '</small></div></div></button>';
       }).join('') + '</div>' : '<div class="card empty">No homes match. Try another filter.</div>') +
       '<p class="rent-sub" style="margin-top:1.5rem;font-size:.875rem">Prices show your first year with the $200 Sidenet perk. Owners set rent, and every rent on Sidenet, plus utilities, stays at or under the lower of 30% of income at 80% of area median and HUD\u2019s typical rent for its ZIP code. Stars are owner ratings from past renters.</p>';
   }
-  // the exterior pictures of the sample homes are the colorway renders (Sidesuites renders), and labelled so
+  // the pictures of the sample homes are renders, not photographs: the picture's alt text says so
   function isRender(u) { return /\/img\/(colorways|interiors)\//.test(u.photo || ''); }
-  function renderTag(u) { return isRender(u) ? '<span class="render-chip">Sidesuites render</span>' : ''; }
   function homeSheet(id) {
     var u = SN.unit(id), done = SN.requested(id), rent = SN.rentFor(u), c = SN.cap(u), owner = SN.member(u.ownerId), revs = SN.reviewsOf(owner.id).slice(0, 2);
     // the home's photos: its card's picture first, then its others (store.js: more), swiped on a phone,
@@ -268,7 +267,6 @@
       '<div class="sheet-ph">' +
         '<div class="sheet-ph-row"' + (many ? ' tabindex="0" role="group" aria-label="' + pics.length + ' photos of this home"' : '') + '>' +
         pics.map(function (p, i) { return '<img src="' + p.src + '" alt="' + esc(p.alt) + '"' + (i ? ' loading="lazy"' : '') + ' width="960" height="536">'; }).join('') + '</div>' +
-        renderTag(u) +
         (many ? '<span class="sheet-ph-n" aria-hidden="true">1 / ' + pics.length + '</span>' +
           '<button class="sheet-ph-b" type="button" data-dir="-1" aria-label="Previous photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>' +
           '<button class="sheet-ph-b" type="button" data-dir="1" aria-label="Next photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>' : '') +

@@ -597,7 +597,6 @@
       </nav>
       <div class="foot-contact">
         <div class="copyline"><a id="emailText" href="mailto:contact@sidesuites.com">contact@sidesuites.com</a><button type="button" class="copy-btn" data-copy="contact@sidesuites.com">Copy<span class="sr-only"> email address</span></button></div>
-        <p>Replies within 48 hours.</p>
         <p>Miami, Florida · A Sailed Homes partner</p>
       </div>
     </div>
@@ -2228,7 +2227,7 @@ function renderCustomer(res0) {
   }
   const notes = [res.matchWarn ? custMatchWarn(res) : '', custStudioNote(U, res), custOwnerNote(res, Rr)].filter(Boolean);
   const fig = R !== 'Unlikely' && !!res.lot; // the lot picture, drawn once its column's width is known
-  const cap = res.fit && res.fit.fit ? <!--CUSTOMER-->CUSTOMER ? `A possible spot for ${esc(custModel(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : <!--/CUSTOMER-->`A possible spot for the ${esc(custName(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : 'Your lot on the satellite view. A site plan will confirm the exact spot.';
+  const cap = res.fit && res.fit.fit ? <!--CUSTOMER-->CUSTOMER ? `A possible spot for ${esc(custModel(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : <!--/CUSTOMER-->`A possible spot for the ${esc(custName(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : 'Your lot on the satellite view. The exact spot depends on a site plan.';
   const reviewer = /^unincorporated-/.test(res.slug || '') ? 'the county' : 'the city';
   const row = (key, label, v) => { const sub = custUseSub(v), r = v.best.score.rating;
     return `<li class="mbox" data-use="${key}" data-rating="${r}"><span class="mname">${label}${sub ? `<span class="msub">${sub}</span>` : ''}</span><span class="sr-only">: </span><span class="rating ${RCLASS[r]}">${r}</span></li>`; };
@@ -2714,7 +2713,7 @@ function spanishNotice() {
   let lang = null; try { const qs = new URLSearchParams(location.search); lang = qs.has('lang') ? qs.get('lang') : localStorage.getItem('sidesuite-lang'); } catch (e) { /* storage blocked */ }
   if (!/^es/i.test(String(lang || '')) || !$('formTitle')) return;
   const p = document.createElement('p'); p.className = 'note'; p.id = 'esNote'; p.lang = 'es';
-  p.innerHTML = `Check My Lot está en inglés por ahora. Si necesitas ayuda en español, escríbenos a <a href="mailto:${CONTACT}">${CONTACT}</a> y te respondemos en 48 horas.`;
+  p.innerHTML = `Check My Lot está en inglés por ahora. Si necesitas ayuda en español, escríbenos a <a href="mailto:${CONTACT}">${CONTACT}</a>.`;
   $('formTitle').after(p);
 }
 function activeTab() { const b = document.querySelector('.tabs button.on'); return b ? b.dataset.tab : 'tCheck'; }

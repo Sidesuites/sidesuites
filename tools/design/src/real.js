@@ -286,7 +286,7 @@ export function createReal(canvas, onState) {
   }
   return {
     request,
-    // a copy to keep: the picture as shown, with the render credit in its corner
+    // a copy to keep: the picture as shown (with a credit in its corner, if one is given)
     blob(credit) {
       return new Promise(res => {
         const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;

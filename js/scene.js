@@ -1,19 +1,20 @@
 /* Sidesuites home: the opening scene, "set down" (markup and styles in /index.html).
 
-   One house, one move. It stands on the flat sky beside the slogan; as the page scrolls it lifts, the backyard slides in
-   under it, and it sets down on the lawn behind the home that is already there. Then it takes the visitor's colours.
+   One house, one move. It stands on the flat sky under the slogan; as the page scrolls it lifts and grows, the backyard
+   slides in under it, and it sets down on the lawn behind the home that is already there. Then it takes the visitor's colours.
 
    FLIGHT   On a wide window scrolling carries the house from its place in the hero to a hover over the lawn; on an upright
             one it scrolls with the page, only rising a little. Setting down is not tied to the scroll: once its place on the
             lawn is in the window, the house goes there in its own time and drops the last bit, as a heavy thing does, and its
-            shadow closes under it. From then on it belongs to the lawn and goes where the
-            lawn goes, so that a visitor who stops early finds it standing, and one who goes back a little does not see it hop;
-            it lifts off only when its place leaves the window again. Only transform and opacity change, and the loop runs only
-            while something moves. html.live (set in the head) turns all this on; without it the page is still: the house in
+            shadow closes under it. From then on it belongs to the lawn and goes where the lawn goes, so that a visitor who stops
+            early finds it standing, and one who goes back a little does not see it hop; it lifts off only when its place leaves
+            the window again. Only transform and opacity change, and the loop runs only while something moves. html.live (set in the head) turns all this on; without it the page is still: the house in
             the sky, then the yard with the house already standing in it.
-   WORDS    "Side home" drops through neighbor, income and hustle once, each word landing on the one before and bringing
-            its colours, then rests. All of it ends within five seconds. A tap or the pointer on the letters drops the next
-            word; wherever it is left or cut short, it comes back to "Side home" in its own colours.
+   WORDS    "Side home" becomes neighbor, income, hustle and home again by itself, softly, each word with its colours on the
+            house. It goes on while the slogan is on the screen and holds where it is when it is not; the small button under the
+            house stops it. With Reduce Motion it stays "Side home".
+   VIEWS    The backyard's words and the paint panel share one spot: "Customize colorway" and #design show the panel, the back
+            arrow, Escape and #backyard the words.
    COAT     The four rows of swatches repaint the one picture of the house (/js/coat.js, in a worker), wherever it
             stands on the page. The design is kept for the 3D design tool, and read back from it.
    LINKS    A link to a part of this page far from here cuts to it softly instead of flying through everything between. */
@@ -33,7 +34,7 @@ let live=root.classList.contains('live');
 
 const slot=$('#heroHouse'), slotHouse=$('.house',slot), slotImg=$('img',slotHouse), skyShade=$('.sky-shade',slot);
 const run=$('.yard-run'), yard=$('.yard'), world=$('.world'), soft=$('.shade-soft'), tight=$('.shade-tight');
-const heroCopy=$('.hero-copy'), heroTag=$('.render-tag',slot), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front'), flyTag=$('.fly .render-tag'), navBar=document.getElementById('nav');
+const acts=$('#heroActs'), hold=$('#heroHold'), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front'), flyTag=$('.fly .render-tag'), navBar=document.getElementById('nav');
 
 /* ---------------------------------------------------------------- flight */
 // where the house stands in the yard's picture, as shares of the picture (tools: the cut-out is 1160 x 880 of 2000 x 1116)
@@ -45,7 +46,7 @@ let G=null, on=false, raf=0, last=0, cur=null, h=1, g=0, drop=null, extra=0, bea
 const probe=document.createElement('i'); probe.className='probe'; scene.appendChild(probe);
 
 function measure(){
-  const s=scene.getBoundingClientRect(), a=slotHouse.getBoundingClientRect(), c=heroCopy.getBoundingClientRect(), y=yard.getBoundingClientRect(), w=world.getBoundingClientRect(), r=run.getBoundingClientRect();
+  const s=scene.getBoundingClientRect(), a=slotHouse.getBoundingClientRect(), y=yard.getBoundingClientRect(), w=world.getBoundingClientRect(), r=run.getBoundingClientRect();
   const pin=parseFloat(getComputedStyle(yard).top)||0, X=w.left-y.left, Y=pin+w.top-y.top;
   const wide=wideQ.matches;
   G={wide, top:s.top+scrollY, vh:Math.max(320,wide ? innerHeight : probe.offsetHeight||innerHeight), bar:navBar ? navBar.offsetHeight : 68,
@@ -64,32 +65,11 @@ function measure(){
   G.near=G.wide ? cl(below+tall*.14,G.vh*.03,G.vh*.3) : cl(Math.max(cl(G.P-(G.R.y+G.R.w*.417-G.bar),below+tall*.2,below+tall*.5),Math.min(G.P-out,below+tall*.67)),0,G.P-72);
   G.stay=G.P-G.near-G.vh*.07; if(!G.wide) G.stay=Math.max(8,Math.min(G.stay,out));
   G.words=Math.max(G.vh*.2,G.vh-pin-y.height-36);
-  // the hero's words, line by line: they stay for one notch of a wheel at least, and until all of them have been on the screen; after
-  // that they go as the house reaches them (from far to end, in room between the two), and by gone nothing brings them back
-  G.lines=[]; G.read=Math.max(112,c.bottom-s.top-G.vh+12);
-  if(G.wide){
-    $$('.hero-tag,.price-line,.price-cav,.hero-q,.hero-note,.btn',heroCopy).forEach(e=>{
-      const t=document.createRange(); t.selectNodeContents(e);
-      for(const q of e.matches('.btn') ? [e.getBoundingClientRect()] : t.getClientRects()) if(q.width>2) G.lines.push([q.right-s.left,q.top-s.top]);
-    });
-    const at=q=>{ const a=aim(q), m=above(a,a.up); return room(m.x,m.y,m.w,q); };
-    G.far=Math.min(30,at(G.read)); G.end=G.far-(G.far>0 ? 60 : 40); for(G.gone=G.read; G.gone<G.P && at(G.gone)>G.end;) G.gone+=4;
-  }
   scene.style.setProperty('--rest',G.P.toFixed(2)+'px');
   flyHouse.style.width=G.L.w+'px';
   // the plants and steps end where the lawn does: what the picture's lower edge cuts off is cut off here too
   const cut=G.F.y+G.F.w*flyFront.getAttribute('height')/flyFront.getAttribute('width')-pin-y.height;
   flyFront.style.cssText='left:'+G.F.x+'px;top:'+G.F.y+'px;width:'+G.F.w+'px;clip-path:inset(0 0 '+(cut>0 ? cut+1 : 0).toFixed(1)+'px)';
-}
-// the left outline of the house's picture, [across, down] in shares of its width: the roof's peak, its corner, the eave, the wall, the near corner
-const LEFT=[[.276,.008],[.009,.039],[.015,.082],[.032,.094],[.063,.292],[.662,.751]];
-const leftAt=q=>{ let i=1; while(i<LEFT.length-1 && q>LEFT[i][1]) i++; const [a,p]=LEFT[i-1], [b,r]=LEFT[i]; return mix(a,b,cl((q-p)/(r-p),0,1)); };
-// the room between the hero's words and the house, drawn at x, y with the width w; below nought, so much of a line lies under it, or
-// will: a line above its roof counts too, as on the way back the house comes up from below and passes over it
-function room(x,y,w,s){
-  let least=1e4;
-  for(const [r,t] of G.lines){ const p=(t-s-y)/w; if(p<=.751) least=Math.min(least,x+w*leftAt(Math.max(.039,p))-r); }
-  return least;
 }
 // how its picture is drawn, hovering over a point of the ground: never up behind the bar. On a phone, where it comes out from under
 // the bar at full speed, the height comes in over several times its own length: all at once, it would hold the roof there for a moment
@@ -106,8 +86,8 @@ function aim(s){
 }
 // down it goes once its place is in view, and there it stays until its place has left it again (measure says when)
 const wantsDown=s=>s>=(drop && drop.down ? G.stay : G.P-G.near);
-// which words are on: none, the yard's, or the panel's. On a phone the words stand under the picture and come in with it
-const beatAt=(s,down)=>!G.wide ? (s>=G.P-G.words-(beat==='1' ? .06*G.vh : 0) ? '1' : '0') : !down ? '0' : noPaint || (s-G.P)/G.vh<(beat==='2' ? .74 : .82) ? '1' : '2';
+// whether the backyard's words are on. On a phone they stand under the picture and come in with it; on a wide window, with the house
+const beatAt=(s,down)=>(G.wide ? down : s>=G.P-G.words-(beat==='1' ? .06*G.vh : 0)) ? '1' : '0';
 function setBeat(b){ if(b!==beat){ beat=b; scene.dataset.beat=b; } }
 const ground=under=>({x:mix(cur.x,G.L.x,g), y:mix(cur.y,G.L.y+under,g), w:mix(cur.w,G.L.w,g)});
 function draw(s){
@@ -124,16 +104,14 @@ function draw(s){
   // lifting off, the steps, the plants and the credit fade on the lawn, where they belong, and not at its place in the window
   const at=landed ? 0 : performance.now()-offAt<400 ? under : frontAt;
   if(at!==frontAt){ frontAt=at; flyFront.style.translate=flyTag.style.translate=at ? '0 '+at.toFixed(1)+'px' : ''; }
-  // on a wide window the house passes over where the hero's words were: they bow out as it reaches them, and on the way back they
-  // wait until it has left them, so it is the room between the two that counts, not the scroll. (The picture's credit goes at once:
-  // the house is over it first.) On a phone nothing lies over the words but a house in passing: only the credit goes, with the house
-  if(G.wide) fadeCopy(Math.min(smooth(seg(room(pic.x,pic.y,pic.w,s),G.end,G.far)),1-seg(s,G.gone,G.gone+40)),1-smooth(seg(s,4,64)));
-  else fadeCopy(1,1-smooth(seg(g,0,.12)));
+  // on a wide window the two actions stand beside the house, which grows on its way: after the first turn of the wheel they bow out.
+  // On a phone nothing lies over them but a house in passing. (The small button under the house goes with the house)
+  const o=G.wide ? 1-smooth(seg(s,G.vh*.12,G.vh*.28)) : 1; dim(acts,o); dim(hold,G.wide ? o : 1-smooth(seg(g,0,.12)));
   skyShade.style.transform='translate3d('+(x-R.x-far*.35).toFixed(1)+'px,'+(y-R.y+s+far).toFixed(1)+'px,0)';
   // (on a phone the sky's shadow is gone before it could fall on the words)
   skyShade.style.setProperty('--o',G.wide ? 1 : (1-smooth(seg(g,0,.12))).toFixed(3));
 }
-function fadeCopy(o,tag){ heroCopy.style.opacity=o<1 ? o.toFixed(3) : ''; heroCopy.style.pointerEvents=o<.06 ? 'none' : ''; heroTag.style.opacity=tag<1 ? tag.toFixed(3) : ''; }
+function dim(el,o){ el.style.opacity=o<1 ? o.toFixed(3) : ''; el.style.pointerEvents=o<.06 ? 'none' : ''; }
 // the drop: over to its place on the lawn, a fall that gathers speed, a short rebound, rest. Lifting off is slower and has no bounce:
 // it leaves at the lawn's own pace, and comes over to where the scroll has it by then
 function dropStep(now,s){
@@ -185,7 +163,7 @@ function takeOver(){
 }
 function release(){
   on=home=false; cancelAnimationFrame(raf); raf=0; last=0; grounded(false); scene.classList.remove('on','home'); setBeat('');
-  frontAt=0; [soft,tight,skyShade,heroCopy,heroTag,flyTag].forEach(el=>el.removeAttribute('style'));
+  frontAt=0; [soft,tight,skyShade,acts,hold,flyTag].forEach(el=>el.removeAttribute('style'));
 }
 function setLive(b){
   b=b && canLive && !calm.matches && !shortQ.matches;
@@ -210,7 +188,7 @@ function boot(){
     if(scrollY>2 || !an || an.playState==='finished') return takeOver();
     const first=()=>{ removeEventListener('scroll',first); takeOver(); };
     addEventListener('scroll',first,{passive:true});
-    an.finished.then(()=>{ const c=$('.coat-on',slotHouse), a=c && c.getAnimations && c.getAnimations()[0]; return a && a.finished; }).then(first,first);
+    an.finished.then(()=>{ const c=$('.coat-on,.coat-in',slotHouse), a=c && c.getAnimations && c.getAnimations()[0]; return a && a.finished; }).then(first,first);
   };
   if(im.decode && (fresh || !im.complete)) im.decode().then(go,go); else go();
 }
@@ -229,24 +207,24 @@ addEventListener('resize',()=>{
   if(on && G.wide!==wideQ.matches) cut();             // (before anything here asks for the new layout)
   // a phone's address bar sliding away changes only the height, and nothing here is sized by it
   if(innerWidth===rsW && Math.abs(innerHeight-rsH)<140){ if(on && wideQ.matches){ measure(); wake(); } return; }
-  if(innerWidth!==rsW && window.ssLow) ssLow();       // a phone turned round: the slogan in one line or two (set in the head)
   rsW=innerWidth; rsH=innerHeight; clearTimeout(rsT); resized(); rsT=setTimeout(resized,220);
 });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(on){ measure(); settle(); } });
 if('ResizeObserver' in window){ let hh=0; new ResizeObserver(()=>{ const n=run.offsetTop; if(n!==hh){ hh=n; resized(); } }).observe($('.hero')); }
-[calm,shortQ].forEach(q=>listen(q,()=>{ setLive(true); if(calm.matches) rest(); }));
+[calm,shortQ].forEach(q=>listen(q,()=>setLive(true)));
 listen(wideQ,resized);
 let printing=false, printY=0;
 addEventListener('beforeprint',()=>{ printing=live; printY=scrollY; if(live) setLive(false); houses.forEach(o=>refresh(o,false,true)); });
 addEventListener('afterprint',()=>{ if(!printing) return; setLive(true); scrollTo({top:printY,behavior:'instant'}); settle(); });
 
-/* a page key within the scene goes to where there is something to read (the hero, the words, the panel), not to a point in the
-   air between two of them */
+/* a page key within the scene goes to where there is something to read (the hero, the backyard), not to a point in the air
+   between the two */
 addEventListener('keydown',e=>{
-  if(!on || !G.wide || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(!live || !wideQ.matches || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   const way=e.key==='PageDown' || e.key===' ' && !e.shiftKey ? 1 : e.key==='PageUp' || e.key===' ' ? -1 : 0;
   if(!way || e.target.closest && e.target.closest('button,input,select,textarea,summary,dialog,[contenteditable]')) return;
-  const s=scrollY-G.top, stops=[0,G.P+.14*G.vh,G.P+.95*G.vh], to=way>0 ? stops.find(y=>y>s+8) : stops.reverse().find(y=>y<s-8);
+  if(!on) measure();                                    // (pressed in the first second, before the moving layer has taken over)
+  const s=scrollY-G.top, stops=[0,G.P+.08*G.vh], to=way>0 ? stops.find(y=>y>s+8) : stops.reverse().find(y=>y<s-8);
   if(to===undefined || way<0 && s>G.U+8) return;        // (coming up from the sections below: an ordinary page, until the scene fills the window)
   e.preventDefault(); scrollTo({top:G.top+to,behavior:'smooth'});
 });
@@ -255,11 +233,38 @@ addEventListener('keydown',e=>{
 scene.addEventListener('focusin',e=>{
   if(!on || !G.wide || !e.target.matches(':focus-visible')) return;
   const go=y=>{ scrollTo({top:G.top+y,behavior:'instant'}); settle(); };
-  if(heroCopy.contains(e.target)){ if(scrollY-G.top>G.read) go(0); return; }
-  const b=copy.contains(e.target) ? '1' : panel.contains(e.target) ? '2' : '';
-  if(!b || beat===b) return;
-  go(G.P+(b==='1' ? .4 : 1.1)*G.vh);
+  if(acts.contains(e.target) || e.target===hold){ if(scrollY-G.top>G.vh*.12) go(0); }
+  else if((copy.contains(e.target) || panel.contains(e.target)) && (beat!=='1' || scrollY-G.top>G.U+8)) go(G.P+.08*G.vh);
 });
+
+/* ---------------------------------------------------------------- views: the words, or the colours, in one spot */
+const colorBtn=$('#colorBtn'), backBtn=$('#paintBack');
+let designing=false;
+function view(b){
+  b=b && !noPaint; if(b===designing) return; designing=b;
+  if(b) scene.dataset.view='design'; else delete scene.dataset.view;
+  colorBtn.setAttribute('aria-expanded',String(b));
+}
+// the picture and what stands with it, in full: only if they are not. (On a phone on its side the panel stands beside the picture and
+// the words under it; in other small, wide windows both are under it, and some of the picture stays in sight)
+const besideQ=matchMedia('(min-aspect-ratio: 8/5) and (min-width: 600px) and (max-height: 539.98px)');
+function toYard(){
+  const r=run.getBoundingClientRect(), vh=innerHeight, bar=navBar ? navBar.offsetHeight : 68; let by=0;
+  if(shortQ.matches && !(designing && besideQ.matches)){ const c=(designing ? $('.paint-card') : $('.yard-acts')).getBoundingClientRect(); by=c.top<bar+90 || c.bottom>vh ? Math.min(c.bottom-vh+(designing ? 12 : 56),c.top-bar-90) : 0; }
+  else if(on && G.wide){ const s=scrollY-G.top; if(s<G.P-1 || s>G.U) by=G.P+.08*G.vh-s; }
+  else{ by=r.top-(wideQ.matches ? bar : bar-28); if(Math.abs(by)<12) by=0; }
+  if(by) scrollBy({top:by,behavior:calm.matches ? 'instant' : 'smooth'});
+}
+function design(b){                                 // from the button, and back
+  if(b && noPaint) return;                           // (the page itself sends that button to the 3D tool)
+  view(b); toYard(); (b ? backBtn : colorBtn).focus({preventScroll:true});
+  if(!b && location.hash==='#design') history.replaceState(history.state,'',location.pathname+location.search);   // (or a reload would open it again)
+}
+colorBtn.addEventListener('click',()=>design(true));
+backBtn.addEventListener('click',()=>design(false));
+panel.addEventListener('keydown',e=>{ if(e.key==='Escape' && !e.defaultPrevented){ e.preventDefault(); design(false); } });
+const byHash=()=>{ if(location.hash==='#design') view(true); else if(location.hash==='#backyard') view(false); };
+addEventListener('hashchange',byHash);
 
 /* ---------------------------------------------------------------- coat */
 const PARTS=['walls','door','roof','awning'], BASE='mustard-white-mustard-green', TOOL_DEFAULT='blue-terracotta-white-mustard';
@@ -272,7 +277,7 @@ const NAMES={ // in the page's language; the English names of the roof and the a
     awning:{blue:'Aguamarina',green:'Verde salvia',terracotta:'Ladrillo',white:'Blanco',mustard:'Amarillo',red:'Rojo'}} };
 const KEY='sidesuites-design';                      // the 3D design tool's own key: one design, both places
 const okCode=c=>{ const p=String(c||'').split('-'); return p.length===4 && p.every(i=>Object.prototype.hasOwnProperty.call(NAMES.en.paint,i)) ? p.join('-') : ''; };
-let coat=BASE, own=false, seenTool='';
+let coat=BASE, own=false, held=false, seenTool='';   // own: the visitor has picked colours; held: has stopped the words
 const houses=$$('.house').map(box=>({box, code:BASE, coats:[]}));
 const near=box=>{ const r=box.getBoundingClientRect(); return r.width>0 && r.bottom>-600 && r.top<innerHeight+600; };
 const seen=box=>{ const r=box.getBoundingClientRect(); return r.width>0 && r.bottom>0 && r.top<innerHeight; };
@@ -318,8 +323,9 @@ function picture(code,cb){                          // the house in these colour
   start(); if(ready) go(); else waiting.push(go);
 }
 /* A coat is a sheet laid over the house: drawn once, then uncovered from the far end to the door by a soft-edged mask
-   (.coat-on in the page's styles), so that repainting costs the page one drawing. A colour picked while another is still
-   going on lies over it; once a coat is all the way on, the ones under it come off and are used again. */
+   (.coat-on in the page's styles; .coat-in, the opening's, comes up all over), so that repainting costs the page one
+   drawing. A colour picked while another is still going on lies over it; once a coat is all the way on, the ones under it
+   come off and are used again. */
 const spare=[];
 function sheet(){
   if(spare.length) return spare.pop();
@@ -328,38 +334,40 @@ function sheet(){
 }
 function lay(o,pic,roll){
   const s=sheet(), n=s.n=(s.n||0)+1; s.up=false;
-  s.x.drawImage(pic,0,0,size[0],size[1]); s.c.className=roll ? 'coat-on' : ''; o.box.appendChild(s.c); o.coats.push(s);
+  s.x.drawImage(pic,0,0,size[0],size[1]); s.c.className=roll; o.box.appendChild(s.c); o.coats.push(s);
   const done=()=>{
     const i=o.coats.indexOf(s); if(s.up || s.n!==n || i<0) return;    // up already, or covered by a later coat (and perhaps in use again)
     s.up=true; s.c.className=''; o.box.classList.add('painted');
     o.coats.splice(0,i).forEach(u=>{ o.box.removeChild(u.c); if(spare.length<2) spare.push(u); });
   };
   if(!roll){ done(); return; }
-  s.c.addEventListener('animationend',done,{once:true}); setTimeout(done,900);
+  s.c.addEventListener('animationend',done,{once:true}); setTimeout(done,1500);
 }
 function refresh(o,roll,all){                       // bring one house up to the present coat, if it can be seen
   if(o.code===coat || !all && (!near(o.box) || o.box===slotHouse && on)) return;
   const code=coat; o.code=code;
   if(code===BASE && !o.coats.length) return;
-  picture(code,pic=>{ if(o.code===code && coat===code) lay(o,pic,roll===true && !calm.matches && seen(o.box)); });
+  picture(code,pic=>{ if(o.code===code && coat===code) lay(o,pic,typeof roll==='string' && !calm.matches && seen(o.box) ? roll : ''); });
 }
 if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) refresh(houses.find(o=>o.box===e.target)); }),{rootMargin:'500px 0px'}); houses.forEach(o=>io.observe(o.box)); }
-function setCoat(code){ if(noPaint || !okCode(code)) return; coat=code; houses.forEach(o=>refresh(o,true)); label(); }
+function setCoat(code,roll){ if(noPaint || !okCode(code)) return; coat=code; houses.forEach(o=>refresh(o,roll||'coat-on')); label(); }
 
 /* the panel */
-const link3d=$('#see3d');
+const link3d=$('#see3d'), dots=$$('.dots i',colorBtn), SAY={en:['Pause the changing headline','Play the changing headline'],es:['Pausar el titular que cambia','Reanudar el titular que cambia']};
 function label(){
   const c=coat.split('-'), l=lang();
   PARTS.forEach((p,i)=>{
     const r=$('input[name="'+p+'"][value="'+c[i]+'"]',panel); if(r && !r.checked) r.checked=true;
     const n=$('#pn-'+p); if(n) n.textContent=(NAMES[l][p]||NAMES[l].paint)[c[i]];
+    if(r && dots[i]) dots[i].style.setProperty('--c',r.parentNode.style.getPropertyValue('--c'));
   });
+  hold.setAttribute('aria-label',SAY[l][held ? 1 : 0]);
   if(link3d) link3d.href='/design/?lang='+l+'#'+coat;
 }
 function keep(){ seenTool=coat; try{ localStorage.setItem(KEY,coat); sessionStorage.setItem(KEY,coat); }catch(e){} }
 panel.addEventListener('change',e=>{
   const i=PARTS.indexOf(e.target.name); if(i<0) return;
-  const c=coat.split('-'); c[i]=e.target.value; own=true; stopWords(); setCoat(c.join('-')); keep();
+  const c=coat.split('-'); c[i]=e.target.value; own=true; setCoat(c.join('-')); keep();
 });
 // a design made before: here in this visit, or in the 3D tool (its untouched default says nothing about the visitor)
 function recall(){
@@ -367,58 +375,39 @@ function recall(){
   if(tool && tool!==seenTool && (mine || tool!==TOOL_DEFAULT)) return tool;
   return mine;
 }
-function remembered(){ const c=recall(); if(!c || c===coat){ if(c) own=true; return false; } own=true; stopWords(); setCoat(c); seenTool=c; return true; }
-addEventListener('pageshow',e=>{ if(e.persisted) remembered(); });
+function remembered(){ const c=recall(); if(!c) return; own=true; if(c!==coat){ setCoat(c); seenTool=c; } }
+addEventListener('pageshow',e=>{ if(e.persisted){ remembered(); arm(); } });
 new MutationObserver(()=>{ label(); if(on){ measure(); wake(); } }).observe(root,{attributes:true,attributeFilter:['lang']});
 
 /* ---------------------------------------------------------------- words */
-const title=$('#heroTitle'), side=$('.sl-s'), words=$$('.sl-w>span');
+const title=$('#heroTitle'), line=$('.sl'), words=$$('.sl-w>span');
 const COATS=[BASE,'green-terracotta-white-terracotta','blue-mustard-blue-white','red-white-white-white'];   // sets no picture elsewhere on the site wears
-let wi=0, wTimer=0, restT=0, coatT=0, wBusy=false, playing=false, missed=false;
-words.concat(side).forEach(w=>{ w.innerHTML=[...w.textContent].map(c=>'<i>'+c+'</i>').join(''); });
-function dropWord(n){
-  const old=words[wi], next=words[n]; if(old===next || !next.animate) return;
-  wBusy=true; wi=n; next.classList.add('on'); old.style.zIndex=0; next.style.zIndex=1;
-  const L=$$('i',next), st=28, hit=170;
-  L.forEach((c,i)=>c.animate([
-    {transform:'translateY(-.62em) rotate('+(i%2?1.4:-1.4)+'deg)',opacity:0,easing:'cubic-bezier(.5,0,.9,.5)'},
-    {opacity:1,offset:.12,easing:'cubic-bezier(.55,.1,.95,.6)'},
-    {transform:'translateY(0) rotate(0)',offset:.27,easing:'ease-out'},
-    {transform:'translateY(.012em) scale(1.09,.8)',offset:.36,easing:'ease-out'},
-    {transform:'translateY(-.075em) scale(.975,1.03)',offset:.57,easing:'ease-in-out'},
-    {transform:'translateY(.006em) scale(1.02,.965)',offset:.77,easing:'ease-in-out'},
-    {transform:'none'}],{duration:640,delay:i*st,fill:'backwards'}));
-  // the word before is pressed flat under it
-  const O=$$('i',old), r=L.length/O.length;
-  const gone=O.map((c,i)=>c.animate([{transform:'none',opacity:1},{transform:'translateY(.02em) scale(1.12,.1)',opacity:1,offset:.75},{transform:'translateY(.02em) scale(1.16,.04)',opacity:0}],
-    {duration:120,delay:hit-75+i*r*st,fill:'both',easing:'ease-in'}));
-  gone[gone.length-1].finished.then(()=>{ if(words[wi]!==old) old.classList.remove('on'); gone.forEach(a=>a.cancel()); },()=>{});
-  // what it lands on gives a little: "Side" above it, and the house beside it
-  $$('i',side).forEach((c,i)=>c.animate([{transform:'none'},{transform:'translateY(.03em) scale(1.012,.97)',offset:.3},{transform:'translateY(-.012em)',offset:.62},{transform:'none'}],{duration:420,delay:hit+i*18,easing:'ease-out'}));
-  if(live) (on ? flyHouse : slotHouse).animate([{translate:'0 0'},{translate:'0 6px',offset:.28},{translate:'0 -2px',offset:.62},{translate:'0 0'}],{duration:480,delay:hit+30,easing:'ease-out'});
-  clearTimeout(coatT); if(!own && !slow) coatT=setTimeout(()=>{ if(!own) setCoat(COATS[n]); },hit);
-  setTimeout(()=>{ wBusy=false; },640+L.length*st);
+const STAY=3400;                                    // from one change to the next
+let wi=0, wTimer=0, shown=true;
+const may=()=>!calm.matches && !held && shown && !document.hidden;
+function arm(ms){ clearTimeout(wTimer); wTimer=may() ? setTimeout(turn,ms||STAY) : 0; }
+// the next word waits for its colours, so that the two change as one (a painter that does not answer is not waited for long)
+function turn(){
+  wTimer=0; const n=(wi+1)%words.length; let done=false;
+  const go=()=>{ if(done) return; done=true; if(may()) say(n); arm(); };
+  if(own || slow || noPaint || painted.has(COATS[n])) go(); else{ picture(COATS[n],go); setTimeout(go,1500); }
 }
-function stopWords(){ clearTimeout(wTimer); clearTimeout(restT); wTimer=restT=0; playing=false; }
-function rest(){                                    // "Side home" again: dropped in where it can be seen, put there where it cannot
-  stopWords(); clearTimeout(coatT);
-  if(wi && !wBusy && !document.hidden && !calm.matches && title.getBoundingClientRect().bottom>0){ dropWord(0); return; }
-  if(wi){ words.forEach((w,i)=>w.classList.toggle('on',i===0)); wi=0; }
-  if(!own) setCoat(BASE);
+function say(n){
+  const old=words[wi], next=words[n]; if(old===next) return; wi=n;
+  old.classList.remove('on'); next.classList.add('on'); middle();
+  if(next.animate){
+    old.animate([{opacity:1,transform:'none',filter:'blur(0)',visibility:'visible'},{opacity:0,transform:'translateY(-.12em)',filter:'blur(.05em)',visibility:'visible'}],{duration:340,easing:'cubic-bezier(.3,0,.7,1)'});
+    next.animate([{opacity:0,transform:'translateY(.18em)',filter:'blur(.07em)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:880,delay:270,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+  }
+  if(!own && !slow) setCoat(COATS[n],'coat-in');
 }
-function play(){                                    // one pass, over within five seconds of its first drop
-  wTimer=0;
-  if(document.hidden){ missed=true; return; }       // a tab opened behind another: once it is looked at
-  if(calm.matches || own || scrollY>60) return;
-  playing=true;
-  const next=()=>{ wTimer=0; if(!playing) return; if(scrollY>60){ rest(); return; } const n=(wi+1)%words.length; dropWord(n); if(n!==0) wTimer=setTimeout(next,1240); else playing=false; };
-  next();
-}
-const poke=()=>{ if(calm.matches || wBusy || playing || wTimer) return; stopWords(); dropWord((wi+1)%words.length); if(wi) restT=setTimeout(rest,2600); };
-title.addEventListener('click',poke);
-words.concat(side).forEach(w=>w.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse' && scrollY<60) poke(); }));
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) rest(); else if(missed){ missed=false; play(); } });
-if('IntersectionObserver' in window) new IntersectionObserver(es=>{ if(!es[es.length-1].isIntersecting && (wi || playing)) rest(); }).observe(title);
+// "home" is the word the line is set with: with a longer or a shorter one it moves over by half the difference, in its own size
+function middle(){ const w=i=>words[i].getBoundingClientRect().width; line.style.transform=wi ? 'translateX('+((w(0)-w(wi))/2/parseFloat(getComputedStyle(title).fontSize)).toFixed(4)+'em)' : ''; }
+function still(){ clearTimeout(wTimer); wTimer=0; words.forEach((w,i)=>w.classList.toggle('on',i===0)); wi=0; middle(); if(!own) setCoat(BASE); }
+hold.addEventListener('click',()=>{ held=!held; hold.classList.toggle('is-held',held); label(); arm(held ? 0 : 500); });
+document.addEventListener('visibilitychange',()=>arm());
+if('IntersectionObserver' in window) new IntersectionObserver(es=>{ const b=es[es.length-1].intersectionRatio>=.5; if(b!==shown){ shown=b; arm(1600); } },{rootMargin:'-68px 0px 0px',threshold:.5}).observe(title);
+listen(calm,()=>{ hold.hidden=calm.matches; if(calm.matches) still(); else arm(); });
 
 /* ---------------------------------------------------------------- links within the page */
 // Back and Forward go there at once: the page's soft scrolling would race through everything between
@@ -433,7 +422,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest && e.target.closest('a[href*="#"]'); if(!a || a.target || a.hasAttribute('data-loan')) return;
   const u=new URL(a.href); if(u.origin!==location.origin || u.pathname!==location.pathname || u.hash.length<2) return;
   const to=document.getElementById(u.hash.slice(1)), same=u.search===location.search; if(!to || !same && u.search) return;
-  mine=performance.now();
+  mine=performance.now(); if(to.id==='design') view(true); else if(to.id==='backyard') view(false);
   const there=()=>{ mine=performance.now(); if(location.hash===u.hash) to.scrollIntoView(); else location.hash=u.hash; };
   if(calm.matches || Math.abs(to.getBoundingClientRect().top)<innerHeight*1.6 && !scene.contains(to)){   // near: the browser's own glide
     if(!same){ e.preventDefault(); there(); }           // (an address with ?utm_… or ?fbclid: to the browser the link is another page, and it would load it)
@@ -454,14 +443,13 @@ $$('[data-once]').forEach(el=>{
 });
 
 /* ---------------------------------------------------------------- go */
-label();
+label(); byHash();
 if(live) setLive(true); boot();
 const idle=window.requestIdleCallback ? f=>requestIdleCallback(f,{timeout:1200}) : f=>setTimeout(f,200);
 const begin=()=>idle(()=>{
-  if(!remembered() && !own && !calm.matches){
-    if(!slow && !noPaint){ start(); const go=()=>{ wTimer=setTimeout(play,500); }; if(ready) go(); else waiting.push(go); }
-    else wTimer=setTimeout(play,900);
-  }
+  remembered(); if(calm.matches) return;
+  hold.hidden=false; if(!own && !slow && !noPaint) picture(COATS[1],()=>{});
+  arm(2200);
 });
 if(document.readyState==='complete') begin(); else addEventListener('load',begin,{once:true});
 })();

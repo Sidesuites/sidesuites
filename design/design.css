@@ -85,8 +85,6 @@
 .real[data-angle="aerial"] canvas{object-position:54% 50%}
 .real[data-angle="back"] canvas{object-position:60% 52%}
 .real.is-on canvas{opacity:1}
-.real .render-tag{opacity:0;transition:opacity .45s var(--ease-enter)}
-.real.is-on .render-tag{opacity:1}
 .stage.is-real .views,.stage.is-real .zoom,.stage.is-real .hint,.stage.is-real .tip,.stage.is-real .coop{visibility:hidden}
 .real-views{position:absolute;left:14px;top:14px;right:72px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:3}
 .real-views button{pointer-events:auto;min-height:38px;padding:0 14px;border-radius:var(--pill);border:1px solid rgba(20,40,62,.16);background:rgba(255,255,255,.9);color:#14283E;font:600 .875rem/1 var(--font);letter-spacing:0;white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background-color .15s var(--ease-apple),border-color .15s var(--ease-apple),color .15s var(--ease-apple),transform .12s var(--ease-apple)}
@@ -106,7 +104,7 @@
 .real:not(.is-on) #realSave{opacity:.4;pointer-events:none}
 /* closing: the photo's controls go at once and the model under it takes the drag while the picture fades */
 .real.is-closing{pointer-events:none}
-.real.is-closing .real-views,.real.is-closing .real-acts,.real.is-closing .real-status,.real.is-closing .render-tag{visibility:hidden}
+.real.is-closing .real-views,.real.is-closing .real-acts,.real.is-closing .real-status{visibility:hidden}
 /* the side buttons' short names, for a phone */
 .real-views .a-s{display:none}
 .real-status{position:absolute;left:50%;bottom:16px;z-index:3;transform:translateX(-50%);display:flex;align-items:center;gap:9px;margin:0;max-width:calc(100% - 140px);padding:8px 15px;border-radius:var(--pill);background:rgba(20,40,62,.8);color:#fff;font-size:.875rem;font-weight:500;line-height:1.3;pointer-events:none;opacity:0;transition:opacity .25s var(--ease)}
@@ -191,7 +189,7 @@
   .swatches{gap:8px}
 }
 @media (prefers-reduced-motion:reduce){
-  #view,.load,.hint,.views,.zoom,.tip,.real canvas,.real .render-tag,.real-status,.real-views button,.real-acts button,#realRetry{transition:none}
+  #view,.load,.hint,.views,.zoom,.tip,.real canvas,.real-status,.real-views button,.real-acts button,#realRetry{transition:none}
   .spin{animation:none}
   .group.is-flash::before{animation:none}
   .sw,.views button,.zoom button,.show-part{transition:none}

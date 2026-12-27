@@ -389,7 +389,7 @@ function setReal(on) {
 }
 function saveReal() {
   if (!realView || !realView.ready() || !realShown) return;
-  realView.blob(t('render_tag')).then(b => download(b, 'sidesuites-' + codeOf(realShown.s) + '-' + realShown.angle + '.jpg'));
+  realView.blob().then(b => download(b, 'sidesuites-' + codeOf(realShown.s) + '-' + realShown.angle + '.jpg'));
 }
 // the stage is in view when the button is pressed: it sticks at the top of /design/ on a phone, and sits right above
 // the panel inside the home page

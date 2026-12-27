@@ -566,12 +566,10 @@ a,a:hover,a:focus,a:active,a:visited{text-decoration:none}
 }
 
 /* ============ RENDER TAG ============
-   The colorway pictures of the one-bedroom are renders, not photographs of a built home, so every frame that shows one
-   says so in a quiet credit at its lower left, the way a photo credit sits on a picture: small light type with a soft
-   shadow under it for any ground, and no box (every render has the door end and its wood steps at the lower right).
-   Put it last inside the positioned frame:
-   <p class="render-tag">Sidesuites render</p>
-   Where something else holds the lower left (on the home page, the words on the lawn), the page moves it to the right. */
+   A quiet credit on a picture that is a render, not a photograph of a built home: small light type with a soft shadow
+   under it for any ground, and no box. It is shown once on the site, where the home stands in a real-looking backyard
+   (the home page's landing); everywhere else the picture's alt text says it is a render.
+   Put it last inside the positioned frame: <p class="render-tag">Sidesuites render</p> */
 .render-tag{position:absolute;left:clamp(10px,1.4vw,16px);bottom:clamp(8px,1.2vw,14px);z-index:3;margin:0;max-width:calc(100% - 20px);color:rgba(255,255,255,.82);font:500 .6875rem/1.3 var(--font);letter-spacing:.01em;text-shadow:0 0 1px rgba(0,0,0,.55),0 1px 5px rgba(0,0,0,.5);pointer-events:none}
 @media (max-width:639.98px){.render-tag{left:10px;bottom:8px;font-size:.625rem}}
 
@@ -1151,7 +1149,6 @@ html:not(.js) .copy-btn,html:not(.js) .lang{display:none}
       </nav>
       <div class="foot-contact">
         <div class="copyline"><a id="emailText" href="mailto:contact@sidesuites.com">contact@sidesuites.com</a><button type="button" class="copy-btn" data-copy="contact@sidesuites.com">Copy<span class="sr-only"> email address</span></button></div>
-        <p>Replies within 48 hours.</p>
         <p>Miami, Florida · A Sailed Homes partner</p>
       </div>
     </div>
@@ -2782,7 +2779,7 @@ function renderCustomer(res0) {
   }
   const notes = [res.matchWarn ? custMatchWarn(res) : '', custStudioNote(U, res), custOwnerNote(res, Rr)].filter(Boolean);
   const fig = R !== 'Unlikely' && !!res.lot; // the lot picture, drawn once its column's width is known
-  const cap = res.fit && res.fit.fit ? CUSTOMER ? `A possible spot for ${esc(custModel(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : `A possible spot for the ${esc(custName(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : 'Your lot on the satellite view. A site plan will confirm the exact spot.';
+  const cap = res.fit && res.fit.fit ? CUSTOMER ? `A possible spot for ${esc(custModel(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : `A possible spot for the ${esc(custName(res.model))}, drawn to scale and keeping the required distance from the property lines and the house.` : 'Your lot on the satellite view. The exact spot depends on a site plan.';
   const reviewer = /^unincorporated-/.test(res.slug || '') ? 'the county' : 'the city';
   const row = (key, label, v) => { const sub = custUseSub(v), r = v.best.score.rating;
     return `<li class="mbox" data-use="${key}" data-rating="${r}"><span class="mname">${label}${sub ? `<span class="msub">${sub}</span>` : ''}</span><span class="sr-only">: </span><span class="rating ${RCLASS[r]}">${r}</span></li>`; };
@@ -3268,7 +3265,7 @@ function spanishNotice() {
   let lang = null; try { const qs = new URLSearchParams(location.search); lang = qs.has('lang') ? qs.get('lang') : localStorage.getItem('sidesuite-lang'); } catch (e) { /* storage blocked */ }
   if (!/^es/i.test(String(lang || '')) || !$('formTitle')) return;
   const p = document.createElement('p'); p.className = 'note'; p.id = 'esNote'; p.lang = 'es';
-  p.innerHTML = `Check My Lot está en inglés por ahora. Si necesitas ayuda en español, escríbenos a <a href="mailto:${CONTACT}">${CONTACT}</a> y te respondemos en 48 horas.`;
+  p.innerHTML = `Check My Lot está en inglés por ahora. Si necesitas ayuda en español, escríbenos a <a href="mailto:${CONTACT}">${CONTACT}</a>.`;
   $('formTitle').after(p);
 }
 function activeTab() { const b = document.querySelector('.tabs button.on'); return b ? b.dataset.tab : 'tCheck'; }
