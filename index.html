@@ -178,7 +178,8 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 
 /* the hero: plain black, two words, the house, and one action for each visitor. On the black: 19.29, 13.04 and 8.16:1 */
 .hero{--ink:#F5F5F7;--text-2:#C9CCD1;--muted:#A1A1A6;--focus:var(--yellow);
-  grid-row:1;position:relative;min-height:calc(var(--v) - var(--peek));background:var(--black);color:var(--ink);color-scheme:dark}
+  grid-row:1;position:relative;min-height:calc(var(--v) - var(--peek));background:var(--black);color:var(--ink);color-scheme:dark;
+  box-shadow:0 2px 0 var(--black)}   /* a little under the backyard too: where the two meet on part of a screen pixel, the white page would show as a hairline */
 .hero .btn-primary{--bd:transparent}
 .hero .btn-dark{--bg:#F5F5F7;--fg:var(--dark);--bg-h:#FFFFFF;--bg-a:#D8DBE0}
 .hero-in{position:relative;display:flex;flex-direction:column;align-items:center;min-height:inherit;padding:calc(var(--bar) + var(--top)) var(--gut-r) clamp(18px,calc(var(--v)*.03),30px) var(--gut-l);text-align:center}
@@ -913,7 +914,7 @@ main{transition:opacity .3s var(--ease-apple)}
   .scene .yard-copy{height:auto!important;padding-top:calc(var(--sh) + 1.5rem)!important}   /* black words: under the picture, not on it */
   .scene .yard-copy>*{visibility:visible!important}
   .scene{margin-top:0;--bar:0px}
-  .hero{background:none;min-height:0;--ink:#14283E;--text-2:#3D5066;--muted:#3D5066}
+  .hero{background:none;box-shadow:none;min-height:0;--ink:#14283E;--text-2:#3D5066;--muted:#3D5066}
   .hero .btn-primary{--bd:rgba(20,40,62,.14)}
   .hero-in{min-height:0}
   .hero-house{margin-top:1.4rem}
