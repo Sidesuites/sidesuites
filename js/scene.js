@@ -394,7 +394,7 @@ addEventListener('pageshow',e=>{ if(e.persisted){ remembered(); arm(); } });
 new MutationObserver(()=>{ label(); if(on){ measure(); wake(); } }).observe(root,{attributes:true,attributeFilter:['lang']});
 
 /* ---------------------------------------------------------------- words */
-const title=$('#heroTitle'), line=$('.sl'), words=$$('.sl-w>span');
+const title=$('#heroTitle'), words=$$('.sl-w>span');
 const COATS=[BASE,'green-terracotta-white-terracotta','blue-mustard-blue-white','red-white-white-white'];   // sets no picture elsewhere on the site wears
 const STAY=3400;                                    // from one change to the next
 let wi=0, wTimer=0, shown=true;
@@ -408,16 +408,14 @@ function turn(){
 }
 function say(n){
   const old=words[wi], next=words[n]; if(old===next) return; wi=n;
-  old.classList.remove('on'); next.classList.add('on'); middle();
+  old.classList.remove('on'); next.classList.add('on');
   if(next.animate){
     old.animate([{opacity:1,transform:'none',filter:'blur(0)',visibility:'visible'},{opacity:0,transform:'translateY(-.12em)',filter:'blur(.05em)',visibility:'visible'}],{duration:340,easing:'cubic-bezier(.3,0,.7,1)'});
     next.animate([{opacity:0,transform:'translateY(.18em)',filter:'blur(.07em)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:880,delay:270,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
   }
   if(!own && !slow) setCoat(COATS[n],'coat-in');
 }
-// "home" is the word the line is set with: with a longer or a shorter one it moves over by half the difference, in its own size
-function middle(){ const w=i=>words[i].getBoundingClientRect().width; line.style.transform=wi ? 'translateX('+((w(0)-w(wi))/2/parseFloat(getComputedStyle(title).fontSize)).toFixed(4)+'em)' : ''; }
-function still(){ clearTimeout(wTimer); wTimer=0; words.forEach((w,i)=>w.classList.toggle('on',i===0)); wi=0; middle(); if(!own) setCoat(BASE); }
+function still(){ clearTimeout(wTimer); wTimer=0; words.forEach((w,i)=>w.classList.toggle('on',i===0)); wi=0; if(!own) setCoat(BASE); }
 hold.addEventListener('click',()=>{ held=!held; hold.classList.toggle('is-held',held); label(); arm(held ? 0 : 500); });
 document.addEventListener('visibilitychange',()=>arm());
 if('IntersectionObserver' in window) new IntersectionObserver(es=>{ const b=es[es.length-1].intersectionRatio>=.5; if(b!==shown){ shown=b; arm(1600); } },{rootMargin:'-68px 0px 0px',threshold:.5}).observe(title);
