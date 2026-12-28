@@ -24,7 +24,11 @@ function bot(seed, react, jitter, rnd) {
   }
   return { taps, res: s.res };
 }
-let r0 = 7; const rnd = () => (r0 = (r0 * 1103515245 + 12345) % 2147483648) / 2147483648;
+// Every run is the same run: the bots, the server's Math.random, its ids and its secret all come from these fixed seeds.
+function seeded(a) {   // mulberry32, as in core.js
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const SEED = 7, rnd = seeded(SEED), serverRnd = seeded(SEED + 1);
 
 // 2. determinism: same seed and taps -> same score, every time
 const b1 = bot(99, 20, 10, rnd);
@@ -50,9 +54,10 @@ Sheet.prototype = {
       findAll() { const out = []; for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) { const v = String(((sh.d[r - 1 + i] || [])[c - 1 + j]) ?? ''); if (mc ? v === String(t) : v.toLowerCase() === String(t).toLowerCase()) out.push({ getRow: () => r + i }); } return out; },
       findNext() { return f.findAll()[0] || null; } }; return f; } }; } };
 const book = { s: {}, getSheetByName(n) { return this.s[n] || null; }, insertSheet(n) { return (this.s[n] = new Sheet(n)); }, getSheets() { return Object.values(this.s); }, deleteSheet() {}, getUrl() { return 'https://sheet'; }, getId() { return 'id'; } };
-const props = {}, cache = {}, mail = [];
+const props = { TOKEN_SECRET: 'test-secret-' + SEED }, cache = {}, mail = [];   // a fixed fake secret: it sets the daily yard
+let uuids = 0;
 const ctx = {
-  Date: FakeDate, Math, JSON, console,
+  Date: FakeDate, Math: Object.assign(Object.create(Math), { random: serverRnd }), JSON, console,
   SpreadsheetApp: { create() { return book; }, openById() { return book; } },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = String(v); } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { cache[k] = String(v); }, remove: k => { delete cache[k]; } }) },
@@ -66,7 +71,7 @@ const ctx = {
     newBlob: b => ({ getDataAsString: () => Buffer.from(b).toString('utf8'), getBytes: () => [...Buffer.from(b)].map(x => x > 127 ? x - 256 : x) }),
     computeHmacSha256Signature: (v, k) => { const B = x => typeof x === 'string' ? x : Buffer.from(x.map(y => y & 255)); return [...crypto.createHmac('sha256', B(k)).update(B(v)).digest()].map(x => x > 127 ? x - 256 : x); },
     computeDigest: (alg, v) => [...crypto.createHash('sha256').update(v).digest()].map(x => x > 127 ? x - 256 : x), DigestAlgorithm: { SHA_256: 'sha256' },
-    getUuid: () => crypto.randomUUID(), sleep() {},
+    getUuid: () => crypto.createHash('sha256').update(SEED + '|' + uuids++).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*/, '$1-$2-$3-$4-$5'), sleep() {},
     formatDate: (d, tz, f) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(d).map(x => [x.type, x.value]));
       return f === 'u' ? String(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) + 1) : p.year + '-' + p.month + '-' + p.day; }
   }
@@ -103,7 +108,9 @@ function round(token, play, wait = 46, extra = {}) {
   const p = play(st.seed); NOW += wait * 1000;
   return Object.assign(call(Object.assign({ action: 'game_submit', token, round: st.round, taps: p.taps, score: p.res.score, trusted: true }, extra)), { _st: st, _p: p });
 }
-const human = seed => bot(seed, 30, 9, rnd);
+// Aims within 14 units: catches average about 7 units off center. At 9 the average was 4 to 5, right on the server's
+// "taps dead-center" line (GAME.minMeanOffset, 4), so honest rounds were held by chance.
+const human = seed => bot(seed, 30, 14, rnd);
 
 const a0 = round(ana, human);
 ok(a0.status === 'practice' && !a0.entered && !call({ action: 'game_me', token: ana }).player.entered && call({ action: 'game_me', token: ana }).contest === 'soon', 'until a start date is set, rounds are practice and nobody is entered');
@@ -175,7 +182,7 @@ ok(call({ action: 'game_board' }).board.some(r => r.name === 'Ana P.' && r.score
 ok(call({ action: 'game_player', team: 't', player: 2, status: 'disqualified' }).ok && call({ action: 'game_start', token: bo }).error === 'disqualified', 'a disqualified player can\'t start contest rounds');
 
 // ---- combos, the boss and the gold coconut are part of the replayed rules
-const full = bot(5, 2, 0, rnd);
+const full = bot(5, 2, 0, () => 0.5);   // 0.5: never takes the bot's random stray swing, which could break the combo
 ok(full.res.boss === 1 && full.res.coconut === 1 && full.res.maxStreak >= 15, 'a perfect round beats the boss, nets the gold coconut and builds a combo');
 ok(Core.run(5, full.taps).score === full.res.score, 'combo points replay exactly');
 ok(Core.mult({ streak: 4 }) === 1 && Core.mult({ streak: 5 }) === 2 && Core.mult({ streak: 15 }) === 4 && Core.mult({ streak: 40 }) === 4, 'combo: x2 after 5 in a row, up to x4');
