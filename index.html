@@ -194,9 +194,11 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
    with a blur and a slide, drawn on a sheet of its own the size of its box: each has air round it inside that box, or the
    dots and tall letters, which reach over the line, are cut as it moves */
 .sl{display:inline-block;position:relative}
-.sl-w{display:inline-grid;justify-items:start}
-.sl-w>span{grid-area:1/1;padding:.3em .2em;margin:-.3em -.2em;will-change:transform,opacity,filter}
+.sl-w{display:inline-grid;justify-items:start;position:relative}
+.sl-w>span{grid-area:1/1;padding:.3em .2em;margin:-.3em -.2em}
 .sl-w>span:not(.on){opacity:0;visibility:hidden}
+/* the thin line that runs along the words and writes the next one over the last (js/scene.js) */
+.sl-scan{position:absolute;left:-.2em;top:.08em;height:.86em;width:.03em;min-width:2px;border-radius:2px;background:currentColor;opacity:0;pointer-events:none}
 /* (with reduced motion the word never changes: the line is only as wide as "Side home", and centred as it stands) */
 @media (prefers-reduced-motion:reduce){.sl-w>span:not(.on){display:none}}
 .hero-tag{margin-top:clamp(2px,calc(var(--v)*.007),10px);font:italic 400 var(--ts)/1.2 var(--font-display);letter-spacing:-.015em}
@@ -1012,7 +1014,7 @@ main{transition:opacity .3s var(--ease-apple)}
     <section class="hero" id="top" aria-labelledby="heroTitle">
       <div class="shade-pin" aria-hidden="true"><i><img class="hero-shade" src="/img/home/yard/shadow-soft.webp" alt="" width="500" height="379" decoding="sync"></i></div>
       <div class="hero-in">
-        <h1 class="slogan" id="heroTitle" lang="en"><span class="sr-only">Side home. Side neighbor. Side income. Side hustle. Sidesuites.</span><span class="sl" aria-hidden="true">Side <span class="sl-w"><span class="on">home</span><span>neighbor</span><span>income</span><span>hustle</span></span></span></h1>
+        <h1 class="slogan" id="heroTitle" lang="en"><span class="sr-only">Side home. Side neighbor. Side income. Side hustle. Sidesuites.</span><span class="sl" aria-hidden="true">Side <span class="sl-w"><span class="on">home</span><span>neighbor</span><span>income</span><span>hustle</span><i class="sl-scan"></i></span></span></h1>
         <p class="hero-tag" data-i18n="kicker">Neighbors with benefits.</p>
         <div class="hero-house" id="heroHouse">
           <img class="hero-shade" src="/img/home/yard/shadow-soft.webp" alt="" width="500" height="379" decoding="async">

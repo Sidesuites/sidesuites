@@ -422,16 +422,24 @@ function turn(){
   const go=()=>{ if(done) return; done=true; if(may()) say(n); arm(); };
   if(own || slow || noPaint || painted.has(COATS[n])) go(); else{ picture(COATS[n],go); setTimeout(go,1500); }
 }
+// a thin line runs along the words: behind it the next one stands, ahead of it what is left of the last
+const scan=$('.sl-scan'); let sweep=[];
+function unsweep(){ sweep.forEach(a=>a.cancel()); sweep=[]; }
 function say(n){
   const old=words[wi], next=words[n]; if(old===next) return; wi=n;
+  unsweep();
   old.classList.remove('on'); next.classList.add('on');
   if(next.animate){
-    old.animate([{opacity:1,transform:'none',filter:'blur(0)',visibility:'visible'},{opacity:0,transform:'translateY(-.12em)',filter:'blur(.05em)',visibility:'visible'}],{duration:340,easing:'cubic-bezier(.3,0,.7,1)'});
-    next.animate([{opacity:0,transform:'translateY(.18em)',filter:'blur(.07em)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:880,delay:270,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+    const to=next.offsetWidth, far=Math.max(old.offsetWidth,to), how={duration:760,easing:'cubic-bezier(.7,0,.3,1)'};
+    const cut=(left,right)=>'inset(0 '+right+'px 0 '+left+'px)';
+    sweep=[
+      old.animate([{clipPath:cut(0,0),opacity:1,visibility:'visible'},{clipPath:cut(far,0),opacity:1,visibility:'visible'}],how),
+      next.animate([{clipPath:cut(0,to)},{clipPath:cut(0,to-far)}],how),
+      scan.animate([{transform:'translateX(0px)',opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.92},{transform:'translateX('+far+'px)',opacity:0}],how)];
   }
   if(!own && !slow) setCoat(COATS[n],'coat-in');
 }
-function still(){ clearTimeout(wTimer); wTimer=0; words.forEach((w,i)=>w.classList.toggle('on',i===0)); wi=0; if(!own) setCoat(BASE); }
+function still(){ clearTimeout(wTimer); wTimer=0; unsweep(); words.forEach((w,i)=>w.classList.toggle('on',i===0)); wi=0; if(!own) setCoat(BASE); }
 hold.addEventListener('click',()=>{ held=!held; hold.classList.toggle('is-held',held); label(); arm(held ? 0 : 500); });
 document.addEventListener('visibilitychange',()=>arm());
 if('IntersectionObserver' in window) new IntersectionObserver(es=>{ const b=es[es.length-1].intersectionRatio>=.5; if(b!==shown){ shown=b; arm(1600); } },{rootMargin:'-68px 0px 0px',threshold:.5}).observe(title);
