@@ -33,7 +33,7 @@ const lang=()=>root.lang==='es'?'es':'en';
 let live=root.classList.contains('live');
 
 const slot=$('#heroHouse'), slotHouse=$('.house',slot), slotImg=$('img',slotHouse), shade=$('.hero-shade',slot), shadePin=$('.shade-pin'), shadeBox=$('i',shadePin), shadeHeld=$('img',shadeBox);
-const run=$('.yard-run'), yard=$('.yard'), world=$('.world'), soft=$('.shade-soft'), tight=$('.shade-tight');
+const run=$('.yard-run'), yard=$('.yard'), world=$('.world'), soft=$('.shade-soft'), tight=$('.shade-tight'), lawnHouse=$('.house-b',world), lawnImg=$('img',lawnHouse), lawnFront=$('.front',world);
 const acts=$('#heroActs'), note=$('.hero-es'), hold=$('#heroHold'), copy=$('.yard-copy'), panel=$('#paintPanel'), flyHouse=$('.fly-house'), flyFront=$('.fly-front'), flyTag=$('.fly .render-tag'), navBar=document.getElementById('nav');
 
 /* ---------------------------------------------------------------- flight */
@@ -41,7 +41,7 @@ const acts=$('#heroActs'), note=$('.hero-es'), hold=$('#heroHold'), copy=$('.yar
 const AT={x:.226, y:.15771, w:.58}, FRONT={x:.222, y:.15233, w:.611};
 // cur: the point of the ground the house is over, in the window; h: how high above it (1 hovers, 0 stands);
 // g: how much of the way from the scroll's own path to its place on the lawn it has gone
-let G=null, on=false, raf=0, last=0, cur=null, h=1, g=0, drop=null, extra=0, beat='', landed=false, home=false, offAt=-1e6, frontAt=0;
+let G=null, on=false, raf=0, last=0, cur=null, h=1, g=0, drop=null, extra=0, beat='', landed=false, home=false, offAt=-1e6, frontAt=0, onLawn=false, fallFrom=null, owned=false;
 // as high as the window gets: a phone's browser slides its bars away with the first swipe
 const probe=document.createElement('i'); probe.className='probe'; scene.appendChild(probe);
 
@@ -98,15 +98,15 @@ function draw(s){
   const {R,L}=G, under=Math.max(0,G.P-s), spot=ground(under), {x,y}=spot, hgt=cur.up*h, pic=above(spot,hgt), up=pic.up;
   // (standing, its layer is the lawn's and not the window's, and on a phone, in its place in the hero, the hero's: .landed and .home
   // in the page's styles. So the browser itself scrolls it, with the page)
-  flyHouse.style.transform='translate3d('+pic.x.toFixed(2)+'px,'+(pic.y+extra-(landed ? under : home ? -s : 0)).toFixed(2)+'px,0) scale('+pic.sc.toFixed(4)+')';
+  flyHouse.style.transform='translate3d('+pic.x.toFixed(2)+'px,'+(pic.y+extra-(onLawn ? under : home ? -s : 0)).toFixed(2)+'px,0) scale('+pic.sc.toFixed(4)+')';
   // the shadow stays on the ground under the house: first the white's, then the lawn's, which slides in beneath it. Both are held in the
   // window, as the house is, and go over to the lawn with it (.shade-pin and .shade-hold in the page's styles)
   const far=up*1.15+hgt*8;
-  soft.style.transform='translate3d('+(x-L.x-far*.35).toFixed(1)+'px,'+(y-L.y-(landed ? under : 0)+far).toFixed(1)+'px,0)';
+  soft.style.transform='translate3d('+(x-L.x-far*.35).toFixed(1)+'px,'+(y-L.y-(onLawn ? under : 0)+far).toFixed(1)+'px,0)';
   soft.style.opacity=(.62-.2*hgt).toFixed(3);
   tight.style.opacity=(.75*(1-h)*(1-h)*cur.up).toFixed(3);
   // lifting off, the steps, the plants and the credit fade on the lawn, where they belong, and not at its place in the window
-  const at=landed ? 0 : performance.now()-offAt<400 ? under : frontAt;
+  const at=onLawn ? 0 : performance.now()-offAt<400 ? under : frontAt;
   if(at!==frontAt){ frontAt=at; flyFront.style.translate=flyTag.style.translate=at ? '0 '+at.toFixed(1)+'px' : ''; }
   // on a wide window the two actions stand beside the house, which grows on its way: after the first turn of the wheel they bow out.
   // On a phone nothing lies over them but a house in passing. (The small button under the house goes with the house)
@@ -122,8 +122,12 @@ function dropStep(now,s){
   const down=wantsDown(s), under=cl(G.P-s,0,G.P);
   if(!drop || drop.down!==down){
     const way=down ? Math.min(G.wide ? 680 : 780,220+under*2.4) : Math.min(760,460+under*.6);   // the further it has to go, the longer it takes
-    drop={down,t:now,from:h,g,way,wait:down && under>8 ? way*.42 : 0}; if(!down) grounded(false);
+    drop={down,t:now,from:h,g,way,wait:down && under>8 ? way*.42 : 0};
+    // from here the fall is measured on the lawn, not in the window: it goes by the clock, so a scroll that the browser draws
+    // ahead of this script cannot shake the house against the picture
+    if(down){ fallFrom={x:cur.x, y:cur.y-under, w:cur.w}; toLawn(true); } else { grounded(false); toLawn(false); ownHouse(false); }
   }
+  if(drop.down && g<1){ cur.x=fallFrom.x; cur.y=fallFrom.y+under; cur.w=fallFrom.w; }
   const d=now-drop.t;
   if(drop.down){
     g=mix(drop.g,1,smooth(cl(d/drop.way,0,1)));
@@ -137,6 +141,17 @@ function dropStep(now,s){
   const e=cl(d/drop.way,0,1); g=drop.g*(1-smooth(e)); h=mix(drop.from,1,smooth(Math.pow(e,.8)));
   return e<1;
 }
+function toLawn(b){ if(onLawn!==b){ onLawn=b; scene.classList.toggle('onlawn',b); } }
+// once it stands still, the lawn's own house takes its place: one sheet with the picture, which nothing has to keep in step
+function ownHouse(b){
+  if(b===owned) return; owned=b;
+  if(!b){ scene.classList.remove('settled'); return; }
+  // (the very files the flying house shows: the same pixels, and nothing more to fetch)
+  const both=[[lawnImg,$('img',flyHouse)],[lawnFront,flyFront]];
+  both.forEach(([to,from])=>{ const src=from && (from.currentSrc || from.src); if(src && to.getAttribute('src')!==src){ to.removeAttribute('srcset'); to.removeAttribute('sizes'); to.loading='eager'; to.src=src; } });
+  const go=()=>{ if(!owned || !on) return; scene.classList.add('settled'); refresh(houses.find(o=>o.box===lawnHouse),'',true); };
+  Promise.all(both.map(([to])=>to.decode ? to.decode().catch(()=>{}) : 0)).then(go);
+}
 function grounded(b){ if(landed===b) return false; landed=b; if(!b) offAt=performance.now(); scene.classList.toggle('landed',b); return true; }
 function frame(now){
   raf=0; if(!on || !G) return;
@@ -144,8 +159,9 @@ function frame(now){
   const t=aim(cl(s,0,G.P+1)), k=1-Math.exp(-dt/80); let moving=false;
   for(const p of ['x','y','w','up']){ const d=t[p]-cur[p]; if(Math.abs(d)>(p==='up'?.002:.05) && (G.wide || p!=='y')){ cur[p]+=d*k; moving=true; } else cur[p]=t[p]; }
   if(extra){ extra*=1-k; if(Math.abs(extra)<.1) extra=0; else moving=true; }
-  if(dropStep(now,s)) moving=true;
+  const falling=dropStep(now,s); if(falling) moving=true;
   draw(cl(s,0,G.P));
+  if(landed && !falling) ownHouse(true);
   setBeat(beatAt(s,landed));
   if(moving) raf=requestAnimationFrame(frame); else last=0;
 }
@@ -155,7 +171,7 @@ window.ssMoving=()=>on && !!raf;                        // (the language switch 
 function settle(){
   if(!on || !G) return;
   const s=scrollY-G.top, down=s>=G.P-G.near;
-  cur=aim(cl(s,0,G.P+1)); h=down?0:1; g=1-h; drop={down,t:-1e6,from:h,g,way:1,wait:0}; extra=0; grounded(down);
+  cur=aim(cl(s,0,G.P+1)); h=down?0:1; g=1-h; drop={down,t:-1e6,from:h,g,way:1,wait:0}; extra=0; grounded(down); toLawn(down); ownHouse(down);
   setBeat(beatAt(s,down)); draw(cl(s,0,G.P)); wake();
 }
 // the house passes from the hero's box to the layer that can move, exactly where it is and in the colours it wears
@@ -166,7 +182,7 @@ function takeOver(){
   on=true; scene.classList.add('on'); settle(); refresh(houses.find(o=>o.box===flyHouse)); extra=scrollY-G.top<G.vh ? dy : 0; draw(cl(scrollY-G.top,0,G.P)); wake();
 }
 function release(){
-  on=home=false; cancelAnimationFrame(raf); raf=0; last=0; grounded(false); scene.classList.remove('on','home'); setBeat('');
+  on=home=false; cancelAnimationFrame(raf); raf=0; last=0; grounded(false); toLawn(false); ownHouse(false); scene.classList.remove('on','home'); setBeat('');
   frontAt=0; [soft,tight,shade,shadeHeld,acts,note,hold,flyTag].forEach(el=>el.removeAttribute('style'));
 }
 function setLive(b){

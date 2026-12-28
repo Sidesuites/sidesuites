@@ -157,7 +157,7 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
   /* the hero, from the top: --top the air over the slogan, --fs its size ("Side neighbor" is 5.62 of it wide), --ts the tag
      line's, --need what stands under the house, --peek how much of the yard's top edge shows under the first screen (--v) */
   --v:100vh;--peek:clamp(18px,calc(var(--v)*.034),34px);--top:clamp(20px,calc(var(--v)*.048),56px);--hl:calc(var(--fs)*.94);
-  --fs:min(calc((var(--sw) - var(--gut-l) - var(--gut-r))/5.66),calc((var(--sw) - 28px)/6.22),clamp(2.9rem,calc(var(--v)*.128),11rem));
+  --fs:min(calc((var(--sw) - var(--gut-l) - var(--gut-r))/5.66),clamp(2.9rem,calc(var(--v)*.128),11rem));
   --ts:clamp(1.3rem,calc(.7rem + var(--v)*.019),2.2rem);--need:11.2rem;
   --ww:min(max(var(--sw),calc(var(--sh)*1.79211)),calc((var(--sh) - var(--inset))*2.2728));--wh:calc(var(--ww)*.558);
   --wx:clamp(min(0px,calc(var(--sw) - var(--ww))),calc(var(--sw)*.985 - var(--ww)*.806),0px);
@@ -189,16 +189,16 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 .hero-in{position:relative;display:flex;flex-direction:column;align-items:center;min-height:inherit;padding:calc(var(--bar) + var(--top)) var(--gut-r) clamp(18px,calc(var(--v)*.03),30px) var(--gut-l);text-align:center}
 .slogan{margin:0;font-size:var(--fs);line-height:.94;letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
 /* "Side" and its four words. The four lie in one cell, as wide as the longest of them, so "Side" never moves while they
-   change. (.sl stands a fixed step right of centre, half of what the longest word has over the average one, so that the
-   line is centred on the whole. "Side neighbor" is 5.62 of --fs wide; where the width sets --fs, the step is .3em, which
-   leaves the longest word 14px at the window's edge.) A word comes and goes with a blur and a slide, drawn on a sheet of its own the size of its
-   box: each has air round it inside that box, or the dots and tall letters, which reach over the line, are cut as it moves */
-.sl{display:inline-block;position:relative;left:min(.397em,calc((var(--sw) - 28px - 5.62em)/2))}
+   change. Upright windows centre that whole cell, so the longest word has the same margin on both sides; wide ones, which
+   have room to spare, stand it a step to the right (below), so that the average word is centred. A word comes and goes
+   with a blur and a slide, drawn on a sheet of its own the size of its box: each has air round it inside that box, or the
+   dots and tall letters, which reach over the line, are cut as it moves */
+.sl{display:inline-block;position:relative}
 .sl-w{display:inline-grid;justify-items:start}
 .sl-w>span{grid-area:1/1;padding:.3em .2em;margin:-.3em -.2em;will-change:transform,opacity,filter}
 .sl-w>span:not(.on){opacity:0;visibility:hidden}
 /* (with reduced motion the word never changes: the line is only as wide as "Side home", and centred as it stands) */
-@media (prefers-reduced-motion:reduce){.sl{left:0}.sl-w>span:not(.on){display:none}}
+@media (prefers-reduced-motion:reduce){.sl-w>span:not(.on){display:none}}
 .hero-tag{margin-top:clamp(2px,calc(var(--v)*.007),10px);font:italic 400 var(--ts)/1.2 var(--font-display);letter-spacing:-.015em}
 /* the house takes all the height the words leave, up to nearly the width of the page; but it is always a size smaller than on
    the lawn (.58 of --ww), as it grows on its way there */
@@ -250,6 +250,10 @@ html[lang="es"] .scene{--need:13.2rem}
 .house.house-b{position:absolute;left:22.6%;top:15.771%;width:58%}
 .front{left:22.2%;top:15.233%;width:61.1%;height:auto}
 .live .house-b,.live .world .front{display:none}
+/* once the house stands still it is the lawn's own (.settled, js/scene.js): the two move as one sheet */
+.live .scene.settled .house-b,.live .scene.settled .world .front{display:block}
+.live .scene.settled .fly{visibility:hidden}
+.live .scene.settled.landed .yard .render-tag{visibility:visible}
 .live .scene:not(.on) .shade{opacity:0}   /* no shadow before there is a house to cast it */
 .yard .render-tag,.fly .render-tag{color:#fff}
 .yard .render-tag{z-index:4}
@@ -309,7 +313,7 @@ html:not(.js) .paint,html.no-paint .paint{display:none!important}   /* nothing h
 /* the one house that moves (js/scene.js): over the white and the lawn, under the words and the panel */
 .fly{display:none;pointer-events:none}
 .fly-pin{position:sticky;top:0;height:calc(var(--bar) - 28px + var(--sh))}
-.landed .fly-pin{margin-top:var(--rest)}   /* standing on the lawn, the house goes where the lawn goes: this is the yard's own place */
+.onlawn .fly-pin{margin-top:var(--rest)}   /* standing on the lawn, the house goes where the lawn goes: this is the yard's own place */
 .home .fly-pin{position:relative}   /* and in its first place (on a phone), where the hero goes */
 .house.fly-house{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .fly-front{position:absolute;display:block;max-width:none;height:auto;opacity:0;transition:opacity .22s var(--ease-apple);will-change:transform}
@@ -323,7 +327,7 @@ html:not(.js) .paint,html.no-paint .paint{display:none!important}   /* nothing h
 .scene.on .hero-house .house img{animation:none}
 .live .yard{position:sticky;top:calc(var(--bar) - 28px);overflow:clip}   /* (clip, not hidden: what it holds can then stay in the window, too) */
 /* until the house stands, the lawn's shadow is held in the window, as the house is, and the lawn comes in under both; then it is the lawn's */
-.live .scene:not(.landed) .shade-hold{position:sticky;top:calc(var(--bar) - 28px + var(--wy));margin-top:calc(-1*var(--rest,0px))}
+.live .scene:not(.onlawn) .shade-hold{position:sticky;top:calc(var(--bar) - 28px + var(--wy));margin-top:calc(-1*var(--rest,0px))}
 html.jump{scroll-behavior:auto!important}
 .yard-at{position:absolute;left:0;top:0}
 .yard-run,.yard-at{scroll-margin-top:-44px}   /* a link lands with the picture just under the bar, its round corners behind it */
@@ -384,7 +388,7 @@ html.jump{scroll-behavior:auto!important}
   .yard-run,.yard-at{scroll-margin-top:-16px}
   .live .yard-run,.live .yard-at{scroll-margin-top:calc(-1*var(--bar) - 16px - 8lvh)}   /* a little into the pinned stretch: the house is down, the words are there */
   .live .yard{top:0}
-  .live .scene:not(.landed) .shade-hold{top:var(--wy)}
+  .live .scene:not(.onlawn) .shade-hold{top:var(--wy)}
   .live .scene.on .shade-pin{display:block}.live .scene.on .hero-house .hero-shade{display:none}
 }
 @media (min-aspect-ratio:5/4) and (min-width:600px) and (max-width:37.49em){.hero-acts{position:static;margin-top:1rem}}   /* (text the visitor has enlarged: under the house, not beside it) */
@@ -407,6 +411,8 @@ html.jump{scroll-behavior:auto!important}
   #heroOwn{grid-column:1}#heroRent{grid-column:3}
   .hero-q span,#heroRent .hero-q span{margin:0 auto}
 }
+/* (half of what "neighbor", the longest word, has over the average one) */
+@media (min-aspect-ratio:5/4) and (min-width:600px) and (prefers-reduced-motion:no-preference){.sl{left:.397em}}
 @media (min-aspect-ratio:5/4) and (min-width:1000px) and (max-height:539.98px){.prows{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px}}
 
 /* the wide stage: the words on the lawn, and the panel in their place. (A phone on its side and other small, wide windows have
