@@ -659,7 +659,11 @@ html:not(.js) .furn-btn{display:none}
 .rf-name{font:400 clamp(1.6rem,1.3rem + .8vw,2rem)/1.1 var(--font-display);letter-spacing:-.015em;color:var(--ink);margin:.15rem 0 .2rem!important}
 .rf-role{font-size:.9375rem;color:var(--text-2)}
 .rf-contact{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}
-.rf-contact a{display:inline-flex;align-items:center;min-height:44px;font-size:1.0625rem}
+.rf-contact a{display:inline-flex;align-items:center;min-height:44px;font-size:1.0625rem;font-weight:inherit}
+/* the copy buttons: tel: and mailto: do nothing on a computer with no phone or mail app set up */
+.rf-contact .copy-btn{border-color:var(--line-2);color:var(--ink)}
+@media (hover:hover){.rf-contact .copy-btn:hover{background:var(--tint)}}
+.rf-contact .copy-btn:active{background:var(--tint-2)}
 .rf-legal{display:grid;gap:.5rem;padding-top:.25rem;max-width:72rem}
 .rf-legal p{margin:0;font-size:.6875rem;line-height:1.55;color:var(--muted);text-wrap:pretty}
 @media (max-width:1099.98px){.rf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.rf-officer{grid-template-columns:auto minmax(0,1fr)}.rf-contact{grid-column:1 / -1;grid-template-columns:auto auto;justify-content:start;gap:0 1.75rem}.rf-meet{grid-column:1 / -1;justify-self:start}}
@@ -1195,8 +1199,8 @@ html:not(.js) .furn-btn{display:none}
           <p class="rf-role"><span data-i18n="off_role">Mortgage Loan Officer, RenoFi</span> · NMLS #1084599</p>
         </div>
         <ul class="rf-contact">
-          <li><a href="tel:+12672152150">267-215-2150</a></li>
-          <li><a href="mailto:jon.hawes@renofi.com">jon.hawes@renofi.com</a></li>
+          <li class="copyline"><a href="tel:+12672152150">267-215-2150</a><button type="button" class="copy-btn" data-copy="267-215-2150" data-i18n="copy_tel">Copy<span class="sr-only"> phone number</span></button></li>
+          <li class="copyline"><a href="mailto:jon.hawes@renofi.com">jon.hawes@renofi.com</a><button type="button" class="copy-btn" data-copy="jon.hawes@renofi.com" data-i18n="copy">Copy<span class="sr-only"> email address</span></button></li>
         </ul>
         <a class="btn btn-secondary rf-meet" href="https://www.renofi.com/jon-hawes/" target="_blank" rel="noopener"><span data-i18n="off_cta">Meet Jon</span><span class="sr-only" data-i18n="new_tab_sr">(opens in a new tab)</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></span></a>
       </div>
@@ -1443,7 +1447,7 @@ const I18N = { en:{}, es:{
   err_email_bad:'A ese correo le falta algo. Revisa que se vea como tu@ejemplo.com.',
   msg_ok_hold_t:'Estás en la fila.', msg_ok_hold:'Primero confirmamos la dirección y luego te enviamos tu número y el enlace de pago por correo en 48 horas. No se cobra nada hasta que tu dirección pase.',
   msg_ok_t:'Ya estás en la lista.', msg_ok:'Revisamos la dirección y respondemos en 48 horas. Gratis.',
-  msg_err_t:'No se pudo enviar desde aquí.', msg_err:'Envía los mismos datos a', copy_details:'Copiar mis datos', copied:'Copiado', copied_live:'Correo copiado.', copy:'Copiar<span class="sr-only"> correo</span>', sending:'Enviando…', select_copy:'No se puede copiar desde aquí. El correo está seleccionado para que lo copies.', details_fail:'No se puede copiar desde aquí. Toca el correo para enviar tus datos.',
+  msg_err_t:'No se pudo enviar desde aquí.', msg_err:'Envía los mismos datos a', copy_details:'Copiar mis datos', copied:'Copiado', copied_live:'Correo copiado.', copy:'Copiar<span class="sr-only"> correo</span>', copy_tel:'Copiar<span class="sr-only"> teléfono</span>', copied_live_tel:'Teléfono copiado.', select_copy_tel:'No se puede copiar desde aquí. El teléfono está seleccionado para que lo copies.', sending:'Enviando…', select_copy:'No se puede copiar desde aquí. El correo está seleccionado para que lo copies.', details_fail:'No se puede copiar desde aquí. Toca el correo para enviar tus datos.',
   close_h:'Mira si una ADU Sidesuites cabe en tu patio.',
   foot_h_site:'Explora', foot_cml:'Check My Lot', foot_g1:'Guía de ADU en Florida', foot_g2:'Costo de un ADU', foot_g3:'Leyes de Florida', foot_g4:'Preguntas frecuentes', foot_g5:'Recursos',
   foot_reply:'Respondemos en 48 horas.', foot_line:'Miami, Florida · Socio de Sailed Homes',
@@ -1462,7 +1466,7 @@ Object.assign(I18N.en, {
   err_email_bad:'That email is missing something. Check it looks like you@example.com.',
   msg_ok_hold_t:"You're in line.", msg_ok_hold:'We confirm the address first, then email your number in line and the payment link within 48 hours. Nothing is charged until your address passes.',
   msg_ok_t:"You're on the list.", msg_ok:'We check the address and reply within 48 hours. Free.',
-  msg_err_t:'That did not go through from here.', msg_err:'Send the same details to', copy_details:'Copy my details', copied:'Copied', copied_live:'Email address copied.', copy:'Copy<span class="sr-only"> email address</span>', sending:'Sending…', select_copy:'Copy is not available here. The email address is selected, so you can copy it yourself.', details_fail:'Copy is not available here. Tap the email address to send your details.',
+  msg_err_t:'That did not go through from here.', msg_err:'Send the same details to', copy_details:'Copy my details', copied:'Copied', copied_live:'Email address copied.', copy:'Copy<span class="sr-only"> email address</span>', copy_tel:'Copy<span class="sr-only"> phone number</span>', copied_live_tel:'Phone number copied.', select_copy_tel:'Copy is not available here. The phone number is selected, so you can copy it yourself.', sending:'Sending…', select_copy:'Copy is not available here. The email address is selected, so you can copy it yourself.', details_fail:'Copy is not available here. Tap the email address to send your details.',
   f_more_hint_loan:'Type your address. We’ve noted that you want financing, and we’ll tell you when it opens.',
   lang_btn:'ES', lang_aria:'ES, cambiar a español'
 });
@@ -1719,9 +1723,9 @@ $$('[data-loan]').forEach(a => a.addEventListener('click', e => {
 /* ---------------- copy buttons ---------------- */
 document.addEventListener('click', async e => {
   const b = e.target.closest('.copy-btn'); if(!b || !b.dataset.copy) return;
-  const status = $('#copyStatus');
-  try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent=t('copied'); if(status) status.textContent=t('copied_live'); setTimeout(()=>{ b.innerHTML=t('copy'); if(status) status.textContent=''; },1600); }
-  catch(err){ const el = b.parentElement.querySelector('a, code'); if(el){ const r=document.createRange(); r.selectNodeContents(el); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } if(status) status.textContent=t('select_copy'); }
+  const status = $('#copyStatus'), tel = b.dataset.i18n==='copy_tel' ? '_tel' : '';
+  try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent=t('copied'); if(status) status.textContent=t('copied_live'+tel); setTimeout(()=>{ b.innerHTML=t('copy'+tel); if(status) status.textContent=''; },1600); }
+  catch(err){ const el = b.parentElement.querySelector('a, code'); if(el){ const r=document.createRange(); r.selectNodeContents(el); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } if(status) status.textContent=t('select_copy'+tel); }
 });
 
 /* ---------------- scroll spy + reveal ---------------- */
