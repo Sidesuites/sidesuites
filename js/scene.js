@@ -429,7 +429,7 @@ function say(n){
   const old=words[wi], next=words[n]; if(old===next) return; wi=n;
   unsweep();
   old.classList.remove('on'); next.classList.add('on');
-  if(next.animate){
+  if(next.animate && scan){
     const to=next.offsetWidth, far=Math.max(old.offsetWidth,to), how={duration:760,easing:'cubic-bezier(.7,0,.3,1)'};
     const cut=(left,right)=>'inset(0 '+right+'px 0 '+left+'px)';
     sweep=[

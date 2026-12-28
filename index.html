@@ -408,7 +408,7 @@ html.jump{scroll-behavior:auto!important}
   .hero-in{display:grid;grid-template-columns:minmax(0,1fr) var(--hw) minmax(0,1fr);grid-template-rows:auto auto 1fr;justify-items:center}
   .slogan,.hero-tag{grid-column:1/-1}
   .hero-house{grid-column:2;grid-row:3;align-self:center;width:var(--hw);margin:var(--air) 0 0}
-  .hero-acts{grid-column:1/-1;grid-row:3;align-self:center;justify-self:stretch;position:static;display:grid;grid-template-columns:minmax(0,1fr) var(--hw) minmax(0,1fr);align-items:start}
+  .hero-acts{grid-column:1/-1;grid-row:3;align-self:center;justify-self:stretch;position:static;display:grid;column-gap:0;grid-template-columns:minmax(0,1fr) var(--hw) minmax(0,1fr);align-items:start}
   .act,#heroRent{grid-row:1;justify-self:center;justify-items:center;text-align:center;max-width:min(17rem,calc(100% - 8px))}
   #heroOwn{grid-column:1}#heroRent{grid-column:3}
   .hero-q span,#heroRent .hero-q span{margin:0 auto}
@@ -2220,7 +2220,7 @@ setLang(okLang(qLang)?qLang:(hashToken==='es'?'es':(okLang(savedLang)?savedLang:
 
 <!-- a connection that never brings the scene: the page goes on as its still version -->
 <script>setTimeout(function(){ window.ssScene || document.documentElement.classList.remove('live'); },5000);</script>
-<script src="/js/scene.js" defer onerror="document.documentElement.classList.remove('live');document.documentElement.classList.add('no-paint')"></script>
+<script src="/js/scene.js?v=20261228" defer onerror="document.documentElement.classList.remove('live');document.documentElement.classList.add('no-paint')"></script>
 <script src="/js/portfolio-back.js" defer></script>
 </body>
 </html>
