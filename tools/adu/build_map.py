@@ -151,7 +151,7 @@ STAFF_HEAD = """<meta name="robots" content="noindex, nofollow">
 
 # Check My Lot: public and indexable. No map libraries (the customer view never draws the map).
 _TITLE = 'Check My Lot · Sidesuites'
-_DESC = ('Free and instant: see if a Sidesuites backyard home fits your lot. Any address in Miami-Dade or Broward. '
+_DESC = ('Free and instant: an estimate, not an approval, of whether a Sidesuites backyard home fits your lot. Available in Miami-Dade and Broward. '
          "We check zoning, the lot and the city's rules.")
 _LD = json.dumps({'@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Check My Lot', 'url': CANONICAL,
                   'description': _DESC, 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'Any',
