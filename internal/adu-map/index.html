@@ -1400,6 +1400,16 @@ function brParcel(a, geom) {
     lot: num(a.GIS_SQUARE_FOOT), living: num(a.BLDG_ADJ_SQ_FOOTAGE) || num(a.BLDG_TOT_SQ_FOOTAGE), building: num(a.BLDG_TOT_SQ_FOOTAGE), year: a.BLDG_YEAR_BUILT, homestead: a.HOMESTEAD_FLAG || null,
     granny: num(a.GRANNY_FLAT_REDUCTION), code: a.SITUS_CITY || '', pt: g ? ringCentroid(g) : null, geom: g };
 }
+// Miami-Dade's address field is not indexed: a county-wide search on it takes 10-40 s. Inside a small box it takes about one,
+// so when the city or zip is known the map geocoder says where to look first. null = no single clear place.
+async function mdPlace(a, scope) {
+  const m = scope.slug && M.munis[scope.slug]; if (!m && !scope.zip) return null;
+  const city = m ? m.name.replace(' (City)', '').replace('Unincorporated ', '') : (a.city || '');
+  const cs = (await geocode([streetOf(a), city, 'FL', scope.zip].filter(Boolean).join(', ')).catch(() => [])).filter(c => String((c.attributes || {}).AddNum) === a.num), c = cs[0];
+  if (!c || cs.some(o => o.score >= c.score - 3 && Math.abs(o.location.x - c.location.x) + Math.abs(o.location.y - c.location.y) > 0.004)) return null;
+  const same = normLoose(String(c.attributes.StName || '').replace(/^(\d+)(ST|ND|RD|TH)$/i, '$1')) === normLoose(a.name.replace(/''/g, "'"));
+  return { same, box: d => ({ geometry: [c.location.x - d, c.location.y - d, c.location.x + d, c.location.y + d].join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', spatialRel: 'esriSpatialRelIntersects' }) };
+}
 async function parcelsByAddress(a, scope) {
   const cfg = BUILT.geo.config, zip = scope.zip || a.zip, jobs = [];
   const county = scope.slug && M.munis[scope.slug] ? M.munis[scope.slug].county : countyForZip(zip);
@@ -1407,9 +1417,15 @@ async function parcelsByAddress(a, scope) {
     const base = `${a.num} ${a.pre ? a.pre + ' ' : ''}${a.name}`;
     const where = s => `TRUE_SITE_ADDR LIKE '${s}%'` + (zip ? ` AND TRUE_SITE_ZIP_CODE LIKE '${zip}%'` : '');
     jobs.push((async () => {
+      const lots = j => (j.features || []).map(f => Object.assign(mdParcel(f.properties, f.geometry), { unit: f.properties.TRUE_SITE_UNIT || '' }));
+      const place = await mdPlace(a, scope);
+      if (place) {
+        const near = await restJson(cfg.md_parcels + '/query', Object.assign(place.box(0.0025), { where: where(base + ' '), outFields: MD_FIELDS, returnGeometry: 'true', outSR: '4326', resultRecordCount: 400, f: 'geojson' })).catch(() => null);
+        if (near && ((near.features || []).length || !place.same)) return lots(near);   // (a misspelled street is not in the records anywhere)
+      }
       let j = await restJson(cfg.md_parcels + '/query', { where: where(base + (a.type ? ' ' + a.type : '') + (a.post ? ' ' + a.post : '')), outFields: MD_FIELDS, returnGeometry: 'true', outSR: '4326', resultRecordCount: 25, f: 'geojson' });
       if (!(j.features || []).length && a.type) j = await restJson(cfg.md_parcels + '/query', { where: where(base + ' '), outFields: MD_FIELDS, returnGeometry: 'true', outSR: '4326', resultRecordCount: 25, f: 'geojson' });
-      return (j.features || []).map(f => Object.assign(mdParcel(f.properties, f.geometry), { unit: f.properties.TRUE_SITE_UNIT || '' }));
+      return lots(j);
     })());
   }
   if (county !== 'Miami-Dade') {
@@ -1469,8 +1485,10 @@ async function findSuggestions(a, scope) {
     if (muni && muni.county === 'Miami-Dade') base.push(`FOLIO LIKE '${muni.slug === 'unincorporated-miami-dade' ? '30' : muniCode(muni.slug)}%'`);
     if (scope.zip) base.push(`TRUE_SITE_ZIP_CODE LIKE '${scope.zip}%'`);
     const letter = c0 ? `(TRUE_SITE_ADDR LIKE '${a.num} ${c0}%' OR TRUE_SITE_ADDR LIKE '${a.num} _ ${c0}%' OR TRUE_SITE_ADDR LIKE '${a.num} __ ${c0}%')` : null;
-    const q = w => restJson(cfg.md_parcels + '/query', { where: w.join(' AND '), outFields: 'FOLIO,TRUE_SITE_ADDR,TRUE_SITE_CITY,TRUE_SITE_ZIP_CODE,DOR_CODE_CUR,TRUE_SITE_UNIT', returnGeometry: 'false', resultRecordCount: 400, f: 'json' });
-    let j = (muni || scope.zip) ? await q(base) : null;
+    const q = (w, box) => restJson(cfg.md_parcels + '/query', Object.assign({}, box, { where: w.join(' AND '), outFields: 'FOLIO,TRUE_SITE_ADDR,TRUE_SITE_CITY,TRUE_SITE_ZIP_CODE,DOR_CODE_CUR,TRUE_SITE_UNIT', returnGeometry: 'false', resultRecordCount: 400, f: 'json' }));
+    const place = await mdPlace(a, scope);
+    let j = place ? await q(base, place.box(0.02)).catch(() => null) : null;
+    if (!j || !(j.features || []).length) j = (muni || scope.zip) ? await q(base) : null;
     if (!j || j.exceededTransferLimit) { if (!letter) return []; j = await q(base.concat(letter)); }
     return (j.features || []).map(f => { const x = f.attributes; const st = mdStreet(x), unit = x.TRUE_SITE_UNIT ? String(x.TRUE_SITE_UNIT).trim() : '';
       const slug = slugForCode('Miami-Dade', String(x.FOLIO || '').slice(0, 2));
