@@ -345,12 +345,15 @@ html.jump{scroll-behavior:auto!important}
   /* a control reached by keyboard stops below the picture that stays put under the bar, not behind it */
   .yard-copy .btn,.paint button,.paint a,.sw input{scroll-margin-top:calc(var(--sh) - 8px)}
   /* with nothing moving, the picture still stays by its swatches: what is painted has to be seen */
-  html.js:not(.live) .yard{position:sticky;top:calc(var(--bar) - 28px)}
+  html.js:not(.live) .scene[data-view] .yard{position:sticky;top:calc(var(--bar) - 28px)}
+  /* and only then: with the words the picture goes where the page goes. Held under the bar, Safari shook it by a pixel as they went by */
+  .live .scene:not([data-view]) .yard{position:relative;top:auto}
+  .live .scene.onlawn:not([data-view]) .fly-pin{position:relative}
 }
 /* but not in a small window that is wider than high (a small phone on its side, a page zoomed to 300%): there it would lie over the swatches */
 @media (min-aspect-ratio:5/4) and (max-width:599.98px){
   .yard-copy .btn,.paint button,.paint a,.sw input{scroll-margin-top:12px}
-  html.js:not(.live) .yard{position:relative;top:auto}
+  html.js:not(.live) .scene .yard,html.js:not(.live) .scene[data-view] .yard{position:relative;top:auto}
 }
 .probe{position:absolute;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none}
 .live .probe{height:100lvh}
