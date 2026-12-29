@@ -38,7 +38,7 @@ const acts=$('#heroActs'), note=$('.hero-es'), hold=$('#heroHold'), copy=$('.yar
 
 /* ---------------------------------------------------------------- flight */
 // where the house stands in the yard's picture, as shares of the picture (tools: the cut-out is 1160 x 880 of 2000 x 1116)
-const AT={x:.226, y:.15771, w:.58}, FRONT={x:.222, y:.15233, w:.611};
+const AT={x:.226, y:.15771, w:.58}, FRONT={x:.222, y:.15233, w:.66};
 // cur: the point of the ground the house is over, in the window; h: how high above it (1 hovers, 0 stands);
 // g: how much of the way from the scroll's own path to its place on the lawn it has gone
 let G=null, on=false, raf=0, last=0, cur=null, h=1, g=0, drop=null, extra=0, beat='', landed=false, home=false, offAt=-1e6, frontAt=0, onLawn=false, fallFrom=null, owned=false;
@@ -322,7 +322,7 @@ function start(){
   if(engine) return;
   const dpr=Math.min(3,devicePixelRatio||1), w=Math.max(slotHouse.offsetWidth,flyHouse.offsetWidth)*dpr;
   if(w>1500 && innerWidth>=900 && (navigator.deviceMemory||8)>=4) size=[1740,1320];
-  const init={house:'/img/home/yard/house-'+size[0]+'.webp', mask:'/img/home/yard/coat-mask.webp', w:size[0], h:size[1]};
+  const init={house:'/img/home/lawn/house-'+size[0]+'.webp', mask:'/img/home/lawn/coat-mask.webp', w:size[0], h:size[1]};
   const fallback=()=>{ slow=true; engine={paint:mainThread}; ready=true; waiting.splice(0).forEach(f=>f()); };
   if(slow){ fallback(); return; }
   try{
@@ -339,7 +339,7 @@ function start(){
 function mainThread(code,cb){
   const load=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=src; });
   plain=plain || new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/js/coat.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })
-    .then(()=>Promise.all([load('/img/home/yard/house-1160.webp'),load('/img/home/yard/coat-mask.webp')]))
+    .then(()=>Promise.all([load('/img/home/lawn/house-1160.webp'),load('/img/home/lawn/coat-mask.webp')]))
     .then(r=>window.SSCoat.prepare(r[0],r[1],1160,880));
   plain.then(b=>{ const c=document.createElement('canvas'); c.width=b.W; c.height=b.H; const x=c.getContext('2d'), o=x.createImageData(b.W,b.H);
     window.SSCoat.paint(b,window.SSCoat.parse(code),o); x.putImageData(o,0,0); cb(c); }).catch(()=>{ plain=null; });       // a file that did not come is asked for again at the next pick

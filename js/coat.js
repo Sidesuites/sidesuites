@@ -1,9 +1,9 @@
-/* Sidesuites: the coat of paint on the home page's cut-out house (img/home/yard/house-*.webp).
+/* Sidesuites: the coat of paint on the home page's cut-out house (img/home/lawn/house-*.webp).
 
    Repaints the walls, the front door, the roof and the grill awning in any of the six colours, in the browser, so one
    picture stands for every design. It is the method of the photo-real view of the 3D design tool
    (tools/design/src/real.js explains the colour math) for one picture: the render that wears mustard walls, a white
-   door, a tan roof and a sage awning (BASE). img/home/yard/coat-mask.webp holds one grey strip per part, stacked: how
+   door, a tan roof and a sage awning (BASE). img/home/lawn/coat-mask.webp holds one grey strip per part, stacked: how
    much of each pixel is that part. LOOK is that view's row of design/real.json: what each colour looks like on each part,
    in Oklab. A pixel keeps its own light, grain and reflections; only the paint changes.
 
