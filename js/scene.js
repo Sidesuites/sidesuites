@@ -410,7 +410,7 @@ addEventListener('pageshow',e=>{ if(e.persisted){ remembered(); arm(); } });
 new MutationObserver(()=>{ label(); if(on){ measure(); wake(); } }).observe(root,{attributes:true,attributeFilter:['lang']});
 
 /* ---------------------------------------------------------------- words */
-const title=$('#heroTitle'), words=$$('.sl-w>span');
+const title=$('#heroTitle'), line=$('.sl'), words=$$('.sl-w>span');
 const COATS=[BASE,'green-terracotta-white-terracotta','blue-mustard-blue-white','red-white-white-white'];   // sets no picture elsewhere on the site wears
 const STAY=3400;                                    // from one change to the next
 let wi=0, wTimer=0, shown=true;
@@ -425,10 +425,16 @@ function turn(){
 // a thin line runs along the words: behind it the next one stands, ahead of it what is left of the last
 const scan=$('.sl-scan'); let sweep=[];
 function unsweep(){ sweep.forEach(a=>a.cancel()); sweep=[]; }
+// the cell is as wide as the longest word: the line moves over by half of what this one leaves, in its own size
+function middle(){
+  const w=words.map(x=>x.offsetWidth), em=(Math.max(...w)-w[wi])/2/parseFloat(getComputedStyle(title).fontSize);
+  line.style.transform=calm.matches ? '' : 'translateX('+em.toFixed(4)+'em)';
+}
+middle(); if(document.fonts && document.fonts.ready) document.fonts.ready.then(middle);
 function say(n){
   const old=words[wi], next=words[n]; if(old===next) return; wi=n;
   unsweep();
-  old.classList.remove('on'); next.classList.add('on');
+  old.classList.remove('on'); next.classList.add('on'); middle();
   if(next.animate && scan){
     const to=next.offsetWidth, far=Math.max(old.offsetWidth,to), how={duration:760,easing:'cubic-bezier(.7,0,.3,1)'};
     const cut=(left,right)=>'inset(0 '+right+'px 0 '+left+'px)';
@@ -439,7 +445,7 @@ function say(n){
   }
   if(!own && !slow) setCoat(COATS[n],'coat-in');
 }
-function still(){ clearTimeout(wTimer); wTimer=0; unsweep(); words.forEach((w,i)=>w.classList.toggle('on',i===0)); wi=0; if(!own) setCoat(BASE); }
+function still(){ clearTimeout(wTimer); wTimer=0; unsweep(); words.forEach((w,i)=>w.classList.toggle('on',i===0)); wi=0; middle(); if(!own) setCoat(BASE); }
 hold.addEventListener('click',()=>{ held=!held; hold.classList.toggle('is-held',held); label(); arm(held ? 0 : 500); });
 document.addEventListener('visibilitychange',()=>arm());
 if('IntersectionObserver' in window) new IntersectionObserver(es=>{ const b=es[es.length-1].intersectionRatio>=.5; if(b!==shown){ shown=b; arm(1600); } },{rootMargin:'-68px 0px 0px',threshold:.5}).observe(title);

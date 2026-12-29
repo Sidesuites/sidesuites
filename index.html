@@ -188,19 +188,17 @@ h3{font:500 1.25rem/1.25 var(--font);letter-spacing:-.01em;margin:0}
 @media (prefers-contrast:more) and (prefers-color-scheme:dark){.hero{--text-2:#24384E;--muted:#3D5066}}
 .hero-in{position:relative;display:flex;flex-direction:column;align-items:center;min-height:inherit;padding:calc(var(--bar) + var(--top)) var(--gut-r) clamp(18px,calc(var(--v)*.03),30px) var(--gut-l);text-align:center}
 .slogan{margin:0;font-size:var(--fs);line-height:.94;letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
-/* "Side" and its four words. The four lie in one cell, as wide as the longest of them, so "Side" never moves while they
-   change. Upright windows centre that whole cell, so the longest word has the same margin on both sides; wide ones, which
-   have room to spare, stand it a step to the right (below), so that the average word is centred. A word comes and goes
-   with a blur and a slide, drawn on a sheet of its own the size of its box: each has air round it inside that box, or the
-   dots and tall letters, which reach over the line, are cut as it moves */
-.sl{display:inline-block;position:relative}
+/* "Side" and its four words. The four lie in one cell, as wide as the longest of them, and the whole line glides over by
+   half the room the word leaves, in step with the thin line, so that it always stands in the middle (js/scene.js; what is set here is for "home", the
+   first). Each word has air round it inside its own box, or the dots and tall letters, which reach over the line, are cut */
+.sl{display:inline-block;position:relative;transform:translateX(.64em);transition:transform .76s cubic-bezier(.7,0,.3,1)}
 .sl-w{display:inline-grid;justify-items:start;position:relative}
 .sl-w>span{grid-area:1/1;padding:.3em .2em;margin:-.3em -.2em}
 .sl-w>span:not(.on){opacity:0;visibility:hidden}
 /* the thin line that runs along the words and writes the next one over the last (js/scene.js) */
 .sl-scan{position:absolute;left:-.2em;top:.08em;height:.86em;width:.03em;min-width:2px;border-radius:2px;background:currentColor;opacity:0;pointer-events:none}
 /* (with reduced motion the word never changes: the line is only as wide as "Side home", and centred as it stands) */
-@media (prefers-reduced-motion:reduce){.sl-w>span:not(.on){display:none}}
+@media (prefers-reduced-motion:reduce){.sl-w>span:not(.on){display:none}.sl{transform:none}}
 .hero-tag{margin-top:clamp(2px,calc(var(--v)*.007),10px);font:italic 400 var(--ts)/1.2 var(--font-display);letter-spacing:-.015em}
 /* the house takes all the height the words leave, up to nearly the width of the page; but it is always a size smaller than on
    the lawn (.58 of --ww), as it grows on its way there */
@@ -414,8 +412,6 @@ html.jump{scroll-behavior:auto!important}
   #heroOwn{grid-column:1}#heroRent{grid-column:3}
   .hero-q span,#heroRent .hero-q span{margin:0 auto}
 }
-/* (half of what "neighbor", the longest word, has over the average one) */
-@media (min-aspect-ratio:5/4) and (min-width:600px) and (prefers-reduced-motion:no-preference){.sl{left:.397em}}
 @media (min-aspect-ratio:5/4) and (min-width:1000px) and (max-height:539.98px){.prows{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px}}
 
 /* the wide stage: the words on the lawn, and the panel in their place. (A phone on its side and other small, wide windows have
@@ -2221,7 +2217,7 @@ setLang(okLang(qLang)?qLang:(hashToken==='es'?'es':(okLang(savedLang)?savedLang:
 
 <!-- a connection that never brings the scene: the page goes on as its still version -->
 <script>setTimeout(function(){ window.ssScene || document.documentElement.classList.remove('live'); },5000);</script>
-<script src="/js/scene.js?v=20261228" defer onerror="document.documentElement.classList.remove('live');document.documentElement.classList.add('no-paint')"></script>
+<script src="/js/scene.js?v=20261229" defer onerror="document.documentElement.classList.remove('live');document.documentElement.classList.add('no-paint')"></script>
 <script src="/js/portfolio-back.js" defer></script>
 </body>
 </html>
